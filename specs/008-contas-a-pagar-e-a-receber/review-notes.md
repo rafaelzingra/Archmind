@@ -29,3 +29,7 @@ Status: CONCERNS · etapa: implementacao · commit: c9953c3
 1. screenshots/financeiro-celular.png e novo-celular.png: a barra inferior fixa aparece no meio da imagem e cobre botões e o título do mês (fullPage com barra fixa). A tela está certa (`padding-bottom: 88px`); o defeito é nos prints → refazer os dois escondendo a barra fixa ou tirando prints do viewport rolando a tela; apagar o script depois.
 
 Resto sem achados: isolamento por escritório, 404 `projeto_invalido`, `SegurancaConfig`, conversor de valor, totais e testes conferem.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+Resposta à rodada 1 do Revisor: `financeiro-celular.png` e `novo-celular.png` refeitos com a barra inferior fora de posição fixa na captura, sem cobrir conteúdo; script temporário apagado (commit b32228a). Sem mudança no código da tela.
