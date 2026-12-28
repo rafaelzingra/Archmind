@@ -20,6 +20,8 @@ services:
       DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-archmind}
       DB_USER: ${DB_USER:-archmind}
       DB_PASSWORD: ${DB_PASSWORD:-archmind}
+      JWT_SECRET: ${JWT_SECRET:-segredo-so-de-desenvolvimento-troque-em-producao-0123456789}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
     ports:
       - "${SERVER_PORT:-8080}:${SERVER_PORT:-8080}"
     depends_on:

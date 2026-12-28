@@ -1,29 +1,33 @@
-import { useEffect, useState } from 'react'
-
-type Estado = 'carregando' | 'ok' | 'indisponivel'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { areas } from './areas'
+import { SessaoProvider } from './sessao'
+import Area from './paginas/Area'
+import CriarConta from './paginas/CriarConta'
+import Convite from './paginas/Convite'
+import Entrar from './paginas/Entrar'
+import Estado from './paginas/Estado'
+import Layout from './paginas/Layout'
+import Projeto from './paginas/Projeto'
 
 export default function App() {
-  const [estado, setEstado] = useState<Estado>('carregando')
-
-  useEffect(() => {
-    fetch('/api/saude')
-      .then((r) => setEstado(r.ok ? 'ok' : 'indisponivel'))
-      .catch(() => setEstado('indisponivel'))
-  }, [])
-
   return (
-    <main style={{ fontFamily: 'sans-serif', padding: 24 }}>
-      <h1>Archmind</h1>
-      <div role="status">
-        {estado === 'carregando' && <p>Verificando o servidor...</p>}
-        {estado === 'ok' && (
-          <>
-            <p>Servidor: ok</p>
-            <p>Banco: ok</p>
-          </>
-        )}
-        {estado === 'indisponivel' && <p>Servidor indisponível</p>}
-      </div>
-    </main>
+    <BrowserRouter>
+      <SessaoProvider>
+        <Routes>
+          <Route path="/estado" element={<Estado />} />
+          <Route path="/entrar" element={<Entrar />} />
+          <Route path="/criar-conta" element={<CriarConta />} />
+          <Route path="/convite/:token" element={<Convite />} />
+          <Route element={<Layout />}>
+            <Route index element={<Navigate to="/projetos" replace />} />
+            {areas.map((a) => (
+              <Route key={a.caminho} path={a.caminho} element={<Area area={a} />} />
+            ))}
+            <Route path="/projetos/:id" element={<Projeto />} />
+            <Route path="*" element={<Navigate to="/projetos" replace />} />
+          </Route>
+        </Routes>
+      </SessaoProvider>
+    </BrowserRouter>
   )
 }

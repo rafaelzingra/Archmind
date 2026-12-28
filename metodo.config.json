@@ -6,6 +6,7 @@
   "atualizar_metodo": "sim",
   "branch_principal": "main",
   "branch_integracao": "develop",
+  "merge_na_integracao": "sim",
   "limite_de_dados": "Cada escritório só acessa os próprios dados, e só o titular vê ou altera financeiro, notas fiscais e Instagram.",
   "usa_docker": "sim",
   "modelo_ia": "sonnet",

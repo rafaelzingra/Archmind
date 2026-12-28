@@ -10,3 +10,21 @@ Registro histórico, não reescrito. Quando uma feature vira ✅ em `docs/visao-
 - **Depende de:** nada.
 - **Decisões tomadas:** Java, React e AWS, conforme `docs/arquitetura.md`. Tudo é testado no computador com Docker.
 - **Interface:** sem tela.
+
+### Feature 002 - Acesso ao escritório
+
+- **Problema:** os dados do escritório são privados, e nem toda a equipe pode ver o financeiro.
+- **Resultado esperado:** a arquiteta entra na conta, convida alguém da equipe e define se é titular ou equipe. Quem não foi convidado não entra. A navegação do sistema já existe, com as áreas que cada papel pode abrir.
+- **Fora de escopo:** acesso do cliente; permissões por projeto; vários escritórios na mesma conta.
+- **Depende de:** 001.
+- **Decisões tomadas:** dois papéis, titular e equipe (suposição).
+- **Interface:** protótipo, menu lateral e barra do celular.
+
+### Feature 003 - Clientes e projetos
+
+- **Problema:** cada projeto vive espalhado em pastas e conversas.
+- **Resultado esperado:** ela cadastra cliente e projeto, vê todos em uma lista e abre cada um separadamente, com etapa atual, prazo, área e dados do cliente. Ela avança a etapa.
+- **Fora de escopo:** arquivos; financeiro do projeto; agentes.
+- **Depende de:** 002.
+- **Decisões tomadas:** cada projeto é armazenado separadamente. Etapas: Briefing, Estudo preliminar, Anteprojeto, Executivo e Obra (suposição).
+- **Interface:** protótipo, telas "Projetos" e "Projeto".

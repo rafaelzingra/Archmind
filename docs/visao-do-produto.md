@@ -49,7 +49,7 @@ Tudo aqui é **(suposição)**:
 
 # Roadmap
 
-A arquiteta viu e aprovou o [protótipo navegável](https://claude.ai/artifact/M38kVJyNLTgPFuaMWBh3B8), que é a referência das telas. Os dados nele são exemplos.
+A arquiteta viu e aprovou o [protótipo navegável](https://claude.ai/artifact/M38kVJyNLTgPFuaMWBh3B8), que é a referência das telas (imagens em `docs/prototipo/`). Os dados nele são exemplos.
 
 São três fases. Cada uma já é útil sem a seguinte:
 
@@ -66,8 +66,8 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | Feature | Nome | Status | Observação |
 |---|---|---|---|
 | 001 | Base do projeto | ✅ Concluída | PR #4. |
-| 002 | Acesso ao escritório | ⬜ | |
-| 003 | Clientes e projetos | ⬜ | |
+| 002 | Acesso ao escritório | ✅ Concluída | PR #11. |
+| 003 | Clientes e projetos | ✅ Concluída | PR #13. |
 | 004 | Arquivos do projeto em tempo real | ⬜ | |
 | 005 | Agenda de reuniões e prazos | ⬜ | |
 | 006 | Tarefas e planner | ⬜ | |
@@ -84,28 +84,12 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 017 | Emissão de nota fiscal | ⬜ | Precisa de dados fiscais e do município |
 | 018 | Instagram: conta e estatísticas | ⬜ | Precisa de conta profissional |
 | 019 | Instagram: ideias e roteiros | ⬜ | |
+| 020 | Corrigir cadastros | ⬜ | Ficou fora da 003. Falta o dono aprovar |
+| 021 | Gerir a equipe | ⬜ | Ficou fora da 002. Falta o dono aprovar |
 
 ## Próximas features
 
 A ordem dos blocos é a ordem do roadmap. Os campos estão explicados em `metodo/fluxo.md`. O cabeçalho segue sempre o formato "Feature", número de três dígitos, hífen e nome: o modo autônomo lê a fila daqui. Em "Depende de", cite as features pelo número.
-
-### Feature 002 - Acesso ao escritório
-
-- **Problema:** os dados do escritório são privados, e nem toda a equipe pode ver o financeiro.
-- **Resultado esperado:** a arquiteta entra na conta, convida alguém da equipe e define se é titular ou equipe. Quem não foi convidado não entra. A navegação do sistema já existe, com as áreas que cada papel pode abrir.
-- **Fora de escopo:** acesso do cliente; permissões por projeto; vários escritórios na mesma conta.
-- **Depende de:** 001.
-- **Decisões tomadas:** dois papéis, titular e equipe (suposição).
-- **Interface:** protótipo, menu lateral e barra do celular.
-
-### Feature 003 - Clientes e projetos
-
-- **Problema:** cada projeto vive espalhado em pastas e conversas.
-- **Resultado esperado:** ela cadastra cliente e projeto, vê todos em uma lista e abre cada um separadamente, com etapa atual, prazo, área e dados do cliente. Ela avança a etapa.
-- **Fora de escopo:** arquivos; financeiro do projeto; agentes.
-- **Depende de:** 002.
-- **Decisões tomadas:** cada projeto é armazenado separadamente. Etapas: Briefing, Estudo preliminar, Anteprojeto, Executivo e Obra (suposição).
-- **Interface:** protótipo, telas "Projetos" e "Projeto".
 
 ### Feature 004 - Arquivos do projeto em tempo real
 
@@ -143,14 +127,30 @@ A ordem dos blocos é a ordem do roadmap. Os campos estão explicados em `metodo
 - **Decisões tomadas:** aviso ao receber solicitação e quando precisa enviar o orçamento. Os pedidos chegam hoje por um formulário do Google. O Archmind busca as respostas de tempos em tempos, o que funciona sem publicar o sistema na internet (suposição). Avisos no sistema e por e-mail, com registro manual do que chegar por outros canais (suposição).
 - **Interface:** protótipo, tela "Cotações" e painel de avisos.
 
+### Feature 008 - Contas a pagar e a receber
+
+- **Problema:** não dá para saber com segurança o que venceu, o que falta receber de cada projeto e como o mês vai fechar.
+- **Resultado esperado:** ela registra contas a pagar e parcelas a receber, com ou sem projeto, dá baixa e desfaz a baixa. Vê o que venceu, o que vence nos próximos dias e o saldo previsto do mês.
+- **Fora de escopo:** nota fiscal (017); conexão com banco, boleto ou Pix; cobrança automática do cliente; contabilidade.
+- **Depende de:** 003.
+- **Decisões tomadas:** só o titular vê e altera o financeiro, também na API. Valores em reais, guardados em centavos. Conta que se repete todo mês e parcelas são criadas de uma vez (suposição).
+- **Interface:** protótipo, tela "Financeiro", sem a parte de nota fiscal.
+
+### Feature 009 - Painel do escritório
+
+- **Problema:** ela precisa abrir várias telas para saber o que fazer primeiro.
+- **Resultado esperado:** ao entrar, ela vê em uma tela o que pede decisão, a agenda do dia e os indicadores de projetos, cotações e caixa. Cada item leva à tela de origem.
+- **Fora de escopo:** indicadores de Instagram e de agentes; painel configurável; exportar relatório.
+- **Depende de:** 005, 006, 007, 008.
+- **Decisões tomadas:** o painel só mostra dados que já existem nas outras telas. A equipe não vê os indicadores de caixa.
+- **Interface:** protótipo, tela "Painel", sem os blocos de Instagram e de agentes.
+
 ## Depois
 
 Uma linha por feature. O bloco completo é escrito quando ela se aproximar.
 
 | Feature | Resultado esperado | Depende de |
 |---|---|---|
-| 008 Contas a pagar e a receber | Registrar contas e parcelas por projeto, dar baixa e ver o que venceu e o saldo previsto do mês | 003 |
-| 009 Painel do escritório | Ver em uma tela o que pede decisão, a agenda do dia e os indicadores de projetos, cotações e caixa | 005, 006, 007, 008 |
 | 011 Base dos agentes | Pedir um trabalho a um agente dentro do projeto, acompanhar, aprovar ou devolver com comentário, com histórico e limite de gasto | 004 |
 | 012 Agente revisor de executivos | Enviar pranchas em PDF e receber apontamentos localizados: cota ausente, divergência entre pranchas, item sem especificação | 011 |
 | 013 Agente de arquitetura | Transformar o briefing em programa de necessidades, setorização e alternativas de partido | 011 |
@@ -158,6 +158,8 @@ Uma linha por feature. O bloco completo é escrito quando ela se aproximar.
 | 015 Agente de projeto executivo | Montar lista de pranchas, memorial descritivo, quadros de esquadrias e de acabamentos | 011, 013 |
 | 016 Agente de design 3D | Gerar estudos de volume e imagens conceituais a partir de planta e referências | 011 |
 | 010 Publicação em produção | Usar o sistema pela internet, com backup diário e alerta de custo | 009 |
+| 020 Corrigir cadastros | Editar e arquivar projetos e clientes, e voltar a etapa de um projeto **(suposição)** | 003 |
+| 021 Gerir a equipe | Tirar o acesso de alguém, trocar o papel e recuperar a senha **(suposição)** | 002 |
 | 017 Emissão de nota fiscal | Emitir a nota de serviço a partir de uma parcela recebida e guardar o PDF e o XML | 008, 010 |
 | 018 Instagram: conta e estatísticas | Conectar a conta e ver alcance, seguidores e desempenho das publicações | 010 |
 | 019 Instagram: ideias e roteiros | Receber sugestões de pauta e roteiros baseados nos números e nos projetos, para aprovar | 011, 018 |

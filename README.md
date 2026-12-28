@@ -6,11 +6,11 @@
 
 Hoje essas informações costumam ficar espalhadas, e responder a uma cotação ou cumprir um prazo depende da memória. No Archmind, o que precisa de decisão aparece primeiro.
 
-![Painel do Archmind, com o que precisa de decisão, os compromissos de hoje e os indicadores do escritório](docs/imagens/painel.png)
+![Painel do Archmind, com o que precisa de decisão, os compromissos de hoje e os indicadores do escritório](docs/prototipo/painel.png)
 
 <sub>As imagens são do protótipo aprovado pela arquiteta, com dados de exemplo. Ele é a referência das telas.</sub>
 
-> 🚧 **Em construção.** O que já foi entregue e o que vem a seguir estão no [roadmap](docs/visao-do-produto.md#roadmap).
+> 🚧 **Em construção.** O que já foi entregue e o que vem a seguir estão no [roadmap](docs/visao-do-produto.md#roadmap). As áreas ainda não entregues aparecem no sistema como "Em breve".
 
 **Ir para:** [O que faz](#-o-que-faz) · [Estúdio de agentes](#-estúdio-de-agentes) · [Rodar no computador](#-rodar-no-computador) · [Arquitetura](#%EF%B8%8F-arquitetura) · [Como é construído](#-como-é-construído) · [Documentos](#-documentos)
 
@@ -26,12 +26,13 @@ Estas são as áreas do produto:
 - 🤖 **Estúdio:** os agentes que ajudam a desenvolver o projeto
 - 💰 **Financeiro:** contas a pagar e a receber e emissão de nota fiscal
 - 📱 **Instagram:** estatísticas da conta e roteiros de conteúdo
+- 👥 **Equipe:** convites e o que cada pessoa pode abrir
 
 | Agenda | Cotações |
 |---|---|
-| ![Agenda da semana, com reuniões, visitas e prazos](docs/imagens/agenda.png) | ![Pedidos de cotação e definição do prazo do orçamento](docs/imagens/cotacoes.png) |
+| ![Agenda da semana, com reuniões, visitas e prazos](docs/prototipo/agenda.png) | ![Pedidos de cotação e definição do prazo do orçamento](docs/prototipo/cotacoes.png) |
 | **Projetos** | **Estúdio** |
-| ![Projetos do escritório, cada um com planta, etapa e prazo](docs/imagens/projetos.png) | ![Trabalhos dos agentes esperando a aprovação da arquiteta](docs/imagens/estudio.png) |
+| ![Projetos do escritório, cada um com planta, etapa e prazo](docs/prototipo/projetos.png) | ![Trabalhos dos agentes esperando a aprovação da arquiteta](docs/prototipo/estudio.png) |
 
 O site é pensado também para o celular, para consultar em reunião e em obra.
 
@@ -64,7 +65,13 @@ Com o Docker aberto, na raiz do repositório:
 docker compose up --build
 ```
 
-O comando sobe o banco, o servidor e a tela. Abra http://localhost:5173: se tudo estiver no ar, aparecem "Servidor: ok" e "Banco: ok".
+O comando sobe o banco, o servidor e a tela, que fica em http://localhost:5173. Para conferir se está tudo no ar, abra http://localhost:5173/estado: devem aparecer "Servidor: ok" e "Banco: ok".
+
+### Primeiro acesso
+
+1. Com o banco vazio, a tela pede o cadastro do escritório: nome, seu nome, e-mail e senha. Você entra como titular. Esse cadastro só abre uma vez.
+2. Para chamar alguém, abra **Equipe**, informe o e-mail e o papel da pessoa, copie o link do convite e envie a ela.
+3. A pessoa abre o link, informa nome e senha e entra com o papel do convite.
 
 <details>
 <summary><b>🧪 Rodar os testes</b></summary>
@@ -125,7 +132,7 @@ flowchart LR
 
 Por enquanto, o sistema roda só no computador: a [publicação na AWS](docs/deploy.md) fica para uma etapa posterior.
 
-**Privacidade:** cada escritório só acessa os próprios dados, e só a titular vê financeiro, notas fiscais e Instagram. A regra completa e os motivos de cada escolha estão em [arquitetura](docs/arquitetura.md).
+**Privacidade:** cada escritório só acessa os próprios dados, e só quem é titular vê financeiro, notas fiscais e Instagram. A regra completa e os motivos de cada escolha estão em [arquitetura](docs/arquitetura.md).
 
 ### O que tem em cada pasta
 
