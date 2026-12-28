@@ -93,7 +93,7 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 025 | Projeto igual ao protótipo | ✅ Concluída | PR #36. |
 | 026 | Agenda igual ao protótipo | ✅ Concluída | PR #40. |
 | 027 | Tarefas e planner iguais ao protótipo | ✅ Concluída | PR #41. |
-| 028 | Orçamento com valores e Cotações do protótipo | ⬜ | |
+| 028 | Orçamento com valores e Cotações do protótipo | ✅ Concluída | PR #49. |
 | 029 | Financeiro igual ao protótipo | ⬜ | |
 | 030 | Painel igual ao protótipo | ⬜ | O bloco "Agente terminou" é das Features 011 a 016 |
 | 031 | Nota fiscal registrada à mão | ⬜ | A emissão automática continua na 017 |
@@ -116,15 +116,6 @@ Pedido do dono em 28/12/2026: o sistema funciona igual ao protótipo, "sem tirar
 - **Dados existentes** continuam funcionando. Campo novo é opcional para registro antigo.
 - **Estúdio:** a tela, o item de menu com contador, a aba "Agentes" do projeto e os avisos de agentes já estão na `develop` (Features 011 a 016). Mantenha tudo isso ao refazer menu, projeto e painel. A única mudança permitida é a posição no menu.
 - **Reaproveitar:** `Janela.tsx` (janela com Esc, clique fora e foco) e `Recado.tsx` (aviso curto no rodapé) já existem. Não crie outros.
-
-### Feature 028 - Orçamento com valores e Cotações do protótipo
-
-- **Problema:** ela marca o orçamento como enviado sem registrar quanto cobrou, e o valor não acompanha o pedido.
-- **Resultado esperado:** no pedido com orçamento a enviar, ela preenche o valor de Levantamento e briefing, Estudo preliminar, Anteprojeto e Projeto executivo, vê o total e só então pode "Marcar como enviado". Depois vê "Orçamento de R$ X enviado em D", com "Cliente aceitou", que cria o projeto, e "Lembrar de retomar contato", que cria a tarefa. O pedido aceito mostra o valor e o botão "Ver projetos". Os grupos, os textos e a disposição são os do protótipo, com "Você recebe um aviso um dia antes do prazo".
-- **Fora de escopo:** gerar PDF ou enviar e-mail; formulário do Google (022).
-- **Depende de:** 007, 024, 025.
-- **Decisões tomadas:** os valores são guardados enquanto ela preenche e ficam em centavos. "Cliente aceitou" cria o projeto com um clique, como no protótipo: nome de quem pediu, tipo e área do pedido, e prazo "Sem prazo definido" até ela informar. Por isso o prazo e a área do projeto passam a ser opcionais. O lembrete vira tarefa para o dia seguinte. O prazo do orçamento é uma data livre com o próximo dia útil sugerido. Recusar continua, como ação discreta. O pedido criado em "Novo" só tem o nome, então os dados do pedido (assunto, mensagem, área, início, contato, canal, e-mail e telefone) podem ser editados no próprio pedido, por um "Editar" discreto. Enquanto ela não preenche, o que falta aparece como "A definir".
-- **Interface:** protótipo, `cotacoes.png`.
 
 ### Feature 029 - Financeiro igual ao protótipo
 
