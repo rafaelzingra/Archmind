@@ -3,6 +3,7 @@ package com.archmind.acesso;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.OffsetDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -32,8 +33,15 @@ public class SessaoController {
     private final SessaoService sessoes;
     private final Clock clock;
     private final String hashFalso;
+    private final AcessoSemLogin semLogin;
 
-    public SessaoController(JdbcTemplate jdbc, PasswordEncoder encoder, SessaoService sessoes, Clock clock) {
+    public SessaoController(
+            JdbcTemplate jdbc,
+            PasswordEncoder encoder,
+            SessaoService sessoes,
+            Clock clock,
+            AcessoSemLogin semLogin) {
+        this.semLogin = semLogin;
         this.jdbc = jdbc;
         this.encoder = encoder;
         this.sessoes = sessoes;
@@ -94,7 +102,9 @@ public class SessaoController {
 
     @GetMapping("/api/sessao")
     public Map<String, Object> atual(@AuthenticationPrincipal UsuarioLogado usuario) {
-        return usuario.json();
+        Map<String, Object> r = new LinkedHashMap<>(usuario.json());
+        r.put("semLogin", semLogin.ativo());
+        return r;
     }
 
     @DeleteMapping("/api/sessao")

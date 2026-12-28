@@ -36,14 +36,22 @@ public class SegurancaConfig {
     }
 
     @Bean
-    SecurityFilterChain filtros(HttpSecurity http, SessaoService sessoes) throws Exception {
+    SecurityFilterChain filtros(HttpSecurity http, SessaoService sessoes, AcessoSemLogin semLogin) throws Exception {
         http.csrf(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
                 .logout(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .addFilterBefore(new SessaoFilter(sessoes), UsernamePasswordAuthenticationFilter.class)
-                .authorizeHttpRequests(a -> a
+                .addFilterBefore(new SessaoFilter(sessoes, semLogin), UsernamePasswordAuthenticationFilter.class)
+                .authorizeHttpRequests(a -> {
+                    if (semLogin.ativo()) {
+                        // Contas, convites e equipe ficam fechados enquanto o login estiver desligado
+                        a.requestMatchers("/api/entrada", "/api/conta", "/api/convites/**", "/api/equipe/**")
+                                .denyAll()
+                                .requestMatchers(HttpMethod.POST, "/api/sessao")
+                                .denyAll();
+                    }
+                    a
                         // Públicas
                         .requestMatchers("/api/saude", "/api/entrada", "/api/conta", "/api/convites/**")
                         .permitAll()
@@ -53,7 +61,8 @@ public class SegurancaConfig {
                         .requestMatchers("/api/equipe/**", "/api/cotacoes/**", "/api/contas/**")
                         .hasRole("TITULAR")
                         .anyRequest()
-                        .authenticated())
+                        .authenticated();
+                })
                 .exceptionHandling(e -> e.authenticationEntryPoint((req, res, ex) -> {
                             res.setStatus(401);
                             res.setContentType("application/json");

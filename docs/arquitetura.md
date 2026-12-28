@@ -27,6 +27,8 @@ Cada escritório só acessa os próprios dados, e só o titular vê ou altera fi
 
 Toda consulta filtra por esse limite no servidor, a partir da sessão, nunca de um campo enviado pela tela. A sessão é um JWT em cookie `HttpOnly`, `Secure` e `SameSite=Strict`.
 
+**Login desligado no uso local** (dono, 28/12/2026): só a arquiteta usa o sistema. Com `LOGIN_LIGADO=false`, o padrão do `docker-compose.yml`, toda chamada entra como o titular, e contas, convites e equipe respondem 403. Em troca, o Docker só atende em `127.0.0.1` e o servidor recusa chamadas de outro site ou de outro endereço. Fora do Docker o padrão é `true`: a publicação (010) precisa do login. O código e os testes do login continuam valendo.
+
 ## Armadilhas que já custaram retrabalho
 
 Da retro das Features 001 a 009. Valem para a spec, o Solutions e o código.
