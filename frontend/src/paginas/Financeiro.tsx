@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { chamar, MSG_ERRO_GERAL } from '../api'
 import { hojeISO } from './etapas'
+import { dizer } from './Recado'
 import {
   diaCurto,
   emAtraso,
@@ -18,7 +19,7 @@ function Linha({ c, hoje, aoAlternar, aoExcluir }: { c: Conta; hoje: string; aoA
   const atraso = emAtraso(c, hoje)
   const estado = c.baixada ? (receber ? 'Recebida' : 'Paga') : atraso ? 'Em atraso' : 'Em aberto'
   const detalhe = [
-    c.projeto?.nome ?? c.descricao,
+    c.projeto?.nome ?? (c.descricao === c.nome ? null : c.descricao),
     c.parcela ? `parcela ${c.parcela.numero} de ${c.parcela.total}` : null,
   ]
     .filter(Boolean)
@@ -35,9 +36,15 @@ function Linha({ c, hoje, aoAlternar, aoExcluir }: { c: Conta; hoje: string; aoA
       </span>
       <strong className="conta-valor">{reais(c.valorCentavos)}</strong>
       <span className="conta-acoes">
-        <button type="button" className="botao-claro" onClick={() => aoAlternar(c)}>
-          {c.baixada ? 'Desfazer baixa' : receber ? 'Registrar recebimento' : 'Marcar como paga'}
-        </button>
+        {c.baixada ? (
+          <button type="button" className="conta-desfazer" onClick={() => aoAlternar(c)} aria-label={`Desfazer a baixa de ${c.nome}`}>
+            Desfazer
+          </button>
+        ) : (
+          <button type="button" className="botao-claro" onClick={() => aoAlternar(c)}>
+            {receber ? 'Registrar recebimento' : 'Marcar como paga'}
+          </button>
+        )}
         <button type="button" className="botao-discreto" onClick={() => aoExcluir(c)} aria-label={`Excluir ${c.nome}`}>
           Excluir
         </button>
@@ -95,8 +102,10 @@ export default function Financeiro() {
   async function alternar(c: Conta) {
     setAviso('')
     const r = await chamar(`/api/contas/${c.id}`, 'PATCH', { baixada: !c.baixada })
-    if (r.status === 200) setContas((cs) => cs.map((x) => (x.id === c.id ? r.corpo : x)))
-    else await aposFalha(r.status)
+    if (r.status === 200) {
+      setContas((cs) => cs.map((x) => (x.id === c.id ? r.corpo : x)))
+      dizer(c.baixada ? 'Baixa desfeita' : c.tipo === 'RECEBER' ? 'Recebimento registrado' : 'Conta marcada como paga')
+    } else await aposFalha(r.status)
   }
 
   async function excluir(c: Conta) {
