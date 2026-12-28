@@ -55,3 +55,12 @@ Registro histórico, não reescrito. Quando uma feature vira ✅ em `docs/visao-
 - **Depende de:** 003.
 - **Decisões tomadas:** lista e planner mostram as mesmas tarefas.
 - **Interface:** protótipo, tela "Tarefas".
+
+### Feature 008 - Contas a pagar e a receber
+
+- **Problema:** não dá para saber com segurança o que venceu, o que falta receber de cada projeto e como o mês vai fechar.
+- **Resultado esperado:** ela registra contas a pagar e parcelas a receber, com ou sem projeto, dá baixa e desfaz a baixa. Vê o que venceu, o que vence nos próximos dias e o saldo previsto do mês.
+- **Fora de escopo:** nota fiscal (017); conexão com banco, boleto ou Pix; cobrança automática do cliente; contabilidade.
+- **Depende de:** 003.
+- **Decisões tomadas:** só o titular vê e altera o financeiro, também na API. Valores em reais, guardados em centavos. Conta que se repete todo mês e parcelas são criadas de uma vez (suposição).
+- **Interface:** protótipo, tela "Financeiro", sem a parte de nota fiscal.

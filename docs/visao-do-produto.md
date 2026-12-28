@@ -72,7 +72,7 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 005 | Agenda de reuniões e prazos | ✅ Concluída | PR #18. |
 | 006 | Tarefas e planner | ✅ Concluída | PR #21. |
 | 007 | Cotações, orçamentos e avisos | ⬜ | Sem a ligação com o formulário do Google, que é a 022 |
-| 008 | Contas a pagar e a receber | ⬜ | |
+| 008 | Contas a pagar e a receber | ✅ Concluída | PR #23. |
 | 009 | Painel do escritório | ⬜ | |
 | 011 | Base dos agentes | ⬜ | Precisa de limite de gasto com IA |
 | 012 | Agente revisor de executivos | ⬜ | Precisa de pranchas de exemplo |
@@ -101,15 +101,6 @@ A ordem dos blocos é a ordem do roadmap. Os campos estão explicados em `metodo
 - **Depende de:** 003, 005.
 - **Decisões tomadas:** aviso ao receber solicitação e quando precisa enviar o orçamento. O pedido guarda o canal de origem e um identificador externo opcional e único por escritório, para a 022 importar respostas sem duplicar. Os avisos aparecem no sistema; e-mail fica para depois, porque exige um serviço externo (suposição). Nada aqui espera pelo dono.
 - **Interface:** protótipo, tela "Cotações" e painel de avisos.
-
-### Feature 008 - Contas a pagar e a receber
-
-- **Problema:** não dá para saber com segurança o que venceu, o que falta receber de cada projeto e como o mês vai fechar.
-- **Resultado esperado:** ela registra contas a pagar e parcelas a receber, com ou sem projeto, dá baixa e desfaz a baixa. Vê o que venceu, o que vence nos próximos dias e o saldo previsto do mês.
-- **Fora de escopo:** nota fiscal (017); conexão com banco, boleto ou Pix; cobrança automática do cliente; contabilidade.
-- **Depende de:** 003.
-- **Decisões tomadas:** só o titular vê e altera o financeiro, também na API. Valores em reais, guardados em centavos. Conta que se repete todo mês e parcelas são criadas de uma vez (suposição).
-- **Interface:** protótipo, tela "Financeiro", sem a parte de nota fiscal.
 
 ### Feature 009 - Painel do escritório
 
