@@ -15,7 +15,7 @@ async function semSessao(page: Page, precisaCriarConta: boolean) {
   await page.route('**/api/entrada', (route) => route.fulfill({ status: 200, json: { precisaCriarConta } }))
 }
 
-const TODAS = ['Painel', 'Projetos', 'Agenda', 'Tarefas', 'Cotações', 'Financeiro', 'Notas fiscais', 'Instagram', 'Equipe']
+const TODAS = ['Painel', 'Agenda', 'Tarefas', 'Cotações', 'Projetos', 'Financeiro', 'Instagram', 'Equipe']
 
 test.describe('sem sessão', () => {
   test('banco vazio manda para criar conta, de qualquer endereço', async ({ page }) => {
@@ -117,27 +117,28 @@ test.describe('sem sessão', () => {
 test.describe('computador', () => {
   test.use({ viewport: { width: 1280, height: 800 } })
 
-  test('menu do titular tem as 9 áreas, com Painel primeiro', async ({ page }) => {
+  test('menu do titular tem as 8 áreas na ordem do protótipo, sem Notas fiscais', async ({ page }) => {
     await comSessao(page, TITULAR)
     await page.goto('/')
     await expect(page).toHaveURL(/\/painel$/)
     const nav = page.getByRole('navigation', { name: 'Principal' })
-    for (const nome of TODAS) await expect(nav.getByRole('link', { name: nome })).toBeVisible()
+    await expect(nav.getByRole('link')).toHaveText(TODAS)
+    await expect(nav.getByRole('link', { name: 'Notas fiscais' })).toHaveCount(0)
     await page.route('**/api/cotacoes', (route) => route.fulfill({ status: 200, json: [] }))
     await page.goto('/cotacoes')
     await expect(page.getByRole('heading', { name: 'Cotações e orçamentos' })).toBeVisible()
     await expect(page.getByText('Nenhum pedido ainda')).toBeVisible()
   })
 
-  test('menu da equipe tem só Painel, Projetos, Agenda e Tarefas', async ({ page }) => {
+  test('menu da equipe tem só Painel, Agenda, Tarefas e Projetos', async ({ page }) => {
     await comSessao(page, EQUIPE)
     await page.goto('/projetos')
     const nav = page.getByRole('navigation', { name: 'Principal' })
-    await expect(nav.getByRole('link')).toHaveText(['Painel', 'Projetos', 'Agenda', 'Tarefas'])
+    await expect(nav.getByRole('link')).toHaveText(['Painel', 'Agenda', 'Tarefas', 'Projetos'])
     await expect(nav.getByRole('link', { name: 'Cotações' })).toHaveCount(0)
   })
 
-  for (const caminho of ['/cotacoes', '/financeiro', '/notas-fiscais', '/instagram', '/equipe']) {
+  for (const caminho of ['/cotacoes', '/financeiro', '/instagram', '/equipe']) {
     test(`equipe digitando ${caminho} não tem acesso`, async ({ page }) => {
       await comSessao(page, EQUIPE)
       await page.goto(caminho)
@@ -223,25 +224,39 @@ test.describe('computador', () => {
 test.describe('celular', () => {
   test.use({ viewport: { width: 390, height: 780 } })
 
-  test('titular vê 4 áreas e "Mais" com o resto', async ({ page }) => {
+  test('titular vê Painel, Agenda, Projetos e "Mais" com o resto', async ({ page }) => {
     await comSessao(page, TITULAR)
     await page.goto('/projetos')
     const nav = page.getByRole('navigation', { name: 'Principal' })
-    await expect(nav.getByRole('link')).toHaveText(['Painel', 'Projetos', 'Agenda', 'Tarefas'])
+    await expect(nav.getByRole('link')).toHaveText(['Painel', 'Agenda', 'Projetos'])
     await nav.getByRole('button', { name: 'Mais' }).click()
     const painel = page.getByRole('dialog', { name: 'Mais áreas' })
-    await expect(painel.getByRole('link')).toHaveText(['Cotações', 'Financeiro', 'Notas fiscais', 'Instagram', 'Equipe'])
+    await expect(painel.getByRole('link')).toHaveText(['Tarefas', 'Cotações', 'Financeiro', 'Instagram', 'Equipe'])
     await painel.getByRole('link', { name: 'Equipe' }).click()
     await expect(page).toHaveURL(/\/equipe$/)
     await expect(page.getByRole('dialog')).toHaveCount(0)
+    await expect(nav.getByRole('button', { name: 'Mais' })).toHaveClass(/active/)
+    await nav.getByRole('link', { name: 'Painel' }).click()
+    await expect(nav.getByRole('button', { name: 'Mais' })).not.toHaveClass(/active/)
   })
 
-  test('equipe vê só 4 áreas e não tem "Mais"', async ({ page }) => {
+  test('equipe vê Painel, Agenda, Projetos e "Mais" só com Tarefas', async ({ page }) => {
     await comSessao(page, EQUIPE)
     await page.goto('/projetos')
     const nav = page.getByRole('navigation', { name: 'Principal' })
-    await expect(nav.getByRole('link')).toHaveText(['Painel', 'Projetos', 'Agenda', 'Tarefas'])
-    await expect(nav.getByRole('button', { name: 'Mais' })).toHaveCount(0)
+    await expect(nav.getByRole('link')).toHaveText(['Painel', 'Agenda', 'Projetos'])
+    await nav.getByRole('button', { name: 'Mais' }).click()
+    await expect(page.getByRole('dialog', { name: 'Mais áreas' }).getByRole('link')).toHaveText(['Tarefas'])
+  })
+
+  test('topo mostra a área, Novo e o sino; Sair fica dentro de Mais', async ({ page }) => {
+    await comSessao(page, TITULAR)
+    await page.goto('/agenda')
+    await expect(page.locator('.topo-area')).toHaveText('Agenda')
+    await expect(page.getByRole('button', { name: 'Novo', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Avisos/ })).toBeVisible()
+    await page.getByRole('button', { name: 'Mais' }).click()
+    await expect(page.getByRole('button', { name: 'Sair' })).toBeVisible()
   })
 
   test('sem rolagem horizontal nas telas de entrada', async ({ page }) => {
@@ -250,6 +265,12 @@ test.describe('celular', () => {
     const largura = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth])
     expect(largura[0]).toBeLessThanOrEqual(largura[1])
   })
+})
+
+test('/notas-fiscais não existe mais e cai no painel', async ({ page }) => {
+  await comSessao(page, TITULAR)
+  await page.goto('/notas-fiscais')
+  await expect(page).toHaveURL(/\/painel$/)
 })
 
 test('rota desconhecida leva ao painel', async ({ page }) => {
