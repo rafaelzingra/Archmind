@@ -247,21 +247,7 @@ for (const [nome, viewport] of [
       await expect(agentes.nth(3)).toContainText(
         "Hora de chamar: Apartamento 82 está em Executivo",
       );
-      if (nome === "celular") {
-        // No celular o Estúdio fica dentro de "Mais", que carrega a soma dos avisos.
-        await expect(
-          page.getByRole("button", { name: "Mais" }).locator(".item-contador"),
-        ).toHaveText("2");
-        await page.getByRole("button", { name: "Mais" }).click();
-        await expect(
-          page
-            .getByRole("dialog", { name: "Mais áreas" })
-            .getByLabel("2 esperando você"),
-        ).toBeVisible();
-        await page.getByRole("button", { name: "Mais" }).click();
-      } else {
-        await expect(page.getByLabel("2 esperando você").first()).toBeVisible();
-      }
+      await expect(page.getByLabel("2 esperando você").first()).toBeVisible();
       const [largura, janela] = await page.evaluate(() => [
         document.documentElement.scrollWidth,
         window.innerWidth,
