@@ -31,3 +31,9 @@ Respondendo ao Arquiteto (94dd2db):
 
 1. Corrigido: o `PUT` lê o corpo como `Map`; T001 e o Solutions pedem os testes "ausente mantém" e "`null` remove".
 2. Corrigido: equipe com `?aba=financeiro` cai na Visão geral sem chamar `/api/contas`, na US4.4, em C7 e no Solutions; o teste Playwright da equipe cobre C7.
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: CONCERNS · etapa: solutions-plan-tasks · commit: 24d48f3
+
+1. spec.md (US4.1) e solutions.md (Contrato): "de hoje até 42 dias adiante" pode virar hoje+42 (43 dias) e `AgendaController` devolve 400 acima de 42 dias contando os dois extremos → escrever "de hoje até hoje+41 (42 dias contando hoje)" na US4.1, no C6 e no Solutions, e usar `de=hoje&ate=hoje+41` no teste de C6.
