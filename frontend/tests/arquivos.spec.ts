@@ -85,7 +85,7 @@ for (const [nome, viewport] of [
     test('abre PDF e imagem na página; DWG só baixa', async ({ page }) => {
       await preparar(page, () => [PLANTA, FACHADA, MODELO])
       const pedidos: string[] = []
-      await page.route('**/api/projetos/p1/arquivos/*/versoes/*/link', (route) => {
+      await page.route('**/api/projetos/p1/arquivos/*/versoes/*/link*', (route) => {
         const [, , , , , arq, , num] = new URL(route.request().url()).pathname.split('/')
         pedidos.push(`${arq}/${num}`)
         const ext = arq === 'a1' ? 'pdf' : arq === 'a2' ? 'png' : 'dwg'
@@ -133,6 +133,43 @@ for (const [nome, viewport] of [
 
       await visual.getByRole('button', { name: 'Fechar' }).click()
       await expect(visual).toHaveCount(0)
+    })
+
+    test('Baixar de PDF e imagem pede o link com baixar=true e baixa com o nome original', async ({ page }) => {
+      await preparar(page, () => [PLANTA, FACHADA])
+      const pedidos: string[] = []
+      await page.route('**/api/projetos/p1/arquivos/*/versoes/*/link*', (route) => {
+        const u = new URL(route.request().url())
+        pedidos.push(u.pathname.split('/')[5] + u.search)
+        const nome = u.pathname.includes('/a1/') ? 'Planta baixa.pdf' : 'Fachada.png'
+        return route.fulfill({
+          status: 200,
+          json: {
+            url: `/armazenamento/baixa/${encodeURIComponent(nome)}`,
+            expiraEm: '2030-01-01T00:00:00Z',
+            abreNaTela: true,
+          },
+        })
+      })
+      await page.route('**/armazenamento/baixa/*', (route) =>
+        route.fulfill({
+          status: 200,
+          body: 'x',
+          headers: {
+            'content-type': 'application/octet-stream',
+            'content-disposition': `attachment; filename*=UTF-8''${new URL(route.request().url()).pathname.split('/').pop()}`,
+          },
+        }),
+      )
+      await page.goto('/projetos/p1?aba=arquivos')
+      const pdf = page.waitForEvent('download')
+      await page.getByRole('button', { name: 'Baixar Planta baixa.pdf versão 3' }).click()
+      expect((await pdf).suggestedFilename()).toBe('Planta baixa.pdf')
+      const img = page.waitForEvent('download')
+      await page.getByRole('button', { name: 'Baixar Fachada.png versão 1' }).click()
+      expect((await img).suggestedFilename()).toBe('Fachada.png')
+      expect(pedidos).toEqual(['a1?baixar=true', 'a2?baixar=true'])
+      await expect(page.locator('iframe, img')).toHaveCount(0)
     })
 
     test('envio com erro por arquivo: os demais seguem', async ({ page }) => {

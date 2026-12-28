@@ -183,6 +183,26 @@ class ArquivosTest extends AcessoBase {
     }
 
     @Test
+    void baixarForcaAnexoComNomeOriginalEAbrirSegueInline() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String p = projeto(c);
+        var a = json.readTree(enviar(p, "Planta ç.pdf", c).getResponse().getContentAsString());
+        String base = "/api/projetos/" + p + "/arquivos/" + a.get("id").asString() + "/versoes/1/link";
+        mvc.perform(getCom(base, c)).andExpect(status().isOk());
+        var inline = falso.links.get(0);
+        assertEquals("inline", inline.contentDisposition());
+        assertEquals("application/pdf", inline.contentType());
+        mvc.perform(getCom(base + "?baixar=true", c)).andExpect(status().isOk());
+        var anexo = falso.links.get(1);
+        assertEquals("attachment; filename*=UTF-8''Planta%20%C3%A7.pdf", anexo.contentDisposition());
+        assertEquals("application/octet-stream", anexo.contentType());
+        var s = json.readTree(enviar(p, "logo.svg", c).getResponse().getContentAsString());
+        mvc.perform(getCom("/api/projetos/" + p + "/arquivos/" + s.get("id").asString() + "/versoes/1/link", c))
+                .andExpect(status().isOk());
+        assertTrue(falso.links.get(2).contentDisposition().startsWith("attachment"));
+    }
+
+    @Test
     void linkDeVersaoInexistenteE404() throws Exception {
         Cookie c = criarContaTitular("ana@studio.com");
         String p = projeto(c);

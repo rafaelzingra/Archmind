@@ -26,7 +26,7 @@ Todas exigem sessão (401 sem ela), sem restrição de papel. Erros no formato d
 |---|---|
 | `GET /api/projetos/{id}/arquivos` | 200 `[Arquivo]` ordenado por nome (sem maiúsculas) |
 | `POST /api/projetos/{id}/arquivos` | `multipart/form-data`, campo `arquivo` (um por chamada; a tela envia um após o outro) → 201 `Arquivo`. 400 `arquivo_vazio`; 413 `arquivo_grande` (> 50 MB); 400 `nome_invalido` (vazio, > 200, com `/`, `\` ou caractere de controle: CR, LF, NUL e demais abaixo de 0x20, ou 0x7F) |
-| `GET /api/projetos/{id}/arquivos/{arquivoId}/versoes/{numero}/link` | 200 `{url,expiraEm,abreNaTela}`; 404 `versao_nao_encontrada` se a versão não existir (ou o número não for inteiro) |
+| `GET /api/projetos/{id}/arquivos/{arquivoId}/versoes/{numero}/link` | 200 `{url,expiraEm,abreNaTela}`; com `?baixar=true` o link é assinado com `attachment; filename*=UTF-8''<nome original da versão>` e `application/octet-stream` para qualquer extensão (é o que o "Baixar" usa; "Abrir" não manda o parâmetro e segue inline);  404 `versao_nao_encontrada` se a versão não existir (ou o número não for inteiro) |
 
 `Arquivo` = `{id,nome,versaoAtual,versoes:[Versao]}`. `Versao` = `{numero,tamanho,enviadoPor:{id,nome},criadoEm,abreNaTela}`, da mais nova para a mais antiga. `abreNaTela` é verdadeiro só para `pdf`, `png`, `jpg`, `jpeg`.
 

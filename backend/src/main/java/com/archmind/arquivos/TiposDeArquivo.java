@@ -29,6 +29,10 @@ public final class TiposDeArquivo {
         if (abreNaTela(extensao)) {
             return "inline";
         }
+        return anexo(nomeOriginal);
+    }
+
+    public static String anexo(String nomeOriginal) {
         return "attachment; filename*=UTF-8''" + codificar(nomeOriginal);
     }
 

@@ -239,7 +239,8 @@ public class ArquivoController {
             @AuthenticationPrincipal UsuarioLogado u,
             @PathVariable String id,
             @PathVariable String arquivoId,
-            @PathVariable String numero) {
+            @PathVariable String numero,
+            @RequestParam(name = "baixar", required = false) String baixar) {
         UUID projeto = projetoDoEscritorio(id, u.escritorioId());
         UUID arquivo = uuidOuNulo(arquivoId);
         List<Map<String, Object>> achado = arquivo == null
@@ -275,11 +276,14 @@ public class ArquivoController {
             throw new ApiException(HttpStatus.NOT_FOUND, "versao_nao_encontrada");
         }
         String extensao = v.get(0)[1];
+        boolean forcarDownload = "true".equals(baixar);
         String url = armazenamento.linkDeLeitura(
                 v.get(0)[0],
                 VALIDADE_LINK,
-                TiposDeArquivo.contentType(extensao),
-                TiposDeArquivo.contentDisposition(extensao, v.get(0)[2]));
+                forcarDownload ? "application/octet-stream" : TiposDeArquivo.contentType(extensao),
+                forcarDownload
+                        ? TiposDeArquivo.anexo(v.get(0)[2])
+                        : TiposDeArquivo.contentDisposition(extensao, v.get(0)[2]));
         Map<String, Object> r = new LinkedHashMap<>();
         r.put("url", url);
         r.put("expiraEm", OffsetDateTime.now(clock).plus(VALIDADE_LINK).toInstant().toString());

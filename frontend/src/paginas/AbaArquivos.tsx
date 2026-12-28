@@ -44,10 +44,10 @@ export default function AbaArquivos({ projetoId }: { projetoId: string }) {
     await atualizar()
   }
 
-  async function pedirLink(arquivo: Arquivo, v: Versao) {
+  async function pedirLink(arquivo: Arquivo, v: Versao, baixar = false) {
     setErroLink('')
     const r = await chamar(
-      `/api/projetos/${encodeURIComponent(projetoId)}/arquivos/${encodeURIComponent(arquivo.id)}/versoes/${v.numero}/link`,
+      `/api/projetos/${encodeURIComponent(projetoId)}/arquivos/${encodeURIComponent(arquivo.id)}/versoes/${v.numero}/link${baixar ? '?baixar=true' : ''}`,
     )
     if (r.status !== 200 || typeof r.corpo?.url !== 'string') {
       setErroLink(MSG_ERRO_GERAL)
@@ -68,11 +68,10 @@ export default function AbaArquivos({ projetoId }: { projetoId: string }) {
   }
 
   async function baixar(arquivo: Arquivo, v: Versao) {
-    const link = await pedirLink(arquivo, v)
+    const link = await pedirLink(arquivo, v, true)
     if (!link) return
     const a = document.createElement('a')
     a.href = link.url
-    a.download = arquivo.nome
     a.rel = 'noopener'
     document.body.appendChild(a)
     a.click()
