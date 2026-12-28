@@ -14,7 +14,7 @@ export default function CriarConta() {
   const [enviando, setEnviando] = useState(false)
 
   if (estado.fase === 'carregando') return <Verificando />
-  if (estado.fase === 'logado') return <Navigate to="/projetos" replace />
+  if (estado.fase === 'logado') return <Navigate to="/painel" replace />
   if (!estado.precisaCriarConta) return <Navigate to="/entrar" replace />
 
   const muda = (campo: keyof typeof valores) => (e: React.ChangeEvent<HTMLInputElement>) =>

@@ -73,7 +73,7 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 006 | Tarefas e planner | ✅ Concluída | PR #21. |
 | 007 | Cotações, orçamentos e avisos | ✅ Concluída | PR #22. |
 | 008 | Contas a pagar e a receber | ✅ Concluída | PR #23. |
-| 009 | Painel do escritório | ⬜ | |
+| 009 | Painel do escritório | ✅ Concluída | PR #25. |
 | 011 | Base dos agentes | ⬜ | Precisa de limite de gasto com IA |
 | 012 | Agente revisor de executivos | ⬜ | Precisa de pranchas de exemplo |
 | 013 | Agente de arquitetura | ⬜ | |
@@ -92,14 +92,7 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 
 A ordem dos blocos é a ordem do roadmap. Os campos estão explicados em `metodo/fluxo.md`. O cabeçalho segue sempre o formato "Feature", número de três dígitos, hífen e nome: o modo autônomo lê a fila daqui. Em "Depende de", cite as features pelo número.
 
-### Feature 009 - Painel do escritório
-
-- **Problema:** ela precisa abrir várias telas para saber o que fazer primeiro.
-- **Resultado esperado:** ao entrar, ela vê em uma tela o que pede decisão, a agenda do dia e os indicadores de projetos, cotações e caixa. Cada item leva à tela de origem.
-- **Fora de escopo:** indicadores de Instagram e de agentes; painel configurável; exportar relatório.
-- **Depende de:** 005, 006, 007, 008.
-- **Decisões tomadas:** o painel só mostra dados que já existem nas outras telas. A equipe não vê os indicadores de caixa.
-- **Interface:** protótipo, tela "Painel", sem os blocos de Instagram e de agentes.
+Nenhuma por enquanto. As próximas saem da tabela "Depois".
 
 ## Depois
 
