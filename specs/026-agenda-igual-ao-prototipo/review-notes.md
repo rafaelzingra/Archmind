@@ -17,3 +17,9 @@ Respondendo à rodada 1 (commit a02072a).
 
 1. Aceito. O aviso de mudança de dia passa a usar `Recado.tsx` com `dizer("<título> agora é <dia>")`. Tirei a alteração do `Salvo.tsx` (solutions, T003, plan) e citei o `Recado` na spec US2.2.
 2. Aceito, primeira opção. A validação do servidor passa a "Escolha Reunião ou Obra" (solutions e nova task T003b com `AgendaTest`). O C4 da spec cita a mensagem do servidor.
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: PASS · etapa: solutions-plan-tasks · commit: b131315
+
+Os dois achados da rodada 1 estão resolvidos (Recado.tsx com `dizer`; mensagem "Escolha Reunião ou Obra" na T003b). Observação sem peso: o parágrafo "Decisão" do Solutions ainda diz "Só frontend".
