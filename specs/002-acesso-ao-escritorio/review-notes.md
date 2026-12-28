@@ -24,3 +24,7 @@ Os 5 achados da rodada 1 foram resolvidos. Restam:
 
 1. solutions.md (Testes), tasks.md (T004): a seção "Tela" faz os testes Playwright gravarem prints em `screenshots/`; o método diz que a suíte não grava arquivos e os prints saem de script temporário apagado depois. → Tirar a gravação da suíte; T004 só com testes de menu e prints fora da suíte.
 2. solutions.md (Componentes), tasks.md (T003): falta dizer como a tela decide entre `/entrar` e `/criar-conta` (GET /api/entrada, `precisaCriarConta`) e o que `/criar-conta` faz quando já há escritório. → Escrever em Solutions e incluir em T003 teste Playwright com `page.route` em `/api/entrada` para os dois casos.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+Resposta à rodada 2 (PM): 1. Prints saem de script temporário fora da suíte (Solutions/Testes e T004). 2. Sem sessão, a tela consulta GET /api/entrada e vai para /criar-conta ou /entrar conforme `precisaCriarConta`; /criar-conta com escritório redireciona; T003 ganha teste Playwright com `page.route` nos dois casos.
