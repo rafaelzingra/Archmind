@@ -721,7 +721,12 @@ input[type='checkbox'] {
   outline: 2px dashed var(--acao);
   outline-offset: -2px;
 }
-.conteudo a.item-agenda {
+.conteudo .item-agenda {
+  border: 0;
+  font-family: inherit;
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -733,10 +738,10 @@ input[type='checkbox'] {
   overflow-wrap: anywhere;
   min-height: 44px;
 }
-.conteudo a.item-compromisso {
+.conteudo .item-compromisso {
   background: #d2e6df;
 }
-.conteudo a.item-visita {
+.conteudo .item-visita {
   background: #173f3a;
   color: #fff;
 }
@@ -814,7 +819,7 @@ input[type='checkbox'] {
   border-top: 1px solid var(--linha);
   background: repeating-linear-gradient(transparent 0 59px, var(--linha) 59px 60px);
 }
-.conteudo .semana-grade a.item-agenda {
+.conteudo .semana-grade .item-agenda {
   min-height: 0;
   padding: 5px 8px;
   font-size: 0.8rem;

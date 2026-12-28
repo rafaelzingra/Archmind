@@ -7,6 +7,7 @@ import {
   horasDaGrade,
   nomeDoDia,
   posicionar,
+  rotuloDiaMinusculo,
   ROTULO_TIPO,
   segundaDe,
   somarDias,
@@ -18,6 +19,8 @@ import {
   type Prazo,
 } from './semana'
 import { hojeISO } from './etapas'
+import { dizer } from './Recado'
+import JanelaCompromisso from './JanelaCompromisso'
 
 const CONSULTA_ARRASTAR = '(min-width: 1024px)'
 
@@ -50,6 +53,7 @@ export default function Agenda() {
   const [falhou, setFalhou] = useState(false)
   const [erroMover, setErroMover] = useState('')
   const [sobre, setSobre] = useState('')
+  const [aberto, setAberto] = useState<string | null>(null)
 
   const semanaAtual = useRef(segunda)
 
@@ -80,16 +84,21 @@ export default function Agenda() {
     setParams({ semana: s })
   }
 
-  async function soltar(e: DragEvent, dia: string) {
+  function soltar(e: DragEvent, dia: string) {
     e.preventDefault()
     setSobre('')
-    const id = e.dataTransfer.getData('text/plain')
-    const c = compromissos.find((x) => x.id === id)
-    if (!c || c.dia === dia) return
+    const c = compromissos.find((x) => x.id === e.dataTransfer.getData('text/plain'))
+    if (c) mover(c, dia)
+  }
+
+  async function mover(c: Compromisso, dia: string) {
+    if (c.dia === dia) return
     setErroMover('')
     const r = await chamar(`/api/compromissos/${c.id}/dia`, 'PATCH', { dia })
-    if (r.status === 200) setCompromissos((lista) => lista.map((x) => (x.id === c.id ? r.corpo : x)))
-    else if (r.status === 404) {
+    if (r.status === 200) {
+      setCompromissos((lista) => lista.map((x) => (x.id === c.id ? r.corpo : x)))
+      dizer(`${c.titulo} agora é ${rotuloDiaMinusculo(dia)}`)
+    } else if (r.status === 404) {
       setErroMover('Compromisso não encontrado')
       carregar()
     } else setErroMover(MSG_ERRO_GERAL)
@@ -97,6 +106,7 @@ export default function Agenda() {
 
   const dias = diasVisiveis(segunda, compromissos, prazos, orcamentos)
   const horas = horasDaGrade(compromissos)
+  const abertoC = compromissos.find((c) => c.id === aberto)
   const vazia = !carregando && !falhou && compromissos.length === 0 && prazos.length === 0 && orcamentos.length === 0
 
   return (
@@ -173,9 +183,10 @@ export default function Agenda() {
                   {posicionar(itens, horas[0]).map(({ compromisso: c, topo, altura, faixa, faixas }) => {
                     const quando = `${c.inicio} às ${c.fim} · ${ROTULO_TIPO[c.tipo]}${c.projeto ? ` · ${c.projeto.nome}` : ''}`
                     return (
-                      <Link
+                      <button
+                        type="button"
                         key={c.id}
-                        to={`/agenda/compromissos/${c.id}`}
+                        onClick={() => setAberto(c.id)}
                         className={`item-agenda item-compromisso${c.tipo === 'VISITA' ? ' item-visita' : ''}${altura < 50 ? ' item-curto' : ''}`}
                         title={computador ? `${c.titulo}, ${quando}` : undefined}
                         style={
@@ -196,7 +207,7 @@ export default function Agenda() {
                       >
                         <strong>{c.titulo}</strong>
                         <span>{quando}</span>
-                      </Link>
+                      </button>
                     )
                   })}
                 </div>
@@ -204,6 +215,17 @@ export default function Agenda() {
             )
           })}
         </div>
+      )}
+      {abertoC && (
+        <JanelaCompromisso
+          compromisso={abertoC}
+          dias={dias}
+          aoFechar={() => setAberto(null)}
+          aoMudarDia={(dia) => {
+            setAberto(null)
+            mover(abertoC, dia)
+          }}
+        />
       )}
     </div>
   )
