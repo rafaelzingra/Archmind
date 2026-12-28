@@ -400,3 +400,87 @@ input[aria-invalid='true'] {
 .conteudo a.cartao-link {
   color: inherit;
 }
+
+/* Agenda */
+.conteudo:has(.agenda) {
+  max-width: 1280px;
+}
+.botao-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.conteudo a.botao-link {
+  color: inherit;
+}
+.barra-semana {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.dica-arrastar {
+  margin-left: auto;
+  font-size: 0.9rem;
+}
+.semana {
+  display: grid;
+  gap: 12px;
+}
+.dia {
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.dia h2 {
+  font-size: 1rem;
+  margin: 0;
+}
+.dia-hoje {
+  background: #e4efeb;
+  border-color: var(--acao);
+}
+.dia-sobre {
+  outline: 2px dashed var(--acao);
+}
+.conteudo a.item-agenda {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: var(--texto);
+  text-decoration: none;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+  min-height: 44px;
+}
+.item-compromisso {
+  background: #d2e6df;
+}
+.item-prazo {
+  background: #fbe3d3;
+  color: var(--alerta);
+}
+.item-prazo strong {
+  color: var(--alerta);
+}
+@media (min-width: 1024px) {
+  .semana {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .dia {
+    min-height: 220px;
+    padding: 8px;
+  }
+  .item-compromisso[draggable='true'] {
+    cursor: grab;
+  }
+}
