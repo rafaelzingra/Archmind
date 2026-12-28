@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { chamar, type Usuario } from './api'
+import { chamar, definirAoExpirar, type Usuario } from './api'
 
 type Estado =
   | { fase: 'carregando' }
@@ -46,6 +46,13 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
     const precisa = await buscarEntrada()
     setEstado({ fase: 'anonimo', precisaCriarConta: precisa })
   }, [])
+
+  useEffect(() => {
+    definirAoExpirar(() => {
+      void recarregarEntrada()
+    })
+    return () => definirAoExpirar(null)
+  }, [recarregarEntrada])
 
   const sair = useCallback(async () => {
     await chamar('/api/sessao', 'DELETE')

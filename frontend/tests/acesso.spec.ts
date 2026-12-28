@@ -180,6 +180,28 @@ test.describe('computador', () => {
     await expect(page.getByText('Nenhum convite pendente')).toBeVisible()
   })
 
+  test('sessão vencida com a tela aberta volta para a entrada', async ({ page }) => {
+    let vencida = false
+    await page.route('**/api/sessao', (route) =>
+      vencida
+        ? route.fulfill({ status: 401, json: { erro: 'nao_autenticado' } })
+        : route.fulfill({ status: 200, json: TITULAR }),
+    )
+    await page.route('**/api/entrada', (route) => route.fulfill({ status: 200, json: { precisaCriarConta: false } }))
+    await page.route('**/api/equipe', (route) => {
+      if (!vencida) return route.fulfill({ status: 200, json: { membros: [TITULAR], convites: [] } })
+      return route.fulfill({ status: 401, json: { erro: 'nao_autenticado' } })
+    })
+    await page.route('**/api/equipe/convites', (route) => {
+      vencida = true
+      return route.fulfill({ status: 401, json: { erro: 'nao_autenticado' } })
+    })
+    await page.goto('/equipe')
+    await page.getByLabel('E-mail da pessoa').fill('caio@studio.com')
+    await page.getByRole('button', { name: 'Gerar convite' }).click()
+    await expect(page).toHaveURL(/\/entrar$/)
+  })
+
   test('e-mail que já tem acesso mostra a mensagem', async ({ page }) => {
     await comSessao(page, TITULAR)
     await page.route('**/api/equipe', (route) => route.fulfill({ status: 200, json: { membros: [TITULAR], convites: [] } }))

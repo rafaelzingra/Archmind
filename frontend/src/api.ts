@@ -16,6 +16,15 @@ export type Resposta = {
 
 export const MSG_ERRO_GERAL = 'Algo deu errado. Tente de novo'
 
+let aoExpirar: (() => void) | null = null
+
+export function definirAoExpirar(f: (() => void) | null) {
+  aoExpirar = f
+}
+
+// 401 nestes endereços é resposta normal de entrada/cadastro, não sessão vencida
+const SEM_EXPIRAR = ['/api/sessao', '/api/conta', '/api/convites', '/api/entrada']
+
 export async function chamar(url: string, metodo = 'GET', corpo?: unknown): Promise<Resposta> {
   try {
     const r = await fetch(url, {
@@ -30,6 +39,7 @@ export async function chamar(url: string, metodo = 'GET', corpo?: unknown): Prom
     } catch {
       json = null
     }
+    if (r.status === 401 && !SEM_EXPIRAR.some((u) => url.startsWith(u))) aoExpirar?.()
     return { status: r.status, corpo: json }
   } catch {
     return { status: 0, corpo: null }
