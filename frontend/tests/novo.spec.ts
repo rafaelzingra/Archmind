@@ -284,13 +284,13 @@ test.describe('Novo e avisos no computador', () => {
     }
   })
 
-  test('C11: sem pendências a lateral diz Nada pede decisão agora e o sino fica sem contagem', async ({ page }) => {
+  test('C11: sem pendências a lateral diz que nada espera decisão e o sino fica sem contagem', async ({ page }) => {
     await servidor(page)
     await page.goto('/painel')
     await expect(page.getByRole('button', { name: 'Avisos', exact: true })).toBeVisible()
     await expect(page.locator('.sino-contagem')).toHaveCount(0)
     await page.getByRole('button', { name: 'Avisos' }).click()
-    await expect(page.getByRole('dialog', { name: 'Avisos' })).toContainText('Nada pede decisão agora')
+    await expect(page.getByRole('dialog', { name: 'Avisos' })).toContainText('Nada esperando decisão')
   })
 
   test('C6: a lateral lista as mesmas pendências do painel, na mesma ordem', async ({ page }) => {

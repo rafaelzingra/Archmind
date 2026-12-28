@@ -1340,13 +1340,13 @@ input[type='checkbox'] {
 /* Painel */
 .painel-topo {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
   align-items: start;
 }
 @media (min-width: 1024px) {
   .painel-topo {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 302px;
   }
 }
 .painel-bloco {
@@ -1375,6 +1375,13 @@ input[type='checkbox'] {
 }
 .painel-situacao {
   font-weight: 600;
+}
+.painel-situacao.terminou {
+  color: var(--acao);
+}
+.conteudo a.painel-todos {
+  font-weight: 600;
+  text-decoration: none;
 }
 .painel-hoje {
   display: flex;
@@ -2397,7 +2404,7 @@ textarea {
 }
 .painel-bloco h2 {
   margin: 0;
-  padding: 16px 20px;
+  padding: 18px 20px 14px;
   border-bottom: 1px solid var(--linha);
 }
 .painel-bloco > p,
@@ -2418,7 +2425,7 @@ textarea {
   min-height: 0;
 }
 .painel-bloco .painel-hora {
-  min-width: 64px;
+  min-width: 48px;
   flex-shrink: 0;
   font-weight: 600;
 }
@@ -2449,7 +2456,7 @@ textarea {
 }
 .conteudo a.projeto-linha-link {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) 190px;
   align-items: center;
   gap: 8px 24px;
   padding: 14px 20px;
@@ -2465,11 +2472,12 @@ textarea {
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.projeto-linha-nome {
-  gap: 2px;
+.projeto-linha-etapa {
+  font-size: 0.875rem;
 }
 .projeto-linha-marco {
-  text-align: right;
+  color: var(--texto-2);
+  font-size: 0.875rem;
   overflow-wrap: anywhere;
 }
 .faixa-mini {
@@ -2478,12 +2486,11 @@ textarea {
   padding: 0;
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 3px;
+  gap: 4px;
 }
 .faixa-mini li {
   height: 5px;
-  border-radius: 3px;
-  background: #cdd6d3;
+  background: #cbd4d0;
 }
 .faixa-mini li.faixa-feita {
   background: var(--acao);
@@ -2499,8 +2506,7 @@ textarea {
   .conteudo a.projeto-linha-link {
     grid-template-columns: minmax(0, 1fr);
   }
-  .projeto-linha-marco {
-    text-align: left;
+}
 
 /* Instagram (032) */
 .ig-sub {

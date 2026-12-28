@@ -11,7 +11,7 @@ function conta(id: string, tipo: 'PAGAR' | 'RECEBER', nome: string, reais: numbe
 
 // Mesmos valores do protótipo e da 008: saldo de janeiro = 20.330
 const CONTAS = [
-  conta('r1', 'RECEBER', 'Parcela de Renata Prado', 6200, '2027-01-10'),
+  { ...conta('r1', 'RECEBER', 'Renata Prado', 6200, '2027-01-10'), contraparte: 'Renata Prado' },
   conta('r2', 'RECEBER', 'Parcela', 9800, '2027-01-15'),
   conta('r3', 'RECEBER', 'Consultório Lume', 5400, '2027-01-20'),
   conta('r4', 'RECEBER', 'Café Miúdo', 5400, '2027-01-08', true),
@@ -129,21 +129,21 @@ test.describe('computador', () => {
     const textos = await itens.allInnerTexts()
     const ordem = [
       'Orçamento de Paulo Brito atrasado',
+      'Enviar orçamento para Lia Fontes',
       'Impostos a pagar em atraso',
       'Parcela de Renata Prado em atraso',
-      'Enviar orçamento para Lia Fontes',
       'Mandar fotos',
       'Marina Couto pediu uma cotação',
       'Otávio Reis pediu uma cotação',
     ]
     ordem.forEach((t, i) => expect(textos[i]).toContain(t))
     expect(textos[0]).toContain('Venceu em 11 jan')
-    expect(textos[1]).toContain('Venceu em 5 jan')
-    expect(textos[2]).toContain('Venceu em 10 jan')
-    expect(textos[2]).toContain('R$ 6.200')
-    expect(textos[3]).toContain('Vence amanhã')
+    expect(textos[2]).toContain('Venceu em 5 jan')
+    expect(textos[3]).toContain('Venceu em 10 jan')
+    expect(textos[3]).toContain('R$ 6.200')
+    expect(textos[1]).toContain('Vence amanhã · Reforma Lia Fontes, 100 m²')
     expect(textos[4]).toContain('Atrasada desde 8 jan')
-    expect(textos[5]).toContain('Chegou hoje')
+    expect(textos[5]).toContain('Chegou há')
     expect(textos[6]).toContain('Chegou ontem')
     expect(textos.filter((t) => t.includes('Paulo Brito'))).toHaveLength(1)
     await expect(bloco.getByRole('link', { name: 'Ver conta' }).first()).toHaveAttribute('href', '/financeiro?mes=2027-01&aba=pagar')
@@ -240,9 +240,9 @@ test.describe('computador', () => {
     await expect(jatoba.locator('ol.faixa-mini > li.faixa-feita')).toHaveCount(3)
     await expect(jatoba.locator('ol.faixa-mini > li.faixa-atual')).toHaveCount(1)
     await expect(jatoba.locator('ol.faixa-mini')).toHaveAttribute('aria-label', 'Executivo')
+    await expect(bloco.getByRole('link', { name: 'Ver todos' })).toHaveAttribute('href', '/projetos')
     await jatoba.getByRole('link').click()
     await expect(page).toHaveURL(/\/projetos\/j1$/)
-    await expect(bloco.getByRole('link', { name: 'Ver todos' })).toHaveAttribute('href', '/projetos')
   })
 
   test('C3: projeto sem prazo e sem área vai para o fim, sem atraso', async ({ page }) => {
@@ -274,7 +274,7 @@ test.describe('computador', () => {
       agenda: { compromissos: [], prazos: [], orcamentos: [] },
     })
     await page.goto('/painel')
-    await expect(page.getByText('Nada pede decisão agora')).toBeVisible()
+    await expect(page.getByText(/Nada esperando decisão/)).toBeVisible()
     await expect(page.getByText('Nada na agenda de hoje')).toBeVisible()
     await expect(page.getByText('Nenhum projeto em andamento')).toBeVisible()
     await expect(page.getByRole('link', { name: 'Projetos ativos: 0' })).toContainText('0 em obra')
