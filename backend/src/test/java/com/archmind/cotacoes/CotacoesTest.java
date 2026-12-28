@@ -45,6 +45,135 @@ class CotacoesTest extends AcessoBase {
         mvc.perform(postJson("/api/cotacoes/" + id + "/" + acao, Map.of(), c)).andExpect(status().is(esperado));
     }
 
+    private void valor(Cookie c, String id, long centavos) throws Exception {
+        mvc.perform(put("/api/cotacoes/" + id + "/valores")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"estudo\":" + centavos + "}")
+                        .cookie(c))
+                .andExpect(status().isOk());
+    }
+
+    private org.springframework.test.web.servlet.ResultActions valores(Cookie c, String id, String corpo)
+            throws Exception {
+        return mvc.perform(put("/api/cotacoes/" + id + "/valores")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(corpo)
+                .cookie(c));
+    }
+
+    @Test
+    void valoresTotalEEnvio() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        Cookie equipe = criarMembro(c, "bia@studio.com", "EQUIPE");
+        Cookie outro = outroEscritorio();
+        String id = criar(c, corpo("Maria", "Casa"));
+        mvc.perform(getCom("/api/cotacoes/" + id, c))
+                .andExpect(jsonPath("$.valores.estudo").isEmpty())
+                .andExpect(jsonPath("$.totalCentavos").isEmpty());
+        valores(c, id, "{\"levantamento\":150000,\"estudo\":250050,\"anteprojeto\":null}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.valores.levantamento").value(150000))
+                .andExpect(jsonPath("$.valores.anteprojeto").isEmpty())
+                .andExpect(jsonPath("$.totalCentavos").value(400050));
+        valores(c, id, "{\"levantamento\":-1,\"estudo\":10000000000,\"executivo\":1.5}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.levantamento").value("Informe um valor entre R$ 0,00 e R$ 99.999.999,99"))
+                .andExpect(jsonPath("$.campos.estudo").exists())
+                .andExpect(jsonPath("$.campos.executivo").exists());
+        valores(c, id, "{\"levantamento\":0}").andExpect(status().isOk()).andExpect(jsonPath("$.totalCentavos").value(0));
+        prazo(c, id, "2099-01-01", 200);
+        acao(c, id, "enviado", 400);
+        mvc.perform(postJson("/api/cotacoes/" + id + "/enviado", Map.of(), c))
+                .andExpect(jsonPath("$.campos.valores").value("Informe ao menos um valor"));
+        valores(c, id, "{\"executivo\":9999999999}").andExpect(status().isOk());
+        valores(equipe, id, "{}").andExpect(status().isForbidden());
+        valores(outro, id, "{}").andExpect(status().isNotFound());
+        acao(equipe, id, "enviado", 403);
+        acao(outro, id, "enviado", 404);
+        acao(equipe, id, "aceitar", 403);
+        acao(outro, id, "aceitar", 404);
+        acao(c, id, "enviado", 200);
+        valores(c, id, "{\"estudo\":1}")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.erro").value("situacao_invalida"));
+        valores(c, "00000000-0000-0000-0000-000000000000", "{}").andExpect(status().isNotFound());
+        String r = criar(c, corpo("Rita", "Recusada"));
+        acao(c, r, "recusar", 200);
+        valores(c, r, "{\"estudo\":1}")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.erro").value("situacao_invalida"));
+        edit(c, r, "{\"titulo\":\"x\"}")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.erro").value("situacao_invalida"));
+        edit(c, id, "{\"titulo\":\"Ainda aguardando\"}").andExpect(status().isOk());
+    }
+
+    @Test
+    void aceiteSemDadosEEditarPedido() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        Cookie equipe = criarMembro(c, "bia@studio.com", "EQUIPE");
+        Cookie outro = outroEscritorio();
+        String id = criar(c, corpo("Maria", "Casa"));
+        String json1 = "{\"titulo\":\"  Casa nova \",\"descricao\":\"Vista\",\"areaM2\":70.5,"
+                + "\"inicioDesejado\":\"março\",\"canal\":\"EMAIL\",\"solicitante\":{\"email\":\"m@x.com\"}}";
+        edit(c, id, json1)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.titulo").value("Casa nova"))
+                .andExpect(jsonPath("$.areaM2").value(70.5))
+                .andExpect(jsonPath("$.canal").value("EMAIL"))
+                .andExpect(jsonPath("$.solicitante.nome").value("Maria"))
+                .andExpect(jsonPath("$.solicitante.email").value("m@x.com"));
+        edit(c, id, "{\"descricao\":null,\"areaM2\":null}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.descricao").isEmpty())
+                .andExpect(jsonPath("$.areaM2").isEmpty())
+                .andExpect(jsonPath("$.titulo").value("Casa nova"));
+        edit(c, id, "{}").andExpect(status().isBadRequest());
+        edit(c, id, "{\"titulo\":\" \",\"canal\":\"FAX\",\"areaM2\":0,\"solicitante\":{\"email\":\"xx\"}}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.titulo").exists())
+                .andExpect(jsonPath("$.campos.canal").exists())
+                .andExpect(jsonPath("$.campos.areaM2").exists())
+                .andExpect(jsonPath("$.campos.solicitanteEmail").exists());
+        edit(equipe, id, "{\"titulo\":\"x\"}").andExpect(status().isForbidden());
+        edit(outro, id, "{\"titulo\":\"x\"}").andExpect(status().isNotFound());
+
+        prazo(c, id, "2099-01-01", 200);
+        valor(c, id, 5000);
+        acao(c, id, "enviado", 200);
+        edit(c, id, "{\"titulo\":\"Casa\"}").andExpect(status().isOk());
+        // sem corpo e sem Content-Type
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(
+                                "/api/cotacoes/" + id + "/aceitar")
+                        .cookie(c))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.cotacao.situacao").value("ACEITO"))
+                .andExpect(jsonPath("$.projeto.prazo").isEmpty())
+                .andExpect(jsonPath("$.projeto.areaM2").isEmpty())
+                .andExpect(jsonPath("$.projeto.nome").value("Casa"));
+        edit(c, id, "{\"titulo\":\"Outra\"}").andExpect(status().isConflict());
+        String b = criar(c, corpo("Bia", "Reforma"));
+        prazo(c, b, "2099-01-01", 200);
+        valor(c, b, 5000);
+        acao(c, b, "enviado", 200);
+        mvc.perform(postJson("/api/cotacoes/" + b + "/aceitar", Map.of("prazo", "2099-02-01", "areaM2", 60), c))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.projeto.prazo").value("2099-02-01"))
+                .andExpect(jsonPath("$.projeto.areaM2").value(60));
+        mvc.perform(getCom("/api/projetos", c))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[1].prazo").isEmpty());
+    }
+
+    private org.springframework.test.web.servlet.ResultActions edit(Cookie c, String id, String corpo)
+            throws Exception {
+        return mvc.perform(put("/api/cotacoes/" + id)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(corpo)
+                .cookie(c));
+    }
+
     private Cookie outroEscritorio() {
         jdbc.update("insert into escritorio (id, nome, criado_em) values (gen_random_uuid(), 'Outro', now())");
         jdbc.update(
@@ -128,6 +257,7 @@ class CotacoesTest extends AcessoBase {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.erro").value("situacao_invalida"));
         prazo(c, id, "2026-12-30", 200);
+        valor(c, id, 1000);
         acao(c, id, "enviado", 200);
         acao(c, id, "enviado", 409);
         prazo(c, id, "2026-12-31", 409);
@@ -155,10 +285,8 @@ class CotacoesTest extends AcessoBase {
         String a = criar(c, corpo("Ana", "Sem área"));
         acao(c, a, "enviado", 409);
         prazo(c, a, "2099-01-01", 200);
+        valor(c, a, 1000);
         acao(c, a, "enviado", 200);
-        mvc.perform(postJson("/api/cotacoes/" + a + "/aceitar", Map.of("prazo", "2099-02-01"), c))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.campos.areaM2").exists());
         mvc.perform(postJson("/api/cotacoes/" + a + "/aceitar", Map.of("prazo", "2099-02-01", "areaM2", -1), c))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.campos.areaM2").exists());
@@ -210,6 +338,7 @@ class CotacoesTest extends AcessoBase {
                 .andExpect(jsonPath("$.orcamentos[0].cotacaoId").value(atrasado))
                 .andExpect(jsonPath("$.orcamentos[3].dia").value("2026-12-30"));
 
+        valor(c, atrasado, 1000);
         acao(c, atrasado, "enviado", 200);
         acao(c, hoje, "recusar", 200);
         mvc.perform(getCom("/api/avisos", c)).andExpect(jsonPath("$.length()").value(2));

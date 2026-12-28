@@ -165,7 +165,7 @@ export function indicadores(f: { projetos?: Projeto[]; cotacoes?: Cotacao[]; con
 }
 
 export function projetosEmAndamento(projetos: Projeto[]): Projeto[] {
-  return [...projetos].sort((a, b) => a.prazo.localeCompare(b.prazo)).slice(0, LIMITE_PROJETOS)
+  return [...projetos].sort((a, b) => (a.prazo ?? '9999-12-31').localeCompare(b.prazo ?? '9999-12-31')).slice(0, LIMITE_PROJETOS)
 }
 
 // "Quarta, 13 de janeiro"

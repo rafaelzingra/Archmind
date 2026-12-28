@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { chamar, errosDeCampo, MSG_ERRO_GERAL } from '../api'
 import Campo from './Campo'
 import { numeroBR } from '../numero'
-import { area, diaMes, ROTULO_ETAPA, TIPOS_SUGERIDOS, vencido, type Cliente, type Projeto } from './etapas'
+import { area, marcoTexto, ROTULO_ETAPA, TIPOS_SUGERIDOS, vencido, type Cliente, type Projeto } from './etapas'
 import Planta from './Planta'
 
 
@@ -196,7 +196,7 @@ export default function Projetos() {
                   <span className="cartao-dados">
                     <strong>{ROTULO_ETAPA[p.etapa]}</strong>
                     <span className={vencido(p) ? 'vencido' : undefined}>
-                      {p.marcoRotulo} {diaMes(p.prazo)}
+                      {marcoTexto(p)}
                       {vencido(p) && ' (vencido)'}
                     </span>
                   </span>

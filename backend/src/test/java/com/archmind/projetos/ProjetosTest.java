@@ -307,6 +307,41 @@ class ProjetosTest extends AcessoBase {
     }
 
     @Test
+    void editaPrazoEAreaEAceitaProjetoSemEles() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String id = criar(c, "Casa", Map.of("nome", "Maria"));
+        mvc.perform(putJson(id, Map.of("prazo", "2099-03-01", "areaM2", 80.5), c))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.prazo").value("2099-03-01"))
+                .andExpect(jsonPath("$.areaM2").value(80.5));
+        mvc.perform(putJson(id, Map.of("prazo", "xx", "areaM2", 0), c))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.prazo").exists())
+                .andExpect(jsonPath("$.campos.areaM2").exists());
+        mvc.perform(putJson(id, Map.of("areaM2", 1.234), c)).andExpect(status().isBadRequest());
+        Map<String, Object> limpa = new LinkedHashMap<>();
+        limpa.put("prazo", null);
+        limpa.put("areaM2", null);
+        mvc.perform(putJson(id, limpa, c))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.prazo").isEmpty())
+                .andExpect(jsonPath("$.areaM2").isEmpty())
+                .andExpect(jsonPath("$.nome").value("Casa"));
+        String outro = criar(c, "Com prazo", Map.of("nome", "Maria"));
+        mvc.perform(getCom("/api/projetos", c))
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[1].prazo").isEmpty());
+        mvc.perform(getCom("/api/projetos/" + id, c)).andExpect(jsonPath("$.prazo").isEmpty());
+        mvc.perform(getCom("/api/agenda?de=2000-01-01&ate=2000-01-31", c))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.prazos.length()").value(0));
+        jdbc.update("update projeto set prazo = date '2000-01-10' where id = ?::uuid", outro);
+        mvc.perform(getCom("/api/agenda?de=2000-01-01&ate=2000-01-31", c))
+                .andExpect(jsonPath("$.prazos.length()").value(1))
+                .andExpect(jsonPath("$.prazos[0].projetoNome").value("Com prazo"));
+    }
+
+    @Test
     void plantaDefineRemoveERecusa() throws Exception {
         Cookie c = criarContaTitular("ana@studio.com");
         String id = criar(c, "Casa", Map.of("nome", "Maria"));

@@ -140,3 +140,12 @@ As Features 011 a 016 foram feitas juntas, por pedido do dono em 28/12/2026: os 
 - **Depende de:** 006, 024.
 - **Decisões tomadas:** tarefa atrasada e tarefa de outra semana não somem: atrasadas ficam em "Hoje", com o dia em destaque, e as futuras em um grupo no fim da lista, que só aparece quando há alguma. Editar e excluir ficam ao abrir a tarefa.
 - **Interface:** protótipo, `tarefas.png` e `planner.png`.
+
+### Feature 028 - Orçamento com valores e Cotações do protótipo
+
+- **Problema:** ela marca o orçamento como enviado sem registrar quanto cobrou, e o valor não acompanha o pedido.
+- **Resultado esperado:** no pedido com orçamento a enviar, ela preenche o valor de Levantamento e briefing, Estudo preliminar, Anteprojeto e Projeto executivo, vê o total e só então pode "Marcar como enviado". Depois vê "Orçamento de R$ X enviado em D", com "Cliente aceitou", que cria o projeto, e "Lembrar de retomar contato", que cria a tarefa. O pedido aceito mostra o valor e o botão "Ver projetos". Os grupos, os textos e a disposição são os do protótipo, com "Você recebe um aviso um dia antes do prazo".
+- **Fora de escopo:** gerar PDF ou enviar e-mail; formulário do Google (022).
+- **Depende de:** 007, 024, 025.
+- **Decisões tomadas:** os valores são guardados enquanto ela preenche e ficam em centavos. "Cliente aceitou" cria o projeto com um clique, como no protótipo: nome de quem pediu, tipo e área do pedido, e prazo "Sem prazo definido" até ela informar. Por isso o prazo e a área do projeto passam a ser opcionais. O lembrete vira tarefa para o dia seguinte. O prazo do orçamento é uma data livre com o próximo dia útil sugerido. Recusar continua, como ação discreta. O pedido criado em "Novo" só tem o nome, então os dados do pedido (assunto, mensagem, área, início, contato, canal, e-mail e telefone) podem ser editados no próprio pedido, por um "Editar" discreto. Enquanto ela não preenche, o que falta aparece como "A definir".
+- **Interface:** protótipo, `cotacoes.png`.

@@ -5,9 +5,10 @@ import { chamar, errosDeCampo, MSG_ERRO_GERAL } from '../api'
 import AbaAgentes from './AbaAgentes'
 import AbaArquivos from './AbaArquivos'
 import Campo from './Campo'
+import { numeroBR } from '../numero'
 import {
   area,
-  diaMes,
+  marcoTexto,
   ETAPAS,
   proximaEtapa,
   ROTULO_ETAPA,
@@ -33,6 +34,8 @@ function EditarDados({
   const [tipo, setTipo] = useState(projeto.tipo ?? '')
   const [local, setLocal] = useState(projeto.local ?? '')
   const [marco, setMarco] = useState(projeto.marcoRotulo)
+  const [prazo, setPrazo] = useState(projeto.prazo ?? '')
+  const [areaTxt, setAreaTxt] = useState(projeto.areaM2 === null ? '' : String(projeto.areaM2).replace('.', ','))
   const [campos, setCampos] = useState<Record<string, string>>({})
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
@@ -41,11 +44,18 @@ function EditarDados({
     e.preventDefault()
     setCampos({})
     setErro('')
+    const areaNum = areaTxt.trim() === '' ? null : numeroBR(areaTxt)
+    if (areaTxt.trim() !== '' && areaNum === null) {
+      setCampos({ areaM2: 'Informe uma área maior que zero, com até 2 casas decimais' })
+      return
+    }
     setEnviando(true)
     const r = await chamar(`/api/projetos/${encodeURIComponent(projeto.id)}`, 'PUT', {
       tipo,
       local,
       marcoRotulo: marco,
+      prazo: prazo || null,
+      areaM2: areaNum,
     })
     setEnviando(false)
     if (r.status === 200) aoSalvar(r.corpo)
@@ -77,6 +87,14 @@ function EditarDados({
           value={marco}
           onChange={(e) => setMarco(e.target.value)}
           erro={campos.marcoRotulo}
+        />
+        <Campo rotulo="Prazo" type="date" value={prazo} onChange={(e) => setPrazo(e.target.value)} erro={campos.prazo} />
+        <Campo
+          rotulo="Área (m²)"
+          inputMode="decimal"
+          value={areaTxt}
+          onChange={(e) => setAreaTxt(e.target.value)}
+          erro={campos.areaM2}
         />
         {erro && (
           <p role="alert" className="erro-form">
@@ -197,7 +215,7 @@ export default function Projeto() {
             <div>
               <dt>Próximo marco</dt>
               <dd className={vencido(projeto) ? 'vencido' : undefined}>
-                {projeto.marcoRotulo} {diaMes(projeto.prazo)}
+                {marcoTexto(projeto)}
                 {vencido(projeto) && ' (vencido)'}
               </dd>
             </div>

@@ -214,6 +214,18 @@ test.describe('computador', () => {
     await expect(bloco.getByRole('link', { name: 'Ver todos' })).toHaveAttribute('href', '/projetos')
   })
 
+  test('C3: projeto sem prazo e sem área vai para o fim, sem atraso', async ({ page }) => {
+    const sem = { ...PROJETOS[0], id: 'j9', nome: 'Sem data', prazo: null, areaM2: null }
+    await preparar(page, { projetos: [sem, ...PROJETOS] })
+    await page.goto('/painel')
+    const cartoes = page.getByRole('region', { name: 'Projetos em andamento' }).getByRole('listitem')
+    await expect(cartoes).toHaveCount(5)
+    const textos = await cartoes.allInnerTexts()
+    expect(textos[4]).toContain('Sem data')
+    expect(textos[4]).toContain('Sem prazo definido')
+    expect(textos[4]).not.toContain('atrasado')
+  })
+
   test('mais de 5 projetos mostra só 5', async ({ page }) => {
     const seis = Array.from({ length: 6 }, (_, i) => ({ ...PROJETOS[0], id: `z${i}`, nome: `Obra ${i}`, prazo: `2027-02-0${i + 1}` }))
     await preparar(page, { projetos: seis })
