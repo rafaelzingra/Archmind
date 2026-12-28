@@ -358,6 +358,38 @@ test.describe('computador', () => {
   })
 })
 
+test.describe('C1b equipe', () => {
+  test.use({ viewport: { width: 1280, height: 900 } })
+
+  test('equipe vê tarefa e Agente terminou no painel e no sino, sem chamar contas, avisos nem cotações', async ({ page }) => {
+    const { chamadas } = await preparar(page, { usuario: EQUIPE, agenda: { ...AGENDA, orcamentos: [] } })
+    await page.route('**/api/estudio', (route) =>
+      route.fulfill({
+        status: 200,
+        json: {
+          ligado: true,
+          sugestoes: {},
+          trabalhos: [
+            { id: 'w1', agente: 'revisao-de-executivos', titulo: 'Revisar pranchas', estado: 'PRONTO', passo: null, erro: null, temResultado: true, projeto: { id: 'j1', nome: 'Casa Jatobá' } },
+          ],
+        },
+      }),
+    )
+    await page.goto('/painel')
+    const precisa = page.getByRole('region', { name: 'Precisa de você' })
+    await expect(precisa.getByRole('listitem')).toHaveCount(2)
+    await expect(precisa).toContainText('Mandar fotos')
+    await expect(precisa).toContainText('Agente terminou')
+    const doPainel = await precisa.getByRole('listitem').allInnerTexts()
+    await expect(page.getByRole('button', { name: 'Avisos, 2 novos' })).toBeVisible()
+    await page.getByRole('button', { name: /^Avisos/ }).click()
+    const lateral = page.getByRole('dialog', { name: 'Avisos' }).locator('li')
+    await expect(lateral).toHaveCount(2)
+    expect(await lateral.allInnerTexts()).toEqual(doPainel)
+    expect(chamadas.filter((c) => ['cotacoes', 'avisos', 'contas'].includes(c))).toEqual([])
+  })
+})
+
 test.describe('C6 computador largo', () => {
   test.use({ viewport: { width: 1600, height: 900 } })
 
