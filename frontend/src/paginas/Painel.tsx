@@ -5,18 +5,16 @@ import { useSessao } from '../sessao'
 import { useEstudio } from './dadosEstudio'
 import { reais, type Conta } from './dinheiro'
 import { dataBR, hojeISO, ROTULO_ETAPA, SEM_PRAZO, vencido, type Projeto } from './etapas'
-import { cortar, indicadores, itensPrecisaDeVoce, LIMITE_ITENS, projetosEmAndamento, tituloDoDia } from './dadosPainel'
+import { cortar, indicadores, LIMITE_ITENS, projetosEmAndamento, tituloDoDia } from './dadosPainel'
 import LinhaPendencia from './LinhaPendencia'
-import type { Aviso, Cotacao } from './pedidos'
+import type { Cotacao } from './pedidos'
 import type { Compromisso, Orcamento, Prazo } from './semana'
-import type { Tarefa } from './dadosTarefas'
+import { useListaPrecisaDeVoce } from './pendencias'
 
 type Agenda = { compromissos: Compromisso[]; prazos: Prazo[]; orcamentos?: Orcamento[] }
 type Dados = {
   agenda: Agenda
-  tarefas: Tarefa[]
   projetos: Projeto[]
-  avisos: Aviso[]
   cotacoes: Cotacao[]
   contas: Conta[]
 }
@@ -29,8 +27,8 @@ function usar<T>(f: Fonte<T> | undefined): T | undefined {
   return f && f.estado !== 'erro' ? f.dados : undefined
 }
 
-const DO_TITULAR: Nome[] = ['avisos', 'cotacoes', 'contas']
-const DE_TODOS: Nome[] = ['agenda', 'tarefas', 'projetos']
+const DO_TITULAR: Nome[] = ['cotacoes', 'contas']
+const DE_TODOS: Nome[] = ['agenda', 'projetos']
 
 function endereco(n: Nome, hoje: string): string {
   return n === 'agenda' ? `/api/agenda?de=${hoje}&ate=${hoje}` : `/api/${n}`
@@ -84,24 +82,11 @@ function Falha({ aoTentar, texto = 'Não foi possível carregar' }: { aoTentar: 
   )
 }
 
-function PrecisaDeVoce({ titular, fontes, aoTentar }: { titular: boolean; fontes: Fontes; aoTentar: (n: Nome[]) => void }) {
+function PrecisaDeVoce() {
   const [tudo, setTudo] = useState(false)
   const { dados: estudio } = useEstudio()
-  const nomes: Nome[] = titular ? ['avisos', 'contas', 'tarefas'] : ['tarefas']
-  const estados = nomes.map((n) => fontes[n]?.estado ?? 'carregando')
-  const falhas = nomes.filter((n) => fontes[n]?.estado === 'erro')
-  const carregando = nomes.some((n) => !fontes[n] || (fontes[n]?.estado === 'carregando' && !fontes[n]?.dados)) && estados.every((e) => e !== 'erro')
-  const hoje = hojeISO()
-  const itens = itensPrecisaDeVoce(
-    {
-      avisos: usar(fontes.avisos),
-      contas: usar(fontes.contas),
-      tarefas: usar(fontes.tarefas),
-      cotacoes: usar(fontes.cotacoes),
-      trabalhos: estudio?.trabalhos,
-    },
-    hoje,
-  )
+  const { itens, carregando, falhas, recarregar } = useListaPrecisaDeVoce(estudio?.trabalhos)
+  const todas = falhas.length > 0 && itens.length === 0
   const visiveis = cortar(itens, tudo)
   const resto = itens.length - LIMITE_ITENS
 
@@ -109,11 +94,11 @@ function PrecisaDeVoce({ titular, fontes, aoTentar }: { titular: boolean; fontes
     <section className="bloco painel-bloco" aria-labelledby="t-precisa">
       <h2 id="t-precisa">Precisa de você</h2>
       {carregando && <p role="status">Carregando...</p>}
-      {!carregando && falhas.length === nomes.length && <Falha aoTentar={() => aoTentar(nomes)} />}
-      {!carregando && falhas.length > 0 && falhas.length < nomes.length && (
-        <Falha aoTentar={() => aoTentar(falhas)} texto="Lista incompleta: parte não foi carregada" />
+      {!carregando && todas && <Falha aoTentar={() => void recarregar(falhas)} />}
+      {!carregando && !todas && falhas.length > 0 && (
+        <Falha aoTentar={() => void recarregar(falhas)} texto="Lista incompleta: parte não foi carregada" />
       )}
-      {!carregando && falhas.length < nomes.length && itens.length === 0 && falhas.length === 0 && (
+      {!carregando && itens.length === 0 && falhas.length === 0 && (
         <p className="secundario">Nada pede decisão agora</p>
       )}
       {itens.length > 0 && (
@@ -243,7 +228,7 @@ export default function Painel() {
     <>
       <h1>{tituloDoDia(hoje)}</h1>
       <div className="painel-topo">
-        <PrecisaDeVoce titular={titular} fontes={fontes} aoTentar={(n) => void carregar(n)} />
+        <PrecisaDeVoce />
         <Hoje fonte={fontes.agenda} aoTentar={() => void carregar(['agenda'])} />
       </div>
 

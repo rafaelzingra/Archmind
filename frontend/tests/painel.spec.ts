@@ -5,8 +5,8 @@ const EQUIPE = { id: '2', nome: 'Bia', email: 'bia@studio.com', papel: 'EQUIPE',
 // Quarta, 13 de janeiro de 2027
 const AGORA = new Date(2027, 0, 13, 10, 0, 0)
 
-function conta(id: string, tipo: 'PAGAR' | 'RECEBER', descricao: string, reais: number, vencimento: string, baixada = false) {
-  return { id, tipo, descricao, valorCentavos: reais * 100, vencimento, baixada, projeto: null, parcela: null }
+function conta(id: string, tipo: 'PAGAR' | 'RECEBER', nome: string, reais: number, vencimento: string, baixada = false) {
+  return { id, tipo, descricao: `Descrição de ${nome}`, nome, valorCentavos: reais * 100, vencimento, baixada, projeto: null, parcela: null }
 }
 
 // Mesmos valores do protótipo e da 008: saldo de janeiro = 20.330
@@ -130,7 +130,7 @@ test.describe('computador', () => {
     const ordem = [
       'Orçamento de Paulo Brito atrasado',
       'Impostos a pagar em atraso',
-      'Parcela de Renata Prado a receber em atraso',
+      'Parcela de Renata Prado em atraso',
       'Enviar orçamento para Lia Fontes',
       'Mandar fotos',
       'Marina Couto pediu uma cotação',
