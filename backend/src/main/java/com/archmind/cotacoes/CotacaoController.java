@@ -312,7 +312,10 @@ public class CotacaoController {
                         corpo.prazo(),
                         area,
                         null,
-                        new NovoCliente((String) sol.get("nome"), (String) sol.get("email"), (String) sol.get("telefone"))));
+                        new NovoCliente((String) sol.get("nome"), (String) sol.get("email"), (String) sol.get("telefone")),
+                        null,
+                        null,
+                        null));
         jdbc.update(
                 "update cotacao set projeto_id = ? where id = ? and escritorio_id = ?",
                 projetoId,
