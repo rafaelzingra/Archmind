@@ -31,3 +31,11 @@ Resposta à rodada 2 (PM): T001 passou a incluir ajustar o `RelogioTeste` (fixar
 Status: PASS · etapa: solutions-plan-tasks · commit: 43c7278
 
 Sem achados novos. Pendências das rodadas 1 e 2 resolvidas (fuso `America/Sao_Paulo`, guarda `podeAbrir`, `RelogioTeste` na T001).
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: CONCERNS · etapa: implementacao · commit: 6b26c32
+
+1. frontend/src/paginas/Cotacoes.tsx:329 e :365: "Aceito em" usa `c.aceitoEm.slice(0, 10)` (dia UTC); aceite às 22h30 em São Paulo mostra o dia errado. → `dataBR(isoLocal(c.aceitoEm))` nos dois pontos e teste Playwright com `aceitoEm` perto da meia-noite UTC.
+2. Agenda.tsx:171 e Layout.tsx:101-120: Agenda (cartão "Orçamento") e sino/`.barra-topo` sem print. → Gerar prints da Agenda (computador e celular), comparar com o protótipo e confirmar que o sino não desalinhou o cabeçalho.
+3. estilo.css:715: `.sino-painel` com box-shadow; regras de tela proíbem sombra. → Remover, manter a borda de 1px.
