@@ -13,3 +13,9 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: 0670737
 
 1. Largura: alvo único de 1240 px de conteúdo no painel (spec US5.1/C6, tasks T004, nota do `estilo.css` no solutions); Projetos não muda.
 2. "Agente terminou" fica para todos os papéis; US1.3 corrigida, critério C1b criado, Q5 no Grill (decidido no modo autônomo, revisar: opção A), T001 exige testes de C1, C1b e C2.
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: PASS · etapa: solutions-plan-tasks · commit: 6e9c66b
+
+Os dois achados da rodada 1 estão resolvidos (largura de 1240 px de conteúdo; "Agente terminou" para a equipe com C1b e Q5). Sem achados novos.
