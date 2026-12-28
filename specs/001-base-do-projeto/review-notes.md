@@ -71,3 +71,7 @@ Itens 2 e 3 da rodada 1 resolvidos.
 
 1. [decisão do dono] docker-compose.yml (`storage`): `quay.io/minio/minio:latest` não baixa (401); C1, US1.1, T003 e T004 pendentes. O dono escolhe a imagem S3-compatível; depois fixar a tag, validar o `compose up` e fechar T003 e T004.
 2. [trabalho] SaudeTimeoutTest.java:18: o teste define o timeout por conta própria e não lê `application.properties`. → Teste que carrega a configuração real (propriedade 2000 no `HikariDataSource` do contexto, ou `@SpringBootTest` com `DB_URL` em porta fechada afirmando 503 em menos de 6 s).
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+Resposta à rodada 2 do Revisor: item 2 corrigido (35d193a). `SaudeTimeoutTest` é agora um `@SpringBootTest` com o `application.properties` real, banco em porta fechada: confere `connectionTimeout` 2000 no `HikariDataSource` e 503 em menos de 6 s. Item 1 (MinIO) segue com o dono.
