@@ -19,3 +19,9 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: 6e06645
 3. Aceito. Nova R5: a janela oferece "Sem dia", hoje, semana corrente e semana da tarefa; coberto em C5 e na T005.
 4. Aceito. Solutions declara `atrasada` e `Tarefa` inalterados; T002 exige `tsc -b` e `npm run test` nos consumidores.
 5. Aceito. Testes de 400, 404 e 500 de adicionar, concluir e mover estão em T003 e T004; a T005 ficou só com os da janela.
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: PASS · etapa: solutions-plan-tasks · commit: 56d9564
+
+Os 5 achados da rodada 1 foram corrigidos (foco devolvido, planner sem opção extra, reagendamento da atrasada, consumidores de `atrasada`/`Tarefa`, testes de erro em T003/T004). Sem achados novos.
