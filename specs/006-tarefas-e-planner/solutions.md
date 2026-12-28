@@ -6,7 +6,7 @@ Mesmo desenho da 002 e da 003: Spring JDBC no servidor, React Router na tela, se
 
 ## Dados
 
-Migration `V5__tarefas.sql` (próximo número livre):
+Migration `V6__tarefas.sql` (próximo número livre):
 
 - `tarefa(id uuid pk, escritorio_id fk, projeto_id fk null, titulo text, dia date null, concluida_em timestamptz null, criado_em)`. Concluída = `concluida_em` preenchida.
 - Índice em `tarefa(escritorio_id, dia)`.
