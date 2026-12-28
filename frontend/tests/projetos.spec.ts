@@ -222,7 +222,9 @@ for (const [nome, viewport] of [
       })
       await page.goto('/projetos/p1')
       await page.getByRole('button', { name: 'Avançar para Estudo preliminar' }).click()
-      await expect(page.getByRole('alert')).toHaveText('A etapa mudou. Veja a atual e tente de novo')
+      await expect(page.getByRole('alert').filter({ hasText: 'A etapa mudou' })).toHaveText(
+        'A etapa mudou. Veja a atual e tente de novo',
+      )
       await expect(page.getByRole('button', { name: 'Avançar para Anteprojeto' })).toBeVisible()
     })
 

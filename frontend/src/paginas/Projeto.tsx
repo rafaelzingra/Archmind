@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
+import { useSessao } from '../sessao'
 import { chamar, errosDeCampo, MSG_ERRO_GERAL } from '../api'
 import AbaAgentes from './AbaAgentes'
 import AbaArquivos from './AbaArquivos'
@@ -15,8 +16,10 @@ import {
   vencido,
   type Projeto as ProjetoDados,
 } from './etapas'
+import FinanceiroProjeto from './FinanceiroProjeto'
 import Janela from './Janela'
 import Planta from './Planta'
+import VisaoGeralProjeto from './VisaoGeralProjeto'
 
 function EditarDados({
   projeto,
@@ -88,8 +91,11 @@ function EditarDados({
 export default function Projeto() {
   const { id } = useParams()
   const [busca, setBusca] = useSearchParams()
+  const { estado } = useSessao()
+  const titular = estado.fase === 'logado' && estado.usuario.papel === 'TITULAR'
   const pedida = busca.get('aba')
-  const aba = pedida === 'arquivos' || pedida === 'agentes' ? pedida : 'resumo'
+  const aba =
+    pedida === 'arquivos' || pedida === 'agentes' || (pedida === 'financeiro' && titular) ? pedida : 'resumo'
   const [projeto, setProjeto] = useState<ProjetoDados | null>(null)
   const [carregando, setCarregando] = useState(true)
   const [naoEncontrado, setNaoEncontrado] = useState(false)
@@ -233,6 +239,7 @@ export default function Projeto() {
             ['resumo', 'Visão geral'],
             ['arquivos', 'Arquivos'],
             ['agentes', 'Agentes'],
+            ...(titular ? ([['financeiro', 'Financeiro']] as const) : []),
           ] as const
         ).map(([chave, rotulo]) => (
           <button
@@ -253,21 +260,8 @@ export default function Projeto() {
       <div id="painel-projeto" role="tabpanel" aria-labelledby={`aba-${aba}`}>
         {aba === 'arquivos' && <AbaArquivos projeto={projeto} aoMudarProjeto={setProjeto} />}
         {aba === 'agentes' && <AbaAgentes projetoId={projeto.id} />}
-        {aba === 'resumo' && (
-          <>
-            <section className="bloco" aria-labelledby="t-cliente">
-              <h2 id="t-cliente">Cliente</h2>
-              <dl className="dados">
-                <dt>Nome</dt>
-                <dd>{c.nome}</dd>
-                <dt>E-mail</dt>
-                <dd>{c.email ?? '—'}</dd>
-                <dt>Telefone</dt>
-                <dd>{c.telefone ?? '—'}</dd>
-              </dl>
-            </section>
-          </>
-        )}
+        {aba === 'financeiro' && <FinanceiroProjeto projeto={projeto} />}
+        {aba === 'resumo' && <VisaoGeralProjeto projeto={projeto} />}
       </div>
     </>
   )

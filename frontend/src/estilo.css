@@ -1933,3 +1933,89 @@ textarea {
 .janela:has(.visualizacao) {
   max-width: 760px;
 }
+
+/* Visão geral e Financeiro do projeto */
+.visao-geral {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+  margin-bottom: 16px;
+}
+.secao-projeto {
+  padding: 0;
+  margin-bottom: 0;
+}
+.secao-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--linha);
+}
+.secao-topo h2 {
+  margin: 0;
+  font-size: 1.2rem;
+}
+.secao-projeto > p,
+.secao-projeto > .secao-falha {
+  padding: 14px 20px;
+  margin: 0;
+}
+.linhas-projeto {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.linhas-projeto li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--linha);
+}
+.linhas-projeto li:first-child {
+  border-top: 0;
+}
+.secao-projeto .linhas-projeto li {
+  min-height: 44px;
+}
+.linha-tarefa {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+  min-height: 44px;
+}
+.linha-tarefa input {
+  width: 22px;
+  height: 22px;
+}
+.secao-falha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.secao-falha p {
+  margin: 0;
+}
+.linha-conta-projeto {
+  flex-direction: row !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px !important;
+}
+.linha-conta-nome {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+@media (max-width: 767px) {
+  .visao-geral {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+}
