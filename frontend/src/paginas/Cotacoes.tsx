@@ -7,6 +7,8 @@ import { EVENTO_AVISOS } from './pendencias'
 import Campo from './Campo'
 import JanelaPedido from './JanelaPedido'
 import Salvo from './Salvo'
+import { dizer } from './Recado'
+import { useComputador } from './useComputador'
 import {
   A_DEFINIR,
   amanhaISO,
@@ -24,7 +26,7 @@ import {
   prazoFrase,
   proximoDiaUtil,
   reais,
-  ROTULO_CANAL,
+  POR_CANAL,
   ROTULO_SITUACAO,
   ROTULO_VALOR,
   semResposta,
@@ -78,7 +80,7 @@ function Detalhe({
   }))
   const [salvos, setSalvos] = useState(0)
   const [confirmaRecusa, setConfirmaRecusa] = useState(false)
-  const [criado, setCriado] = useState<string | null>(null)
+  const [mudandoPrazo, setMudandoPrazo] = useState(false)
   const [editando, setEditando] = useState(false)
   const [campos, setCampos] = useState<Record<string, string>>({})
   const [erro, setErro] = useState('')
@@ -139,7 +141,10 @@ function Detalhe({
     e.preventDefault()
     setCampos({})
     const r = await rodar(`/api/cotacoes/${c.id}/prazo`, 'PUT', { dia: dia || null })
-    if (r) aoSubstituir(r.corpo)
+    if (r) {
+      setMudandoPrazo(false)
+      aoSubstituir(r.corpo)
+    }
   }
 
   async function enviado() {
@@ -157,8 +162,8 @@ function Detalhe({
   async function aceitar() {
     const r = await rodar(`/api/cotacoes/${c.id}/aceitar`, 'POST', undefined, true)
     if (r) {
-      setCriado(r.corpo.projeto.id)
       aoSubstituir(r.corpo.cotacao)
+      dizer('Projeto criado')
     }
   }
 
@@ -179,8 +184,14 @@ function Detalhe({
   const podeEnviar = valoresOk && total > 0
   const totalEnviado = c.totalCentavos ?? (c.valores ? somaCentavos(c.valores) : 0)
   const enviadoEm = c.enviadoEm ? dataCurta(isoLocal(c.enviadoEm)) : null
-  const orcamentoTexto =
-    totalEnviado > 0 ? `Orçamento de ${reais(totalEnviado)}` : 'Orçamento'
+  const orcamento =
+    totalEnviado > 0 ? (
+      <>
+        Orçamento de <strong>{reais(totalEnviado)}</strong>
+      </>
+    ) : (
+      'Orçamento'
+    )
 
   return (
     <section className="bloco detalhe-cotacao" aria-label="Detalhe do pedido">
@@ -195,7 +206,8 @@ function Detalhe({
       <p className="secundario">
         {assuntoDe(c)}
         {c.areaM2 !== null && `, ${areaTxt(c.areaM2)}`} · {chegou(c).toLowerCase()}
-        {hora(c)} · {ROTULO_CANAL[c.canal]}
+        {hora(c)}
+        {POR_CANAL[c.canal]}
       </p>
       {contato && <p className="secundario">{contato}</p>}
       <p className={mensagemDe(c) === A_DEFINIR ? 'texto-pedido secundario' : 'texto-pedido'}>{mensagemDe(c)}</p>
@@ -219,7 +231,17 @@ function Detalhe({
         </p>
       )}
 
-      {(c.situacao === 'NOVO' || c.situacao === 'A_ENVIAR') && (
+      {c.situacao === 'A_ENVIAR' && c.prazoOrcamento && !mudandoPrazo && (
+        <p className="linha-prazo">
+          <span className={urgente(c.prazoOrcamento) ? 'vencido' : 'destaque-prazo'}>
+            Enviar até {prazoFrase(c.prazoOrcamento)}
+          </span>
+          <button type="button" className="botao-texto" onClick={() => setMudandoPrazo(true)}>
+            Mudar prazo
+          </button>
+        </p>
+      )}
+      {(c.situacao === 'NOVO' || mudandoPrazo) && (
         <>
           <form onSubmit={definirPrazo} noValidate className="form-prazo">
             <Campo
@@ -229,8 +251,8 @@ function Detalhe({
               onChange={(e) => setDia(e.target.value)}
               erro={campos.dia}
             />
-            <button type="submit" className={c.situacao === 'NOVO' ? 'botao' : 'botao-claro'} disabled={ocupado}>
-              {c.situacao === 'NOVO' ? 'Definir prazo' : 'Redefinir prazo'}
+            <button type="submit" className="botao" disabled={ocupado}>
+              Definir prazo
             </button>
           </form>
           {c.situacao === 'NOVO' && <p className="secundario">Você recebe um aviso um dia antes do prazo.</p>}
@@ -239,11 +261,7 @@ function Detalhe({
 
       {c.situacao === 'A_ENVIAR' && (
         <>
-          {c.prazoOrcamento && (
-            <p className={urgente(c.prazoOrcamento) ? 'vencido' : 'destaque-prazo'}>
-              Enviar até {prazoFrase(c.prazoOrcamento)}
-            </p>
-          )}
+          <h3 className="titulo-orcamento">Orçamento</h3>
           <div className="valores-orcamento" role="group" aria-label="Valores do orçamento">
             {ETAPAS_VALOR.map((e) => (
               <Campo
@@ -283,12 +301,9 @@ function Detalhe({
       {c.situacao === 'AGUARDANDO' && (
         <>
           <p>
-            <strong>
-              {orcamentoTexto} enviado{enviadoEm && ` em ${enviadoEm}`}
-            </strong>
+            {orcamento} enviado{enviadoEm && ` em ${enviadoEm}`}.
           </p>
           <DivisaoPorEtapa v={c.valores} />
-          <p className="secundario">{semResposta(c)}</p>
           <div className="acoes">
             <button type="button" className="botao" disabled={ocupado} onClick={aceitar}>
               Cliente aceitou
@@ -303,25 +318,15 @@ function Detalhe({
       {c.situacao === 'ACEITO' && (
         <>
           <p>
-            <strong>
-              Aceito{c.aceitoEm && ` em ${dataCurta(isoLocal(c.aceitoEm))}`}
-              {totalEnviado > 0 && ` · ${reais(totalEnviado)}`}
-            </strong>
+            {orcamento} aceito{c.aceitoEm && ` em ${dataCurta(isoLocal(c.aceitoEm))}`}. O projeto já está na lista de
+            projetos.
           </p>
           <DivisaoPorEtapa v={c.valores} />
         </>
       )}
-      {criado && (
-        <p role="status" className="projeto-criado">
-          <strong>Projeto criado</strong>{' '}
-          <Link to={`/projetos/${criado}`} className="botao">
-            Ver projetos
-          </Link>
-        </p>
-      )}
-      {c.situacao === 'ACEITO' && !criado && c.projetoId && (
+      {c.situacao === 'ACEITO' && c.projetoId && (
         <p>
-          <Link to={`/projetos/${c.projetoId}`} className="botao">
+          <Link to={`/projetos/${c.projetoId}`} className="botao-claro botao-link">
             Ver projetos
           </Link>
         </p>
@@ -371,14 +376,17 @@ function DivisaoPorEtapa({ v }: { v?: Valores }) {
   const itens = ETAPAS_VALOR.filter((e) => v && v[e] !== null && v[e] !== 0)
   if (!v || itens.length === 0) return null
   return (
-    <dl className="divisao-etapas">
-      {itens.map((e) => (
-        <div key={e}>
-          <dt>{ROTULO_VALOR[e]}</dt>
-          <dd>{reais(v[e] as number)}</dd>
-        </div>
-      ))}
-    </dl>
+    <details className="ver-etapas">
+      <summary>Ver por etapa</summary>
+      <dl className="divisao-etapas">
+        {itens.map((e) => (
+          <div key={e}>
+            <dt>{ROTULO_VALOR[e]}</dt>
+            <dd>{reais(v[e] as number)}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
   )
 }
 
@@ -398,6 +406,8 @@ function Tela() {
   const [aviso, setAviso] = useState('')
   const [recusadosAbertos, setRecusadosAbertos] = useState(false)
   const [lembrados, setLembrados] = useState<Set<string>>(() => new Set())
+  const computador = useComputador()
+  const detalhe = useRef<HTMLDivElement>(null)
   const sequencia = useRef(0)
   const carregouUma = useRef(false)
 
@@ -445,8 +455,21 @@ function Tela() {
     [carregar],
   )
 
-  const selecionada = lista.find((c) => c.id === id)
   const porSituacao = (s: Situacao) => lista.filter((c) => c.situacao === s)
+  // no computador o detalhe nunca fica vazio: abre no primeiro pedido da lista
+  const primeiro = computador
+    ? GRUPOS.filter((s) => s !== 'RECUSADO')
+        .flatMap(porSituacao)
+        .at(0)?.id
+    : undefined
+  const atual = id ?? primeiro
+  const selecionada = lista.find((c) => c.id === atual)
+  const idAberto = selecionada?.id
+
+  // no celular o detalhe fica embaixo da lista: leva a pessoa até ele
+  useEffect(() => {
+    if (id && idAberto && !computador) detalhe.current?.scrollIntoView()
+  }, [id, idAberto, computador])
 
   return (
     <div className="cotacoes">
@@ -486,12 +509,13 @@ function Tela() {
                   </h2>
                   {!recolhido && (
                     <ul className="lista-pedidos">
+                      {itens.length === 0 && <li className="grupo-vazio secundario">Nenhum pedido aqui</li>}
                       {itens.map((c) => (
                         <li key={c.id}>
                           <Link
                             to={`/cotacoes/${c.id}`}
-                            className={`pedido${c.id === id ? ' pedido-atual' : ''}`}
-                            aria-current={c.id === id ? 'true' : undefined}
+                            className={`pedido${c.id === atual ? ' pedido-atual' : ''}`}
+                            aria-current={c.id === atual ? 'true' : undefined}
                           >
                             <strong>{c.solicitante.nome}</strong>
                             <span className="secundario">
@@ -516,7 +540,12 @@ function Tela() {
               )
             })}
           </div>
-          <div className="cotacoes-detalhe">
+          <div className="cotacoes-detalhe" ref={detalhe}>
+            {!computador && selecionada && (
+              <button type="button" className="botao-texto" onClick={() => window.scrollTo({ top: 0 })}>
+                Voltar aos pedidos
+              </button>
+            )}
             {selecionada ? (
               <Detalhe
                 key={selecionada.id}

@@ -150,14 +150,17 @@ class CotacoesTest extends AcessoBase {
                 .andExpect(jsonPath("$.cotacao.situacao").value("ACEITO"))
                 .andExpect(jsonPath("$.projeto.prazo").isEmpty())
                 .andExpect(jsonPath("$.projeto.areaM2").isEmpty())
-                .andExpect(jsonPath("$.projeto.nome").value("Casa"));
+                .andExpect(jsonPath("$.projeto.nome").value("Maria"))
+                .andExpect(jsonPath("$.projeto.tipo").value("Casa"));
         edit(c, id, "{\"titulo\":\"Outra\"}").andExpect(status().isConflict());
-        String b = criar(c, corpo("Bia", "Reforma"));
+        String b = criar(c, corpo("Bia", "Pedido registrado à mão"));
         prazo(c, b, "2099-01-01", 200);
         valor(c, b, 5000);
         acao(c, b, "enviado", 200);
         mvc.perform(postJson("/api/cotacoes/" + b + "/aceitar", Map.of("prazo", "2099-02-01", "areaM2", 60), c))
                 .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.projeto.nome").value("Bia"))
+                .andExpect(jsonPath("$.projeto.tipo").isEmpty())
                 .andExpect(jsonPath("$.projeto.prazo").value("2099-02-01"))
                 .andExpect(jsonPath("$.projeto.areaM2").value(60));
         mvc.perform(getCom("/api/projetos", c))
@@ -269,7 +272,8 @@ class CotacoesTest extends AcessoBase {
         mvc.perform(postJson("/api/cotacoes/" + id + "/aceitar", Map.of("prazo", "2027-06-01"), c))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.cotacao.situacao").value("ACEITO"))
-                .andExpect(jsonPath("$.projeto.nome").value("Casa Lago"))
+                .andExpect(jsonPath("$.projeto.nome").value("Maria"))
+                .andExpect(jsonPath("$.projeto.tipo").value("Casa Lago"))
                 .andExpect(jsonPath("$.projeto.etapa").value("BRIEFING"))
                 .andExpect(jsonPath("$.projeto.areaM2").value(80))
                 .andExpect(jsonPath("$.projeto.cliente.nome").value("Maria"))

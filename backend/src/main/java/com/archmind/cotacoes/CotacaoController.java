@@ -38,6 +38,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class CotacaoController {
 
+    // Assunto gravado pelo "Novo" quando só há o nome (TITULO_PEDIDO em dadosNovo.ts).
+    private static final String TITULO_RESERVADO = "Pedido registrado à mão";
+
     public record Solicitante(String nome, String email, String telefone) {}
 
     public record Novo(
@@ -434,6 +437,14 @@ public class CotacaoController {
         args.add(t);
     }
 
+    /** O assunto vira o tipo do projeto; o texto reservado de um pedido sem assunto não. */
+    private static String tipoDoProjeto(String titulo) {
+        if (titulo == null || TITULO_RESERVADO.equals(titulo)) {
+            return null;
+        }
+        return titulo.length() > 60 ? titulo.substring(0, 60).trim() : titulo;
+    }
+
     @Transactional
     @PostMapping("/api/cotacoes/{id}/aceitar")
     public ResponseEntity<Map<String, Object>> aceitar(
@@ -463,12 +474,12 @@ public class CotacaoController {
         UUID projetoId = projetos.criar(
                 u.escritorioId(),
                 new NovoProjeto(
-                        (String) c.get("titulo"),
+                        (String) sol.get("nome"),
                         prazo,
                         area,
                         null,
                         new NovoCliente((String) sol.get("nome"), (String) sol.get("email"), (String) sol.get("telefone")),
-                        null,
+                        tipoDoProjeto((String) c.get("titulo")),
                         null,
                         null),
                 true);
