@@ -381,7 +381,9 @@ test.describe('Novo e avisos no computador', () => {
     for (const caminho of ['/tarefas', '/cotacoes', '/financeiro', '/agenda']) {
       await page.goto(caminho)
       await expect(page.getByRole('button', { name: 'Novo', exact: true })).toHaveCount(1)
-      for (const nome of ['Novo compromisso', 'Nova conta', 'Novo pedido', 'Nova tarefa', 'Criar tarefa', 'Criar conta', 'Registrar pedido']) {
+      // a Agenda tem o atalho "Novo compromisso", como no protótipo; ele abre a mesma janela
+      await expect(page.getByRole('button', { name: 'Novo compromisso' })).toHaveCount(caminho === '/agenda' ? 1 : 0)
+      for (const nome of ['Nova conta', 'Novo pedido', 'Nova tarefa', 'Criar tarefa', 'Criar conta', 'Registrar pedido']) {
         await expect(page.getByRole('button', { name: nome })).toHaveCount(0)
       }
     }

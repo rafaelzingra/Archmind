@@ -415,23 +415,23 @@ input[aria-invalid='true'] {
 }
 .alternador button {
   font: inherit;
+  font-weight: 600;
   min-height: 44px;
-  padding: 0 14px;
+  padding: 0 18px;
   border: 0;
   background: transparent;
   color: inherit;
   cursor: pointer;
 }
 .alternador button[aria-pressed='true'] {
-  background: var(--menu);
+  background: #173f3a;
   color: #fff;
-  font-weight: 600;
 }
 .adicionar-rapido {
   display: flex;
   gap: 8px;
   align-items: flex-start;
-  margin-bottom: 16px;
+  margin-bottom: 24px;
 }
 .adicionar-rapido .campo {
   flex: 1 1 auto;
@@ -440,10 +440,11 @@ input[aria-invalid='true'] {
 }
 .grupo {
   padding: 0;
+  margin-bottom: 24px;
 }
 .grupo h2 {
   margin: 0;
-  padding: 14px 16px;
+  padding: 16px 20px 12px;
   border-bottom: 1px solid var(--linha);
 }
 .lista-tarefas {
@@ -454,8 +455,8 @@ input[aria-invalid='true'] {
 .tarefa {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 8px 16px;
+  gap: 6px;
+  padding: 14px 20px;
   border-top: 1px solid var(--linha);
 }
 .tarefa:first-child {
@@ -478,7 +479,7 @@ input[type='checkbox'] {
   min-height: 44px;
   align-items: center;
   justify-content: center;
-  margin-left: -12px;
+  margin: -4px 0 -4px -11px;
 }
 .tarefa-texto {
   display: flex;
@@ -534,8 +535,8 @@ input[type='checkbox'] {
   align-items: start;
 }
 .coluna {
-  border-top: 2px solid var(--linha);
-  padding-top: 8px;
+  border-top: 2px solid #b9c4bf;
+  padding-top: 12px;
   min-width: 0;
 }
 .coluna-hoje {
@@ -543,7 +544,7 @@ input[type='checkbox'] {
 }
 .coluna h2 {
   font-size: 1rem;
-  margin-bottom: 8px;
+  margin-bottom: 14px;
 }
 .coluna p {
   margin: 0;
@@ -555,7 +556,7 @@ input[type='checkbox'] {
   background: var(--superficie);
   border: 1px solid var(--linha);
   border-radius: 8px;
-  padding: 8px;
+  padding: 12px;
   margin-bottom: 8px;
   overflow-wrap: break-word;
 }
@@ -570,15 +571,6 @@ input[type='checkbox'] {
   }
   .navegar-semana .botao-discreto {
     min-height: 44px;
-  }
-  .adicionar-rapido {
-    flex-wrap: wrap;
-  }
-  .adicionar-rapido .campo {
-    flex: 1 1 100%;
-  }
-  .adicionar-rapido button {
-    flex: 1 1 0;
   }
 }
 
@@ -798,12 +790,39 @@ input[type='checkbox'] {
 }
 
 /* No celular, cada dia é uma lista: hora, título e "Tipo, local" */
+.semana:not(.semana-grade) {
+  gap: 20px;
+}
+.semana:not(.semana-grade) .dia {
+  padding: 0;
+  background: var(--superficie);
+}
+.semana:not(.semana-grade) .dia-topo,
+.semana:not(.semana-grade) .dia-corpo {
+  gap: 0;
+  margin: 0;
+}
+.semana:not(.semana-grade) .dia h2 {
+  padding: 14px 16px 10px;
+  font-size: 1.2rem;
+}
+.conteudo .semana:not(.semana-grade) a.item-agenda {
+  padding: 12px 16px;
+  border-top: 1px solid var(--linha);
+  border-radius: 0;
+  background: transparent;
+  color: #7a2c06;
+}
+.semana:not(.semana-grade) .dia-livre {
+  padding: 12px 16px;
+  border-top: 1px solid var(--linha);
+}
 .semana:not(.semana-grade) .item-compromisso {
   flex-direction: row;
-  gap: 16px;
+  gap: 12px;
   background: transparent;
   color: var(--texto);
-  padding: 10px 0;
+  padding: 12px 16px;
   border-top: 1px solid var(--linha);
   border-radius: 0;
 }
@@ -818,6 +837,16 @@ input[type='checkbox'] {
 }
 .dia-livre {
   margin: 0;
+}
+.titulo-semana {
+  align-items: center;
+  margin-bottom: 28px;
+}
+.titulo-semana .troca-semana {
+  margin-right: auto;
+}
+.titulo-semana .dica-arrastar {
+  margin-left: 0;
 }
 
 /* No computador, a semana é uma grade de horas: 60 px por hora */
