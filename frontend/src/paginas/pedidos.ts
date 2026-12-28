@@ -14,6 +14,16 @@ export const ROTULO_CANAL: Record<Canal, string> = {
   INDICACAO: 'Indicação',
   OUTRO: 'Outro',
 }
+// Como o canal aparece no cabeçalho do pedido: "chegou hoje, às 7:40, pelo formulário"
+export const POR_CANAL: Record<Canal, string> = {
+  FORMULARIO: ', pelo formulário',
+  WHATSAPP: ', pelo WhatsApp',
+  EMAIL: ', por e-mail',
+  INSTAGRAM: ', pelo Instagram',
+  TELEFONE: ', por telefone',
+  INDICACAO: ', por indicação',
+  OUTRO: '',
+}
 export const CANAIS = Object.keys(ROTULO_CANAL) as Canal[]
 
 export const ROTULO_SITUACAO: Record<Situacao, string> = {

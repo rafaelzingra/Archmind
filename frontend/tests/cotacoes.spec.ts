@@ -357,10 +357,10 @@ for (const [nome, viewport] of [
       const det = page.getByRole('region', { name: 'Detalhe do pedido' })
       await det.getByRole('button', { name: 'Cliente aceitou' }).click()
       expect(e.chamadas.at(-1)).toBe('aceitar null')
-      await expect(det).toContainText('Projeto criado')
+      await expect(page.getByRole('status').filter({ hasText: 'Projeto criado' })).toBeVisible()
       await expect(page.getByRole('region', { name: 'Aceitos' })).toContainText('Lia')
       await expect(page).toHaveURL(/\/cotacoes\/a$/) // não é levada embora sozinha
-      await expect(det).toContainText('Aceito em 13 jan · R$ 5.000,00')
+      await expect(det).toContainText('Orçamento de R$ 5.000,00 aceito em 13 jan')
       await det.getByRole('link', { name: 'Ver projetos' }).click()
       await expect(page).toHaveURL(/\/projetos\/p9$/)
     })
@@ -371,7 +371,7 @@ for (const [nome, viewport] of [
       ])
       await page.goto('/cotacoes/a')
       const det = page.getByRole('region', { name: 'Detalhe do pedido' })
-      await expect(det).toContainText('Aceito em 6 jan · R$ 1.200,00')
+      await expect(det).toContainText('Orçamento de R$ 1.200,00 aceito em 6 jan')
       await expect(det.getByRole('link', { name: 'Ver projetos' })).toHaveAttribute('href', '/projetos/p9')
     })
 
@@ -442,7 +442,7 @@ for (const [nome, viewport] of [
     test('Editar não aparece em pedido aceito', async ({ page }) => {
       await servidor(page, [cot('a', 'Bia', 'ACEITO', { aceitoEm: AGORA, projetoId: 'p9' })])
       await page.goto('/cotacoes/a')
-      await expect(page.getByRole('region', { name: 'Detalhe do pedido' })).toContainText('Aceito em 13 jan')
+      await expect(page.getByRole('region', { name: 'Detalhe do pedido' })).toContainText('Orçamento aceito em 13 jan')
       await expect(page.getByRole('button', { name: 'Editar' })).toHaveCount(0)
     })
 
@@ -598,6 +598,6 @@ test.describe('aceite perto da meia-noite UTC', () => {
     await servidor(page, [cot('a', 'Bia', 'ACEITO', { aceitoEm: '2026-12-29T01:30:00Z', projetoId: 'p9' })])
     await page.goto('/cotacoes/a')
     await expect(page.getByRole('region', { name: 'Aceitos' })).toContainText('Aceito em 28 dez 2026')
-    await expect(page.getByRole('region', { name: 'Detalhe do pedido' })).toContainText('Aceito em 28 dez 2026')
+    await expect(page.getByRole('region', { name: 'Detalhe do pedido' })).toContainText('Orçamento aceito em 28 dez 2026')
   })
 })

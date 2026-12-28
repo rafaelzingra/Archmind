@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type DragEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { useNovo } from './abrirNovo'
 import { chamar, MSG_ERRO_GERAL } from '../api'
@@ -20,21 +20,10 @@ import {
   type Prazo,
 } from './semana'
 import { hojeISO } from './etapas'
+import { useComputador } from './useComputador'
 import { dizer } from './Recado'
 import JanelaCompromisso from './JanelaCompromisso'
 
-const CONSULTA_ARRASTAR = '(min-width: 1024px)'
-
-function useComputador(): boolean {
-  return useSyncExternalStore(
-    (aviso) => {
-      const m = window.matchMedia(CONSULTA_ARRASTAR)
-      m.addEventListener('change', aviso)
-      return () => m.removeEventListener('change', aviso)
-    },
-    () => window.matchMedia(CONSULTA_ARRASTAR).matches,
-  )
-}
 
 function porHorario(a: Compromisso, b: Compromisso) {
   return a.inicio.localeCompare(b.inicio) || a.titulo.localeCompare(b.titulo)
