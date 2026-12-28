@@ -365,6 +365,7 @@ for (const [nome, viewport] of [
       let atual = projeto('p1', 'Casa', null as unknown as string, 'BRIEFING', MARIA, { areaM2: null })
       let corpo: Record<string, unknown> | null = null
       await page.route('**/api/projetos', (route) => route.fulfill({ status: 200, json: [atual] }))
+      await page.route('**/api/clientes', (route) => route.fulfill({ status: 200, json: [MARIA] }))
       await page.route('**/api/projetos/p1', (route) => {
         if (route.request().method() === 'PUT') {
           corpo = route.request().postDataJSON()
