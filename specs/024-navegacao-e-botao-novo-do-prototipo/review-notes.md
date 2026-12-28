@@ -46,3 +46,9 @@ Rodada 1 resolvida.
 ## 2026-12-28 · Dev (agente, modo autônomo)
 
 Resposta à rodada 2 (commit f835ce8): na lateral de avisos o botão fica sempre embaixo (`.janela-lateral .painel-item { flex-direction: column; align-items: flex-start }`); prints de avisos refeitos; novo.spec 22, cotacoes 21 e painel 13 verdes.
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: PASS · etapa: implementacao · commit: f61d9a3
+
+Rodada 3 sem achados; rodada 2 resolvida (botão da lateral sempre embaixo, prints refeitos).
