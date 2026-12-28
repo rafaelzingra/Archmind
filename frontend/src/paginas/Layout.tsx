@@ -13,6 +13,7 @@ import { AbrirNovo } from "./abrirNovo";
 import Sino from "./Avisos";
 import type { TipoNovo } from "./dadosNovo";
 import { useConsultaDoEstudio } from "./dadosEstudio";
+import Janela from "./Janela";
 import Novo from "./Novo";
 import { PendenciasProvider, usePendencias } from "./pendencias";
 import Recado from "./Recado";
@@ -40,8 +41,9 @@ function Icone({ d }: { d: string }) {
       height="20"
       fill="none"
       stroke="currentColor"
-      strokeWidth="1.6"
+      strokeWidth="1.7"
       strokeLinecap="round"
+      strokeLinejoin="round"
       aria-hidden="true"
     >
       <path d={d} />
@@ -109,7 +111,8 @@ function BarraDoCelular({
   return (
     <>
       {aberto && (
-        <div className="mais-painel" role="dialog" aria-label="Mais áreas">
+        <Janela titulo="Mais áreas" base aoFechar={aoAbrir}>
+          <div className="mais-lista">
           {resto.map((a) => (
             <Item
               key={a.caminho}
@@ -123,7 +126,8 @@ function BarraDoCelular({
               <span>Sair</span>
             </button>
           )}
-        </div>
+          </div>
+        </Janela>
       )}
       <nav className="barra-inferior" aria-label="Principal">
         {visiveis.map((a) => (

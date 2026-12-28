@@ -7,12 +7,13 @@ type Props = {
   titulo: string
   aoFechar: () => void
   lateral?: boolean
+  base?: boolean // encostada embaixo, como "Mais áreas" no celular
   children: ReactNode
 }
 
 // Janela única do sistema (Novo e avisos): fecha com Esc, clique fora e "Fechar";
 // o foco entra nela, Tab fica dentro e o foco volta ao botão que abriu.
-export default function Janela({ titulo, aoFechar, lateral, children }: Props) {
+export default function Janela({ titulo, aoFechar, lateral, base, children }: Props) {
   const caixa = useRef<HTMLDivElement>(null)
   const fechar = useRef(aoFechar)
   const apertouNoFundo = useRef(false)
@@ -58,7 +59,7 @@ export default function Janela({ titulo, aoFechar, lateral, children }: Props) {
 
   return (
     <div
-      className={lateral ? 'janela-fundo janela-fundo-lateral' : 'janela-fundo'}
+      className={lateral ? 'janela-fundo janela-fundo-lateral' : base ? 'janela-fundo janela-fundo-base' : 'janela-fundo'}
       onMouseDown={(e) => {
         apertouNoFundo.current = e.target === e.currentTarget
       }}

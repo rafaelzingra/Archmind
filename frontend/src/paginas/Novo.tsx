@@ -114,7 +114,7 @@ export default function Novo({
 
         {tipo === 'TAREFA' && (
           <>
-            <Campo rotulo="Título" value={v.titulo} onChange={muda('titulo')} erro={campos.titulo} />
+            <Campo rotulo="O que precisa ser feito" value={v.titulo} onChange={muda('titulo')} erro={campos.titulo} />
             <Campo rotulo="Dia" type="date" value={v.dia} onChange={muda('dia')} erro={campos.dia} />
             {seletorProjeto}
           </>
@@ -154,8 +154,8 @@ export default function Novo({
               <div className="campo">
                 <label htmlFor="novo-tipo-conta">Tipo</label>
                 <select id="novo-tipo-conta" value={v.tipoConta} onChange={muda('tipoConta')}>
-                  <option value="RECEBER">A receber</option>
                   <option value="PAGAR">A pagar</option>
+                  <option value="RECEBER">A receber</option>
                 </select>
               </div>
               <Campo

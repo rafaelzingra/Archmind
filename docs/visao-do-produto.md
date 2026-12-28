@@ -108,7 +108,7 @@ A ordem dos blocos é a ordem do roadmap. Os campos estão explicados em `metodo
 
 Pedido do dono em 28/12/2026: o sistema funciona igual ao protótipo, "sem tirar nem por". Estas regras valem para todos os blocos abaixo.
 
-- **Referência:** as imagens em `docs/prototipo/` mostram a aparência. `docs/prototipo/fonte/telas.html` traz os textos e a ordem dos elementos, e `docs/prototipo/fonte/comportamento.js` traz o que cada ação faz. Na dúvida, vale a fonte. Nomes, valores e datas nela são exemplos e não entram no sistema.
+- **Referência:** as imagens em `docs/prototipo/` mostram a aparência. `docs/prototipo/fonte/telas.html` traz os textos e a ordem dos elementos, `docs/prototipo/fonte/estilos.md` diz as medidas, as cores e os ícones de cada estilo, e `docs/prototipo/fonte/comportamento.js` traz o que cada ação faz. Na dúvida, vale a fonte. Nomes, valores e datas nela são exemplos e não entram no sistema.
 - **O que o sistema já faz e o protótipo não mostra** (trocar de semana ou de mês, editar, excluir, recusar, avançar etapa) continua existindo, porque dados reais precisam disso. Sai da vista principal: fica dentro do item aberto ou como ação discreta, sem mudar o desenho da tela.
 - **O que o protótipo mostra e não entra:** "Júlia, da equipe, está neste projeto agora", porque não há equipe, e o aviso "Protótipo com dados de exemplo".
 - **Mensagens:** toda ação que grava mostra o aviso curto no rodapé, com o texto do protótipo.
@@ -149,7 +149,7 @@ Pedido do dono em 28/12/2026: o sistema funciona igual ao protótipo, "sem tirar
 - **Resultado esperado:** no pedido com orçamento a enviar, ela preenche o valor de Levantamento e briefing, Estudo preliminar, Anteprojeto e Projeto executivo, vê o total e só então pode "Marcar como enviado". Depois vê "Orçamento de R$ X enviado em D", com "Cliente aceitou", que cria o projeto, e "Lembrar de retomar contato", que cria a tarefa. O pedido aceito mostra o valor e o botão "Ver projetos". Os grupos, os textos e a disposição são os do protótipo, com "Você recebe um aviso um dia antes do prazo".
 - **Fora de escopo:** gerar PDF ou enviar e-mail; formulário do Google (022).
 - **Depende de:** 007, 024, 025.
-- **Decisões tomadas:** os valores são guardados enquanto ela preenche e ficam em centavos. "Cliente aceitou" cria o projeto com um clique, como no protótipo: nome de quem pediu, tipo e área do pedido, e prazo "Sem prazo definido" até ela informar. Por isso o prazo e a área do projeto passam a ser opcionais. O lembrete vira tarefa para o dia seguinte. O prazo do orçamento é uma data livre com o próximo dia útil sugerido. Recusar continua, como ação discreta.
+- **Decisões tomadas:** os valores são guardados enquanto ela preenche e ficam em centavos. "Cliente aceitou" cria o projeto com um clique, como no protótipo: nome de quem pediu, tipo e área do pedido, e prazo "Sem prazo definido" até ela informar. Por isso o prazo e a área do projeto passam a ser opcionais. O lembrete vira tarefa para o dia seguinte. O prazo do orçamento é uma data livre com o próximo dia útil sugerido. Recusar continua, como ação discreta. O pedido criado em "Novo" só tem o nome, então os dados do pedido (assunto, mensagem, área, início, contato, canal, e-mail e telefone) podem ser editados no próprio pedido, por um "Editar" discreto. Enquanto ela não preenche, o que falta aparece como "A definir".
 - **Interface:** protótipo, `cotacoes.png`.
 
 ### Feature 029 - Financeiro igual ao protótipo

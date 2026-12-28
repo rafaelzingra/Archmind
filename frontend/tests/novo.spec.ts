@@ -176,7 +176,7 @@ test.describe('Novo e avisos no computador', () => {
     const e = await servidor(page)
     await page.goto('/painel')
     await novo(page).click()
-    await janela(page).getByLabel('Título').fill('Ligar para o marceneiro')
+    await janela(page).getByLabel('O que precisa ser feito').fill('Ligar para o marceneiro')
     await janela(page).getByRole('button', { name: 'Salvar' }).click()
     await expect(page).toHaveURL(/\/tarefas$/)
     await expect(janela(page)).toHaveCount(0)
@@ -329,7 +329,7 @@ test.describe('Novo e avisos no computador', () => {
 
     // salvar pelo Novo atualiza na hora, sem esperar os 15 s
     await novo(page).click()
-    await janela(page).getByLabel('Título').fill('Devolver chaves')
+    await janela(page).getByLabel('O que precisa ser feito').fill('Devolver chaves')
     await janela(page).getByLabel('Dia').fill('2027-01-04')
     await janela(page).getByRole('button', { name: 'Salvar' }).click()
     await expect(sino(4)).toBeVisible()
@@ -343,10 +343,10 @@ test.describe('Novo e avisos no computador', () => {
     await expect(janela(page).getByText('Informe o título da tarefa')).toBeVisible()
     expect(e.posts.tarefas ?? []).toHaveLength(0)
     e.postStatus = 500
-    await janela(page).getByLabel('Título').fill('Falha')
+    await janela(page).getByLabel('O que precisa ser feito').fill('Falha')
     await janela(page).getByRole('button', { name: 'Salvar' }).click()
     await expect(janela(page).getByRole('alert')).toHaveText('Algo deu errado. Tente de novo')
-    await expect(janela(page).getByLabel('Título')).toHaveValue('Falha')
+    await expect(janela(page).getByLabel('O que precisa ser feito')).toHaveValue('Falha')
     await expect(page).toHaveURL(/\/painel$/)
   })
 
@@ -356,7 +356,7 @@ test.describe('Novo e avisos no computador', () => {
     await page.goto('/painel')
     await novo(page).click()
     await expect(janela(page).getByText('Não foi possível carregar os projetos')).toBeVisible()
-    await janela(page).getByLabel('Título').fill('Sem projeto')
+    await janela(page).getByLabel('O que precisa ser feito').fill('Sem projeto')
     await janela(page).getByRole('button', { name: 'Salvar' }).click()
     await expect(page).toHaveURL(/\/tarefas$/)
     expect(e.posts.tarefas[0]).toMatchObject({ projetoId: null })
@@ -400,7 +400,7 @@ test.describe('equipe', () => {
     await novo(page).click()
     await expect(janela(page).getByLabel('O que é')).toHaveValue('TAREFA')
     await expect(janela(page).getByLabel('O que é').locator('option')).toHaveText(['Tarefa', 'Compromisso'])
-    await janela(page).getByLabel('Título').fill('Da equipe')
+    await janela(page).getByLabel('O que precisa ser feito').fill('Da equipe')
     await janela(page).getByRole('button', { name: 'Salvar' }).click()
     await expect(page).toHaveURL(/\/tarefas$/)
     await page.goto('/financeiro')
@@ -414,12 +414,13 @@ test.describe('equipe', () => {
 test.describe('Novo no celular', () => {
   test.use({ viewport: { width: 390, height: 780 } })
 
-  test('a janela ocupa a largura da tela e a lateral abre em tela cheia', async ({ page }) => {
+  test('a janela cabe com margem de 16 px e a lateral abre em tela cheia', async ({ page }) => {
     await servidor(page)
     await page.goto('/painel')
     await novo(page).click()
     const caixa = await janela(page).boundingBox()
-    expect(caixa!.width).toBeGreaterThanOrEqual(388)
+    expect(caixa!.x).toBe(16)
+    expect(caixa!.width).toBe(358)
     await page.keyboard.press('Escape')
     await page.getByRole('button', { name: /^Avisos/ }).click()
     const lateral = await page.getByRole('dialog', { name: 'Avisos' }).boundingBox()
