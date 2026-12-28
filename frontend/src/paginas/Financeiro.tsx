@@ -32,7 +32,7 @@ function Linha({ c, hoje, aoAlternar, aoExcluir }: { c: Conta; hoje: string; aoA
   return (
     <li className="conta">
       <span className="conta-texto">
-        <strong>{c.projeto?.cliente ?? c.descricao}</strong>
+        <strong>{c.nome}</strong>
         {detalhe && <span className="secundario">{detalhe}</span>}
       </span>
       <span className="conta-venc">

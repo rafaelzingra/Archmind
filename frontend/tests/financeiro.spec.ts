@@ -9,6 +9,8 @@ type C = {
   id: string
   tipo: 'PAGAR' | 'RECEBER'
   descricao: string
+  contraparte: string | null
+  nome: string
   valorCentavos: number
   vencimento: string
   baixada: boolean
@@ -19,7 +21,7 @@ type C = {
 const JATOBA = { id: 'p1', nome: 'Casa Jatobá', cliente: 'Helena e Davi Moura' }
 
 function conta(id: string, tipo: C['tipo'], descricao: string, reais: number, vencimento: string, extra: Partial<C> = {}): C {
-  return { id, tipo, descricao, valorCentavos: reais * 100, vencimento, baixada: false, projeto: null, parcela: null, ...extra }
+  return { id, tipo, descricao, contraparte: null, nome: extra.projeto?.cliente ?? descricao, valorCentavos: reais * 100, vencimento, baixada: false, projeto: null, parcela: null, ...extra }
 }
 
 // Valores do protótipo: 5.400 + 21.400 - 620 - 5.850 = 20.330
@@ -51,6 +53,7 @@ async function preparar(page: Page, inicial: C[], papel = TITULAR) {
     const corpo = req.postDataJSON()
     estado.corposPost.push(corpo)
     const campos: Record<string, string> = {}
+    if (String(corpo.contraparte ?? '').trim().length > 120) campos.contraparte = 'Informe até 120 caracteres'
     if (!String(corpo.descricao).trim()) campos.descricao = 'Informe a descrição (até 200 caracteres)'
     if (!corpo.valorCentavos || corpo.valorCentavos < 1) campos.valorCentavos = 'Informe um valor'
     if (!corpo.vencimento) campos.vencimento = 'Informe um vencimento válido'
@@ -68,6 +71,8 @@ async function preparar(page: Page, inicial: C[], papel = TITULAR) {
         id: `n${estado.proximo++}`,
         tipo: corpo.tipo,
         descricao: String(corpo.descricao).trim(),
+        contraparte: String(corpo.contraparte ?? '').trim() || null,
+        nome: String(corpo.contraparte ?? '').trim() || (corpo.projetoId ? JATOBA.cliente : String(corpo.descricao).trim()),
         valorCentavos: valor,
         vencimento: v,
         baixada: false,
@@ -221,15 +226,18 @@ for (const [nome, viewport] of [
       await page.goto('/financeiro')
       await page.getByRole('button', { name: 'Novo', exact: true }).click()
       const janela = page.getByRole('dialog', { name: 'Novo' })
-      await janela.getByLabel('De quem ou para quem').fill('  Entrada da obra ')
       await janela.getByLabel('Tipo', { exact: true }).selectOption('RECEBER')
+      await janela.getByLabel('De quem').fill('  Entrada da obra ')
+      await janela.getByLabel('Do que se trata').fill('Entrada')
       await janela.getByLabel('Valor em reais').fill('R$ 1.234,56')
       await janela.getByLabel('Vence em').fill('2027-01-20')
       await janela.getByLabel('Projeto').selectOption('p1')
       await janela.getByRole('button', { name: 'Salvar' }).click()
-      await expect(linha(page, 'Helena e Davi Moura')).toContainText('R$ 1.234,56')
+      await expect(linha(page, 'Entrada da obra')).toContainText('R$ 1.234,56')
       expect(estado.corposPost[0]).toMatchObject({
         tipo: 'RECEBER',
+        contraparte: 'Entrada da obra',
+        descricao: 'Entrada',
         valorCentavos: 123456,
         vencimento: '2027-01-20',
         projetoId: 'p1',
@@ -244,7 +252,8 @@ for (const [nome, viewport] of [
       const janela = page.getByRole('dialog', { name: 'Novo' })
       await janela.getByLabel('Tipo', { exact: true }).selectOption('PAGAR')
       await janela.getByLabel('Repetição').selectOption('PARCELADA')
-      await janela.getByLabel('De quem ou para quem').fill('Marcenaria')
+      await janela.getByLabel('Para quem').fill('Marcenaria')
+      await janela.getByLabel('Do que se trata').fill('Móveis')
       await janela.getByLabel('Valor em reais').fill('10,00')
       await janela.getByLabel('Vence em').fill('2027-01-31')
       await janela.getByLabel('Quantidade de parcelas').fill('3')
@@ -266,7 +275,8 @@ for (const [nome, viewport] of [
       await page.getByRole('button', { name: 'Novo', exact: true }).click()
       const janela = page.getByRole('dialog', { name: 'Novo' })
       await janela.getByLabel('Repetição').selectOption('MENSAL')
-      await janela.getByLabel('De quem ou para quem').fill('Aluguel')
+      await janela.getByLabel('Para quem').fill('Aluguel')
+      await janela.getByLabel('Do que se trata').fill('Estúdio')
       await janela.getByLabel('Valor em reais').fill('500')
       await janela.getByLabel('Vence em').fill('2027-02-10')
       await janela.getByLabel('Quantidade de meses').fill('4')
@@ -284,7 +294,7 @@ for (const [nome, viewport] of [
       const janela = page.getByRole('dialog', { name: 'Novo' })
       await janela.getByLabel('Vence em').fill('')
       await janela.getByRole('button', { name: 'Salvar' }).click()
-      await expect(janela.getByText('Informe de quem ou para quem')).toBeVisible()
+      await expect(janela.getByText('Informe para quem')).toBeVisible()
       await expect(janela.getByText('Informe um valor entre')).toBeVisible()
       await expect(janela.getByText('Informe um vencimento válido')).toBeVisible()
       for (const ruim of ['0', '0,00', '-5', '1,234', '1.2345', '12.34.56', '1,2,3', 'abc', '1e3', '10000000']) {
@@ -307,16 +317,17 @@ for (const [nome, viewport] of [
       await preparar(page, [])
       await page.route('**/api/contas', (route) =>
         route.request().method() === 'POST'
-          ? route.fulfill({ status: 400, json: { erro: 'invalido', campos: { descricao: 'Descrição longa demais' } } })
+          ? route.fulfill({ status: 400, json: { erro: 'invalido', campos: { contraparte: 'Informe até 120 caracteres' } } })
           : route.fulfill({ status: 200, json: [] }),
       )
       await page.goto('/financeiro')
       await page.getByRole('button', { name: 'Novo', exact: true }).click()
       const janela = page.getByRole('dialog', { name: 'Novo' })
-      await janela.getByLabel('De quem ou para quem').fill('x')
+      await janela.getByLabel('Para quem').fill('x')
+      await janela.getByLabel('Do que se trata').fill('y')
       await janela.getByLabel('Valor em reais').fill('10')
       await janela.getByRole('button', { name: 'Salvar' }).click()
-      await expect(janela.getByText('Descrição longa demais')).toBeVisible()
+      await expect(janela.getByText('Informe até 120 caracteres')).toBeVisible()
       await janela.getByRole('button', { name: 'Cancelar' }).click()
       await expect(janela).toHaveCount(0)
     })

@@ -24,6 +24,7 @@ export type Valores = {
   projetoId: string
   nome: string
   descricao: string
+  contraparte: string
   tipoConta: 'RECEBER' | 'PAGAR'
   valor: string
   vencimento: string
@@ -67,6 +68,7 @@ export function valoresIniciais(hoje: string, projetoId: string): Valores {
     projetoId,
     nome: '',
     descricao: '',
+    contraparte: '',
     tipoConta: 'PAGAR',
     valor: '',
     vencimento: hoje,
@@ -100,7 +102,10 @@ export function validar(tipo: TipoNovo, v: Valores): Record<string, string> {
   if (tipo === 'CONTA') {
     const centavos = centavosDe(v.valor)
     const n = /^\d+$/.test(v.quantidade.trim()) ? Number(v.quantidade) : 0
-    if (!v.descricao.trim()) e.descricao = 'Informe de quem ou para quem (até 200 caracteres)'
+    const quem = v.tipoConta === 'RECEBER' ? 'de quem' : 'para quem'
+    if (!v.contraparte.trim()) e.contraparte = `Informe ${quem} (até 120 caracteres)`
+    else if (v.contraparte.trim().length > 120) e.contraparte = 'Informe até 120 caracteres'
+    if (!v.descricao.trim()) e.descricao = 'Informe do que se trata (até 200 caracteres)'
     if (centavos === null) e.valor = 'Informe um valor entre R$ 0,01 e R$ 9.999.999,99'
     if (!v.vencimento) e.vencimento = 'Informe um vencimento válido'
     if (v.repeticao !== 'UNICA' && (n < 2 || n > 60)) e.quantidade = 'Informe de 2 a 60 meses'
@@ -136,6 +141,7 @@ export function envioDe(tipo: TipoNovo, v: Valores): { url: string; corpo: Recor
   const corpo: Record<string, unknown> = {
     tipo: v.tipoConta,
     descricao: v.descricao,
+    contraparte: v.contraparte.trim(),
     valorCentavos: centavosDe(v.valor),
     vencimento: v.vencimento,
   }
