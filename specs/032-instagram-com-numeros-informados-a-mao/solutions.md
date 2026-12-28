@@ -6,7 +6,7 @@ Backend e frontend: uma migration, um controller novo (`instagram`) e uma tela n
 
 ## Contrato de API
 
-Todos exigem o titular (equipe: 403) e filtram por escritório. Erros de campo: 400 com `campos.<chave>`. Id inexistente ou de outro escritório: 404 `nao_encontrado`.
+Todos exigem o titular (equipe: 403) e filtram por escritório. Erros de campo: 400 com `campos.<chave>`. Publicação inexistente ou de outro escritório: 404 `publicacao_nao_encontrada`; roteiro: 404 `roteiro_nao_encontrado` (a tela mostra "Item não encontrado" nos dois).
 
 - `GET /api/instagram`: devolve
   - `semanas`: sempre quatro, da mais antiga à atual, `{ inicio, fim, visualizacoes, seguidores, interacoes, visitasPerfil }` (datas ISO; números ou `null`);
@@ -32,7 +32,7 @@ Uma migration, no próximo número livre depois de trazer a `develop` (K3 do Gri
 
 ## Segurança
 
-Rotas só para o titular; consultas filtram por `escritorio_id` da sessão, nunca de campo enviado. A tarefa criada vai para o escritório da sessão. Textos são renderizados como texto.
+Rotas só para o titular: `/api/instagram/**` entra em `.hasRole("TITULAR")` na `SegurancaConfig`, inclusive `POST .../tarefa`. Consultas filtram por `escritorio_id` da sessão, nunca de campo enviado. A tarefa criada vai para o escritório da sessão. Textos são renderizados como texto.
 
 ## Componentes
 
@@ -43,10 +43,10 @@ Rotas só para o titular; consultas filtram por `escritorio_id` da sessão, nunc
 
 ## Backend
 
-`InstagramController` (pacote novo `instagram`), com `JdbcTemplate` e `Clock` injetado, como `TarefaController`. A tarefa nasce pelo mesmo `insert` de `tarefa` usado em `TarefaController.criar`, dentro da transação do roteiro.
+`InstagramController` (pacote novo `instagram`), com `JdbcTemplate` e `Clock` injetado; "hoje" e a próxima sexta vêm de `Hoje.de(clock)` (America/Sao_Paulo), não de UTC. O insert de tarefa de `TarefaController.criar` não é reaproveitável: o `InstagramController` repete o insert em `tarefa` dentro de `TransactionTemplate`, com `select ... for update` no roteiro filtrado por `escritorio_id`, antes de checar `tarefa_id` e gravar o vínculo.
 
 ## Testes
 
-- **Backend (`InstagramTest`):** `GET` vazio e com dados (soma, diferença de seguidores, top três, ordem); `PUT` semana (feliz, upsert, fora das quatro, segunda inválida, negativo, acima do limite, todos nulos); publicação (feliz, formato, data futura); roteiro (feliz, 0 e 13 cenas); `tarefa` (cria uma vez, repete sem duplicar, sexta caindo na seguinte, apagar a tarefa solta o vínculo); apagar roteiro mantém a tarefa; 403 para a equipe e 404 para outro escritório em todas as rotas com id.
+- **Backend (`InstagramTest`):** `GET` vazio e com dados (soma, diferença de seguidores, top três, ordem); `PUT` semana (feliz, upsert, fora das quatro, segunda inválida, negativo, acima do limite, todos nulos); publicação (feliz, formato, data futura); roteiro (feliz, 0 e 13 cenas); `tarefa` (cria uma vez, repete sem duplicar, sexta caindo na seguinte, apagar a tarefa solta o vínculo); apagar roteiro mantém a tarefa; 403 para a equipe em todas as rotas (inclusive `POST .../tarefa`) e 404 para outro escritório em todas as rotas com id; virada de dia perto da meia-noite (23:30 em São Paulo já é o dia seguinte em UTC) para a semana atual e a próxima sexta.
 - **Unidade (Playwright, sem navegador):** `instagram.ts`.
 - **Tela (Playwright, `page.route`, relógio fixo):** C1 a C7 no computador e no celular; prints em `screenshots/` por script temporário apagado depois, comparados com o protótipo.

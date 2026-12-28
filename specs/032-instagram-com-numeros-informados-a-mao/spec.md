@@ -52,7 +52,7 @@ Como arquiteta, quero ver as últimas quatro semanas, para saber se o Instagram 
 
 ## Regras
 
-- **R1:** semana vai de segunda a domingo, pelo dia de hoje no servidor. Altura da barra = valor / maior valor das quatro.
+- **R1:** semana vai de segunda a domingo, pelo dia de hoje no servidor, no fuso America/Sao_Paulo (`Hoje.de(clock)`). Altura da barra = valor / maior valor das quatro.
 - **R2:** seguidores é um retrato da semana (não se soma); os outros três somam as quatro semanas. A diferença de seguidores é entre a última semana informada e a informada antes dela; sem duas, mostra só o número.
 - **R3:** inteiros de 0 a 999.999.999; vazio = não informado (não é zero).
 - **R4:** título até 120 caracteres; formato até 60; tempo até 40; cena até 300.
