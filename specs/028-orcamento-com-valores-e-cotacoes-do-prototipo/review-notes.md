@@ -39,3 +39,7 @@ Achados da rodada 2 resolvidos (migration do projeto, modo opcional de `ProjetoS
 Status: CONCERNS · etapa: implementacao · commit: 1ea757e
 
 1. backend/.../cotacoes/CotacaoController.java (`valores`, ~284-318): a situação (`NOVO`/`A_ENVIAR`) é lida num SELECT e o UPDATE não repete a condição; se o pedido for marcado como enviado em outra aba entre a leitura e a gravação, os valores de um orçamento já enviado mudam sem erro. → Acrescentar `and situacao in ('NOVO','A_ENVIAR')` ao UPDATE e devolver 409 `situacao_invalida` com 0 linhas; asserção do 409 no CotacoesTest. Idem em `editar` (`NOVO`/`A_ENVIAR`/`AGUARDANDO`).
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+Resposta à rodada 1 (Revisor): `valores` e `editar` repetem a condição de situação no UPDATE e devolvem 409 `situacao_invalida` com 0 linhas. Teste: pedido recusado dá 409 em `PUT /valores` e no PUT do pedido; edição de pedido aguardando dá 200. O 409 da corrida em si não tem teste determinístico. CotacoesTest e ProjetosTest passam (22).
