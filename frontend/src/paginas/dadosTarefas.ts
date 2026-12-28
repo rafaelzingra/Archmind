@@ -45,16 +45,55 @@ export function diaCurto(iso: string): string {
   return `${nomeDoDia(iso)}, ${partes(iso)[2]}`
 }
 
-export const GRUPOS = ['Atrasadas', 'Hoje', 'Resto da semana', 'Mais adiante', 'Sem dia', 'Concluídas'] as const
+export const GRUPOS = ['Hoje', 'Resto da semana', 'Sem dia', 'Mais adiante'] as const
 export type Grupo = (typeof GRUPOS)[number]
 
+// O grupo vem só do dia: concluída fica onde está e atrasada entra em "Hoje".
 export function grupoDe(t: Tarefa, hoje = hojeISO()): Grupo {
-  if (t.concluida) return 'Concluídas'
   if (!t.dia) return 'Sem dia'
-  if (t.dia < hoje) return 'Atrasadas'
-  if (t.dia === hoje) return 'Hoje'
+  if (t.dia <= hoje) return 'Hoje'
   if (t.dia <= somarDias(segundaDe(hoje), 6)) return 'Resto da semana'
   return 'Mais adiante'
+}
+
+const ABREV = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
+const MESES = [
+  'janeiro',
+  'fevereiro',
+  'março',
+  'abril',
+  'maio',
+  'junho',
+  'julho',
+  'agosto',
+  'setembro',
+  'outubro',
+  'novembro',
+  'dezembro',
+]
+
+// "Qua, 6 de janeiro"
+export function diaExtenso(iso: string): string {
+  const [a, m, d] = partes(iso)
+  return `${ABREV[new Date(a, m - 1, d).getDay()]}, ${d} de ${MESES[m - 1]}`
+}
+
+// Só para tarefa aberta atrasada (R1).
+export function diaDestaque(t: Tarefa, hoje = hojeISO()): string | null {
+  if (t.concluida || !t.dia || t.dia >= hoje) return null
+  return diaExtenso(t.dia)
+}
+
+// Segunda a sexta da semana que começa em `semana`.
+export function diasUteis(semana: string): string[] {
+  return Array.from({ length: 5 }, (_, i) => somarDias(semana, i))
+}
+
+// Dias da escolha da janela (R5): hoje, dias úteis da semana corrente e da semana da tarefa, sem repetir.
+export function opcoesDeDia(t: Tarefa, hoje = hojeISO()): string[] {
+  const todos = [hoje, ...diasUteis(segundaDe(hoje))]
+  if (t.dia) todos.push(...diasUteis(segundaDe(t.dia)), t.dia)
+  return [...new Set(todos)].sort()
 }
 
 export function atrasada(t: Tarefa, hoje = hojeISO()): boolean {

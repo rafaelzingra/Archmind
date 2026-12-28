@@ -1,20 +1,37 @@
 import { hojeISO } from './etapas'
 import type { Acoes } from './Tarefas'
-import { atrasada, diaCurto, somarDias, type Tarefa } from './dadosTarefas'
+import { diasUteis, diaCurto, nomeDoDia, somarDias, type Tarefa } from './dadosTarefas'
 
-export default function PlannerSemana({
-  tarefas,
-  semana,
-  aoTrocarSemana,
-  acoes,
-}: {
-  tarefas: Tarefa[]
-  semana: string
-  aoTrocarSemana: (segunda: string) => void
-  acoes: Acoes
-}) {
+// Troca de semana discreta, ao lado do título da página.
+export function NavegarSemana({ semana, aoTrocarSemana }: { semana: string; aoTrocarSemana: (segunda: string) => void }) {
+  return (
+    <div className="navegar-semana" role="group" aria-label="Semana">
+      <button
+        type="button"
+        className="botao-discreto"
+        aria-label="Semana anterior"
+        onClick={() => aoTrocarSemana(somarDias(semana, -7))}
+      >
+        Anterior
+      </button>
+      <button type="button" className="botao-discreto" onClick={() => aoTrocarSemana(hojeISO())}>
+        Hoje
+      </button>
+      <button
+        type="button"
+        className="botao-discreto"
+        aria-label="Próxima semana"
+        onClick={() => aoTrocarSemana(somarDias(semana, 7))}
+      >
+        Próxima
+      </button>
+    </div>
+  )
+}
+
+export default function PlannerSemana({ tarefas, semana, acoes }: { tarefas: Tarefa[]; semana: string; acoes: Acoes }) {
   const hoje = hojeISO()
-  const dias = Array.from({ length: 7 }, (_, i) => somarDias(semana, i))
+  const dias = diasUteis(semana)
   const colunas: { chave: string; dia: string | null; titulo: string }[] = [
     ...dias.map((d) => ({ chave: d, dia: d, titulo: diaCurto(d) })),
     { chave: 'sem-dia', dia: null, titulo: 'Sem dia' },
@@ -22,17 +39,6 @@ export default function PlannerSemana({
 
   return (
     <section aria-label="Planner da semana">
-      <div className="navegar-semana">
-        <button type="button" className="botao-claro" onClick={() => aoTrocarSemana(somarDias(semana, -7))}>
-          Semana anterior
-        </button>
-        <button type="button" className="botao-claro" onClick={() => aoTrocarSemana(hoje)}>
-          Hoje
-        </button>
-        <button type="button" className="botao-claro" onClick={() => aoTrocarSemana(somarDias(semana, 7))}>
-          Próxima semana
-        </button>
-      </div>
       <div className="planner">
         {colunas.map((c) => {
           const doDia = tarefas.filter((t) => t.dia === c.dia)
@@ -46,34 +52,35 @@ export default function PlannerSemana({
               <h2>{c.titulo}</h2>
               {doDia.length === 0 && <p className="secundario">Nenhuma tarefa</p>}
               {doDia.map((t) => (
-                <article key={t.id} className={atrasada(t) ? 'cartao-tarefa atrasada' : 'cartao-tarefa'}>
-                  <label className="cartao-tarefa-topo">
+                <article key={t.id} className="cartao-tarefa">
+                  <div className="cartao-tarefa-topo">
                     <input
                       type="checkbox"
                       checked={t.concluida}
                       onChange={() => acoes.alternar(t)}
                       aria-label={`Concluir ${t.titulo}`}
                     />
-                    <strong className={t.concluida ? 'riscado' : undefined}>{t.titulo}</strong>
-                  </label>
+                    <button
+                      type="button"
+                      className={t.concluida ? 'tarefa-titulo riscado' : 'tarefa-titulo'}
+                      onClick={() => acoes.abrir(t)}
+                    >
+                      {t.titulo}
+                    </button>
+                  </div>
                   <span className="secundario">{t.projeto?.nome ?? 'Escritório'}</span>
-                  {atrasada(t) && <span className="vencido">Atrasada</span>}
                   <select
                     aria-label={`Dia de ${t.titulo}`}
-                    value={t.dia !== null && dias.includes(t.dia) ? t.dia : (t.dia ?? '')}
+                    value={t.dia ?? ''}
                     onChange={(e) => acoes.mover(t, e.target.value || null)}
                   >
-                    {t.dia !== null && !dias.includes(t.dia) && <option value={t.dia}>{diaCurto(t.dia)}</option>}
                     {dias.map((d) => (
                       <option key={d} value={d}>
-                        {diaCurto(d).split(',')[0]}
+                        {nomeDoDia(d)}
                       </option>
                     ))}
                     <option value="">Sem dia</option>
                   </select>
-                  <button type="button" className="botao-claro botao-excluir" onClick={() => acoes.excluir(t)} aria-label={`Excluir ${t.titulo}`}>
-                    Excluir
-                  </button>
                 </article>
               ))}
             </section>

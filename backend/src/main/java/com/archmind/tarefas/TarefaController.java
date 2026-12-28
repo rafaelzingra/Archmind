@@ -150,8 +150,16 @@ public class TarefaController {
         boolean temDia = corpo.containsKey("dia");
         boolean temConcluida = corpo.containsKey("concluida");
         Map<String, String> erros = Validacao.novo();
-        if (!temDia && !temConcluida) {
-            erros.put("corpo", "Informe o dia ou o estado da tarefa");
+        boolean temTitulo = corpo.containsKey("titulo");
+        if (!temDia && !temConcluida && !temTitulo) {
+            erros.put("corpo", "Informe o título, o dia ou o estado da tarefa");
+        }
+        String titulo = null;
+        if (temTitulo) {
+            titulo = corpo.get("titulo") instanceof String s ? s.trim() : "";
+            if (titulo.isEmpty() || titulo.length() > 200) {
+                erros.put("titulo", "Informe o título da tarefa (até 200 caracteres)");
+            }
         }
         LocalDate dia = null;
         if (temDia && corpo.get("dia") != null) {
@@ -176,6 +184,9 @@ public class TarefaController {
         UUID uuid = idOu404(id);
         UUID esc = u.escritorioId();
         buscar(uuid, esc);
+        if (titulo != null) {
+            jdbc.update("update tarefa set titulo = ? where id = ? and escritorio_id = ?", titulo, uuid, esc);
+        }
         if (temDia) {
             jdbc.update("update tarefa set dia = ? where id = ? and escritorio_id = ?", dia, uuid, esc);
         }
