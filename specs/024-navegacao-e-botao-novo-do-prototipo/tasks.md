@@ -8,7 +8,7 @@ Feitas na `feat/024-navegacao-e-botao-novo-do-prototipo`, criada a partir da `sp
 - [x] T004 [US3] **Janela comum**: `Janela.tsx` com Esc, clique fora, "Fechar" e foco; usada pela lateral; foco entra e Tab fica preso; testes de C5 (avisos) e C10 passam
 - [x] T005 [US2] **Novo**: `Novo.tsx` e `dadosNovo.ts` com os quatro tipos, opção padrão pela tela e projeto preenchido, destino e aviso "Salvo", atualização das pendências depois de salvar; padrões da Q7; erro de campo, falha do servidor e projetos que não carregam; testes de C3, C4, C5, C8, C12 (depois de salvar) e C13 e C14 (projetos) passam
 - [x] T006 [US2] **Sair dos formulários antigos**: remover botões e formulários de criação de Tarefas, Cotações, Financeiro, Agenda e Compromisso (R7), apagar `NovaConta.tsx` e `NovoPedido`; em `Compromisso.tsx` e `App.tsx` tirar o modo de criação e a rota `novo`; reescrever na mesma task o teste de `agenda.spec.ts` (linha 235, `/agenda/compromissos/novo?dia=`) para criar pelo "Novo" e atualizar os demais testes que usavam o que saiu; teste de C9 passa
-- [ ] T007 [US1 a US4] **CI verde e validação ponta a ponta**: `npx tsc -b`, `npm run test` e `./mvnw verify` verdes; `docker compose up --build` conferido com titular, equipe e login desligado, no computador e no celular; prints comparados com o protótipo; PR para a `develop` com o check "CI results" verde
+- [x] T007 [US1 a US4] **CI verde e validação ponta a ponta**: `npx tsc -b`, `npm run test` e `./mvnw verify` verdes; `docker compose up --build` conferido com titular, equipe e login desligado, no computador e no celular; prints comparados com o protótipo; PR para a `develop` com o check "CI results" verde
 
 ## Ordem
 
