@@ -29,7 +29,7 @@ Como arquiteta, quero ver a semana como no protótipo, para achar o que importa 
 Como arquiteta, quero abrir o compromisso numa janela, para ver e ajustar sem sair da semana.
 
 1. **Dado** um compromisso, **quando** clica nele, **então** abre uma janela com título, data e horário, tipo e local, "Mudar para outro dia" e, se houver projeto, "Abrir <projeto>".
-2. **Dado** a janela, **quando** escolhe outro dia, **então** o compromisso muda de dia, a janela fecha e aparece o aviso "<título> agora é <dia da semana em minúscula>".
+2. **Dado** a janela, **quando** escolhe outro dia, **então** o compromisso muda de dia, a janela fecha e aparece o recado (`Recado`) "<título> agora é <dia da semana em minúscula>".
 3. **Dado** a janela, **então** há também "Editar compromisso", que leva à página de edição da 005 (R3).
 4. **Dado** a janela, **então** fecha como as da 024 (Esc, clique fora, "Fechar", foco devolvido).
 
@@ -68,7 +68,7 @@ Como arquiteta, quero abrir o compromisso numa janela, para ver e ajustar sem sa
 - **C1:** título no formato da US1.1, inclusive semana que cruza mês e ano.
 - **C2:** sem nada no fim de semana há cinco colunas; com compromisso ou prazo no sábado ou domingo, a coluna aparece; hoje fica destacado.
 - **C3:** prazos e orçamentos no topo com o texto da R2; grade das 8 às 17, estendida por compromisso fora do intervalo.
-- **C4:** o bloco mostra horário e tipo; "Visita" não aparece mais em lugar nenhum, só "Obra".
+- **C4:** o bloco mostra horário e tipo; "Visita" não aparece mais em lugar nenhum (inclusive na mensagem de validação do servidor), só "Obra".
 - **C5:** clicar abre a janela com os dados da US2.1 e o botão do projeto só quando há projeto; "Mudar para outro dia" chama a API, fecha e mostra a mensagem.
 - **C6:** arrastar destaca a coluna de destino e, ao soltar, move e mostra a mensagem; falha mostra erro e não move.
 - **C7:** no celular há lista por dia, "Dia livre" nos vazios e a janela abre ao tocar.
