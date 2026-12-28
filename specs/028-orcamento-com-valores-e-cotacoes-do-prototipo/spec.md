@@ -56,7 +56,7 @@ Como arquiteta, quero registrar o valor de cada etapa antes de enviar, para o va
 
 - **R1:** valores em centavos inteiros, de 0 a R$ 99.999.999,99 por etapa; o total é a soma e nunca é guardado.
 - **R2:** só envia com total maior que zero; o servidor também recusa (400).
-- **R3:** o projeto nasce com o nome de quem pediu, tipo e área do pedido e prazo vazio; o aceite não pede mais nada. Prazo e área vazios mostram "Sem prazo definido" e "Área a definir" onde hoje aparecem (projetos, painel, agenda).
+- **R3:** o projeto nasce com o nome de quem pediu, tipo e área do pedido e prazo vazio; o aceite não pede mais nada. Prazo e área vazios mostram "Sem prazo definido" e "Área a definir" onde hoje aparecem (projetos e painel); a agenda não lista projeto sem prazo.
 - **R4:** o lembrete é uma tarefa comum (006), sem projeto, com o dia de amanhã. O "Está nas suas tarefas" vale enquanto a tela estiver aberta.
 - **R5:** o próximo dia útil sugerido pula sábado e domingo; ela pode escolher qualquer data de hoje em diante.
 
@@ -71,7 +71,7 @@ Como arquiteta, quero registrar o valor de cada etapa antes de enviar, para o va
 
 - **C1:** prazo com data sugerida e texto do aviso; quatro valores com total ao vivo; envio bloqueado com total zero.
 - **C2:** valores guardados ao sair do campo e vistos ao reabrir; enviado mostra "Orçamento de R$ X enviado em D".
-- **C3:** "Cliente aceitou" cria o projeto sem pedir nada; "Ver projetos" abre o projeto; projeto sem prazo e sem área aparece com "Sem prazo definido" e "Área a definir" nas telas que os usam.
+- **C3:** "Cliente aceitou" cria o projeto sem pedir nada; "Ver projetos" abre o projeto; projeto sem prazo e sem área aparece com "Sem prazo definido" e "Área a definir" nas telas de projetos e no painel, e a agenda não o lista.
 - **C4:** "Lembrar de retomar contato" cria a tarefa de amanhã uma única vez.
 - **C5:** "Editar" salva os dados e troca "A definir" pelo valor.
 - **C6:** grupos, textos e disposição iguais ao protótipo, no computador e no celular.
