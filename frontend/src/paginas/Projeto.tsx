@@ -251,7 +251,7 @@ export default function Projeto() {
       </div>
 
       <div id="painel-projeto" role="tabpanel" aria-labelledby={`aba-${aba}`}>
-        {aba === 'arquivos' && <AbaArquivos projetoId={projeto.id} />}
+        {aba === 'arquivos' && <AbaArquivos projeto={projeto} aoMudarProjeto={setProjeto} />}
         {aba === 'agentes' && <AbaAgentes projetoId={projeto.id} />}
         {aba === 'resumo' && (
           <>

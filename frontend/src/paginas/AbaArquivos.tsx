@@ -1,9 +1,13 @@
 import { useRef, useState } from 'react'
 import { chamar, enviarArquivo, MSG_ERRO_GERAL } from '../api'
+import type { Projeto } from './etapas'
+import Janela from './Janela'
 import { dataHoraBR, extensaoDe, LIMITE_BYTES, tamanhoBR, useArquivos, type Arquivo, type Versao } from './arquivos'
 
 type ErroEnvio = { nome: string; mensagem: string }
-type Visualizacao = { titulo: string; url: string; imagem: boolean }
+type Visualizacao = { arquivo: Arquivo; versao: Versao; url: string | null; carregando: boolean; falhou: boolean }
+
+const IMAGENS = ['png', 'jpg', 'jpeg']
 
 function mensagemDeEnvio(status: number, erro?: string): string {
   if (status === 413 || erro === 'arquivo_grande') return 'Arquivo maior que 50 MB'
@@ -12,13 +16,21 @@ function mensagemDeEnvio(status: number, erro?: string): string {
   return MSG_ERRO_GERAL
 }
 
-export default function AbaArquivos({ projetoId }: { projetoId: string }) {
+export default function AbaArquivos({
+  projeto,
+  aoMudarProjeto,
+}: {
+  projeto: Projeto
+  aoMudarProjeto: (p: Projeto) => void
+}) {
+  const projetoId = projeto.id
   const { arquivos, falhou, atualizar } = useArquivos(projetoId)
   const [enviando, setEnviando] = useState<string | null>(null)
   const [errosEnvio, setErrosEnvio] = useState<ErroEnvio[]>([])
   const [expandidos, setExpandidos] = useState<Set<string>>(new Set())
   const [visualizacao, setVisualizacao] = useState<Visualizacao | null>(null)
   const [erroLink, setErroLink] = useState('')
+  const [erroPlanta, setErroPlanta] = useState('')
   const [arrastando, setArrastando] = useState(false)
   const entrada = useRef<HTMLInputElement>(null)
 
@@ -57,14 +69,26 @@ export default function AbaArquivos({ projetoId }: { projetoId: string }) {
   }
 
   async function abrir(arquivo: Arquivo, v: Versao) {
+    setErroLink('')
+    if (!v.abreNaTela) {
+      setVisualizacao({ arquivo, versao: v, url: null, carregando: false, falhou: false })
+      return
+    }
+    setVisualizacao({ arquivo, versao: v, url: null, carregando: true, falhou: false })
     const link = await pedirLink(arquivo, v)
-    if (!link || !link.abreNaTela) return
-    const ext = extensaoDe(arquivo.nome)
-    setVisualizacao({
-      titulo: `${arquivo.nome} · v${v.numero}`,
-      url: link.url,
-      imagem: ext !== 'pdf',
-    })
+    setErroLink('')
+    setVisualizacao((atual) =>
+      atual && atual.arquivo.id === arquivo.id && atual.versao.numero === v.numero
+        ? { ...atual, url: link?.url ?? null, carregando: false, falhou: !link }
+        : atual,
+    )
+  }
+
+  async function mudarPlanta(arquivoId: string | null) {
+    setErroPlanta('')
+    const r = await chamar(`/api/projetos/${encodeURIComponent(projetoId)}`, 'PUT', { plantaArquivoId: arquivoId })
+    if (r.status === 200) aoMudarProjeto(r.corpo)
+    else setErroPlanta(MSG_ERRO_GERAL)
   }
 
   async function baixar(arquivo: Arquivo, v: Versao) {
@@ -90,16 +114,14 @@ export default function AbaArquivos({ projetoId }: { projetoId: string }) {
   function acoes(arquivo: Arquivo, v: Versao) {
     return (
       <span className="acoes">
-        {v.abreNaTela && (
-          <button
-            type="button"
-            className="botao-claro"
-            aria-label={`Abrir ${arquivo.nome} versão ${v.numero}`}
-            onClick={() => abrir(arquivo, v)}
-          >
-            Abrir
-          </button>
-        )}
+        <button
+          type="button"
+          className="botao-claro"
+          aria-label={`Abrir ${arquivo.nome} versão ${v.numero}`}
+          onClick={() => abrir(arquivo, v)}
+        >
+          Abrir
+        </button>
         <button
           type="button"
           className="botao-claro"
@@ -157,6 +179,11 @@ export default function AbaArquivos({ projetoId }: { projetoId: string }) {
           ))}
         </ul>
       )}
+      {erroPlanta && (
+        <p role="alert" className="erro-form">
+          {erroPlanta}
+        </p>
+      )}
       {erroLink && (
         <p role="alert" className="erro-form">
           {erroLink}
@@ -180,7 +207,10 @@ export default function AbaArquivos({ projetoId }: { projetoId: string }) {
               <li key={a.id} className="arquivo">
                 <div className="arquivo-linha">
                   <div className="arquivo-info">
-                    <span className="arquivo-nome">{a.nome}</span>
+                    <span className="arquivo-nome">
+                      {a.nome}
+                      {projeto.planta?.arquivoId === a.id && <span className="etiqueta etiqueta-planta">Planta</span>}
+                    </span>
                     <span className="secundario">
                       <span className="etiqueta">v{a.versaoAtual} · atual</span> {tamanhoBR(atual.tamanho)} ·{' '}
                       {atual.enviadoPor.nome} · {dataHoraBR(atual.criadoEm)}
@@ -188,6 +218,26 @@ export default function AbaArquivos({ projetoId }: { projetoId: string }) {
                   </div>
                   <div className="acoes">
                     {acoes(a, atual)}
+                    {IMAGENS.includes(extensaoDe(a.nome)) &&
+                      (projeto.planta?.arquivoId === a.id ? (
+                        <button
+                          type="button"
+                          className="botao-claro"
+                          aria-label={`Remover planta ${a.nome}`}
+                          onClick={() => mudarPlanta(null)}
+                        >
+                          Remover planta
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="botao-claro"
+                          aria-label={`Usar ${a.nome} como planta`}
+                          onClick={() => mudarPlanta(a.id)}
+                        >
+                          Usar como planta
+                        </button>
+                      ))}
                     {a.versoes.length > 1 && (
                       <button
                         type="button"
@@ -221,19 +271,33 @@ export default function AbaArquivos({ projetoId }: { projetoId: string }) {
       )}
 
       {visualizacao && (
-        <div className="visualizacao" role="region" aria-label="Visualização">
-          <div className="titulo-linha">
-            <strong>{visualizacao.titulo}</strong>
-            <button type="button" className="botao-claro" onClick={() => setVisualizacao(null)}>
-              Fechar
-            </button>
+        <Janela titulo={`${visualizacao.arquivo.nome} · v${visualizacao.versao.numero}`} aoFechar={() => setVisualizacao(null)}>
+          <div className="visualizacao">
+            <p>
+              <strong>{visualizacao.arquivo.nome}</strong>
+              <br />
+              <span className="secundario">Versão {visualizacao.versao.numero}</span>
+            </p>
+            {visualizacao.carregando && <p role="status">Carregando...</p>}
+            {visualizacao.falhou && (
+              <p role="alert" className="erro-form">
+                {MSG_ERRO_GERAL}
+              </p>
+            )}
+            {visualizacao.url &&
+              (extensaoDe(visualizacao.arquivo.nome) === 'pdf' ? (
+                <iframe src={visualizacao.url} title={`Prévia de ${visualizacao.arquivo.nome}`} />
+              ) : (
+                <img src={visualizacao.url} alt={`Prévia de ${visualizacao.arquivo.nome}`} />
+              ))}
+            {!visualizacao.versao.abreNaTela && <p className="secundario">Sem prévia para este formato.</p>}
+            <div className="acoes">
+              <button type="button" className="botao" onClick={() => baixar(visualizacao.arquivo, visualizacao.versao)}>
+                Baixar
+              </button>
+            </div>
           </div>
-          {visualizacao.imagem ? (
-            <img src={visualizacao.url} alt={visualizacao.titulo} />
-          ) : (
-            <iframe src={visualizacao.url} title={visualizacao.titulo} />
-          )}
-        </div>
+        </Janela>
       )}
     </section>
   )

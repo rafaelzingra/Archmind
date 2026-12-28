@@ -1914,3 +1914,22 @@ textarea {
     white-space: nowrap;
   }
 }
+.etiqueta-planta {
+  margin-left: 8px;
+  vertical-align: middle;
+}
+.janela .visualizacao {
+  margin-top: 0;
+  border-top: 0;
+  padding-top: 0;
+}
+.janela .visualizacao iframe {
+  height: 60vh;
+  margin-bottom: 16px;
+}
+.janela .visualizacao img {
+  margin-bottom: 16px;
+}
+.janela:has(.visualizacao) {
+  max-width: 760px;
+}

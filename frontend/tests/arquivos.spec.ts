@@ -125,21 +125,63 @@ for (const [nome, viewport] of [
       expect(pedidos).toEqual([]) // o link nunca é pedido antes do clique
 
       await page.getByRole('button', { name: 'Abrir Planta baixa.pdf versão 3' }).click()
-      const visual = page.getByRole('region', { name: 'Visualização' })
-      await expect(visual.locator('iframe')).toHaveAttribute('src', '/armazenamento/a1-3.pdf')
+      const janela = page.getByRole('dialog', { name: 'Planta baixa.pdf · v3' })
+      await expect(janela).toContainText('Versão 3')
+      await expect(janela.locator('iframe')).toHaveAttribute('src', '/armazenamento/a1-3.pdf')
+      await expect(janela.getByRole('button', { name: 'Baixar' })).toBeVisible()
+      await janela.getByRole('button', { name: 'Fechar' }).first().click()
+      await expect(janela).toHaveCount(0)
 
       await page.getByRole('button', { name: 'Abrir Fachada.png versão 1' }).click()
-      await expect(visual.locator('img')).toHaveAttribute('src', '/armazenamento/a2-1.png')
-      await expect(visual.locator('iframe')).toHaveCount(0)
+      const imagem = page.getByRole('dialog', { name: 'Fachada.png · v1' })
+      await expect(imagem.locator('img')).toHaveAttribute('src', '/armazenamento/a2-1.png')
+      await expect(imagem.locator('iframe')).toHaveCount(0)
+      await page.keyboard.press('Escape')
+      await expect(imagem).toHaveCount(0)
 
-      await expect(page.getByRole('button', { name: /Abrir Modelo.dwg/ })).toHaveCount(0)
+      // sem prévia: a janela mostra só nome, versão e Baixar, sem pedir link para a prévia
+      await page.getByRole('button', { name: 'Abrir Modelo.dwg versão 1' }).click()
+      const dwg = page.getByRole('dialog', { name: 'Modelo.dwg · v1' })
+      await expect(dwg).toContainText('Versão 1')
+      await expect(dwg.locator('iframe, img')).toHaveCount(0)
+      expect(pedidos).toEqual(['a1/3', 'a2/1'])
       const baixando = page.waitForEvent('download')
-      await page.getByRole('button', { name: 'Baixar Modelo.dwg versão 1' }).click()
+      await dwg.getByRole('button', { name: 'Baixar' }).click()
       expect((await baixando).suggestedFilename()).toBe('Modelo.dwg')
       expect(pedidos).toEqual(['a1/3', 'a2/1', 'a3/1'])
+    })
 
-      await visual.getByRole('button', { name: 'Fechar' }).click()
-      await expect(visual).toHaveCount(0)
+    test('C5: Usar como planta só em PNG e JPG, e Remover planta volta ao desenho', async ({ page }) => {
+      let atual: Record<string, unknown> = PROJETO
+      const JPG = arquivo('a4', 'Foto.JPG', [versao(1)])
+      await preparar(page, () => [PLANTA, FACHADA, MODELO, JPG])
+      await page.route('**/api/projetos/p1', (route) => {
+        if (route.request().method() === 'PUT') {
+          const { plantaArquivoId } = route.request().postDataJSON()
+          atual = {
+            ...PROJETO,
+            planta: plantaArquivoId ? { arquivoId: plantaArquivoId, versao: 1, nome: 'Fachada.png' } : null,
+          }
+        }
+        return route.fulfill({ status: 200, json: atual })
+      })
+      await page.route('**/api/projetos/p1/arquivos/a2/versoes/1/link*', (route) =>
+        route.fulfill({ status: 200, json: { url: '/armazenamento/f.png', abreNaTela: true } }),
+      )
+      await page.route('**/armazenamento/f.png', (route) =>
+        route.fulfill({ status: 200, body: PNG, contentType: 'image/png' }),
+      )
+      await page.goto('/projetos/p1?aba=arquivos')
+      await expect(page.getByRole('button', { name: /como planta/ })).toHaveCount(2)
+      await expect(page.getByRole('button', { name: 'Usar Planta baixa.pdf como planta' })).toHaveCount(0)
+      await expect(page.getByRole('button', { name: 'Usar Modelo.dwg como planta' })).toHaveCount(0)
+      const cab = page.getByRole('region', { name: 'Dados do projeto' })
+      await expect(cab.getByRole('img', { name: 'Desenho de planta' })).toBeVisible()
+      await page.getByRole('button', { name: 'Usar Fachada.png como planta' }).click()
+      await expect(cab.getByRole('img', { name: 'Planta de Fachada.png' })).toBeVisible()
+      await page.getByRole('button', { name: 'Remover planta Fachada.png' }).click()
+      await expect(cab.getByRole('img', { name: 'Desenho de planta' })).toBeVisible()
+      await expect(page.getByText('Fachada.png', { exact: true })).toBeVisible()
     })
 
     test('Baixar de PDF e imagem pede o link com baixar=true e baixa com o nome original', async ({ page }) => {
