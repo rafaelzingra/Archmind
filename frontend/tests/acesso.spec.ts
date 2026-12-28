@@ -152,7 +152,8 @@ test.describe('computador', () => {
     await expect(page).toHaveURL(/\/entrar$/)
   })
 
-  test('titular convida, copia o link e revoga', async ({ page }) => {
+  test('titular convida, copia o link e revoga', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     await comSessao(page, TITULAR)
     let convites: unknown[] = []
     await page.route('**/api/equipe', (route) =>
@@ -174,7 +175,10 @@ test.describe('computador', () => {
     await page.getByLabel('E-mail da pessoa').fill('caio@studio.com')
     await page.getByRole('button', { name: 'Gerar convite' }).click()
     await expect(page.getByLabel('Link do convite')).toHaveValue(/\/convite\/abc123$/)
-    await expect(page.getByRole('button', { name: 'Copiar' })).toBeVisible()
+    await page.getByRole('button', { name: 'Copiar' }).click()
+    await expect(page.getByRole('button', { name: 'Copiado' })).toBeVisible()
+    const link = await page.getByLabel('Link do convite').inputValue()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(link)
     await expect(page.getByText('caio@studio.com')).toBeVisible()
     await page.getByRole('button', { name: /Revogar convite de caio/ }).click()
     await expect(page.getByText('Nenhum convite pendente')).toBeVisible()
