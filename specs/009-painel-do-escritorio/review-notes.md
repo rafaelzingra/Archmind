@@ -38,3 +38,10 @@ Status: CONCERNS · etapa: implementacao · commit: 4053638
 2. frontend/src/paginas/dinheiro.ts:104: `aReceberEmAtraso` duplica a conta de `resumo().vencidasReceber[1]` (R3: sem segunda regra de soma) → usar `resumo` em `indicadores` e remover a função, ou fazer `resumo` chamá-la.
 3. frontend/src/paginas/Painel.tsx (`useFontes`, `Hoje`, `PrecisaDeVoce`): na recarga ao voltar para a aba os dados somem e voltam (pisca) → manter os dados anteriores enquanto recarrega e acrescentar teste que segura a segunda resposta.
 4. tasks.md T002 cita `paginas/painel.ts`; o código e o Solutions usam `dadosPainel.ts` → corrigir o nome.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+1. Corrigido: print do celular refeito só da janela visível, em três posições de rolagem (`painel-celular.png`, `-2`, `-3`); a barra inferior fixa fica só no rodapé. Script temporário apagado.
+2. Corrigido: `aReceberEmAtraso` removida; `indicadores` usa `resumo(contas, hoje).vencidasReceber[1]` de `dinheiro.ts`.
+3. Corrigido: na recarga os dados anteriores ficam na tela (só uma carga que falhou os descarta); teste novo segura a segunda resposta e confere que as listas continuam e não aparece "Carregando...".
+4. Corrigido: nome na T002 do `tasks.md` agora é `paginas/dadosPainel.ts`.

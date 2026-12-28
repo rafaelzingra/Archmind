@@ -271,6 +271,32 @@ test.describe('computador', () => {
     await expect.poll(() => chamadas.filter((c) => c === 'tarefas').length).toBeGreaterThan(antes)
   })
 
+  test('na recarga ao voltar para a aba os dados anteriores continuam na tela', async ({ page }) => {
+    await preparar(page)
+    await page.goto('/painel')
+    const hoje = page.getByRole('region', { name: 'Hoje' })
+    const precisa = page.getByRole('region', { name: 'Precisa de você' })
+    await expect(hoje.getByRole('listitem')).toHaveCount(4)
+    await expect(precisa.getByRole('listitem')).toHaveCount(7)
+    let liberar!: () => void
+    const segurar = new Promise<void>((r) => (liberar = r))
+    let pedidos = 0
+    for (const padrao of ['**/api/agenda?*', '**/api/tarefas', '**/api/contas', '**/api/avisos']) {
+      await page.route(padrao, async (route) => {
+        pedidos++
+        await segurar
+        await route.fallback()
+      })
+    }
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')))
+    await expect.poll(() => pedidos).toBeGreaterThanOrEqual(4)
+    await expect(hoje.getByRole('listitem')).toHaveCount(4)
+    await expect(precisa.getByRole('listitem')).toHaveCount(7)
+    await expect(page.getByText('Carregando...')).toHaveCount(0)
+    liberar()
+    await expect(hoje.getByRole('listitem')).toHaveCount(4)
+  })
+
   test('equipe vê tarefas, agenda e Projetos ativos, e nenhuma chamada de cotações, avisos ou contas', async ({ page }) => {
     const { chamadas } = await preparar(page, {
       usuario: EQUIPE,

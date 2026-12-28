@@ -22,6 +22,11 @@ type Nome = keyof Dados
 type Fonte<T> = { estado: 'carregando' | 'ok' | 'erro'; dados?: T }
 type Fontes = { [N in Nome]?: Fonte<Dados[N]> }
 
+// Dados usáveis: mantém os anteriores durante a recarga, descarta os de uma carga que falhou.
+function usar<T>(f: Fonte<T> | undefined): T | undefined {
+  return f && f.estado !== 'erro' ? f.dados : undefined
+}
+
 const DO_TITULAR: Nome[] = ['avisos', 'cotacoes', 'contas']
 const DE_TODOS: Nome[] = ['agenda', 'tarefas', 'projetos']
 
@@ -99,14 +104,14 @@ function PrecisaDeVoce({ titular, fontes, aoTentar }: { titular: boolean; fontes
   const nomes: Nome[] = titular ? ['avisos', 'contas', 'tarefas'] : ['tarefas']
   const estados = nomes.map((n) => fontes[n]?.estado ?? 'carregando')
   const falhas = nomes.filter((n) => fontes[n]?.estado === 'erro')
-  const carregando = estados.some((e) => e === 'carregando') && estados.every((e) => e !== 'erro')
+  const carregando = nomes.some((n) => !fontes[n] || (fontes[n]?.estado === 'carregando' && !fontes[n]?.dados)) && estados.every((e) => e !== 'erro')
   const hoje = hojeISO()
   const itens = itensPrecisaDeVoce(
     {
-      avisos: fontes.avisos?.estado === 'ok' ? fontes.avisos.dados : undefined,
-      contas: fontes.contas?.estado === 'ok' ? fontes.contas.dados : undefined,
-      tarefas: fontes.tarefas?.estado === 'ok' ? fontes.tarefas.dados : undefined,
-      cotacoes: fontes.cotacoes?.estado === 'ok' ? fontes.cotacoes.dados : undefined,
+      avisos: usar(fontes.avisos),
+      contas: usar(fontes.contas),
+      tarefas: usar(fontes.tarefas),
+      cotacoes: usar(fontes.cotacoes),
     },
     hoje,
   )
@@ -149,10 +154,10 @@ function Hoje({ fonte, aoTentar }: { fonte: Fonte<Agenda> | undefined; aoTentar:
   return (
     <section className="bloco painel-bloco" aria-labelledby="t-hoje">
       <h2 id="t-hoje">Hoje</h2>
-      {(!fonte || fonte.estado === 'carregando') && !a && <p role="status">Carregando...</p>}
+      {(!fonte || fonte.estado === 'carregando') && !fonte?.dados && <p role="status">Carregando...</p>}
       {fonte?.estado === 'erro' && <Falha aoTentar={aoTentar} />}
-      {fonte?.estado === 'ok' && vazio && <p className="secundario">Nada na agenda de hoje</p>}
-      {fonte?.estado === 'ok' && !vazio && (
+      {a && fonte?.estado !== 'erro' && vazio && <p className="secundario">Nada na agenda de hoje</p>}
+      {a && fonte?.estado !== 'erro' && !vazio && (
         <ul className="lista painel-lista">
           {compromissos.map((c) => (
             <li key={`c-${c.id}`} className="painel-item">
@@ -239,13 +244,13 @@ export default function Painel() {
   const hoje = hojeISO()
   const ind = indicadores(
     {
-      projetos: fontes.projetos?.estado === 'ok' ? fontes.projetos.dados : undefined,
-      cotacoes: fontes.cotacoes?.estado === 'ok' ? fontes.cotacoes.dados : undefined,
-      contas: fontes.contas?.estado === 'ok' ? fontes.contas.dados : undefined,
+      projetos: usar(fontes.projetos),
+      cotacoes: usar(fontes.cotacoes),
+      contas: usar(fontes.contas),
     },
     hoje,
   )
-  const projetos = fontes.projetos?.estado === 'ok' ? projetosEmAndamento(fontes.projetos.dados ?? []) : []
+  const projetos = projetosEmAndamento(usar(fontes.projetos) ?? [])
 
   return (
     <>
@@ -303,7 +308,7 @@ export default function Painel() {
           <p role="status">Carregando...</p>
         )}
         {fontes.projetos?.estado === 'erro' && <Falha aoTentar={() => void carregar(['projetos'])} />}
-        {fontes.projetos?.estado === 'ok' && projetos.length === 0 && (
+        {usar(fontes.projetos) && projetos.length === 0 && (
           <p className="secundario">Nenhum projeto em andamento</p>
         )}
         {projetos.length > 0 && (

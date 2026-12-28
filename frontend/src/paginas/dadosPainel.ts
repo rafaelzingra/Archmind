@@ -1,4 +1,4 @@
-import { aReceberEmAtraso, diaCurto, emAtraso, MESES, reais, totaisDoMes, type Conta } from './dinheiro'
+import { diaCurto, emAtraso, MESES, reais, resumo, totaisDoMes, type Conta } from './dinheiro'
 import { atrasada, nomeDoDia, type Tarefa } from './dadosTarefas'
 import { chegou, diasEntre, type Aviso, type Cotacao } from './pedidos'
 import type { Projeto } from './etapas'
@@ -143,7 +143,7 @@ export function indicadores(f: { projetos?: Projeto[]; cotacoes?: Cotacao[]; con
   }
   if (f.contas) {
     const t = totaisDoMes(f.contas, hoje.slice(0, 7))
-    r.receber = { noMes: t.aReceber, emAtraso: aReceberEmAtraso(f.contas, hoje) }
+    r.receber = { noMes: t.aReceber, emAtraso: resumo(f.contas, hoje).vencidasReceber[1] }
     r.saldo = t.saldo
   }
   return r
