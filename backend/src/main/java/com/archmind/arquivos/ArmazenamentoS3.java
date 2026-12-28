@@ -105,6 +105,12 @@ public class ArmazenamentoS3 implements Armazenamento {
     }
 
     @Override
+    public InputStream ler(String chave) {
+        return cliente.getObject(
+                GetObjectRequest.builder().bucket(bucket).key(chave).build());
+    }
+
+    @Override
     public String linkDeLeitura(String chave, Duration validade, String contentType, String contentDisposition) {
         var get = GetObjectRequest.builder()
                 .bucket(bucket)
