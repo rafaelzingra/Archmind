@@ -6,7 +6,7 @@ Feitas na `feat/025-projeto-igual-ao-prototipo`, criada a partir da `spec/025-pr
 - [x] T002 [US1, US2] **Lista e cabeçalho**: `Planta.tsx` (imagem ou desenho simples), cartões em `Projetos.tsx`, "Novo projeto" com tipo, local e marco, cabeçalho e faixa de etapas em `Projeto.tsx`, "Editar dados"; testes de C1, C2, C3, C4 e C11 passam
 - [x] T003 [US3, US4] **Planta e arquivos**: "Usar como planta" e "Remover planta" na aba Arquivos; janela de "Abrir" com nome, versão, prévia e "Baixar"; testes de C5 e C8 passam
 - [x] T004 [US4] **Abas do projeto**: Visão geral (tarefas que concluem ali, próximos compromissos, "Nova tarefa" pelo `Novo`, com contexto no `Layout` e prop de tipo inicial no `Novo`, que ainda não existem), aba Financeiro só do titular, `?aba=resumo` aceito, erro por seção; testes de C6, C7 e C9 passam
-- [ ] T005 [US1 a US4] **CI verde e validação ponta a ponta**: `npx tsc -b`, `npm run test` e `./mvnw verify` verdes; `docker compose up --build` conferido com titular e equipe, no computador e no celular; prints comparados com o protótipo; PR para a `develop` com o check "CI results" verde
+- [x] T005 [US1 a US4] **CI verde e validação ponta a ponta**: `npx tsc -b`, `npm run test` e `./mvnw verify` verdes; `docker compose up --build` conferido com titular e equipe, no computador e no celular; prints comparados com o protótipo; PR para a `develop` com o check "CI results" verde
 
 ## Ordem
 
