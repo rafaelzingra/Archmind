@@ -113,7 +113,8 @@ Pedido do dono em 28/12/2026: o sistema funciona igual ao protótipo, "sem tirar
 - **O que o protótipo mostra e não entra:** "Júlia, da equipe, está neste projeto agora", porque não há equipe, e o aviso "Protótipo com dados de exemplo".
 - **Mensagens:** toda ação que grava mostra o aviso curto no rodapé, com o texto do protótipo.
 - **Dados existentes** continuam funcionando. Campo novo é opcional para registro antigo.
-- **Estúdio:** a tela, o item de menu com contador, a aba "Agentes" do projeto e os avisos de agentes são das Features 011 a 016, feitas em separado. Não criar, não remover e não esperar por elas.
+- **Estúdio:** a tela, o item de menu com contador, a aba "Agentes" do projeto e os avisos de agentes já estão na `develop` (Features 011 a 016). Mantenha tudo isso ao refazer menu, projeto e painel. A única mudança permitida é a posição no menu.
+- **Reaproveitar:** `Janela.tsx` (janela com Esc, clique fora e foco) e `Recado.tsx` (aviso curto no rodapé) já existem. Não crie outros.
 
 ### Feature 024 - Navegação e botão Novo do protótipo
 
