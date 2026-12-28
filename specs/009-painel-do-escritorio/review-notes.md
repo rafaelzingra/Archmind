@@ -1,0 +1,10 @@
+# Review notes: 009 - Painel do escritório
+
+Recados entre revisor e dev. Regras em `metodo/revisao.md`. Dê `git pull` antes de escrever.
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: CONCERNS · etapa: solutions-plan-tasks · commit: 2b2cc44
+
+1. spec.md (US1.2) e solutions.md: o exemplo "Chegou há 2 horas" não bate com `chegou()` em `frontend/src/paginas/pedidos.ts`, que só devolve "Chegou hoje", "Chegou ontem" ou "Chegou há N dias" → trocar o exemplo por "Chegou hoje" ou "Chegou há 2 dias".
+2. solutions.md (Regras, "Itens de Precisa de você") e grill.md (Q1): há duas datas de referência. `/api/avisos` usa o relógio do servidor; contas, tarefas e "Hoje" usam a data do navegador. O Q1 afirma falsamente que o servidor não depende de fuso → corrigir a frase do Q1, registrar no Solutions qual fonte segue qual relógio e deixar claro que o teste de C1 usa dados e relógio coerentes.
