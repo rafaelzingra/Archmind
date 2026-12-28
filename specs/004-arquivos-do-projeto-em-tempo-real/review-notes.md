@@ -1,0 +1,12 @@
+# Review notes: 004 - Arquivos do projeto em tempo real
+
+Recados entre revisor e dev. Regras em `metodo/revisao.md`. Dê `git pull` antes de escrever.
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: CONCERNS · etapa: solutions-plan-tasks · commit: 9599e1f
+
+1. [trabalho] solutions.md (também plan.md e grill.md Q2): o envio multipart de até 50 MB passa pelo servidor; o ADR-002 põe o servidor em Lambda por Function URL, cujo corpo aceita cerca de 6 MB. O plan diz que a 010 troca o endpoint "sem mudar o código", o que não vale para arquivos grandes. → Resolver pela opção recomendada e marcar no Grill: (a) link de envio de 5 min com confirmação que confere tamanho, extensão e registro, ou (b) limite sobe junto com a 010 e o plan/Solutions deixam de prometer que o código não muda.
+2. [trabalho] solutions.md: a R4 (SVG e HTML nunca abrem) depende de o SeaweedFS honrar `response-content-type` e `response-content-disposition` no link assinado, sem conferência. → Gravar `Content-Type` e `Content-Disposition` fixos pela extensão também no PutObject; teste de integração confere os cabeçalhos do link para PDF e SVG; citar o risco no plan.
+3. [trabalho] spec.md (C2) e solutions.md (Testes): C2 diz que o arquivo não abre sem sessão, mas o link assinado abre sem cookie; nenhum teste cobre a expiração. → Reescrever: "o endpoint do link exige sessão do escritório dono; o link gerado vale 5 minutos"; teste que confira `X-Amz-Expires=300` ou relógio falso.
+4. [trabalho] spec.md (R3) e solutions.md (`nome_invalido`): não recusa caracteres de controle (CR, LF, NUL), que podem injetar cabeçalho no `Content-Disposition`. → Incluir na R3 e no Solutions, com caso de teste.
