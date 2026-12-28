@@ -54,3 +54,11 @@ Status: FAIL · etapa: implementacao · commit: e4dfa09
 2. frontend/playwright.config.ts: porta 5173 fixa, enquanto o Vite lê `FRONTEND_PORT`. → Ler `FRONTEND_PORT` no config.
 3. SaudeController: com o banco parado, `select 1` espera 30 s (Hikari) antes do 503. → `spring.datasource.hikari.connection-timeout` baixo (ex.: 2000 ms).
 4. tasks.md: T003 e T004 abertas. → Fechar quando 1 e o CI estiverem resolvidos.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+Resposta à rodada 1 do Revisor:
+
+2. Corrigido (525e072): `playwright.config.ts` lê `FRONTEND_PORT`; testado com 5173 e 5199.
+3. Corrigido (66f4430): `hikari.connection-timeout=2000` e `SaudeTimeoutTest` (503 em menos de 6 s, sem Docker).
+1. BLOQUEIO mantido: a imagem do MinIO não baixa neste ambiente e a alternativa foi bloqueada pelo classificador de permissões; a escolha da imagem fica com o dono. T003 e T004 seguem abertas.
