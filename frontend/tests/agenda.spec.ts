@@ -44,6 +44,7 @@ async function servidor(page: Page, compromissos: Comp[] = [], prazos: unknown[]
   const e: Estado = { compromissos, prazos, patch: 'ok', gravados: [] }
   await page.route('**/api/sessao', (route) => route.fulfill({ status: 200, json: TITULAR }))
   await page.route('**/api/projetos', (route) => route.fulfill({ status: 200, json: [PROJETO] }))
+  await page.route('**/api/avisos', (route) => route.fulfill({ status: 200, json: [] }))
   await page.route('**/api/agenda?*', (route) => {
     const u = new URL(route.request().url())
     const de = u.searchParams.get('de')!
@@ -273,13 +274,36 @@ test.describe('criar, editar e excluir', () => {
   })
 })
 
+test('cartão Orçamento aparece no dia e abre o pedido', async ({ page }) => {
+  await servidor(page)
+  await page.route('**/api/agenda?*', (route) =>
+    route.fulfill({
+      status: 200,
+      json: {
+        compromissos: [],
+        prazos: [],
+        orcamentos: [{ cotacaoId: 'c1', solicitante: 'Lia Fontes', dia: '2027-03-10' }],
+      },
+    }),
+  )
+  await page.route('**/api/cotacoes', (route) => route.fulfill({ status: 200, json: [] }))
+  await page.goto(`/agenda?semana=${SEMANA}`)
+  const quarta = page.getByRole('region', { name: 'Quarta, 10' })
+  await expect(quarta).toContainText('Orçamento Lia Fontes')
+  await expect(page.getByText('Nada marcado')).toHaveCount(0)
+  await quarta.getByRole('link', { name: /Orçamento/ }).click()
+  await expect(page).toHaveURL(/\/cotacoes\/c1$/)
+})
+
 test.describe('arrastar no computador', () => {
   test.use({ viewport: { width: 1280, height: 800 } })
 
   test('muda o dia mantendo o horário', async ({ page }) => {
     const s = await servidor(page, [comp('a', 'Reunião', '2027-03-09', '10:00', '11:00')])
     await page.goto(`/agenda?semana=${SEMANA}`)
-    await page.getByRole('link', { name: /Reunião/ }).dragTo(page.getByRole('region', { name: 'Quinta, 11' }))
+    await page.getByRole('link', { name: /Reunião/ }).dragTo(page.getByRole('region', { name: 'Quinta, 11' }), {
+      targetPosition: { x: 40, y: 40 },
+    })
     const quinta = page.getByRole('region', { name: 'Quinta, 11' })
     await expect(quinta).toContainText('Reunião')
     await expect(quinta).toContainText('10:00 às 11:00')
@@ -291,7 +315,9 @@ test.describe('arrastar no computador', () => {
     const s = await servidor(page, [comp('a', 'Reunião', '2027-03-09')])
     s.patch = 'erro'
     await page.goto(`/agenda?semana=${SEMANA}`)
-    await page.getByRole('link', { name: /Reunião/ }).dragTo(page.getByRole('region', { name: 'Quinta, 11' }))
+    await page.getByRole('link', { name: /Reunião/ }).dragTo(page.getByRole('region', { name: 'Quinta, 11' }), {
+      targetPosition: { x: 40, y: 40 },
+    })
     await expect(page.getByRole('alert')).toHaveText('Algo deu errado. Tente de novo')
     await expect(page.getByRole('region', { name: 'Terça, 9' })).toContainText('Reunião')
     await expect(page.getByRole('region', { name: 'Quinta, 11' })).not.toContainText('Reunião')

@@ -12,6 +12,7 @@ import {
   somarDias,
   tituloDaSemana,
   type Compromisso,
+  type Orcamento,
   type Prazo,
 } from './semana'
 import { hojeISO } from './etapas'
@@ -44,6 +45,7 @@ export default function Agenda() {
 
   const [compromissos, setCompromissos] = useState<Compromisso[]>([])
   const [prazos, setPrazos] = useState<Prazo[]>([])
+  const [orcamentos, setOrcamentos] = useState<Orcamento[]>([])
   const [carregando, setCarregando] = useState(true)
   const [falhou, setFalhou] = useState(false)
   const [erroMover, setErroMover] = useState('')
@@ -58,6 +60,7 @@ export default function Agenda() {
     if (r.status === 200) {
       setCompromissos(r.corpo.compromissos)
       setPrazos(r.corpo.prazos)
+      setOrcamentos(r.corpo.orcamentos ?? [])
       setFalhou(false)
     } else setFalhou(true)
     setCarregando(false)
@@ -93,7 +96,7 @@ export default function Agenda() {
   }
 
   const horas = horasDaGrade(compromissos)
-  const vazia = !carregando && !falhou && compromissos.length === 0 && prazos.length === 0
+  const vazia = !carregando && !falhou && compromissos.length === 0 && prazos.length === 0 && orcamentos.length === 0
 
   return (
     <div className="agenda">
@@ -142,6 +145,7 @@ export default function Agenda() {
           {dias.map((dia) => {
             const itens = compromissos.filter((c) => c.dia === dia).sort(porHorario)
             const prazosDoDia = prazos.filter((p) => p.dia === dia)
+            const orcamentosDoDia = orcamentos.filter((o) => o.dia === dia)
             return (
               <section
                 key={dia}
@@ -161,6 +165,13 @@ export default function Agenda() {
                     <Link key={p.projetoId} to={`/projetos/${p.projetoId}`} className="item-agenda item-prazo">
                       <span>
                         <strong>Prazo</strong> {p.projetoNome}
+                      </span>
+                    </Link>
+                  ))}
+                  {orcamentosDoDia.map((o) => (
+                    <Link key={o.cotacaoId} to={`/cotacoes/${o.cotacaoId}`} className="item-agenda item-orcamento">
+                      <span>
+                        <strong>Orçamento</strong> {o.solicitante}
                       </span>
                     </Link>
                   ))}

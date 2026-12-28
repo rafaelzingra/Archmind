@@ -56,3 +56,4 @@ Migration `V6__cotacoes.sql` (ou o próximo número livre):
 - Chaves de `campos` do `POST /api/cotacoes`: `solicitanteNome`, `solicitanteEmail`, `solicitanteTelefone`, `titulo`, `descricao`, `areaM2`, `inicioDesejado`, `contatoPreferido`, `canal`, `idExterno`. No prazo: `dia`. No aceite: `prazo`, `areaM2`.
 - `Aviso.quando`: `criadoEm` (instante ISO) em `NOVA_SOLICITACAO`; o próprio `dia` nos avisos de orçamento. `solicitante` é o nome.
 - A criação de projeto e cliente fica em `ProjetoServico` (`com.archmind.projetos`), usado por `POST /api/projetos` e pelo aceite; o contrato da 003 não mudou. O "hoje" fica em `com.archmind.cotacoes.Hoje`.
+- Frontend: rótulos, tipos e datas de Cotações ficam em `paginas/pedidos.ts` (não `cotacoes.ts`, que colide com `Cotacoes.tsx` em sistemas sem distinção de maiúsculas); o sino fica em `paginas/Avisos.tsx` e avisa a tela por um evento da janela quando algo muda.

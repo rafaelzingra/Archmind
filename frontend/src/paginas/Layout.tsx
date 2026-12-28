@@ -2,6 +2,7 @@ import { useState, useSyncExternalStore } from 'react'
 import { Navigate, NavLink, Outlet } from 'react-router'
 import { areasDoPapel, type Area } from '../areas'
 import { useSessao } from '../sessao'
+import Sino from './Avisos'
 import Verificando from './Verificando'
 
 const CONSULTA = '(min-width: 768px)'
@@ -100,14 +101,22 @@ export default function Layout() {
       ) : (
         <header className="topo-celular">
           <span className="marca">{usuario.escritorio}</span>
+          {usuario.papel === 'TITULAR' && <Sino />}
           <button type="button" className="botao-claro" onClick={sair}>
             Sair
           </button>
         </header>
       )}
-      <main className="conteudo">
-        <Outlet />
-      </main>
+      <div className="coluna">
+        {computador && usuario.papel === 'TITULAR' && (
+          <div className="barra-topo">
+            <Sino />
+          </div>
+        )}
+        <main className="conteudo">
+          <Outlet />
+        </main>
+      </div>
       {!computador && <BarraDoCelular lista={lista} />}
     </div>
   )

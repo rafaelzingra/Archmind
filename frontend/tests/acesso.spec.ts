@@ -123,9 +123,10 @@ test.describe('computador', () => {
     await expect(page).toHaveURL(/\/projetos$/)
     const nav = page.getByRole('navigation', { name: 'Principal' })
     for (const nome of TODAS) await expect(nav.getByRole('link', { name: nome })).toBeVisible()
+    await page.route('**/api/cotacoes', (route) => route.fulfill({ status: 200, json: [] }))
     await page.goto('/cotacoes')
-    await expect(page.getByRole('heading', { name: 'Cotações' })).toBeVisible()
-    await expect(page.getByText('Em breve')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Cotações e orçamentos' })).toBeVisible()
+    await expect(page.getByText('Nenhum pedido ainda')).toBeVisible()
   })
 
   test('menu da equipe tem só Projetos, Agenda e Tarefas', async ({ page }) => {
