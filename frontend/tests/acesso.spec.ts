@@ -15,7 +15,7 @@ async function semSessao(page: Page, precisaCriarConta: boolean) {
   await page.route('**/api/entrada', (route) => route.fulfill({ status: 200, json: { precisaCriarConta } }))
 }
 
-const TODAS = ['Projetos', 'Agenda', 'Tarefas', 'Cotações', 'Financeiro', 'Notas fiscais', 'Instagram', 'Equipe']
+const TODAS = ['Painel', 'Projetos', 'Agenda', 'Tarefas', 'Cotações', 'Financeiro', 'Notas fiscais', 'Instagram', 'Equipe']
 
 test.describe('sem sessão', () => {
   test('banco vazio manda para criar conta, de qualquer endereço', async ({ page }) => {
@@ -74,7 +74,7 @@ test.describe('sem sessão', () => {
     await page.getByLabel('E-mail').fill('bia@studio.com')
     await page.getByLabel('Senha').fill('senha-longa-456')
     await page.getByRole('button', { name: 'Entrar' }).click()
-    await expect(page).toHaveURL(/\/projetos$/)
+    await expect(page).toHaveURL(/\/painel$/)
     await expect(page.getByRole('navigation', { name: 'Principal' })).toBeVisible()
   })
 
@@ -103,7 +103,7 @@ test.describe('sem sessão', () => {
     await page.getByLabel('Seu nome').fill('Bia')
     await page.getByLabel(/^Senha/).fill('senha-longa-456')
     await page.getByRole('button', { name: 'Criar minha conta' }).click()
-    await expect(page).toHaveURL(/\/projetos$/)
+    await expect(page).toHaveURL(/\/painel$/)
   })
 
   test('convite inválido mostra a mensagem', async ({ page }) => {
@@ -117,10 +117,10 @@ test.describe('sem sessão', () => {
 test.describe('computador', () => {
   test.use({ viewport: { width: 1280, height: 800 } })
 
-  test('menu do titular tem as 8 áreas', async ({ page }) => {
+  test('menu do titular tem as 9 áreas, com Painel primeiro', async ({ page }) => {
     await comSessao(page, TITULAR)
     await page.goto('/')
-    await expect(page).toHaveURL(/\/projetos$/)
+    await expect(page).toHaveURL(/\/painel$/)
     const nav = page.getByRole('navigation', { name: 'Principal' })
     for (const nome of TODAS) await expect(nav.getByRole('link', { name: nome })).toBeVisible()
     await page.route('**/api/cotacoes', (route) => route.fulfill({ status: 200, json: [] }))
@@ -129,11 +129,11 @@ test.describe('computador', () => {
     await expect(page.getByText('Nenhum pedido ainda')).toBeVisible()
   })
 
-  test('menu da equipe tem só Projetos, Agenda e Tarefas', async ({ page }) => {
+  test('menu da equipe tem só Painel, Projetos, Agenda e Tarefas', async ({ page }) => {
     await comSessao(page, EQUIPE)
     await page.goto('/projetos')
     const nav = page.getByRole('navigation', { name: 'Principal' })
-    await expect(nav.getByRole('link')).toHaveText(['Projetos', 'Agenda', 'Tarefas'])
+    await expect(nav.getByRole('link')).toHaveText(['Painel', 'Projetos', 'Agenda', 'Tarefas'])
     await expect(nav.getByRole('link', { name: 'Cotações' })).toHaveCount(0)
   })
 
@@ -227,20 +227,20 @@ test.describe('celular', () => {
     await comSessao(page, TITULAR)
     await page.goto('/projetos')
     const nav = page.getByRole('navigation', { name: 'Principal' })
-    await expect(nav.getByRole('link')).toHaveText(['Projetos', 'Agenda', 'Tarefas', 'Cotações'])
+    await expect(nav.getByRole('link')).toHaveText(['Painel', 'Projetos', 'Agenda', 'Tarefas'])
     await nav.getByRole('button', { name: 'Mais' }).click()
     const painel = page.getByRole('dialog', { name: 'Mais áreas' })
-    await expect(painel.getByRole('link')).toHaveText(['Financeiro', 'Notas fiscais', 'Instagram', 'Equipe'])
+    await expect(painel.getByRole('link')).toHaveText(['Cotações', 'Financeiro', 'Notas fiscais', 'Instagram', 'Equipe'])
     await painel.getByRole('link', { name: 'Equipe' }).click()
     await expect(page).toHaveURL(/\/equipe$/)
     await expect(page.getByRole('dialog')).toHaveCount(0)
   })
 
-  test('equipe vê só 3 áreas e não tem "Mais"', async ({ page }) => {
+  test('equipe vê só 4 áreas e não tem "Mais"', async ({ page }) => {
     await comSessao(page, EQUIPE)
     await page.goto('/projetos')
     const nav = page.getByRole('navigation', { name: 'Principal' })
-    await expect(nav.getByRole('link')).toHaveText(['Projetos', 'Agenda', 'Tarefas'])
+    await expect(nav.getByRole('link')).toHaveText(['Painel', 'Projetos', 'Agenda', 'Tarefas'])
     await expect(nav.getByRole('button', { name: 'Mais' })).toHaveCount(0)
   })
 
@@ -250,4 +250,10 @@ test.describe('celular', () => {
     const largura = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth])
     expect(largura[0]).toBeLessThanOrEqual(largura[1])
   })
+})
+
+test('rota desconhecida leva ao painel', async ({ page }) => {
+  await comSessao(page, TITULAR)
+  await page.goto('/nada-por-aqui')
+  await expect(page).toHaveURL(/\/painel$/)
 })
