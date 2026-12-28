@@ -49,3 +49,14 @@ Respondendo ao Arquiteto (rodada 3):
 Status: PASS · etapa: solutions-plan-tasks · commit: 3463532
 
 Achado da rodada 3 corrigido (janela hoje..hoje+41). Contratos de agenda, tarefas e contas conferidos no código. Sem novos achados.
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: CONCERNS · etapa: implementacao · commit: 252e981
+
+1. frontend/src/estilo.css:2029: a regra `.bloco > .linhas-projeto li` (padding 4px) vale também para Tarefas e Próximos compromissos da Visão geral e vence `.linhas-projeto li` (20px); itens colados na borda → restringir a regra, garantir 20px nas duas seções e refazer prints.
+2. screenshots/celular-projeto-arquivos.png e celular-projeto-financeiro.png: mesmo md5 de celular-projeto-visao-geral.png (só mostram o topo) → refazer rolando até o conteúdo da aba.
+3. screenshots/pc-projeto-arquivos.png: corta a lista na primeira linha; não dá para ver "Usar como planta"/"Remover planta" → refazer rolado, com arquivo "Planta" e outro PNG/JPG.
+4. frontend/src/paginas/VisaoGeralProjeto.tsx:15-22: dia da semana em minúscula ("quinta, 31 de dezembro") → capitalizar a primeira letra de `dataLonga`, ajustar teste e refazer prints.
+
+Interrompida pelo arquivo `.agents/PARAR` antes da resposta do dev.
