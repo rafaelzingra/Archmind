@@ -60,5 +60,5 @@ Como arquiteta, quero informar de quem recebo ou a quem pago, para a lista dizer
 - **C2:** a tela abre no mês atual com título, cinco totais, seletor e lista, sem o resumo de vencidas; a troca de mês e a aba ficam na URL.
 - **C3:** linha com nome, do que se trata, vencimento, situação, valor e a ação certa por tipo; baixar e desfazer atualizam totais e situação.
 - **C4:** o aviso de conta vencida abre o mês e a aba da conta.
-- **C5:** erros 404 e 400 tratados como nos casos de borda.
-- **C6:** disposição igual ao protótipo no computador e no celular.
+- **C5:** erros 404 e 400 tratados como nos casos de borda; no "Novo", "De quem/Para quem" vazio bloqueia o envio, mais de 120 caracteres mostra erro e o corpo enviado leva `contraparte`.
+- **C6:** asserções do Playwright. Celular: totais e linha em coluna única, sem rolagem horizontal, botão da ação visível e clicável. Computador: título do mês, cinco totais e seletor na ordem do protótipo. A comparação visual com `financeiro.png` é validação manual.

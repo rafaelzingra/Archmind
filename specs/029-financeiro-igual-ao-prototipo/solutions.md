@@ -34,4 +34,4 @@ Sem rota nova. Consultas continuam filtradas por `escritorio_id`. O texto é ren
 ## Testes
 
 - **Backend:** `ContasTest` cobre `contraparte` na criação (feliz, vazio, 121 caracteres, série herdando), `nome` pelas três origens e 404 para outro escritório.
-- **Tela (Playwright, `page.route`, relógio fixo):** C1 a C6, no computador e no celular; atualizar `financeiro.spec.ts` e `novo.spec.ts` (K1). Prints em `screenshots/` por script temporário apagado depois, comparados com `financeiro.png`.
+- **Tela (Playwright, `page.route`, relógio fixo):** C1 a C6, no computador e no celular; atualizar `financeiro.spec.ts` e `novo.spec.ts` (K1). Prints em `screenshots/` por script temporário apagado depois, comparados manualmente com `financeiro.png` (C6 é coberto por asserções).
