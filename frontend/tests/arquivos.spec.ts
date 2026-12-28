@@ -2,7 +2,14 @@ import { expect, test, type Page } from '@playwright/test'
 
 const TITULAR = { id: '1', nome: 'Ana', email: 'ana@studio.com', papel: 'TITULAR', escritorio: 'Studio Teste' }
 const MARIA = { id: 'c1', nome: 'Maria Souza', email: 'maria@x.com', telefone: '11 99999-0000' }
-const PROJETO = { id: 'p1', nome: 'Casa Alfa', prazo: '2027-03-10', areaM2: 120.5, etapa: 'BRIEFING', cliente: MARIA }
+const PROJETO = {
+  id: 'p1', nome: 'Casa Alfa', prazo: '2027-03-10', areaM2: 120.5, etapa: 'BRIEFING',
+  cliente: MARIA,
+  tipo: null,
+  local: null,
+  marcoRotulo: 'Entrega',
+  planta: null,
+}
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
   'base64',
@@ -40,17 +47,17 @@ for (const [nome, viewport] of [
   test.describe(`aba Arquivos no ${nome}`, () => {
     test.use({ viewport })
 
-    test('abas: Resumo é a inicial e Arquivos troca o conteúdo', async ({ page }) => {
+    test('abas: Visão geral é a inicial e Arquivos troca o conteúdo', async ({ page }) => {
       await preparar(page, () => [])
       await page.goto('/projetos/p1')
-      await expect(page.getByRole('tab', { name: 'Resumo' })).toHaveAttribute('aria-selected', 'true')
-      await expect(page.getByText('Maria Souza')).toBeVisible()
+      await expect(page.getByRole('tab', { name: 'Visão geral' })).toHaveAttribute('aria-selected', 'true')
+      await expect(page.getByRole('heading', { name: 'Cliente' })).toBeVisible()
       await page.getByRole('tab', { name: 'Arquivos' }).click()
       await expect(page.getByRole('tab', { name: 'Arquivos' })).toHaveAttribute('aria-selected', 'true')
-      await expect(page.getByText('Maria Souza')).toHaveCount(0)
+      await expect(page.getByRole('heading', { name: 'Cliente' })).toHaveCount(0)
       await expect(page.getByText('Nenhum arquivo ainda')).toBeVisible()
-      await page.getByRole('tab', { name: 'Resumo' }).click()
-      await expect(page.getByText('Maria Souza')).toBeVisible()
+      await page.getByRole('tab', { name: 'Visão geral' }).click()
+      await expect(page.getByRole('heading', { name: 'Cliente' })).toBeVisible()
     })
 
     test('vazio e carregando', async ({ page }) => {

@@ -1,9 +1,89 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
-import { chamar, MSG_ERRO_GERAL } from '../api'
+import { chamar, errosDeCampo, MSG_ERRO_GERAL } from '../api'
 import AbaAgentes from './AbaAgentes'
 import AbaArquivos from './AbaArquivos'
-import { area, dataBR, ETAPAS, proximaEtapa, ROTULO_ETAPA, vencido, type Projeto as ProjetoDados } from './etapas'
+import Campo from './Campo'
+import {
+  area,
+  diaMes,
+  ETAPAS,
+  proximaEtapa,
+  ROTULO_ETAPA,
+  situacaoEtapa,
+  TIPOS_SUGERIDOS,
+  vencido,
+  type Projeto as ProjetoDados,
+} from './etapas'
+import Janela from './Janela'
+import Planta from './Planta'
+
+function EditarDados({
+  projeto,
+  aoFechar,
+  aoSalvar,
+}: {
+  projeto: ProjetoDados
+  aoFechar: () => void
+  aoSalvar: (p: ProjetoDados) => void
+}) {
+  const [tipo, setTipo] = useState(projeto.tipo ?? '')
+  const [local, setLocal] = useState(projeto.local ?? '')
+  const [marco, setMarco] = useState(projeto.marcoRotulo)
+  const [campos, setCampos] = useState<Record<string, string>>({})
+  const [erro, setErro] = useState('')
+  const [enviando, setEnviando] = useState(false)
+
+  async function enviar(e: FormEvent) {
+    e.preventDefault()
+    setCampos({})
+    setErro('')
+    setEnviando(true)
+    const r = await chamar(`/api/projetos/${encodeURIComponent(projeto.id)}`, 'PUT', {
+      tipo,
+      local,
+      marcoRotulo: marco,
+    })
+    setEnviando(false)
+    if (r.status === 200) aoSalvar(r.corpo)
+    else if (r.status === 400) setCampos(errosDeCampo(r))
+    else setErro(MSG_ERRO_GERAL)
+  }
+
+  return (
+    <Janela titulo="Editar dados" aoFechar={aoFechar}>
+      <form onSubmit={enviar} noValidate>
+        <Campo rotulo="Tipo" list="tipos-editar" value={tipo} onChange={(e) => setTipo(e.target.value)} erro={campos.tipo} />
+        <datalist id="tipos-editar">
+          {TIPOS_SUGERIDOS.map((t) => (
+            <option key={t} value={t} />
+          ))}
+        </datalist>
+        <Campo rotulo="Local" value={local} onChange={(e) => setLocal(e.target.value)} erro={campos.local} />
+        <Campo
+          rotulo="Rótulo do marco"
+          placeholder="Entrega"
+          value={marco}
+          onChange={(e) => setMarco(e.target.value)}
+          erro={campos.marcoRotulo}
+        />
+        {erro && (
+          <p role="alert" className="erro-form">
+            {erro}
+          </p>
+        )}
+        <div className="acoes">
+          <button type="submit" className="botao" disabled={enviando}>
+            Salvar
+          </button>
+          <button type="button" className="botao-claro" onClick={aoFechar}>
+            Cancelar
+          </button>
+        </div>
+      </form>
+    </Janela>
+  )
+}
 
 export default function Projeto() {
   const { id } = useParams()
@@ -17,6 +97,7 @@ export default function Projeto() {
   const [aviso, setAviso] = useState('')
   const [erro, setErro] = useState('')
   const [avancando, setAvancando] = useState(false)
+  const [editando, setEditando] = useState(false)
 
   const carregar = useCallback(async () => {
     const r = await chamar(`/api/projetos/${encodeURIComponent(id ?? '')}`)
@@ -65,14 +146,91 @@ export default function Projeto() {
   return (
     <>
       <p>
-        <Link to="/projetos">Projetos</Link>
+        <Link to="/projetos">Voltar aos projetos</Link>
       </p>
-      <h1>{projeto.nome}</h1>
+      <section className="projeto-cabeca" aria-label="Dados do projeto">
+        <Planta projeto={projeto} />
+        <div className="projeto-dados">
+          <div className="projeto-titulo">
+            <div>
+              <h1>{projeto.nome}</h1>
+              {projeto.tipo && <p className="secundario">{projeto.tipo}</p>}
+            </div>
+            <button type="button" className="botao-claro" onClick={() => setEditando(true)}>
+              Editar dados
+            </button>
+          </div>
+          <dl className="projeto-fatos">
+            <div>
+              <dt>Cliente</dt>
+              <dd>{c.nome}</dd>
+            </div>
+            <div>
+              <dt>Área</dt>
+              <dd>{area(projeto.areaM2)}</dd>
+            </div>
+            <div>
+              <dt>Local</dt>
+              <dd>{projeto.local ?? '—'}</dd>
+            </div>
+            <div>
+              <dt>Próximo marco</dt>
+              <dd className={vencido(projeto) ? 'vencido' : undefined}>
+                {projeto.marcoRotulo} {diaMes(projeto.prazo)}
+                {vencido(projeto) && ' (vencido)'}
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <ol className="faixa-etapas" aria-label="Etapas">
+        {ETAPAS.map((e) => {
+          const s = situacaoEtapa(e, projeto.etapa)
+          return (
+            <li
+              key={e}
+              className={s === 'Concluída' ? 'faixa-feita' : s === 'Em andamento' ? 'faixa-atual' : undefined}
+              aria-current={s === 'Em andamento' ? 'step' : undefined}
+            >
+              <strong>{ROTULO_ETAPA[e]}</strong>
+              <span>{s}</span>
+            </li>
+          )
+        })}
+      </ol>
+      {aviso && (
+        <p role="alert" className="erro-form">
+          {aviso}
+        </p>
+      )}
+      {erro && (
+        <p role="alert" className="erro-form">
+          {erro}
+        </p>
+      )}
+      {proxima && (
+        <p>
+          <button type="button" className="botao" onClick={avancar} disabled={avancando}>
+            Avançar para {ROTULO_ETAPA[proxima]}
+          </button>
+        </p>
+      )}
+      {editando && (
+        <EditarDados
+          projeto={projeto}
+          aoFechar={() => setEditando(false)}
+          aoSalvar={(p) => {
+            setProjeto(p)
+            setEditando(false)
+          }}
+        />
+      )}
 
       <div className="abas" role="tablist" aria-label="Seções do projeto">
         {(
           [
-            ['resumo', 'Resumo'],
+            ['resumo', 'Visão geral'],
             ['arquivos', 'Arquivos'],
             ['agentes', 'Agentes'],
           ] as const
@@ -97,47 +255,6 @@ export default function Projeto() {
         {aba === 'agentes' && <AbaAgentes projetoId={projeto.id} />}
         {aba === 'resumo' && (
           <>
-            <section className="bloco" aria-labelledby="t-resumo">
-              <h2 id="t-resumo">Resumo</h2>
-              <ol className="etapas" aria-label="Etapas">
-                {ETAPAS.map((e) => (
-                  <li
-                    key={e}
-                    className={e === projeto.etapa ? 'etapa-atual' : undefined}
-                    aria-current={e === projeto.etapa ? 'step' : undefined}
-                  >
-                    {ROTULO_ETAPA[e]}
-                  </li>
-                ))}
-              </ol>
-              <dl className="dados">
-                <dt>Etapa atual</dt>
-                <dd>{ROTULO_ETAPA[projeto.etapa]}</dd>
-                <dt>Prazo</dt>
-                <dd className={vencido(projeto) ? 'vencido' : undefined}>
-                  {dataBR(projeto.prazo)}
-                  {vencido(projeto) && ' (vencido)'}
-                </dd>
-                <dt>Área</dt>
-                <dd>{area(projeto.areaM2)}</dd>
-              </dl>
-              {aviso && (
-                <p role="alert" className="erro-form">
-                  {aviso}
-                </p>
-              )}
-              {erro && (
-                <p role="alert" className="erro-form">
-                  {erro}
-                </p>
-              )}
-              {proxima && (
-                <button type="button" className="botao" onClick={avancar} disabled={avancando}>
-                  Avançar para {ROTULO_ETAPA[proxima]}
-                </button>
-              )}
-            </section>
-
             <section className="bloco" aria-labelledby="t-cliente">
               <h2 id="t-cliente">Cliente</h2>
               <dl className="dados">

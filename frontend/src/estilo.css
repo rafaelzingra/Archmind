@@ -1756,3 +1756,161 @@ textarea {
   color: #fff;
   font-weight: 600;
 }
+
+/* Projeto igual ao protótipo (025) */
+.planta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e4eae8;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+}
+.planta img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.planta-desenho {
+  width: 78%;
+  height: auto;
+  max-height: 90%;
+}
+.cartoes {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 24px;
+}
+.cartao-projeto {
+  overflow: hidden;
+}
+.cartao-projeto .cartao-link {
+  padding: 0;
+  gap: 0;
+}
+.cartao-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 20px 18px;
+}
+.cartao-projeto .cartao-dados {
+  justify-content: space-between;
+  margin-top: 10px;
+}
+.projeto-cabeca {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+.projeto-cabeca .planta {
+  aspect-ratio: auto;
+  min-height: 220px;
+}
+.projeto-titulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px 24px;
+  flex: 1;
+}
+.projeto-titulo h1 {
+  margin: 0 0 4px;
+  overflow-wrap: anywhere;
+}
+.projeto-titulo p {
+  margin: 0;
+}
+.projeto-dados {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.projeto-fatos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0;
+  border-top: 1px solid var(--linha);
+}
+.projeto-fatos > div {
+  padding: 14px 24px;
+  border-top: 1px solid var(--linha);
+  min-width: 0;
+}
+.projeto-fatos > div:nth-child(-n + 2) {
+  border-top: 0;
+}
+.projeto-fatos > div:nth-child(odd) {
+  border-right: 1px solid var(--linha);
+}
+.projeto-fatos dt {
+  font-size: 0.85rem;
+  color: var(--texto-2);
+}
+.projeto-fatos dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.faixa-etapas {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.faixa-etapas li {
+  border-top: 4px solid #cdd6d3;
+  padding-top: 10px;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.9rem;
+  color: var(--texto-2);
+}
+.faixa-etapas li.faixa-feita {
+  border-top-color: var(--acao);
+}
+.faixa-etapas li.faixa-atual {
+  border-top-color: #e08a3c;
+  color: var(--texto);
+}
+.faixa-etapas li.faixa-atual strong {
+  color: var(--texto);
+}
+.faixa-etapas li strong {
+  font-weight: 500;
+  color: var(--texto);
+}
+@media (max-width: 767px) {
+  .cartoes {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .projeto-cabeca {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .projeto-titulo,
+  .projeto-fatos > div {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .faixa-etapas {
+    display: flex;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+  .faixa-etapas li {
+    flex: 0 0 120px;
+  }
+  .abas {
+    overflow-x: auto;
+  }
+  .aba {
+    white-space: nowrap;
+  }
+}
