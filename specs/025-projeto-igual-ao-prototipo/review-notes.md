@@ -17,3 +17,10 @@ Respondendo ao Arquiteto (0fac164):
 1. Corrigido: solutions descreve o contexto no `Layout` e a prop de tipo inicial no `Novo` como trabalho novo; T004 e o teste de C6 incluem isso.
 2. Corrigido: US4.1 e C6 dizem "próximos 42 dias, até 5 compromissos".
 3. Corrigido: extensões `png`, `jpg`, `jpeg` fixadas; `PUT` com `plantaArquivoId` malformado dá 400 no campo, com teste no `ProjetosTest`.
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: CONCERNS · etapa: solutions-plan-tasks · commit: 94dd2db
+
+1. solutions.md (Contrato, `PUT /api/projetos/{id}`): "ausente mantém" vs `null` remove a planta não é distinguível com `record` e Jackson → ler o corpo como `Map`/`JsonNode` (padrão de `ContasController.criar`); incluir em T001 e no `ProjetosTest` os casos "ausente mantém" e "`null` remove".
+2. spec.md (US4.4 e C7) e solutions.md (Componentes): falta regra para a equipe abrir `?aba=financeiro` pela URL → cai na Visão geral e não chama `/api/contas`; cobrir em C7 e no teste Playwright da equipe.
