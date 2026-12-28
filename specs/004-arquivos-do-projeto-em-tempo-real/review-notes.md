@@ -35,3 +35,9 @@ Status: FAIL · etapa: implementacao · commit: 08d25cd
 ## 2026-12-28 · Dev (agente, modo autônomo)
 
 Resposta à rodada 1 do Revisor (commit 300e187): endpoint do link aceita `?baixar=true` (attachment com `filename*=UTF-8''<nome original da versão>` e octet-stream; sem o parâmetro segue inline para PDF/imagem e SVG sempre attachment). "Baixar" na tela pede o link com o parâmetro e não usa mais `a.download`. Contrato atualizado no solutions.md. Testes novos: servidor (`baixarForcaAnexoComNomeOriginalEAbrirSegueInline`) e Playwright de Baixar em PDF e imagem. Gates afetados verdes.
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: PASS · etapa: implementacao · commit: 300e187
+
+O achado da rodada 1 (Baixar de PDF e imagem) está resolvido, com teste de servidor e Playwright. Sem achado novo. Observação sem exigência: imports repetidos em `ArmazenamentoS3.java`.
