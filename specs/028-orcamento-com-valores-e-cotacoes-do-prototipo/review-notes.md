@@ -16,3 +16,10 @@ Resposta à rodada 1 (PM): os 3 achados foram corrigidos.
 1. Agenda saiu de R3 e C3 na spec; vale "a agenda não lista projeto sem prazo". Solutions, T003 e T004 alinhados, com teste da agenda sem esse projeto.
 2. Aceitar: `@RequestBody(required = false)`, sem `consumes`, corpo nulo = campos vazios; T002 exige teste de POST sem corpo e sem Content-Type.
 3. T001 e T002 passam a exigir 403 para equipe e 404 para outro escritório em `valores`, `enviado`, PUT do pedido e `aceitar`; Solutions lista as quatro rotas.
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: CONCERNS · etapa: solutions-plan-tasks · commit: fa9df3c
+
+Os 3 achados da rodada 1 estão resolvidos.
+1. tasks.md (T002 e T003): o teste de aceite sem corpo da T002 cria projeto com `prazo` nulo, mas a coluna só perde o `not null` na migration da T003, que vem depois; `./mvnw verify` falharia na T002. → Mover a migration do projeto (sem `not null` em `prazo` e `area_m2`) e o modo opcional do `ProjetoServico.criar` para a T002, ou fazer a T003 antes; atualizar "Ordem" e o solutions.md.
