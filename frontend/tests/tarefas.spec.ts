@@ -13,7 +13,7 @@ function tarefa(id: string, titulo: string, dia: string | null, extra: Partial<T
 }
 
 async function preparar(page: Page, inicial: T[]) {
-  const estado = { tarefas: [...inicial], proximo: 100, corposPost: [] as unknown[] }
+  const estado = { tarefas: inicial.map((t) => ({ ...t })), proximo: 100, corposPost: [] as unknown[] }
   await page.clock.setFixedTime(AGORA)
   await page.route('**/api/sessao', (route) => route.fulfill({ status: 200, json: TITULAR }))
   await page.route('**/api/projetos', (route) => route.fulfill({ status: 200, json: [JATOBA] }))
@@ -167,6 +167,75 @@ for (const [nome, viewport] of [
       await page.route('**/api/tarefas', (route) => route.fulfill({ status: 500, json: { erro: 'x' } }))
       await page.goto('/tarefas')
       await expect(page.getByText('Algo deu errado. Tente de novo')).toBeVisible()
+    })
+  })
+}
+
+for (const [nome, viewport] of [
+  ['computador', { width: 1280, height: 800 }],
+  ['celular', { width: 390, height: 800 }],
+] as const) {
+  test.describe(`planner no ${nome}`, () => {
+    test.use({ viewport })
+
+    test('mostra sete dias e Sem dia, hoje destacado, atrasada marcada', async ({ page }) => {
+      await preparar(page, EXEMPLO)
+      await page.goto('/tarefas?visao=planner')
+      await expect(page.locator('.coluna h2')).toHaveCount(8)
+      const titulos = await page.locator('.coluna h2').allTextContents()
+      expect(titulos).toEqual([
+        'Segunda, 11',
+        'Terça, 12',
+        'Quarta, 13',
+        'Quinta, 14',
+        'Sexta, 15',
+        'Sábado, 16',
+        'Domingo, 17',
+        'Sem dia',
+      ])
+      await expect(page.locator('.coluna-hoje h2')).toHaveText('Quarta, 13')
+      await expect(page.getByRole('region', { name: 'Quarta, 13' })).toContainText('Escolher piso do banho')
+      await expect(page.getByRole('region', { name: 'Sexta, 15' })).toContainText('Montar painel')
+      await expect(page.getByRole('region', { name: 'Sem dia' })).toContainText('Atualizar portfólio')
+      await expect(page.getByRole('region', { name: 'Terça, 12' })).toContainText('Nenhuma tarefa')
+      // atrasada aparece na semana do dia dela, marcada
+      await page.getByRole('button', { name: 'Semana anterior' }).click()
+      await expect(page.getByRole('region', { name: 'Sexta, 8' })).toContainText('Mandar fotos')
+      await expect(page.getByRole('region', { name: 'Sexta, 8' })).toContainText('Atrasada')
+      const largura = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth])
+      expect(largura[0]).toBeLessThanOrEqual(largura[1])
+    })
+
+    test('muda de dia pelo seletor e a lista reflete', async ({ page }) => {
+      await preparar(page, EXEMPLO)
+      await page.goto('/tarefas?visao=planner')
+      await page.getByLabel('Dia de Montar painel').selectOption('2027-01-11')
+      await expect(page.getByRole('region', { name: 'Segunda, 11' })).toContainText('Montar painel')
+      await page.getByLabel('Dia de Montar painel').selectOption('')
+      await expect(page.getByRole('region', { name: 'Sem dia' })).toContainText('Montar painel')
+      await page.getByRole('button', { name: 'Lista' }).click()
+      await expect(page.getByRole('region', { name: 'Sem dia' })).toContainText('Montar painel')
+      await expect(page.getByRole('region', { name: 'Resto da semana' })).toHaveCount(0)
+    })
+
+    test('navega entre semanas; Sem dia fica e Hoje volta', async ({ page }) => {
+      await preparar(page, EXEMPLO)
+      await page.goto('/tarefas?visao=planner')
+      await page.getByRole('button', { name: 'Próxima semana' }).click()
+      await expect(page).toHaveURL(/semana=2027-01-18/)
+      await expect(page.getByRole('region', { name: 'Quarta, 20' })).toContainText('Visitar obra')
+      await expect(page.getByRole('region', { name: 'Sem dia' })).toContainText('Atualizar portfólio')
+      await expect(page.locator('.coluna-hoje')).toHaveCount(0)
+      await page.getByRole('button', { name: 'Hoje', exact: true }).click()
+      await expect(page.locator('.coluna-hoje h2')).toHaveText('Quarta, 13')
+    })
+
+    test('exclui pelo planner', async ({ page }) => {
+      await preparar(page, [tarefa('b', 'Escolher piso', '2027-01-13')])
+      page.once('dialog', (d) => d.accept())
+      await page.goto('/tarefas?visao=planner')
+      await page.getByRole('button', { name: 'Excluir Escolher piso' }).click()
+      await expect(page.getByText('Escolher piso')).toHaveCount(0)
     })
   })
 }
