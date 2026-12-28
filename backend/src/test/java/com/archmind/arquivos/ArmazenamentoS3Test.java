@@ -27,7 +27,7 @@ class ArmazenamentoS3Test extends BaseDeTesteComDocker {
     @BeforeAll
     static void subir() {
         verificarDocker(org.testcontainers.DockerClientFactory.instance().isDockerAvailable());
-        storage = new GenericContainer<>("chrislusf/seaweedfs:4.00")
+        storage = new GenericContainer<>("chrislusf/seaweedfs:4.59")
                 .withCommand("server", "-s3", "-s3.config=/etc/seaweedfs/s3.json", "-dir=/data")
                 .withCopyFileToContainer(
                         MountableFile.forHostPath(Path.of("..", "storage", "s3.json").toAbsolutePath()),
@@ -94,6 +94,18 @@ class ArmazenamentoS3Test extends BaseDeTesteComDocker {
         s3.garantirBucket();
         gravarEBaixar("planta.pdf", "application/pdf", "inline");
         gravarEBaixar("logo.svg", "application/octet-stream", "attachment; filename*=UTF-8''logo.svg");
+    }
+
+    @Test
+    void baixarForcaAnexoMesmoEmArquivoGravadoComoInline() throws Exception {
+        s3.garantirBucket();
+        String chave = "esc/proj/" + java.util.UUID.randomUUID();
+        s3.gravar(chave, () -> new ByteArrayInputStream(new byte[] {1}), 1, "application/pdf", "inline");
+        String anexo = TiposDeArquivo.anexo("planta.pdf");
+        Resposta r = baixar(s3.linkDeLeitura(chave, Duration.ofMinutes(5), "application/octet-stream", anexo));
+        assertEquals(200, r.statusCode());
+        assertEquals("application/octet-stream", r.headers().get("content-type"));
+        assertEquals(anexo, r.headers().get("content-disposition"));
     }
 
     @Test
