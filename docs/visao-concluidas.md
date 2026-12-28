@@ -176,3 +176,12 @@ As Features 011 a 016 foram feitas juntas, por pedido do dono em 28/12/2026: os 
 - **Depende de:** 009, 025, 026, 028, 029.
 - **Decisões tomadas:** "Precisa de você" e o painel do sino usam a mesma lista e a mesma ordem.
 - **Interface:** protótipo, `painel.png` e `celular-painel.png`.
+
+### Feature 031 - Nota fiscal registrada à mão
+
+- **Problema:** depois de receber, ela não tem onde ver se a nota daquela parcela já saiu.
+- **Resultado esperado:** na conta recebida aparece "Emitir nota fiscal", que abre a janela com cliente, serviço e valor prontos para copiar. Ela emite no site da prefeitura ou no portal nacional, volta, informa o número e, se quiser, anexa o PDF. A conta passa a mostrar "Nota emitida" e abre os dados da nota.
+- **Fora de escopo:** emitir pelo sistema (017); calcular imposto; cancelar nota no órgão.
+- **Depende de:** 004, 029.
+- **Decisões tomadas:** a janela diz com clareza que a emissão é feita fora do Archmind, para ela não achar que a nota já saiu. Um registro errado pode ser desfeito. Com nota registrada, a baixa não pode ser desfeita, como no protótipo.
+- **Interface:** protótipo, tela "Financeiro", botão "Emitir nota fiscal" e janela da nota, em `docs/prototipo/fonte/`.

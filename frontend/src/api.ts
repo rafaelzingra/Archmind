@@ -69,3 +69,20 @@ export async function enviarArquivo(url: string, arquivo: File): Promise<Respost
     return { status: 0, corpo: null }
   }
 }
+
+export async function enviarFormulario(url: string, dados: FormData): Promise<Resposta> {
+  try {
+    const r = await fetch(url, { method: 'POST', body: dados })
+    const texto = await r.text()
+    let json: unknown = null
+    try {
+      json = texto ? JSON.parse(texto) : null
+    } catch {
+      json = null
+    }
+    if (r.status === 401) aoExpirar?.()
+    return { status: r.status, corpo: json }
+  } catch {
+    return { status: 0, corpo: null }
+  }
+}

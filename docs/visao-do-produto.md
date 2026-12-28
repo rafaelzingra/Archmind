@@ -96,7 +96,7 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 028 | Orçamento com valores e Cotações do protótipo | ✅ Concluída | PR #49. |
 | 029 | Financeiro igual ao protótipo | ✅ Concluída | PR #51. |
 | 030 | Painel igual ao protótipo | ✅ Concluída | PR #54. |
-| 031 | Nota fiscal registrada à mão | ⬜ | A emissão automática continua na 017 |
+| 031 | Nota fiscal registrada à mão | ✅ Concluída | PR #57. |
 | 032 | Instagram com números informados à mão | ✅ Concluída | PR #53. |
 | 033 | Conferência final com o protótipo | ⬜ | |
 | 034 | Agentes dentro do Docker | ⬜ | Débito, adiado pelo dono em 28/12/2026. Até lá, os agentes ligam pelo `Archmind.cmd` |
@@ -116,15 +116,6 @@ Pedido do dono em 28/12/2026: o sistema funciona igual ao protótipo, "sem tirar
 - **Dados existentes** continuam funcionando. Campo novo é opcional para registro antigo.
 - **Estúdio:** a tela, o item de menu com contador, a aba "Agentes" do projeto e os avisos de agentes já estão na `develop` (Features 011 a 016). Mantenha tudo isso ao refazer menu, projeto e painel. A única mudança permitida é a posição no menu.
 - **Reaproveitar:** `Janela.tsx` (janela com Esc, clique fora e foco) e `Recado.tsx` (aviso curto no rodapé) já existem. Não crie outros.
-
-### Feature 031 - Nota fiscal registrada à mão
-
-- **Problema:** depois de receber, ela não tem onde ver se a nota daquela parcela já saiu.
-- **Resultado esperado:** na conta recebida aparece "Emitir nota fiscal", que abre a janela com cliente, serviço e valor prontos para copiar. Ela emite no site da prefeitura ou no portal nacional, volta, informa o número e, se quiser, anexa o PDF. A conta passa a mostrar "Nota emitida" e abre os dados da nota.
-- **Fora de escopo:** emitir pelo sistema (017); calcular imposto; cancelar nota no órgão.
-- **Depende de:** 004, 029.
-- **Decisões tomadas:** a janela diz com clareza que a emissão é feita fora do Archmind, para ela não achar que a nota já saiu. Um registro errado pode ser desfeito. Com nota registrada, a baixa não pode ser desfeita, como no protótipo.
-- **Interface:** protótipo, tela "Financeiro", botão "Emitir nota fiscal" e janela da nota, em `docs/prototipo/fonte/`.
 
 ### Feature 033 - Conferência final com o protótipo
 

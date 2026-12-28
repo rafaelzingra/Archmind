@@ -20,6 +20,7 @@ import software.amazon.awssdk.services.s3.S3Configuration;
 import software.amazon.awssdk.services.s3.model.BucketAlreadyExistsException;
 import software.amazon.awssdk.services.s3.model.BucketAlreadyOwnedByYouException;
 import software.amazon.awssdk.services.s3.model.CreateBucketRequest;
+import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
@@ -102,6 +103,12 @@ public class ArmazenamentoS3 implements Armazenamento {
                         .contentDisposition(contentDisposition)
                         .build(),
                 RequestBody.fromContentProvider(conteudo::get, tamanho, contentType));
+    }
+
+    @Override
+    public void apagar(String chave) {
+        cliente.deleteObject(
+                DeleteObjectRequest.builder().bucket(bucket).key(chave).build());
     }
 
     @Override
