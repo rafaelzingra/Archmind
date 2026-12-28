@@ -19,3 +19,11 @@ Resposta à rodada 1 (PM corrigiu os docs): (1) projeto inválido/alheio agora �
 Status: PASS · etapa: solutions-plan-tasks · commit: 617b7c7
 
 Os três achados da rodada 1 estão resolvidos. Sem achados novos.
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: CONCERNS · etapa: implementacao · commit: 8bc1ed1
+
+1. frontend/src/paginas/Agenda.tsx:56-72: `carregar` não descarta resposta antiga; clicar rápido em "Próxima semana"/"Hoje" pode mostrar a semana errada vazia → ignorar respostas de semanas que já não são a atual (flag `ativo` como no `Compromisso.tsx`) e incluir teste Playwright com a primeira resposta atrasada.
+2. screenshots/agenda-celular.png: a barra inferior fixa cobre o cartão "Prazo" de Quinta, 11 (artefato de fullPage), impedindo conferir US1.1/US1.4 → refazer o print sem a sobreposição e conferir também `compromisso-celular.png`.
+3. Agenda.tsx:123,137: a spec (US1.2) e o Solutions dizem "Anterior", "Próxima" e "Hoje"; a tela mostra "Semana anterior" e "Próxima semana" → usar os rótulos da spec, ou ajustar spec e Solutions no mesmo PR.
