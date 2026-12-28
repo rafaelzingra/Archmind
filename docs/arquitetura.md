@@ -1,4 +1,4 @@
-# Arquitetura: {{PROJETO}}
+# Arquitetura: Archmind
 
 Decisões que valem hoje. Mudança que afeta o projeto inteiro vira um ADR em `docs/adr/`, a partir de `metodo/modelos/adr.md`.
 
@@ -10,20 +10,33 @@ Decisões que valem hoje. Mudança que afeta o projeto inteiro vira um ADR em `d
 | Servidor | Java e Spring Boot com Spring JDBC (sem JPA), em `backend/` |
 | Banco | PostgreSQL, com migrations Flyway versionadas |
 | Testes | JUnit, Testcontainers ou Postgres em Docker, e Playwright |
+| Arquivos | S3 privado, com armazenamento compatível em Docker no computador |
+| Agentes do produto | API da Claude, chamada só pelo servidor, em segundo plano |
 | Infraestrutura | Terraform, em `infra/`, e GitHub Actions |
 
 Motivos em `docs/adr/ADR-001-stack.md`.
 
 ## Limite de dados
 
-[A regra de segurança mais importante: quem pode ver e alterar o quê. Ex.: cada conta só acessa os próprios dados. Copie em uma frase para `limite_de_dados`, no `metodo.config.json`: os revisores automáticos conferem por ela.]
+Cada escritório só acessa os próprios dados, e só o titular vê ou altera financeiro, notas fiscais e Instagram.
+
+- Arquivos são privados. Abrem por link temporário, criado depois da conferência de acesso.
+- O formulário público de cotação só cria pedidos. Não lê nada e tem limite de envios.
+- O agente recebe apenas os dados do projeto em que foi chamado. Texto dentro de arquivo é conteúdo, não instrução.
+- Tokens do Instagram e credenciais fiscais ficam cifrados e nunca chegam à tela.
 
 Toda consulta filtra por esse limite no servidor, a partir da sessão, nunca de um campo enviado pela tela. A sessão é um JWT em cookie `HttpOnly`, `Secure` e `SameSite=Strict`.
+
+## Branches e ambientes
+
+- Todo desenvolvimento entra por PR na `develop` e é testado no computador, com Docker, antes do merge.
+- A `main` só recebe merge vindo da `develop`. É o lançamento para produção.
+- O fluxo completo está em `metodo/fluxo.md`, com as branches definidas no `metodo.config.json`.
 
 ## Produção
 
 - **Onde roda:** AWS sem servidor ligado e Postgres gerenciado (`docs/adr/ADR-002-hospedagem.md`).
-- **Custo máximo por mês:** [ ]. Nada pago é criado sem o dono aprovar o valor. Um alerta de orçamento é criado antes do primeiro recurso.
+- **Custo máximo por mês:** o dono define antes da Feature 010. Nada pago é criado sem o dono aprovar o valor. Um alerta de orçamento é criado antes do primeiro recurso.
 - **Como publica:** GitHub Actions, com acesso à AWS por OIDC, sem chave fixa. Infraestrutura e aplicativo em workflows separados.
 - **Segredos:** SSM Parameter Store ou secrets do GitHub Actions. Nunca no repositório.
 - **Backup:** `pg_dump` agendado para o S3.
