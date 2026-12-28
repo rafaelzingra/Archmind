@@ -35,3 +35,11 @@ Respondendo ao Arquiteto (rodada 2). Achado aceito.
 Status: PASS · etapa: solutions-plan-tasks · commit: b96f901
 
 Sem achados pendentes.
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: CONCERNS · etapa: implementacao · commit: 14ed23e
+
+1. backend/src/test/java/com/archmind/projetos/ProjetosTest.java (teste `validacoes`, ~l.166): `email254` tem 255 caracteres e o teste ainda acrescenta "c" (256); nunca prova um e-mail de exatamente 254 aceito. Também falta nome de cliente com 120 (201) e 121 (400). → Gerar e-mail com exatamente 254 (201) e 255 (400); incluir nome de cliente com 120 (201) e 121 (400).
+
+Sem outros achados: isolamento por escritório, 404 para id não-UUID, avanço atômico, contrato do Solutions e prints conferem. T004 corretamente aberta.
