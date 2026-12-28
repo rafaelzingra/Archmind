@@ -49,7 +49,7 @@ Tudo aqui é **(suposição)**:
 
 # Roadmap
 
-A arquiteta viu e aprovou o [protótipo navegável](https://claude.ai/artifact/M38kVJyNLTgPFuaMWBh3B8), que é a referência das telas. Os dados nele são exemplos.
+A arquiteta viu e aprovou o [protótipo navegável](https://claude.ai/artifact/M38kVJyNLTgPFuaMWBh3B8), que é a referência das telas (imagens em `docs/prototipo/`). Os dados nele são exemplos.
 
 São três fases. Cada uma já é útil sem a seguinte:
 
@@ -71,7 +71,7 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 004 | Arquivos do projeto em tempo real | ⬜ | |
 | 005 | Agenda de reuniões e prazos | ⬜ | |
 | 006 | Tarefas e planner | ⬜ | |
-| 007 | Cotações, orçamentos e avisos | ⬜ | Precisa do link do formulário do Google e de acesso às respostas |
+| 007 | Cotações, orçamentos e avisos | ⬜ | Sem a ligação com o formulário do Google, que é a 022 |
 | 008 | Contas a pagar e a receber | ⬜ | |
 | 009 | Painel do escritório | ⬜ | |
 | 011 | Base dos agentes | ⬜ | Precisa de limite de gasto com IA |
@@ -84,6 +84,9 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 017 | Emissão de nota fiscal | ⬜ | Precisa de dados fiscais e do município |
 | 018 | Instagram: conta e estatísticas | ⬜ | Precisa de conta profissional |
 | 019 | Instagram: ideias e roteiros | ⬜ | |
+| 020 | Corrigir cadastros | ⬜ | Ficou fora da 003. O dono deixou para depois |
+| 021 | Gerir a equipe | ⬜ | Ficou fora da 002. O dono deixou para depois |
+| 022 | Pedidos do formulário do Google | ⬜ | Precisa do link do formulário e de acesso às respostas |
 
 ## Próximas features
 
@@ -119,10 +122,10 @@ A ordem dos blocos é a ordem do roadmap. Os campos estão explicados em `metodo
 ### Feature 007 - Cotações, orçamentos e avisos
 
 - **Problema:** pedidos de cotação passam despercebidos e orçamentos saem depois do prazo.
-- **Resultado esperado:** quem pede cotação preenche o formulário do Google que o escritório já usa. O pedido aparece sozinho no Archmind em poucos minutos, sem duplicar, e a arquiteta é avisada. Cada pedido tem um prazo para o orçamento, e ela é avisada antes de vencer. Ela acompanha o pedido até o aceite, que cria o projeto.
-- **Fora de escopo:** formulário público próprio; leitura automática de WhatsApp, e-mail ou direct; assinatura eletrônica; cálculo automático do preço.
+- **Resultado esperado:** ela registra o pedido de cotação que chegou, por qualquer canal, e ele aparece na hora entre os pedidos novos e nos avisos. Cada pedido tem um prazo para o orçamento, e ela é avisada antes de vencer. Ela acompanha o pedido até o aceite, que cria o projeto.
+- **Fora de escopo:** ligação com o formulário do Google (022); envio de e-mail; formulário público próprio; leitura automática de WhatsApp, e-mail ou direct; assinatura eletrônica; cálculo automático do preço.
 - **Depende de:** 003, 005.
-- **Decisões tomadas:** aviso ao receber solicitação e quando precisa enviar o orçamento. Os pedidos chegam hoje por um formulário do Google. O Archmind busca as respostas de tempos em tempos, o que funciona sem publicar o sistema na internet (suposição). Avisos no sistema e por e-mail, com registro manual do que chegar por outros canais (suposição).
+- **Decisões tomadas:** aviso ao receber solicitação e quando precisa enviar o orçamento. O pedido guarda o canal de origem e um identificador externo opcional e único por escritório, para a 022 importar respostas sem duplicar. Os avisos aparecem no sistema; e-mail fica para depois, porque exige um serviço externo (suposição). Nada aqui espera pelo dono.
 - **Interface:** protótipo, tela "Cotações" e painel de avisos.
 
 ### Feature 008 - Contas a pagar e a receber
@@ -156,6 +159,9 @@ Uma linha por feature. O bloco completo é escrito quando ela se aproximar.
 | 015 Agente de projeto executivo | Montar lista de pranchas, memorial descritivo, quadros de esquadrias e de acabamentos | 011, 013 |
 | 016 Agente de design 3D | Gerar estudos de volume e imagens conceituais a partir de planta e referências | 011 |
 | 010 Publicação em produção | Usar o sistema pela internet, com backup diário e alerta de custo | 009 |
+| 022 Pedidos do formulário do Google | O pedido feito no formulário que o escritório já usa aparece sozinho em Cotações, sem duplicar | 007 |
+| 020 Corrigir cadastros | Editar e arquivar projetos e clientes, e voltar a etapa de um projeto **(suposição)** | 003 |
+| 021 Gerir a equipe | Tirar o acesso de alguém, trocar o papel e recuperar a senha **(suposição)** | 002 |
 | 017 Emissão de nota fiscal | Emitir a nota de serviço a partir de uma parcela recebida e guardar o PDF e o XML | 008, 010 |
 | 018 Instagram: conta e estatísticas | Conectar a conta e ver alcance, seguidores e desempenho das publicações | 010 |
 | 019 Instagram: ideias e roteiros | Receber sugestões de pauta e roteiros baseados nos números e nos projetos, para aprovar | 011, 018 |
@@ -171,7 +177,7 @@ Conferidos em 28/12/2026. Rever antes de escrever a spec de cada feature.
 
 ## Perguntas em aberto
 
-1. Qual é o link do formulário de cotação do Google, e em qual conta ficam as respostas?
+1. Qual é o link do formulário de cotação do Google, e em qual conta ficam as respostas? Só é preciso para a Feature 022.
 2. Quantas pessoas usam o sistema além da arquiteta, e alguma não pode ver o financeiro?
 3. Quais programas de desenho ela usa e em que formato entrega?
 4. O escritório tem CNPJ? Em qual regime e município?

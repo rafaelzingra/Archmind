@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { numeroBR } from '../src/numero'
 
 const TITULAR = { id: '1', nome: 'Ana', email: 'ana@studio.com', papel: 'TITULAR', escritorio: 'Studio Teste' }
 
@@ -216,3 +217,12 @@ for (const [nome, viewport] of [
     })
   })
 }
+
+test('área aceita o jeito brasileiro de escrever número', () => {
+  expect(numeroBR('1.234,50')).toBe(1234.5)
+  expect(numeroBR('1.200')).toBe(1200)
+  expect(numeroBR('120,5')).toBe(120.5)
+  expect(numeroBR('120.5')).toBe(120.5)
+  expect(numeroBR('80')).toBe(80)
+  for (const invalido of ['', 'abc', '1,2,3', '12.34,5', '-5']) expect(numeroBR(invalido)).toBeNull()
+})
