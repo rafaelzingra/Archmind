@@ -113,6 +113,7 @@ for (const [nome, viewport] of [
       await expect(comps.getByRole('listitem').first()).toContainText('Reunião 0')
       await expect(comps.getByRole('listitem').first()).toContainText('16:00 · Videochamada')
       await expect(comps).not.toContainText('De outro projeto')
+      await expect(comps.getByRole('listitem').first()).toContainText(/[A-ZÁÉÍÓÚ][a-zçá]+, \d+ de /)
       expect([...new Set(chamadas.agenda)]).toEqual([`?de=${ISO_HOJE}&ate=${ISO_41}`])
     })
 

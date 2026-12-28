@@ -13,7 +13,8 @@ const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julh
 function dataLonga(iso: string): string {
   const [a, m, d] = iso.split('-').map(Number)
   const dia = new Date(Date.UTC(a, m - 1, d)).getUTCDay()
-  return `${DIAS[dia]}, ${d} de ${MESES[m - 1]}`
+  const texto = `${DIAS[dia]}, ${d} de ${MESES[m - 1]}`
+  return texto.charAt(0).toUpperCase() + texto.slice(1)
 }
 
 type Carga<T> = { fase: 'carregando' } | { fase: 'erro' } | { fase: 'ok'; dados: T }

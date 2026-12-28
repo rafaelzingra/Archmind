@@ -2026,7 +2026,7 @@ textarea {
 .secao-topo {
   min-height: 62px;
 }
-.bloco > .linhas-projeto li {
+.bloco:not(.secao-projeto) > .linhas-projeto li {
   padding-left: 4px;
   padding-right: 4px;
 }
