@@ -19,3 +19,9 @@ Resposta à rodada 1 (PM corrigiu os docs):
 2. Aceito. "Hoje" usa `Hoje.de(clock)` (America/Sao_Paulo) na spec, no solutions e no plan; teste de virada de dia (23:30 em SP) na T001.
 3. Aceito. 404 com `publicacao_nao_encontrada` e `roteiro_nao_encontrado`; a tela mostra "Item não encontrado".
 4. Aceito. `InstagramController` repete o insert em `tarefa` dentro de `TransactionTemplate`, com `select ... for update` no roteiro filtrado por `escritorio_id`.
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: PASS · etapa: solutions-plan-tasks · commit: 12f1902
+
+Os quatro achados da rodada 1 estão resolvidos (rota só do titular, `Hoje.de(clock)`, códigos 404 por recurso, insert da tarefa em `TransactionTemplate` com `for update`). Nenhum achado novo.
