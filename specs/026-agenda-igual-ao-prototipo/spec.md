@@ -23,6 +23,7 @@ Como arquiteta, quero ver a semana como no protótipo, para achar o que importa 
 5. **Dado** a grade, **então** vai das 8 às 17 horas; compromisso fora disso estende a grade só o necessário.
 6. **Dado** um compromisso, **então** o bloco mostra título e "09:00 às 10:00 · Reunião" (ou "Obra").
 7. **Dado** a troca de semana, **então** "Anterior", "Hoje" e "Próxima" ficam discretos ao lado do título e seguem funcionando.
+8. **Dado** "Novo compromisso" no alto da Agenda, **quando** clica, **então** abre o "Novo" já em Compromisso, como no protótipo.
 
 ### US2 - Abrir o compromisso (P1)
 

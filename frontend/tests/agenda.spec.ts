@@ -127,15 +127,16 @@ for (const [nome, viewport] of [
   test.describe(`semana da agenda no ${nome}`, () => {
     test.use({ viewport })
 
-    test('semana vazia mostra Nada marcado e não tem botão próprio de criar', async ({ page }) => {
+    test('semana vazia mostra Nada marcado e "Novo compromisso" abre o Novo nesse tipo', async ({ page }) => {
       await servidor(page)
       await page.goto(`/agenda?semana=${SEMANA}`)
       await expect(page.getByRole('heading', { name: '8 a 12 de março' })).toBeVisible()
       await expect(page.getByText('Nada marcado')).toBeVisible()
-      await expect(page.getByRole('button', { name: 'Novo compromisso' })).toHaveCount(0)
       await expect(page.getByRole('button', { name: 'Novo', exact: true })).toBeVisible()
       await expect(page.getByRole('region')).toHaveCount(5)
       await expect(page.getByRole('region', { name: /^(Sábado|Domingo)/ })).toHaveCount(0)
+      await page.getByRole('button', { name: 'Novo compromisso' }).click()
+      await expect(page.getByRole('dialog', { name: 'Novo' }).getByLabel('O que é')).toHaveValue('COMPROMISSO')
     })
 
     test('com itens: prazo antes, horário ordenado, sem rolagem horizontal', async ({ page }) => {

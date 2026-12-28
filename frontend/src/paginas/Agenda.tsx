@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type DragEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { useNovo } from './abrirNovo'
 import { chamar, MSG_ERRO_GERAL } from '../api'
 import {
   dataValida,
@@ -40,6 +41,7 @@ function porHorario(a: Compromisso, b: Compromisso) {
 }
 
 export default function Agenda() {
+  const { abrir: abrirNovo } = useNovo()
   const [params, setParams] = useSearchParams()
   const hoje = hojeISO()
   const pedida = params.get('semana')
@@ -125,6 +127,9 @@ export default function Agenda() {
           </button>
         </div>
         {computador && <span className="secundario dica-arrastar">Arraste um compromisso para mudar o dia</span>}
+        <button type="button" className="botao-claro" onClick={() => abrirNovo('COMPROMISSO')}>
+          Novo compromisso
+        </button>
       </div>
 
       {carregando && <p role="status">Carregando...</p>}
