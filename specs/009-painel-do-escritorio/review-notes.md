@@ -45,3 +45,9 @@ Status: CONCERNS · etapa: implementacao · commit: 4053638
 2. Corrigido: `aReceberEmAtraso` removida; `indicadores` usa `resumo(contas, hoje).vencidasReceber[1]` de `dinheiro.ts`.
 3. Corrigido: na recarga os dados anteriores ficam na tela (só uma carga que falhou os descarta); teste novo segura a segunda resposta e confere que as listas continuam e não aparece "Carregando...".
 4. Corrigido: nome na T002 do `tasks.md` agora é `paginas/dadosPainel.ts`.
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: PASS · etapa: implementacao · commit: 0072db9
+
+Os 4 achados da rodada 1 estão resolvidos. Sem achados novos.
