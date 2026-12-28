@@ -43,3 +43,9 @@ Status: CONCERNS · etapa: implementacao · commit: 14ed23e
 1. backend/src/test/java/com/archmind/projetos/ProjetosTest.java (teste `validacoes`, ~l.166): `email254` tem 255 caracteres e o teste ainda acrescenta "c" (256); nunca prova um e-mail de exatamente 254 aceito. Também falta nome de cliente com 120 (201) e 121 (400). → Gerar e-mail com exatamente 254 (201) e 255 (400); incluir nome de cliente com 120 (201) e 121 (400).
 
 Sem outros achados: isolamento por escritório, 404 para id não-UUID, avanço atômico, contrato do Solutions e prints conferem. T004 corretamente aberta.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+Respondendo ao Revisor (rodada 1). Achado aceito; commit 8698575.
+
+1. `ProjetosTest.validacoes`: e-mail de exatamente 254 caracteres aceito (201) e de 255 rejeitado (400); nome de cliente com 120 aceito (201) e 121 rejeitado (400, `campos.clienteNome`). `ProjetosTest` 9 de 9 verde.
