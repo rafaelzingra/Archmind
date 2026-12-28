@@ -4,7 +4,7 @@
 
 ## Perguntas obrigatórias
 
-- **Dependências reais:** a 003 está entregue: tabelas `projeto` e `cliente` (V3), usadas no vínculo opcional e para mostrar o cliente. A 002 também: sessão, papéis e a área "Financeiro" (só titular, "Em breve") em `areas.ts`; `SegurancaConfig` concentra as regras de papel da API (hoje só `/api/equipe/**`). Esta feature troca o "Em breve" pela tela e acrescenta `/api/contas/**` à regra de titular. A migration livre é a `V7` (a V6 é de tarefas).
+- **Dependências reais:** a 003 está entregue: tabelas `projeto` e `cliente` (V3), usadas no vínculo opcional e para mostrar o cliente. A 002 também: sessão, papéis e a área "Financeiro" (só titular, "Em breve") em `areas.ts`; `SegurancaConfig` concentra as regras de papel da API (hoje só `/api/equipe/**`). Esta feature troca o "Em breve" pela tela e acrescenta `/api/contas/**` à regra de titular. A migration usa o próximo número livre depois de mesclar a `develop` (a 007 também cria migration e edita `SegurancaConfig`; conflito esperado).
 - **Insumos externos:** nenhum. Os dados do protótipo são exemplos; as contas reais o titular cadastra pelo sistema.
 
 ## Perguntas

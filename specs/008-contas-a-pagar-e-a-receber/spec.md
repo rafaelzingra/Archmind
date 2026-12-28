@@ -55,7 +55,7 @@ Como titular, quero excluir uma conta lançada por engano.
 
 ### Casos de borda
 
-- Valor digitado como "1.234,56" ou "1234,56"; aceito até R$ 9.999.999,99. Ponto decimal com duas casas e vírgula também.
+- **Campo valor (gramática):** a vírgula é o separador decimal, com 1 ou 2 casas; o ponto só separa milhar (grupos de 3 dígitos); "R$" e espaços nas pontas são ignorados; máximo R$ 9.999.999,99. Exceção: um único ponto seguido de exatamente 2 dígitos e sem vírgula ("1234.56") é decimal. Aceitas: "1234" (1.234,00), "1.234" (1.234,00), "1.234,56", "1234,5" (1.234,50), "1234.56", "1.23" (1,23), "0,01", "R$ 1.234,56". Rejeitadas (erro no campo): vazio, "0", "0,00", "-5", "1,234" (3 casas decimais), "1.2345", "12.34.56", "1,2,3", "1.234,567", "abc", "1e3", acima do máximo.
 - Vencimento no passado é aceito (conta já vencida ou já paga: dá-se a baixa depois).
 - Baixa ou exclusão de conta que não existe mais: "Conta não encontrada" e a lista atualiza.
 - A baixa não muda o mês do saldo: o total é sempre do mês do vencimento.

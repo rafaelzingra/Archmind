@@ -6,7 +6,7 @@ Mesmo desenho da 002, 003 e 006: Spring JDBC no servidor, React Router na tela, 
 
 ## Dados
 
-Migration `V7__contas.sql` (próximo número livre):
+Migration `V<n>__contas.sql`, com `<n>` o próximo número livre depois de mesclar a `develop`:
 
 - `conta(id uuid pk, escritorio_id fk, projeto_id fk null, serie_id uuid null, numero int null, total int null, tipo text check in ('PAGAR','RECEBER'), descricao text, valor_centavos bigint check > 0, vencimento date, baixa_em timestamptz null, criado_em)`. Baixada = `baixa_em` preenchida. `serie_id`, `numero` e `total` só servem para "parcela N de M".
 - Índice em `conta(escritorio_id, vencimento)`.
