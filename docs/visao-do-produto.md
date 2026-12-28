@@ -66,7 +66,7 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | Feature | Nome | Status | Observação |
 |---|---|---|---|
 | 001 | Base do projeto | ✅ Concluída | PR #4. |
-| 002 | Acesso ao escritório | ⬜ | |
+| 002 | Acesso ao escritório | ✅ Concluída | PR #11. |
 | 003 | Clientes e projetos | ⬜ | |
 | 004 | Arquivos do projeto em tempo real | ⬜ | |
 | 005 | Agenda de reuniões e prazos | ⬜ | |
@@ -88,15 +88,6 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 ## Próximas features
 
 A ordem dos blocos é a ordem do roadmap. Os campos estão explicados em `metodo/fluxo.md`. O cabeçalho segue sempre o formato "Feature", número de três dígitos, hífen e nome: o modo autônomo lê a fila daqui. Em "Depende de", cite as features pelo número.
-
-### Feature 002 - Acesso ao escritório
-
-- **Problema:** os dados do escritório são privados, e nem toda a equipe pode ver o financeiro.
-- **Resultado esperado:** a arquiteta entra na conta, convida alguém da equipe e define se é titular ou equipe. Quem não foi convidado não entra. A navegação do sistema já existe, com as áreas que cada papel pode abrir.
-- **Fora de escopo:** acesso do cliente; permissões por projeto; vários escritórios na mesma conta.
-- **Depende de:** 001.
-- **Decisões tomadas:** dois papéis, titular e equipe (suposição).
-- **Interface:** protótipo, menu lateral e barra do celular.
 
 ### Feature 003 - Clientes e projetos
 
