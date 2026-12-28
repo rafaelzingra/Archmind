@@ -1,3 +1,5 @@
+export type Nota = { numero: string; registradaEm: string; temPdf: boolean }
+
 export type Conta = {
   id: string
   tipo: 'PAGAR' | 'RECEBER'
@@ -9,6 +11,7 @@ export type Conta = {
   baixada: boolean
   projeto: { id: string; nome: string; cliente: string } | null
   parcela: { numero: number; total: number } | null
+  nota: Nota | null
 }
 
 const LIMITE_CENTAVOS = 999_999_999
