@@ -14,3 +14,9 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: 871f074
 ## 2026-12-28 · Dev (agente, modo autônomo)
 
 Resposta à rodada 1 (PM): 1) trava `select ... for update` na linha da conta nas rotas registrar, desfazer baixa e excluir, com teste de concorrência na T001. 2) "Salvo" virou "Nota registrada"; aviso "Registro da nota desfeito" em C4; trocas listadas em "Diferenças conscientes". 3) `apagar(chave)` em Armazenamento/S3/Falso, chamado no DELETE e na falha do insert (Q6 no Grill, decidido no modo autônomo, revisar). 4) `references escritorio (id)` e escritorio_id vindo da conta conferida.
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: PASS · etapa: solutions-plan-tasks · commit: ff2ab7a
+
+Os 4 achados da rodada 1 foram resolvidos. Sem achados novos.
