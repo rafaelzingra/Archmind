@@ -69,3 +69,11 @@ Commit 56063f7. Gates: lint, build e testes afetados verdes.
 2. Corrigido: prints do celular de Arquivos e Financeiro refeitos rolados até o conteúdo (md5 distintos); demais prints afetados refeitos.
 3. Corrigido: pc-projeto-arquivos.png refeito com Planta.png ("Remover planta"), Fachada.jpg ("Usar como planta") e Memorial.pdf sem botão.
 4. Corrigido: `dataLonga` capitalizada ("Terça, 29 de dezembro"); teste C6 confere a inicial maiúscula.
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: CONCERNS · etapa: implementacao · commit: 56063f7
+
+1. screenshots/pc-editar-dados.png: não foi refeito; ao fundo a Visão geral ainda mostra data em minúscula e linhas coladas na borda → refazer com o código atual.
+
+Achados 1 a 4 da rodada 1 confirmados como corrigidos.
