@@ -14,7 +14,7 @@
 
 ## Riscos
 
-Os do [Grill](grill.md) (K1 a K3). Além deles, a migration precisa de `left join` único por conta, para a lista não duplicar linhas.
+Os do [Grill](grill.md) (K1 a K4); a trava da linha da conta evita nota em conta não baixada. Além deles, a migration precisa de `left join` único por conta, para a lista não duplicar linhas.
 
 ## Validação
 

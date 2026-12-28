@@ -39,8 +39,15 @@
 - **B:** manter "Emitir nota" e marcar na hora.
 - **Resposta:** Decidido no modo autônomo (2026-12-28), revisar: opção A. Alternativas: B (ela acharia que a nota saiu; contraria o roadmap).
 
+### Q6 - O PDF de um registro desfeito fica guardado?
+
+- **A (recomendada):** é apagado do armazenamento (novo `apagar(chave)`), também se o registro falhar depois do envio.
+- **B:** só fica sem acesso.
+- **Resposta:** Decidido no modo autônomo (2026-12-28), revisar: opção A. Alternativas: B (deixa documento fiscal esquecido no S3).
+
 ## Riscos
 
 - **K1:** o número da migration depende da `develop` e das `feat/*` abertas (hoje a 032 usa V15).
 - **K2:** `financeiro.spec.ts` mocka `GET /api/contas`; o campo novo precisa entrar nos mocks existentes.
-- **K3:** o PDF e o registro no banco não são atômicos; a interface `Armazenamento` não apaga objetos; o PDF órfão (falha no insert ou registro desfeito) é aceito: fica privado e sem referência.
+- **K3:** o PDF e o registro no banco não são atômicos. Por isso `Armazenamento` ganha `apagar(chave)`, chamado ao desfazer o registro e quando o insert falha (Q6).
+- **K4:** registrar nota e desfazer a baixa podem correr juntos; a linha da conta é travada nas duas rotas (Solutions).

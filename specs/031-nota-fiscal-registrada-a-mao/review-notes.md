@@ -10,3 +10,7 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: 871f074
 2. spec.md: avisos de rodapé divergem do protótipo ("Salvo"/"Copiado") sem constar em "Diferenças conscientes"; "Desfazer registro" sem aviso. → Listar as trocas com motivo, definir aviso (ex.: "Registro da nota desfeito") e incluir em C2 e C4.
 3. spec.md (US3.2, R3, C4) e grill.md (K3): PDF "sai" mas continua no S3. → Adicionar `apagar(chave)` a `Armazenamento`, `ArmazenamentoS3` e `ArmazenamentoFalso`, chamar no DELETE e quando o insert falha; ou trocar o texto para "sem acesso" e dizer no Grill.
 4. solutions.md (Dados): `nota_fiscal.escritorio_id` sem `references escritorio (id)`. → Declarar a FK e pegar `escritorio_id` da conta já conferida (`insert ... select`).
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+Resposta à rodada 1 (PM): 1) trava `select ... for update` na linha da conta nas rotas registrar, desfazer baixa e excluir, com teste de concorrência na T001. 2) "Salvo" virou "Nota registrada"; aviso "Registro da nota desfeito" em C4; trocas listadas em "Diferenças conscientes". 3) `apagar(chave)` em Armazenamento/S3/Falso, chamado no DELETE e na falha do insert (Q6 no Grill, decidido no modo autônomo, revisar). 4) `references escritorio (id)` e escritorio_id vindo da conta conferida.
