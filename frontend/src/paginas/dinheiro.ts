@@ -43,7 +43,7 @@ export function reais(centavos: number): string {
   return f.format(centavos / 100).replaceAll(' ', ' ')
 }
 
-const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
+export const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 
 export function mesValido(m: string | null): m is string {
   return m !== null && /^\d{4}-(0[1-9]|1[0-2])$/.test(m)

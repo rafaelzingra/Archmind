@@ -28,7 +28,7 @@ export default function Convite() {
     }
   }, [token])
 
-  if (estado.fase === 'logado') return <Navigate to="/projetos" replace />
+  if (estado.fase === 'logado') return <Navigate to="/painel" replace />
   if (estado.fase === 'carregando' || dados === 'carregando') return <Verificando />
   if (dados === 'invalido') {
     return (

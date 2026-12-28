@@ -1,0 +1,6 @@
+# Plan: 009 - Painel do escritório
+
+- **Ordem:** primeiro a função pura que monta os itens e os indicadores, junto com a rota `/painel` e o menu; depois a tela titular completa (precisa de você, hoje, indicadores, projetos); por fim a versão da equipe, os erros por bloco e a recarga ao voltar para a aba.
+- **Integração:** só frontend. Reaproveita as funções de `dinheiro.ts` (008), `dadosTarefas.ts` (006) e `pedidos.ts` (007) e as APIs de 003, 005, 006, 007 e 008 sem alterá-las. A troca da tela inicial mexe em `App.tsx`, `Entrar.tsx` e `areas.ts` (única fonte do menu e da guarda de rota); conferir a `develop` antes de codar, pois as telas anteriores também mexeram em `App.tsx`. O Painel vai ser a base da 010 (publicação). Contrato em [Solutions](solutions.md).
+- **Riscos técnicos:** divergência entre número do painel e da tela de origem (funções compartilhadas); fuso em "hoje" (data local, relógio fixo nos testes); equipe chamar APIs do titular (teste de rede); falha parcial de APIs (estado por bloco).
+- **Validação:** `docker compose up --build`, entrar como titular e conferir o painel contra Cotações, Financeiro, Agenda e Tarefas; entrar como equipe e ver só o permitido; derrubar uma API e ver só o bloco falhar; `./mvnw verify` e `npm run test`; PR com CI verde.

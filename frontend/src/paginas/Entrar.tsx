@@ -13,7 +13,7 @@ export default function Entrar() {
   const [enviando, setEnviando] = useState(false)
 
   if (estado.fase === 'carregando') return <Verificando />
-  if (estado.fase === 'logado') return <Navigate to="/projetos" replace />
+  if (estado.fase === 'logado') return <Navigate to="/painel" replace />
   if (estado.precisaCriarConta) return <Navigate to="/criar-conta" replace />
 
   async function enviar(e: FormEvent) {

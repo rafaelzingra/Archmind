@@ -10,6 +10,7 @@ import Cotacoes from './paginas/Cotacoes'
 import Entrar from './paginas/Entrar'
 import Estado from './paginas/Estado'
 import Layout from './paginas/Layout'
+import Painel from './paginas/Painel'
 import Projeto from './paginas/Projeto'
 
 export default function App() {
@@ -22,18 +23,19 @@ export default function App() {
           <Route path="/criar-conta" element={<CriarConta />} />
           <Route path="/convite/:token" element={<Convite />} />
           <Route element={<Layout />}>
-            <Route index element={<Navigate to="/projetos" replace />} />
+            <Route index element={<Navigate to="/painel" replace />} />
             {areas
-              .filter((a) => a.caminho !== '/agenda' && a.caminho !== '/cotacoes')
+              .filter((a) => a.caminho !== '/painel' && a.caminho !== '/agenda' && a.caminho !== '/cotacoes')
               .map((a) => (
                 <Route key={a.caminho} path={a.caminho} element={<Area area={a} />} />
               ))}
+            <Route path="/painel" element={<Painel />} />
             <Route path="/agenda" element={<Agenda />} />
             <Route path="/cotacoes" element={<Cotacoes />} />
             <Route path="/cotacoes/:id" element={<Cotacoes />} />
             <Route path="/agenda/compromissos/:id" element={<Compromisso />} />
             <Route path="/projetos/:id" element={<Projeto />} />
-            <Route path="*" element={<Navigate to="/projetos" replace />} />
+            <Route path="*" element={<Navigate to="/painel" replace />} />
           </Route>
         </Routes>
       </SessaoProvider>

@@ -73,3 +73,12 @@ Registro histórico, não reescrito. Quando uma feature vira ✅ em `docs/visao-
 - **Depende de:** 003.
 - **Decisões tomadas:** só o titular vê e altera o financeiro, também na API. Valores em reais, guardados em centavos. Conta que se repete todo mês e parcelas são criadas de uma vez (suposição).
 - **Interface:** protótipo, tela "Financeiro", sem a parte de nota fiscal.
+
+### Feature 009 - Painel do escritório
+
+- **Problema:** ela precisa abrir várias telas para saber o que fazer primeiro.
+- **Resultado esperado:** ao entrar, ela vê em uma tela o que pede decisão, a agenda do dia e os indicadores de projetos, cotações e caixa. Cada item leva à tela de origem.
+- **Fora de escopo:** indicadores de Instagram e de agentes; painel configurável; exportar relatório.
+- **Depende de:** 005, 006, 007, 008.
+- **Decisões tomadas:** o painel só mostra dados que já existem nas outras telas. A equipe não vê os indicadores de caixa.
+- **Interface:** protótipo, tela "Painel", sem os blocos de Instagram e de agentes.
