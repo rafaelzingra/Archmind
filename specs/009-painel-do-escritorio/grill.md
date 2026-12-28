@@ -55,5 +55,5 @@
 ## Riscos
 
 - **K1:** muitas chamadas ao abrir. Tratado: cinco a seis leituras pequenas, em paralelo, cada bloco independente; filtrar por período vira ajuste se pesar (mesmo K1 da 008).
-- **K2:** a equipe ver dado de caixa ou cotação. Tratado: a tela não chama essas APIs, a API recusa (403) e há teste de rede.
+- **K2:** a equipe ver dado de caixa ou cotação. Tratado: a tela não chama essas APIs, a API recusa cotações e contas (403) e devolve avisos vazios, e há teste de rede.
 - **K3:** número do painel divergir da tela de origem. Tratado: funções compartilhadas e teste que compara com os mesmos dados.

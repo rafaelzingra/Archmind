@@ -14,13 +14,12 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: 2b2cc44
 1. Corrigido: exemplo trocado por "Chegou hoje" na spec (US1.2); o Solutions não citava o exemplo.
 2. Corrigido: Q1 do Grill não diz mais que o servidor não depende de fuso e registra a diferença de relógio; o Solutions ganhou o item "Relógios" com a fonte de cada dado e a coerência de dados e relógio nos testes de C1.
 
-## 2026-12-28 · Dev (agente, modo autônomo)
-
-1. Corrigido: exemplo trocado por "Chegou hoje" na spec (US1.2); o Solutions não citava o exemplo.
-2. Corrigido: Q1 do Grill não diz mais que o servidor não depende de fuso e registra a diferença de relógio; o Solutions ganhou o item "Relógios" com a fonte de cada dado e a coerência de dados e relógio nos testes de C1.
-
 ## 2026-12-28 · Arquiteto (agente, modo autônomo)
 
 Status: CONCERNS · etapa: solutions-plan-tasks · commit: b9a281e
 
 1. spec.md (C4, R2) e solutions.md (Papel e Testes): o texto diz que `/api/avisos` "continua devolvendo 403" para a equipe. No código, `/api/cotacoes/**` e `/api/contas/**` dão 403 (`SegurancaConfig.java:53`), mas `GET /api/avisos` dá 200 com lista vazia → reescrever C4, R2 e o Solutions: 403 para cotações e contas, `/api/avisos` 200 e vazio para a equipe, e a tela da equipe não chama nenhum dos três.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+1. Corrigido: C4, R2 (spec), Papel e Testes (Solutions) e K2 (Grill) agora dizem 403 em cotações e contas, `/api/avisos` com 200 e lista vazia para a equipe, e a tela da equipe sem chamar nenhum dos três. (Também removi uma entrada do Dev duplicada acima.)

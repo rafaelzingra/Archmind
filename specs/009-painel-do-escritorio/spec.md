@@ -60,7 +60,7 @@ Como usuário da equipe, quero um painel sem dados do escritório que não são 
 ## Regras
 
 - **R1:** só dados que já existem; nenhum endpoint novo (`docs/arquitetura.md`). Quem já filtra por escritório e papel continua filtrando; o painel não amplia acesso.
-- **R2:** a equipe nunca vê nem pede cotações, avisos, contas ou indicadores de caixa (visão do produto).
+- **R2:** a equipe nunca vê nem pede cotações, avisos, contas ou indicadores de caixa (visão do produto); a API não muda (403 em cotações e contas, avisos vazios).
 - **R3:** "hoje", "amanhã", vencidas, totais e saldo usam as mesmas funções da 008 e da 006 (sem segunda regra de soma); valores em centavos inteiros.
 - **R4:** a tela não grava nada.
 
@@ -76,6 +76,6 @@ Como usuário da equipe, quero um painel sem dados do escritório que não são 
 - **C1:** com dados de exemplo, "Precisa de você" lista e ordena os cinco tipos, limita a 8 e cada ação leva à origem certa (US1).
 - **C2:** "Hoje" mostra compromissos por horário, prazos e orçamentos do dia (US2).
 - **C3:** os indicadores batem com as telas de origem; o saldo de janeiro de 2027 do protótipo (20.330) é reproduzido em teste com relógio fixo (US3).
-- **C4:** equipe não vê itens de cotação, de caixa nem indicadores de caixa, e nenhuma chamada a `/api/cotacoes`, `/api/avisos` ou `/api/contas` sai da tela; a API continua devolvendo 403 (US4, R2).
+- **C4:** equipe não vê itens de cotação, de caixa nem indicadores de caixa, e nenhuma chamada a `/api/cotacoes`, `/api/avisos` ou `/api/contas` sai da tela; a API segue como está: 403 em cotações e contas, e `/api/avisos` com 200 e lista vazia (US4, R2).
 - **C5:** entrar e `/` levam a `/painel`; menu com "Painel" primeiro; falha de uma API só afeta o bloco dela (US5, bordas).
 - **C6:** `./mvnw verify` e `npm run test` passam; prints em `screenshots/`, no computador e no celular; o CI do PR fica verde.

@@ -27,7 +27,7 @@ Papel vem da sessão (`sessao.tsx`); equipe não dispara as três últimas.
 - **Hoje:** `de` e `ate` = data local do navegador. Ordem: compromissos por `inicio`, depois prazos por nome, depois orçamentos por solicitante.
 - **Indicadores:** Projetos ativos = `projetos.length`, "N em obra" = etapa `OBRA`. Orçamentos a enviar = cotações `A_ENVIAR`; "N pedidos novos" = `NOVO`. A receber no mês = soma das contas `RECEBER` abertas com vencimento no mês de hoje; "em atraso" = soma das `RECEBER` abertas vencidas de qualquer mês. Saldo previsto = o de `totaisDoMes` no mês de hoje.
 - **Carga:** `Promise.allSettled` em paralelo; cada bloco guarda seu próprio estado (carregando, ok, erro). Recarrega no `visibilitychange` quando a aba volta a ficar visível. Ignora resposta de carga antiga.
-- **Papel:** a tela decide as chamadas por `papel` da sessão; sem checagem nova no servidor (as regras da 007 e da 008 já devolvem 403).
+- **Papel:** a tela decide as chamadas por `papel` da sessão; sem checagem nova no servidor (`/api/cotacoes/**` e `/api/contas/**` já dão 403 para equipe; `/api/avisos` dá 200 com lista vazia).
 - **Texto:** títulos e nomes renderizados como dado, nunca como HTML.
 
 ## Componentes
@@ -39,4 +39,4 @@ Papel vem da sessão (`sessao.tsx`); equipe não dispara as três últimas.
 
 - **Unitário da função pura (`painel.ts`, no que o projeto usar para testes de frontend; se não houver runner de unidade, coberto pelo Playwright):** ordem, deduplicação, corte em 8, "hoje" injetado.
 - **Tela (Playwright, `page.route`, relógio fixo):** titular com dados de exemplo (C1 a C3, incluindo saldo 20.330 de janeiro de 2027 e cada link); vazio nos três blocos; uma API falhando afeta só o bloco dela e "Tentar de novo" funciona; equipe com tarefas, agenda e Projetos ativos, sem nenhuma requisição a `/api/cotacoes`, `/api/avisos` ou `/api/contas` (C4); login e `/` caem em `/painel`, menu com "Painel" primeiro (C5); computador e celular. Os prints de `screenshots/` saem de script temporário, apagado depois.
-- **Servidor:** sem mudança; a suíte anterior (inclusive os 403 de cotações e contas para equipe) segue passando em `./mvnw verify`.
+- **Servidor:** sem mudança; a suíte anterior (inclusive o 403 de cotações e contas e os avisos vazios para equipe) segue passando em `./mvnw verify`.
