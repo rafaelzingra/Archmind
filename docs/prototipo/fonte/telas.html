@@ -1,0 +1,251 @@
+<div onFocus="{{ marcaFoco }}" onKeyDown="{{ tecla }}" style="height:100vh;display:flex;background:#EEF1F0;color:#15201C;font-family:Archivo,Arial,sans-serif;font-size:15px;line-height:1.5;overflow:hidden">
+<nav class="am-nav" aria-label="Áreas" style="width:216px;flex:none;background:#0E2A24;color:#fff;display:flex;flex-direction:column;gap:2px;padding:20px 12px;box-sizing:border-box;overflow:auto">
+  <div style="padding:4px 12px 22px;font-size:21px;font-weight:700;font-stretch:120%;letter-spacing:-0.01em">Archmind</div>
+  <sc-for list="{{ nav }}" as="n" hint-placeholder-count="8">
+    <button onClick="{{ n.ir }}" aria-current="{{ n.atual }}" style="min-height:44px;display:flex;align-items:center;gap:12px;padding:0 12px;border:0;border-radius:6px;background:{{ n.bg }};color:#fff;font:{{ n.peso }} 15px Archivo,Arial,sans-serif;cursor:pointer;text-align:left"><<holeicon>><span style="flex:1">{{ n.nome }}</span><sc-if value="{{ n.temConta }}"><span style="font-size:13px;font-weight:700;background:#F2B38C;color:#3A1602;border-radius:10px;padding:1px 8px">{{ n.conta }}</span></sc-if></button>
+  </sc-for>
+  <div style="margin-top:auto;padding:20px 12px 4px;font-size:13px;color:#B9CDC6">Protótipo com dados de exemplo</div>
+</nav>
+<div style="flex:1;min-width:0;display:flex;flex-direction:column">
+  <header class="am-top" style="flex:none;display:flex;align-items:center;gap:12px;padding:10px 32px;border-bottom:1px solid #D5DCD9;background:#fff">
+    <div style="flex:1;font-weight:600;font-size:16px">{{ titulo }}</div>
+    <button onClick="{{ abrirNovo }}" ~"btn|display:flex;align-items:center;gap:8px;padding:0 16px 0 12px"><<novo>>Novo</button>
+    <button onClick="{{ abrirAvisos }}" aria-label="{{ rotuloAvisos }}" ~"icon|position:relative"><<sino>><sc-if value="{{ temAvisos }}"><span style="position:absolute;top:4px;right:2px;min-width:18px;height:18px;border-radius:9px;background:#A33D0B;color:#fff;font-size:12px;font-weight:700;line-height:18px;text-align:center">{{ nAvisos }}</span></sc-if></button>
+  </header>
+  <main class="am-main" ref="{{ refMain }}" style="flex:1;overflow:auto;padding:32px 32px 56px">
+
+<sc-if value="{{ t.painel }}" hint-placeholder-val="{{ true }}"><div ~"page">
+  <h1 ~"h1">Quarta, 13 de janeiro</h1>
+  <div ~"split">
+    <section ~"panel|flex:999 1 520px">
+      <h2 ~"h2|padding:18px 20px 14px">Precisa de você</h2>
+      <sc-for list="{{ pendencias }}" as="p" hint-placeholder-count="4">
+        <div ~"row"><div style="flex:1 1 260px;min-width:0"><div style="font-weight:600">{{ p.titulo }}</div><div ~"mut"><span style="color:{{ p.cor }};font-weight:600">{{ p.quando }}</span> · {{ p.detalhe }}</div></div><button onClick="{{ p.ir }}" aria-label="{{ p.acao }}: {{ p.titulo }}" ~"ghost">{{ p.acao }}</button></div>
+      </sc-for>
+      <sc-if value="{{ semPendencias }}"><div ~"row|mut">Nada esperando decisão. Bom momento para olhar os projetos.</div></sc-if>
+    </section>
+    <section ~"panel|flex:1 1 300px">
+      <h2 ~"h2|padding:18px 20px 14px">Hoje</h2>
+      <sc-for list="{{ hoje }}" as="e" hint-placeholder-count="3">
+        <div ~"row|flex-wrap:nowrap;align-items:flex-start"><div ~"num|font-weight:600;width:48px;flex:none">{{ e.hora }}</div><div style="min-width:0"><div style="font-weight:600">{{ e.titulo }}</div><div ~"mut">{{ e.local }}</div></div></div>
+      </sc-for>
+      <div style="border-top:1px solid #E3E8E6;padding:6px 20px"><button onClick="{{ irAgenda }}" ~"link">Ver a semana</button></div>
+    </section>
+  </div>
+  <section aria-label="Indicadores" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:0;border-top:2px solid #15201C">
+    <sc-for list="{{ indicadores }}" as="i" hint-placeholder-count="4">
+      <button onClick="{{ i.ir }}" style="border:0;border-bottom:1px solid #D5DCD9;background:none;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:16px 16px 18px 0"><div ~"mut">{{ i.nome }}</div><div style="font-size:28px;font-weight:600;font-stretch:112%;line-height:1.3;letter-spacing:-0.01em">{{ i.valor }}</div><div ~"mut">{{ i.nota }}</div></button>
+    </sc-for>
+  </section>
+  <section ~"col|gap:14px">
+    <h2 ~"h2">Projetos em andamento</h2>
+    <div ~"panel">
+      <sc-for list="{{ projetos }}" as="p" hint-placeholder-count="4">
+        <button onClick="{{ p.abrir }}" style="width:100%;border:0;border-bottom:1px solid #E3E8E6;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;padding:14px 20px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center">
+          <span style="flex:1 1 200px;font-weight:600">{{ p.nome }}</span>
+          <span style="flex:1 1 240px;display:flex;flex-direction:column;gap:6px"><span style="font-size:14px">{{ p.etapa }}</span><span style="display:flex;gap:4px" aria-hidden="true"><sc-for list="{{ p.passos }}" as="s" hint-placeholder-count="5"><span style="flex:1;height:5px;background:{{ s.cor }}"></span></sc-for></span></span>
+          <span ~"mut|flex:0 1 190px">{{ p.prazo }}</span>
+        </button>
+      </sc-for>
+    </div>
+  </section>
+</div></sc-if>
+
+<sc-if value="{{ t.agenda }}"><div ~"page">
+  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end"><h1 ~"h1|flex:1 1 300px">11 a 15 de janeiro</h1><span class="am-hide" ~"mut|align-self:center">Arraste um compromisso para mudar o dia</span><button onClick="{{ novoCompromisso }}" ~"ghost">Novo compromisso</button></div>
+  <div class="am-grade" ~"panel|overflow:hidden">
+    <div style="display:grid;grid-template-columns:56px repeat(5,minmax(0,1fr));border-bottom:1px solid #D5DCD9">
+      <div></div>
+      <sc-for list="{{ semana }}" as="d" hint-placeholder-count="5"><div style="padding:12px 10px;border-left:1px solid #E3E8E6;background:{{ d.bg }};display:flex;flex-direction:column;gap:6px"><div style="font-weight:600">{{ d.nome }}</div><sc-for list="{{ d.prazos }}" as="z" hint-placeholder-count="1"><div style="font-size:13px;line-height:1.35;color:#7A2C06;background:#FBE7DB;border-radius:4px;padding:5px 8px"><b>Prazo</b> {{ z.titulo }}</div></sc-for></div></sc-for>
+    </div>
+    <div style="display:grid;grid-template-columns:56px repeat(5,minmax(0,1fr));height:600px">
+      <div style="position:relative"><sc-for list="{{ horas }}" as="h" hint-placeholder-count="10"><div ~"num|position:absolute;right:8px;top:{{ h.top }};font-size:13px;color:#55615C">{{ h.t }}</div></sc-for></div>
+      <sc-for list="{{ semana }}" as="d" hint-placeholder-count="5"><div data-dia="{{ d.n }}" style="position:relative;border-left:1px solid #E3E8E6;background-color:{{ d.fundo }};background-image:linear-gradient(#E3E8E6 1px,transparent 1px);background-size:100% 60px">
+        <sc-for list="{{ d.eventos }}" as="e" hint-placeholder-count="2"><button onClick="{{ e.clicar }}" onPointerDown="{{ e.pegar }}" onPointerMove="{{ e.levar }}" onPointerUp="{{ e.soltar }}" onPointerCancel="{{ e.cancelar }}" title="Arraste para outro dia" style="position:absolute;left:{{ e.esq }};width:{{ e.larg }};box-sizing:border-box;touch-action:none;user-select:none;transform:{{ e.mover }};z-index:{{ e.z }};box-shadow:{{ e.sombra }};top:{{ e.top }};height:{{ e.alt }};border:0;border-radius:5px;background:{{ e.bg }};color:{{ e.cor }};font:400 13px/1.3 Archivo,Arial,sans-serif;text-align:left;padding:6px 8px;cursor:grab;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start"><b>{{ e.titulo }}</b><span>{{ e.faixa }} · {{ e.tipo }}</span></button></sc-for>
+      </div></sc-for>
+    </div>
+  </div>
+  <div class="am-dias" ~"col|gap:20px">
+    <sc-for list="{{ semana }}" as="d" hint-placeholder-count="5"><section ~"panel"><h2 ~"h2|padding:14px 16px 10px">{{ d.nome }}</h2>
+      <sc-for list="{{ d.prazos }}" as="z" hint-placeholder-count="1"><div style="padding:12px 16px;border-top:1px solid #E3E8E6;color:#7A2C06"><b>Prazo</b> {{ z.titulo }}</div></sc-for>
+      <sc-for list="{{ d.eventos }}" as="e" hint-placeholder-count="2"><button onClick="{{ e.abrir }}" style="width:100%;display:flex;gap:12px;padding:12px 16px;border:0;border-top:1px solid #E3E8E6;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer"><span ~"num|width:48px;flex:none;font-weight:600">{{ e.hora }}</span><span style="min-width:0"><b style="font-weight:600">{{ e.titulo }}</b><span ~"mut|display:block">{{ e.tipo }}, {{ e.local }}</span></span></button></sc-for>
+      <sc-if value="{{ d.vazio }}"><div ~"mut|padding:12px 16px;border-top:1px solid #E3E8E6">Dia livre</div></sc-if>
+    </section></sc-for>
+  </div>
+</div></sc-if>
+
+<sc-if value="{{ t.tarefas }}"><div ~"page">
+  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:end"><h1 ~"h1|flex:1 1 260px">{{ tituloTarefas }}</h1><div ~"seg" role="group" aria-label="Modo de ver"><sc-for list="{{ modos }}" as="m" hint-placeholder-count="2"><button onClick="{{ m.ir }}" aria-pressed="{{ m.on }}" style="min-height:44px;padding:0 18px;border:0;background:{{ m.bg }};color:{{ m.cor }};font:600 15px Archivo,Arial,sans-serif;cursor:pointer">{{ m.nome }}</button></sc-for></div></div>
+  <sc-if value="{{ verLista }}"><div ~"col|gap:24px">
+    <form onSubmit="{{ addTarefa }}" style="display:flex;gap:10px"><label style="flex:1"><span style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Nova tarefa</span><input value="{{ textoTarefa }}" onChange="{{ mudaTexto }}" placeholder="Escreva uma tarefa para hoje" ~"inp"></label><button type="submit" ~"ghost">Adicionar</button></form>
+    <sc-for list="{{ gruposTarefas }}" as="g" hint-placeholder-count="3"><section ~"panel"><h2 ~"h2|padding:16px 20px 12px">{{ g.nome }}</h2>
+      <sc-for list="{{ g.itens }}" as="x" hint-placeholder-count="3"><label ~"row|cursor:pointer;flex-wrap:nowrap;min-height:44px;box-sizing:border-box"><input type="checkbox" checked="{{ x.feita }}" onChange="{{ x.alternar }}" style="width:22px;height:22px;accent-color:#0B5A4A;flex:none;margin:0"><span style="min-width:0;flex:1"><span style="font-weight:600;text-decoration:{{ x.risco }}">{{ x.titulo }}</span><span ~"mut|display:block">{{ x.projeto }}</span></span></label></sc-for>
+    </section></sc-for>
+  </div></sc-if>
+  <sc-if value="{{ verPlanner }}"><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px;align-items:start">
+    <sc-for list="{{ planner }}" as="d" hint-placeholder-count="6"><section style="border-top:2px solid {{ d.linha }};padding-top:10px;display:flex;flex-direction:column;gap:8px;min-width:0"><h2 style="margin:0 0 4px;font-size:15px;font-weight:600">{{ d.nome }}</h2>
+      <sc-for list="{{ d.itens }}" as="x" hint-placeholder-count="2"><div ~"panel|padding:12px;display:flex;flex-direction:column;gap:8px"><label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-weight:600;line-height:1.35"><input type="checkbox" checked="{{ x.feita }}" onChange="{{ x.alternar }}" style="width:20px;height:20px;accent-color:#0B5A4A;flex:none;margin:0"><span style="text-decoration:{{ x.risco }}">{{ x.titulo }}</span></label><div ~"mut|font-size:13px">{{ x.projeto }}</div><select aria-label="Mudar o dia de {{ x.titulo }}" value="{{ x.dia }}" onChange="{{ x.mover }}" ~"inp|font-size:14px;padding:0 6px"><option value="1">Segunda</option><option value="2">Terça</option><option value="3">Quarta</option><option value="4">Quinta</option><option value="5">Sexta</option><option value="0">Sem dia</option></select></div></sc-for>
+      <sc-if value="{{ d.vazio }}"><div ~"mut">Nenhuma tarefa</div></sc-if>
+    </section></sc-for>
+  </div></sc-if>
+</div></sc-if>
+
+<sc-if value="{{ t.cotacoes }}"><div ~"page">
+  <h1 ~"h1">Cotações e orçamentos</h1>
+  <div ~"split">
+    <div ~"col|gap:20px;flex:1 1 340px;min-width:0">
+      <sc-for list="{{ gruposCot }}" as="g" hint-placeholder-count="4"><section ~"panel|overflow:hidden"><h2 ~"h2|font-size:16px;padding:14px 20px 10px">{{ g.nome }} <span style="color:#55615C;font-weight:400">{{ g.n }}</span></h2>
+        <sc-for list="{{ g.itens }}" as="c" hint-placeholder-count="2"><button onClick="{{ c.abrir }}" aria-pressed="{{ c.on }}" style="width:100%;border:0;border-top:1px solid #E3E8E6;background:{{ c.bg }};padding:12px 20px;font:inherit;color:inherit;text-align:left;cursor:pointer;display:block"><span style="display:block;font-weight:600">{{ c.quem }}</span><span ~"mut|display:block">{{ c.oque }}</span><span style="display:block;font-size:14px;font-weight:600;color:{{ c.cor }}">{{ c.quando }}</span></button></sc-for>
+        <sc-if value="{{ g.vazio }}"><div ~"mut|padding:12px 20px;border-top:1px solid #E3E8E6">Nenhum pedido aqui</div></sc-if>
+      </section></sc-for>
+    </div>
+    <section ref="{{ refCot }}" ~"panel|flex:999 1 480px;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;gap:22px">
+      <button class="am-so" onClick="{{ topo }}" ~"link|margin-bottom:-12px">Voltar aos pedidos</button><div><h2 ~"h2|font-size:24px;font-stretch:112%">{{ cot.quem }}</h2><div ~"mut">{{ cot.oque }} · chegou {{ cot.chegou }} {{ cot.canal }}</div></div>
+      <p style="margin:0;max-width:62ch;font-size:16px">{{ cot.msg }}</p>
+      <dl style="margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:14px 20px;border-top:1px solid #D5DCD9;border-bottom:1px solid #D5DCD9;padding:16px 0"><sc-for list="{{ cot.dados }}" as="k" hint-placeholder-count="3"><div><dt ~"mut">{{ k.k }}</dt><dd style="margin:0;font-weight:600">{{ k.v }}</dd></div></sc-for></dl>
+      <sc-if value="{{ cot.e1 }}"><form onSubmit="{{ cot.aceitar }}" style="display:flex;flex-wrap:wrap;gap:12px;align-items:end"><label ~"lab|flex:0 1 240px">Enviar orçamento até<select ~"inp" value="{{ prazoCot }}" onChange="{{ mudaPrazo }}"><option>sexta, 15 jan</option><option>segunda, 18 jan</option><option>quarta, 20 jan</option></select></label><button type="submit" ~"btn">Definir prazo</button></form><div ~"mut">Você recebe um aviso um dia antes do prazo.</div></sc-if>
+      <sc-if value="{{ cot.e2 }}"><div ~"col|gap:0"><h3 style="margin:0 0 8px;font-size:16px;font-weight:600">Orçamento</h3>
+        <sc-for list="{{ orc }}" as="o" hint-placeholder-count="4"><label style="display:flex;gap:16px;align-items:center;padding:8px 0;border-top:1px solid #E3E8E6"><span style="flex:1">{{ o.nome }}</span><span style="display:flex;align-items:center;gap:6px;width:150px">R$<input inputmode="numeric" value="{{ o.valor }}" onChange="{{ o.mudar }}" ~"inp|num|text-align:right"></span></label></sc-for>
+        <div style="display:flex;justify-content:space-between;border-top:2px solid #15201C;padding:12px 0;font-size:18px;font-weight:600"><span>Total</span><span ~"num">{{ totalOrc }}</span></div>
+        <div style="padding-top:8px"><button onClick="{{ cot.enviar }}" disabled="{{ semTotal }}" style="min-height:44px;padding:0 18px;border:0;border-radius:6px;background:{{ bgEnv }};color:{{ corEnv }};font:600 15px Archivo,Arial,sans-serif;cursor:pointer">Marcar como enviado</button></div></div></sc-if>
+      <sc-if value="{{ cot.e3 }}"><div ~"col|gap:14px"><div style="font-size:16px">Orçamento de <b>{{ cot.valor }}</b> enviado em {{ cot.enviado }}.</div><div style="display:flex;flex-wrap:wrap;gap:12px"><button onClick="{{ cot.fechar }}" ~"btn">Cliente aceitou</button><button onClick="{{ cot.lembrar }}" ~"ghost">Lembrar de retomar contato</button></div></div></sc-if>
+      <sc-if value="{{ cot.e4 }}"><div style="font-size:16px">Orçamento de <b>{{ cot.valor }}</b> aceito. O projeto já está na lista de projetos.</div><div><button onClick="{{ irProjetos }}" ~"ghost">Ver projetos</button></div></sc-if>
+    </section>
+  </div>
+</div></sc-if>
+
+<sc-if value="{{ t.projetos }}"><div ~"page">
+  <h1 ~"h1">Projetos</h1>
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:24px">
+    <sc-for list="{{ projetos }}" as="p" hint-placeholder-count="4"><button onClick="{{ p.abrir }}" ~"panel|padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;overflow:hidden;display:flex;flex-direction:column">
+      <span style="display:block;padding:24px;background:#E4EAE7"><svg viewBox="0 0 200 130" width="100%" height="170" fill="none" stroke="#15201C" role="img" aria-label="Planta do projeto"><path d="{{ p.fino }}" stroke-width="0.9" stroke="#55615C"></path><path d="{{ p.parede }}" stroke-width="3.4" stroke-linecap="square"></path></svg></span>
+      <span style="display:block;padding:16px 20px 18px"><span style="display:block;font-size:18px;font-weight:600">{{ p.nome }}</span><span ~"mut|display:block">{{ p.tipo }}, {{ p.area }}</span><span style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:12px;font-size:14px"><b style="font-weight:600">{{ p.etapa }}</b><span>{{ p.prazo }}</span></span></span>
+    </button></sc-for>
+  </div>
+</div></sc-if>
+
+<sc-if value="{{ t.projeto }}"><div ~"page">
+  <div><button onClick="{{ irProjetos }}" ~"link">Voltar aos projetos</button>
+  <div ~"panel|overflow:hidden;display:flex;flex-wrap:wrap">
+    <div style="flex:1 1 380px;background:#E4EAE7;padding:28px;box-sizing:border-box"><svg viewBox="0 0 200 130" width="100%" height="230" fill="none" stroke="#15201C" role="img" aria-label="Planta do projeto"><path d="{{ pj.fino }}" stroke-width="0.8" stroke="#55615C"></path><path d="{{ pj.parede }}" stroke-width="3" stroke-linecap="square"></path></svg></div>
+    <div style="flex:1 1 420px;border-left:1px solid #D5DCD9;display:flex;flex-direction:column">
+      <div style="padding:24px 24px 20px"><h1 ~"h1">{{ pj.nome }}</h1><div ~"mut">{{ pj.tipo }}</div></div>
+      <dl style="margin:auto 0 0;display:grid;grid-template-columns:1fr 1fr"><sc-for list="{{ pj.carimbo }}" as="k" hint-placeholder-count="4"><div style="border-top:1px solid #D5DCD9;border-right:1px solid #D5DCD9;padding:12px 24px"><dt style="font-size:13px;color:#55615C">{{ k.k }}</dt><dd style="margin:0;font-weight:600">{{ k.v }}</dd></div></sc-for></dl>
+    </div>
+  </div></div>
+  <ol aria-label="Etapas" style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px"><sc-for list="{{ pj.passos }}" as="s" hint-placeholder-count="5"><li style="border-top:5px solid {{ s.cor }};padding-top:8px;font-size:14px;font-weight:{{ s.peso }}">{{ s.nome }}<span ~"mut|display:block;font-weight:400;font-size:13px">{{ s.nota }}</span></li></sc-for></ol>
+  <div ~"col|gap:0"><div role="group" aria-label="Partes do projeto" style="display:flex;gap:4px;border-bottom:1px solid #B9C4BF;overflow-x:auto"><sc-for list="{{ abas }}" as="a" hint-placeholder-count="4"><button onClick="{{ a.ir }}" aria-pressed="{{ a.on }}" style="min-height:44px;padding:0 16px;border:0;border-bottom:3px solid {{ a.linha }};background:none;font:600 15px Archivo,Arial,sans-serif;color:{{ a.cor }};cursor:pointer;white-space:nowrap">{{ a.nome }}</button></sc-for></div></div>
+  <sc-if value="{{ aba.geral }}"><div ~"split">
+    <section ~"panel|flex:1 1 340px"><h2 ~"h2|padding:16px 20px 12px">Tarefas</h2><sc-for list="{{ pj.tarefas }}" as="x" hint-placeholder-count="2"><label ~"row|flex-wrap:nowrap;cursor:pointer"><input type="checkbox" checked="{{ x.feita }}" onChange="{{ x.alternar }}" style="width:22px;height:22px;accent-color:#0B5A4A;flex:none;margin:0"><span style="font-weight:600;text-decoration:{{ x.risco }}">{{ x.titulo }}</span></label></sc-for><sc-if value="{{ pj.semTarefas }}"><div ~"row"><span ~"mut|flex:1">Nenhuma tarefa neste projeto</span><button onClick="{{ novaTarefaProj }}" ~"ghost">Nova tarefa</button></div></sc-if></section>
+    <section ~"panel|flex:1 1 340px"><h2 ~"h2|padding:16px 20px 12px">Próximos compromissos</h2><sc-for list="{{ pj.eventos }}" as="e" hint-placeholder-count="2"><div ~"row"><div style="flex:1"><div style="font-weight:600">{{ e.titulo }}</div><div ~"mut">{{ e.data }}, {{ e.hora }} · {{ e.local }}</div></div></div></sc-for><sc-if value="{{ pj.semEventos }}"><div ~"row|mut">Nada marcado nesta semana</div></sc-if></section>
+  </div></sc-if>
+  <sc-if value="{{ aba.arquivos }}"><section ~"panel"><div style="padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center"><span style="flex:1 1 240px"><sc-if value="{{ pj.comJulia }}"><span style="display:flex;align-items:center;gap:10px"><span aria-hidden="true" style="width:9px;height:9px;border-radius:5px;background:#0B7A5E"></span>Júlia, da equipe, está neste projeto agora</span></sc-if></span><button onClick="{{ enviarArquivo }}" ~"ghost">Enviar arquivo</button></div>
+    <sc-for list="{{ pj.arquivos }}" as="f" hint-placeholder-count="4"><div ~"row"><div style="width:44px;flex:none;font-size:13px;font-weight:700;color:#0B5A4A">{{ f.ext }}</div><div style="flex:1 1 220px;min-width:0"><div style="font-weight:600;overflow-wrap:anywhere">{{ f.nome }}</div><div ~"mut">{{ f.info }}</div></div><div ~"mut">{{ f.versao }}</div><button onClick="{{ f.abrir }}" aria-label="Abrir {{ f.nome }}" ~"ghost">Abrir</button></div></sc-for><sc-if value="{{ pj.semArquivos }}"><div ~"row|mut">Nenhum arquivo ainda. Envie o primeiro.</div></sc-if>
+  </section></sc-if>
+  <sc-if value="{{ aba.agentes }}"><section ~"panel"><div style="padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center"><h2 ~"h2|flex:1">Trabalhos dos agentes</h2><button onClick="{{ pedirDoProjeto }}" ~"btn">Pedir trabalho</button></div>
+    <sc-for list="{{ pj.trabalhos }}" as="w" hint-placeholder-count="2"><div ~"row"><div style="flex:1 1 260px"><div style="font-weight:600">{{ w.titulo }}</div><div ~"mut">{{ w.agente }} · <span style="font-weight:600;color:{{ w.cor }}">{{ w.estado }}</span></div></div><sc-if value="{{ w.abrivel }}"><button onClick="{{ w.abrir }}" aria-label="{{ w.acao }}: {{ w.titulo }}" ~"ghost">{{ w.acao }}</button></sc-if></div></sc-for><sc-if value="{{ pj.semTrabalhos }}"><div ~"row|mut">Nenhum agente trabalhou neste projeto ainda</div></sc-if>
+  </section></sc-if>
+  <sc-if value="{{ aba.financeiro }}"><section ~"panel"><h2 ~"h2|padding:16px 20px 12px">Parcelas de janeiro</h2><sc-for list="{{ pj.contas }}" as="c" hint-placeholder-count="2"><div ~"row"><div style="flex:1 1 220px"><div style="font-weight:600">{{ c.oque }}</div><div ~"mut">Vence {{ c.venc }} · <span style="font-weight:600;color:{{ c.cor }}">{{ c.estado }}</span></div></div><div ~"num|font-weight:600">{{ c.valorF }}</div></div></sc-for><sc-if value="{{ pj.semContas }}"><div ~"row|mut">Nenhuma parcela em janeiro</div></sc-if></section></sc-if>
+</div></sc-if>
+
+<sc-if value="{{ t.estudio }}"><div ~"page">
+  <div><h1 ~"h1">Estúdio de agentes</h1><p ~"mut|margin:6px 0 0;font-size:16px;max-width:60ch">Você pede, o agente entrega um rascunho e nada vale antes da sua aprovação.</p></div>
+  <section ~"col|gap:14px"><h2 ~"h2">Trabalhos</h2><div ~"panel">
+    <sc-for list="{{ trabalhos }}" as="w" hint-placeholder-count="4"><div ~"row|border-top:0;border-bottom:1px solid #E3E8E6"><div style="flex:1 1 300px"><div style="font-weight:600">{{ w.titulo }}</div><div ~"mut">{{ w.agente }} · {{ w.projeto }}</div></div><div style="flex:0 1 220px;font-weight:600;font-size:14px;color:{{ w.cor }}">{{ w.estado }}<sc-if value="{{ w.andando }}"><span ~"mut|display:block;font-weight:400">{{ w.passo }}</span></sc-if></div><div style="flex:0 0 130px"><sc-if value="{{ w.abrivel }}"><button onClick="{{ w.abrir }}" aria-label="{{ w.acao }}: {{ w.titulo }}" ~"ghost|width:100%">{{ w.acao }}</button></sc-if></div></div></sc-for>
+  </div></section>
+  <section ~"col|gap:14px"><h2 ~"h2">Agentes</h2><div style="border-top:2px solid #15201C">
+    <sc-for list="{{ agentes }}" as="a" hint-placeholder-count="5"><div style="display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;padding:18px 0;border-bottom:1px solid #C6CFCB"><div style="flex:1 1 200px;font-size:18px;font-weight:600">{{ a.nome }}</div><div style="flex:3 1 340px"><div>{{ a.faz }}</div><div ~"mut">Precisa de {{ a.precisa }}</div></div><button onClick="{{ a.pedir }}" ~"ghost">Pedir trabalho</button></div></sc-for>
+  </div></section>
+</div></sc-if>
+
+<sc-if value="{{ t.revisao }}"><div ~"page">
+  <div><button onClick="{{ irEstudio }}" ~"link">Voltar ao estúdio</button><h1 ~"h1">Revisão do executivo, Casa Jatobá</h1><div ~"mut|font-size:16px">{{ resumoRev }}</div></div>
+  <div ~"split">
+    <div ~"panel|flex:999 1 520px;overflow:hidden">
+      <svg viewBox="0 0 640 430" width="100%" style="display:block;background:#fff" fill="none" stroke="#15201C" role="img" aria-label="Prancha 04, planta baixa, com os apontamentos numerados">
+        <rect x="12" y="12" width="616" height="406" stroke-width="1.5"></rect><path d="M470 340H628M470 340V418M470 366H628M470 392H628M550 366V418" stroke-width="1"></path>
+        <g transform="translate(60 40) scale(2.5)"><path d="{{ jat.fino }}" stroke-width="0.5" stroke="#55615C"></path><path d="{{ jat.parede }}" stroke-width="3" stroke-linecap="square"></path></g>
+        <path d="M85 46H535M85 40V52M385 40V52M535 40V52M42 65V340M36 65H48M36 227.5H48M36 340H48M85 362H385M85 356V368M247.5 356V368M385 356V368" stroke-width="0.8"></path>
+        <g fill="#15201C" stroke="none" font-family="Archivo,Arial" font-size="13"><text x="222" y="40">8,00</text><text x="446" y="40">4,00</text><text x="150" y="378">4,33</text><text x="302" y="378">3,67</text><text transform="translate(34 160) rotate(-90)">4,33</text><text transform="translate(34 297) rotate(-90)">3,00</text><text x="480" y="358" font-weight="700">Casa Jatobá</text><text x="480" y="384">Planta</text><text x="560" y="384">1:50</text><text x="480" y="410">Prancha</text><text x="560" y="410">04</text><text x="236" y="200">Estar</text><text x="400" y="92">Quarto 1</text><text x="400" y="242">Quarto 2</text><text x="98" y="270">Cozinha</text><text x="266" y="304">Banho</text></g>
+        <sc-for list="{{ achados }}" as="a" hint-placeholder-count="4"><g><circle cx="{{ a.x }}" cy="{{ a.y }}" r="{{ a.r }}" fill="{{ a.fundo }}" stroke="#fff" stroke-width="2"></circle><text x="{{ a.x }}" y="{{ a.ty }}" text-anchor="middle" font-family="Archivo,Arial" font-size="15" font-weight="700" fill="#fff" stroke="none">{{ a.n }}</text></g></sc-for>
+      </svg>
+    </div>
+    <div ~"panel|flex:1 1 340px">
+      <h2 ~"h2|padding:16px 20px 12px">Apontamentos</h2>
+      <sc-for list="{{ achados }}" as="a" hint-placeholder-count="4"><div style="border-top:1px solid #E3E8E6;padding:14px 20px;background:{{ a.bg }}"><button onClick="{{ a.focar }}" style="border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;display:flex;gap:12px;width:100%"><span aria-hidden="true" style="width:24px;height:24px;border-radius:12px;background:{{ a.fundo }};color:#fff;font-weight:700;font-size:13px;line-height:24px;text-align:center;flex:none">{{ a.n }}</span><span><b style="font-weight:600">{{ a.titulo }}</b><span ~"mut|display:block">{{ a.texto }}</span></span></button>
+        <div style="padding:8px 0 0 36px;display:flex;gap:8px;flex-wrap:wrap"><sc-if value="{{ a.aberto }}"><button onClick="{{ a.aceitar }}" aria-label="Corrigir: {{ a.titulo }}" ~"ghost|padding:0 12px;font-size:14px">Corrigir</button><button onClick="{{ a.ignorar }}" aria-label="Não procede: {{ a.titulo }}" ~"ghost|padding:0 12px;font-size:14px">Não procede</button></sc-if><sc-if value="{{ a.decidido }}"><span style="font-size:14px;font-weight:600;min-height:44px;display:flex;align-items:center;gap:12px">{{ a.decisao }}<sc-if value="{{ revAberta }}"><button onClick="{{ a.desfazer }}" aria-label="Desfazer: {{ a.titulo }}" ~"link|font-size:14px">Desfazer</button></sc-if></span></sc-if></div></div></sc-for>
+      <div style="position:sticky;bottom:-56px;background:#fff;border-top:1px solid #D5DCD9;border-radius:0 0 8px 8px;padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button onClick="{{ aprovarRev }}" disabled="{{ revBloq }}" style="min-height:44px;padding:0 18px;border:0;border-radius:6px;background:{{ revBg }};color:{{ revCor }};font:600 15px Archivo,Arial,sans-serif;cursor:pointer">Concluir revisão</button><sc-if value="{{ revAberta }}"><button onClick="{{ abrirDevolver }}" ~"ghost">Devolver</button></sc-if><span ~"mut|flex:1 1 100%">{{ revNota }}</span></div>
+    </div>
+  </div>
+</div></sc-if>
+
+<sc-if value="{{ t.marcenaria }}"><div ~"page">
+  <div><button onClick="{{ irEstudio }}" ~"link">Voltar ao estúdio</button><h1 ~"h1">Estante da sala, Apartamento 82</h1><div ~"mut|font-size:16px">{{ estadoMarc }}</div></div>
+  <div ~"split">
+    <div ~"panel|flex:1 1 360px;padding:24px;box-sizing:border-box"><svg viewBox="0 0 280 236" width="100%" fill="none" stroke="#15201C" role="img" aria-label="Vista frontal da estante, 2400 por 2100 milímetros, com três vãos e nove prateleiras"><path d="M20 10H260V220H20ZM100 10V220M180 10V220" stroke-width="2.4"></path><path d="M20 62H100M20 114H100M20 166H100M100 62H180M100 114H180M100 166H180M180 62H260M180 114H260M180 166H260" stroke-width="1.6"></path><path d="M20 228H260M20 224V232M260 224V232M10 10V220M6 10H14M6 220H14" stroke-width="0.7"></path><g fill="#15201C" stroke="none" font-family="Archivo,Arial" font-size="9"><text x="130" y="225.5">2400</text><text transform="translate(7.5 125) rotate(-90)">2100</text></g></svg><div ~"mut|text-align:center">2400 × 2100 × 350 mm, MDF 18 mm</div></div>
+    <div ~"panel|flex:999 1 460px;overflow-x:auto"><table class="tb"><thead><tr><th scope="col" ~"th|width:40%">Peça</th><th scope="col" ~"th|width:15%;text-align:right">Quantidade</th><th scope="col" ~"th|width:25%;text-align:right">Medida (mm)</th><th scope="col" ~"th|width:20%">Material</th></tr></thead><tbody>
+      <tr><th scope="row" ~"td|text-align:left;font-weight:600">Lateral</th><td ~"td|num|text-align:right">2</td><td ~"td|num|text-align:right">2100 × 350</td><td ~"td">MDF 18</td></tr>
+      <tr><th scope="row" ~"td|text-align:left;font-weight:600">Tampo e base</th><td ~"td|num|text-align:right">2</td><td ~"td|num|text-align:right">2364 × 350</td><td ~"td">MDF 18</td></tr>
+      <tr><th scope="row" ~"td|text-align:left;font-weight:600">Divisória</th><td ~"td|num|text-align:right">2</td><td ~"td|num|text-align:right">2064 × 350</td><td ~"td">MDF 18</td></tr>
+      <tr><th scope="row" ~"td|text-align:left;font-weight:600">Prateleira</th><td ~"td|num|text-align:right">9</td><td ~"td|num|text-align:right">774 × 340</td><td ~"td">MDF 18</td></tr>
+      <tr><th scope="row" ~"td|text-align:left;font-weight:600">Fundo maior</th><td ~"td|num|text-align:right">1</td><td ~"td|num|text-align:right">2080 × 1587</td><td ~"td">MDF 6</td></tr>
+      <tr><th scope="row" ~"td|text-align:left;font-weight:600">Fundo menor</th><td ~"td|num|text-align:right">1</td><td ~"td|num|text-align:right">2080 × 793</td><td ~"td">MDF 6</td></tr></tbody></table>
+      <div style="padding:16px;display:flex;flex-direction:column;gap:16px"><p style="margin:0;max-width:60ch"><b style="font-weight:600">Observação do agente:</b> o fundo inteiro não cabe em uma chapa de 2750 × 1840 mm. Dividi em duas peças, com a emenda atrás da segunda divisória.</p>
+      <sc-if value="{{ marcAberta }}"><div ~"col|gap:12px"><label ~"lab">Comentário para o agente<textarea value="{{ comentario }}" onChange="{{ mudaComentario }}" rows="2" placeholder="Ex.: deixe o vão do meio mais alto para a TV" ~"inp|padding:10px 12px;resize:vertical"></textarea></label><div style="display:flex;flex-wrap:wrap;gap:10px"><button onClick="{{ aprovarMarc }}" ~"btn">Aprovar</button><button onClick="{{ devolverMarc }}" ~"ghost">Devolver com comentário</button></div></div></sc-if></div></div>
+  </div>
+</div></sc-if>
+
+<sc-if value="{{ t.financeiro }}"><div ~"page">
+  <h1 ~"h1">Janeiro de 2027</h1>
+  <section aria-label="Resumo do mês" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));border-top:2px solid #15201C"><sc-for list="{{ resumoFin }}" as="i" hint-placeholder-count="5"><div style="padding:14px 16px 16px 0;border-bottom:1px solid #D5DCD9"><div ~"mut">{{ i.nome }}</div><div ~"num|font-size:24px;font-weight:600;font-stretch:112%">{{ i.valor }}</div></div></sc-for></section>
+  <div ~"col|gap:16px"><div ~"seg" role="group" aria-label="Tipo de conta"><sc-for list="{{ tiposConta }}" as="m" hint-placeholder-count="2"><button onClick="{{ m.ir }}" aria-pressed="{{ m.on }}" style="min-height:44px;padding:0 18px;border:0;background:{{ m.bg }};color:{{ m.cor }};font:600 15px Archivo,Arial,sans-serif;cursor:pointer">{{ m.nome }}</button></sc-for></div>
+  <div ~"panel"><sc-for list="{{ contas }}" as="c" hint-placeholder-count="4"><div ~"row|border-top:0;border-bottom:1px solid #E3E8E6"><div style="flex:1 1 240px;min-width:0"><div style="font-weight:600">{{ c.quem }}</div><div ~"mut">{{ c.oque }}</div></div><div style="flex:0 1 170px;font-size:14px"><div>Vence {{ c.venc }}</div><div style="font-weight:600;color:{{ c.cor }}">{{ c.estado }}</div></div><div ~"num|flex:0 0 100px;text-align:right;font-weight:600;font-size:16px">{{ c.valorF }}</div><div class="am-acao" style="flex:0 0 270px;display:flex;justify-content:flex-end;gap:10px"><sc-if value="{{ c.volta }}"><button onClick="{{ c.desfazer }}" aria-label="Desfazer a baixa de {{ c.quem }}" ~"link|padding:0 4px">Desfazer</button></sc-if><sc-if value="{{ c.aberta }}"><button onClick="{{ c.baixar }}" ~"ghost">{{ c.acao }}</button></sc-if><sc-if value="{{ c.podeNota }}"><button onClick="{{ c.nota }}" ~"ghost">Emitir nota fiscal</button></sc-if><sc-if value="{{ c.temNota }}"><span style="font-weight:600;color:#0B5A4A;min-height:44px;display:flex;align-items:center;gap:6px"><<check>>Nota emitida</span></sc-if></div></div></sc-for></div></div>
+</div></sc-if>
+
+<sc-if value="{{ t.instagram }}"><div ~"page">
+  <div><h1 ~"h1">Instagram</h1><div ~"mut|font-size:16px">Últimas quatro semanas da conta conectada</div></div>
+  <div ~"split">
+    <section ~"panel|flex:999 1 440px;padding:20px 24px 24px;box-sizing:border-box"><h2 ~"h2">Visualizações por semana</h2>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;height:220px;align-items:end;border-bottom:1px solid #87948E;margin-top:16px"><sc-for list="{{ barras }}" as="b" hint-placeholder-count="4"><div title="{{ b.dica }}" style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%"><span ~"num|font-weight:600;font-size:14px">{{ b.v }}</span><span aria-hidden="true" style="width:100%;max-width:56px;height:{{ b.h }};background:#0B5A4A;border-radius:4px 4px 0 0"></span></div></sc-for></div>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;padding-top:8px"><sc-for list="{{ barras }}" as="b" hint-placeholder-count="4"><div ~"mut|text-align:center;font-size:13px">{{ b.s }}</div></sc-for></div></section>
+    <section ~"panel|flex:1 1 300px"><h2 ~"h2|padding:18px 20px 12px">Conta</h2><sc-for list="{{ statsIg }}" as="s" hint-placeholder-count="4"><div ~"row|justify-content:space-between;flex-wrap:nowrap"><span>{{ s.k }}</span><span style="text-align:right"><b ~"num|font-size:18px;font-weight:600">{{ s.v }}</b><span ~"mut|display:block">{{ s.n }}</span></span></div></sc-for></section>
+  </div>
+  <div ~"split">
+    <section ~"panel|flex:1 1 380px"><h2 ~"h2|padding:18px 20px 12px">O que mais funcionou</h2><sc-for list="{{ posts }}" as="p" hint-placeholder-count="3"><div ~"row|flex-wrap:nowrap"><div style="flex:1;min-width:0"><div style="font-weight:600">{{ p.t }}</div><div ~"mut">{{ p.f }}</div></div><div ~"num|font-weight:600">{{ p.v }}</div></div></sc-for><div style="border-top:1px solid #E3E8E6;padding:16px 20px">O vídeo de antes e depois teve o dobro de visualizações do carrossel. Os roteiros sugeridos partem disso.</div></section>
+    <section ~"panel|flex:1 1 440px"><h2 ~"h2|padding:18px 20px 12px">Roteiros sugeridos</h2><sc-for list="{{ roteiros }}" as="r" hint-placeholder-count="3"><div style="border-top:1px solid #E3E8E6;padding:8px 20px"><button onClick="{{ r.abrir }}" aria-expanded="{{ r.on }}" style="width:100%;border:0;background:none;padding:8px 0;font:inherit;color:inherit;text-align:left;cursor:pointer;display:flex;gap:12px;align-items:center"><span style="flex:1"><b style="font-weight:600">{{ r.t }}</b><span ~"mut|display:block">{{ r.f }}</span></span><span style="color:#0B5A4A;font-weight:600">{{ r.rotulo }}</span></button>
+      <sc-if value="{{ r.on }}"><div style="padding:4px 0 14px;display:flex;flex-direction:column;gap:12px"><ol style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px"><sc-for list="{{ r.cenas }}" as="c" hint-placeholder-count="4"><li style="display:flex;gap:14px"><span ~"num|color:#55615C;width:60px;flex:none">{{ c.s }}</span><span>{{ c.t }}</span></li></sc-for></ol><sc-if value="{{ r.livre }}"><div><button onClick="{{ r.usar }}" ~"btn">Criar tarefa de gravação</button></div></sc-if><sc-if value="{{ r.usado }}"><div style="font-weight:600;color:#0B5A4A">Está nas suas tarefas</div></sc-if></div></sc-if></div></sc-for></section>
+  </div>
+</div></sc-if>
+  </main>
+  <nav class="am-tab" aria-label="Áreas" style="flex:none;background:#fff;border-top:1px solid #D5DCD9;display:flex"><sc-for list="{{ navCel }}" as="n" hint-placeholder-count="5"><button onClick="{{ n.ir }}" aria-current="{{ n.atual }}" style="flex:1;min-height:60px;border:0;background:none;color:{{ n.corCel }};font:600 12px Archivo,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:0;position:relative"><<holeicon>>{{ n.nome }}<sc-if value="{{ n.temConta }}"><span style="position:absolute;top:5px;left:calc(50% + 8px);font-size:12px;font-weight:700;background:#A33D0B;color:#fff;border-radius:9px;padding:0 6px;line-height:18px">{{ n.conta }}</span></sc-if></button></sc-for></nav>
+</div>
+
+<sc-if value="{{ d.mais }}"><div onClick="{{ fundo }}" ~"over|align-items:flex-end"><div role="dialog" aria-modal="true" aria-label="Mais áreas" ~"dlg|gap:4px"><div style="display:flex;align-items:center"><h2 ~"h2|flex:1">Mais áreas</h2><button onClick="{{ fechar }}" aria-label="Fechar" ~"icon"><<fechar>></button></div><sc-for list="{{ navMais }}" as="n" hint-placeholder-count="4"><button onClick="{{ n.ir }}" ~"link|min-height:52px;color:#15201C;border-top:1px solid #E3E8E6;display:flex;align-items:center;gap:12px;font-size:16px"><<holeicon>>{{ n.nome }}<sc-if value="{{ n.temConta }}"><span style="font-size:12px;font-weight:700;background:#A33D0B;color:#fff;border-radius:9px;padding:0 6px;line-height:18px">{{ n.conta }}</span></sc-if></button></sc-for></div></div></sc-if>
+
+<sc-if value="{{ d.avisos }}"><div onClick="{{ fundo }}" ~"over|justify-content:flex-end;align-items:stretch;padding:0"><div role="dialog" aria-modal="true" aria-label="Avisos" ~"dlg|max-width:420px;max-height:none;border-radius:0;gap:0;padding:16px 0"><div style="display:flex;align-items:center;padding:0 12px 8px 20px"><h2 ~"h2|flex:1;font-size:20px">Avisos</h2><button onClick="{{ fechar }}" aria-label="Fechar" ~"icon"><<fechar>></button></div><sc-for list="{{ pendencias }}" as="p" hint-placeholder-count="4"><div style="border-top:1px solid #E3E8E6;padding:14px 20px"><div style="font-weight:600">{{ p.titulo }}</div><div ~"mut"><span style="color:{{ p.cor }};font-weight:600">{{ p.quando }}</span> · {{ p.detalhe }}</div><button onClick="{{ p.ir }}" ~"link">{{ p.acao }}</button></div></sc-for><sc-if value="{{ semPendencias }}"><div ~"mut|padding:16px 20px">Nenhum aviso novo</div></sc-if></div></div></sc-if>
+
+<sc-if value="{{ d.novo }}"><div onClick="{{ fundo }}" ~"over"><form onSubmit="{{ salvarNovo }}" role="dialog" aria-modal="true" aria-label="Novo" ~"dlg"><div style="display:flex;align-items:center"><h2 ~"h2|flex:1;font-size:20px">Novo</h2><button type="button" onClick="{{ fechar }}" aria-label="Fechar" ~"icon"><<fechar>></button></div>
+  <label ~"lab">O que é<select value="{{ nv.tipo }}" onChange="{{ nv.mTipo }}" ~"inp"><option value="tarefa">Tarefa</option><option value="compromisso">Compromisso</option><option value="cotacao">Pedido de cotação</option><option value="conta">Conta a pagar ou receber</option></select></label>
+  <label ~"lab">{{ nv.rotulo }}<input value="{{ nv.titulo }}" onChange="{{ nv.mTitulo }}" required="{{ true }}" ~"inp"></label>
+  <sc-if value="{{ nv.temDia }}"><div style="display:flex;gap:12px;flex-wrap:wrap"><label ~"lab|flex:1 1 160px">Dia<select value="{{ nv.dia }}" onChange="{{ nv.mDia }}" ~"inp"><option value="1">Segunda, 11</option><option value="2">Terça, 12</option><option value="3">Quarta, 13</option><option value="4">Quinta, 14</option><option value="5">Sexta, 15</option></select></label><sc-if value="{{ nv.temHora }}"><label ~"lab|flex:1 1 160px">Hora<select value="{{ nv.hora }}" onChange="{{ nv.mHora }}" ~"inp"><option value="8">08:00</option><option value="9">09:00</option><option value="10">10:00</option><option value="11">11:00</option><option value="12">12:00</option><option value="13">13:00</option><option value="14">14:00</option><option value="15">15:00</option><option value="16">16:00</option><option value="17">17:00</option></select></label></sc-if></div></sc-if>
+  <sc-if value="{{ nv.temHora }}"><div style="display:flex;gap:12px;flex-wrap:wrap"><label ~"lab|flex:1 1 160px">Tipo<select value="{{ nv.cat }}" onChange="{{ nv.mCat }}" ~"inp"><option>Reunião</option><option>Obra</option></select></label><label ~"lab|flex:1 1 160px">Local<input value="{{ nv.local }}" onChange="{{ nv.mLocal }}" ~"inp"></label></div></sc-if>
+  <sc-if value="{{ nv.temConta }}"><div style="display:flex;gap:12px;flex-wrap:wrap"><label ~"lab|flex:1 1 130px">Tipo<select value="{{ nv.rp }}" onChange="{{ nv.mRp }}" ~"inp"><option value="p">A pagar</option><option value="r">A receber</option></select></label><label ~"lab|flex:1 1 130px">Valor em reais<input inputmode="numeric" value="{{ nv.valor }}" onChange="{{ nv.mValor }}" required="{{ true }}" ~"inp"></label><label ~"lab|flex:1 1 130px">Vence em<select value="{{ nv.venc }}" onChange="{{ nv.mVenc }}" ~"inp"><option>15 jan</option><option>20 jan</option><option>25 jan</option><option>30 jan</option></select></label></div></sc-if>
+  <sc-if value="{{ nv.temProjeto }}"><label ~"lab">Projeto<select value="{{ nv.projeto }}" onChange="{{ nv.mProjeto }}" ~"inp"><option value="Escritório">Nenhum, é do escritório</option><sc-for list="{{ projetos }}" as="p" hint-placeholder-count="4"><option value="{{ p.nome }}">{{ p.nome }}</option></sc-for></select></label></sc-if>
+  <div style="display:flex;gap:10px"><button type="submit" ~"btn">Salvar</button><button type="button" onClick="{{ fechar }}" ~"ghost">Cancelar</button></div></form></div></sc-if>
+
+<sc-if value="{{ d.evento }}"><div onClick="{{ fundo }}" ~"over"><div role="dialog" aria-modal="true" aria-label="Compromisso" ~"dlg"><div style="display:flex;align-items:flex-start"><h2 ~"h2|flex:1;font-size:20px">{{ ev.titulo }}</h2><button onClick="{{ fechar }}" aria-label="Fechar" ~"icon"><<fechar>></button></div><div>{{ ev.data }}, {{ ev.faixa }}<br>{{ ev.tipo }}, {{ ev.local }}</div><label ~"lab">Mudar para outro dia<select value="{{ ev.diaSel }}" onChange="{{ ev.mudarDia }}" ~"inp"><option value="1">Segunda, 11</option><option value="2">Terça, 12</option><option value="3">Quarta, 13</option><option value="4">Quinta, 14</option><option value="5">Sexta, 15</option></select></label><sc-if value="{{ ev.temProj }}"><div><button onClick="{{ ev.irProj }}" ~"ghost">Abrir {{ ev.projeto }}</button></div></sc-if></div></div></sc-if>
+
+<sc-if value="{{ d.pedir }}"><div onClick="{{ fundo }}" ~"over"><form onSubmit="{{ enviarPedido }}" role="dialog" aria-modal="true" aria-label="Pedir trabalho" ~"dlg"><div style="display:flex;align-items:center"><h2 ~"h2|flex:1;font-size:20px">Pedir trabalho</h2><button type="button" onClick="{{ fechar }}" aria-label="Fechar" ~"icon"><<fechar>></button></div>
+  <label ~"lab">Agente<select value="{{ pd.agente }}" onChange="{{ pd.mAgente }}" ~"inp"><sc-for list="{{ agentes }}" as="a" hint-placeholder-count="5"><option value="{{ a.id }}">{{ a.nome }}</option></sc-for></select></label>
+  <label ~"lab">Projeto<select value="{{ pd.projeto }}" onChange="{{ pd.mProjeto }}" ~"inp"><sc-for list="{{ projetos }}" as="p" hint-placeholder-count="4"><option value="{{ p.nome }}">{{ p.nome }}</option></sc-for></select></label>
+  <label ~"lab">O que você precisa<textarea value="{{ pd.texto }}" onChange="{{ pd.mTexto }}" rows="3" required="{{ true }}" placeholder="{{ pd.exemplo }}" ~"inp|padding:10px 12px;resize:vertical"></textarea></label>
+  <div style="display:flex;gap:10px"><button type="submit" ~"btn">Enviar ao agente</button><button type="button" onClick="{{ fechar }}" ~"ghost">Cancelar</button></div></form></div></sc-if>
+
+<sc-if value="{{ d.devolver }}"><div onClick="{{ fundo }}" ~"over"><form onSubmit="{{ devolverRev }}" role="dialog" aria-modal="true" aria-label="Devolver ao agente" ~"dlg"><div style="display:flex;align-items:center"><h2 ~"h2|flex:1;font-size:20px">Devolver ao agente</h2><button type="button" onClick="{{ fechar }}" aria-label="Fechar" ~"icon"><<fechar>></button></div><label ~"lab">O que ele deve refazer<textarea value="{{ comentario }}" onChange="{{ mudaComentario }}" rows="3" required="{{ true }}" placeholder="Ex.: confira também os níveis e a prancha de cobertura" ~"inp|padding:10px 12px;resize:vertical"></textarea></label><div style="display:flex;gap:10px"><button type="submit" ~"btn">Devolver</button><button type="button" onClick="{{ fechar }}" ~"ghost">Cancelar</button></div></form></div></sc-if>
+
+<sc-if value="{{ d.arquivo }}"><div onClick="{{ fundo }}" ~"over"><div role="dialog" aria-modal="true" aria-label="Arquivo" ~"dlg|max-width:680px"><div style="display:flex;align-items:center"><div style="flex:1"><h2 ~"h2|font-size:20px">{{ ar.nome }}</h2><div ~"mut">{{ ar.versao }}. {{ ar.info }}</div></div><button onClick="{{ fechar }}" aria-label="Fechar" ~"icon"><<fechar>></button></div><sc-if value="{{ ar.ve }}"><svg viewBox="0 0 200 130" width="100%" fill="none" stroke="#15201C" role="img" aria-label="Prévia da prancha" style="border:1px solid #D5DCD9;box-sizing:border-box;display:block"><path d="{{ pj.fino }}" stroke-width="0.7" stroke="#55615C"></path><path d="{{ pj.parede }}" stroke-width="3" stroke-linecap="square"></path></svg></sc-if><sc-if value="{{ ar.naoVe }}"><div>Este formato abre no seu programa de desenho. Baixe o arquivo para editar.</div></sc-if><div><button onClick="{{ baixar }}" ~"btn">Baixar</button></div></div></div></sc-if>
+
+<sc-if value="{{ d.nota }}"><div onClick="{{ fundo }}" ~"over"><div role="dialog" aria-modal="true" aria-label="Emitir nota fiscal" ~"dlg"><div style="display:flex;align-items:center"><h2 ~"h2|flex:1;font-size:20px">Emitir nota fiscal</h2><button onClick="{{ fechar }}" aria-label="Fechar" ~"icon"><<fechar>></button></div><dl style="margin:0;display:flex;flex-direction:column;gap:10px"><div><dt ~"mut">Cliente</dt><dd style="margin:0;font-weight:600">{{ nt.quem }}</dd></div><div><dt ~"mut">Serviço</dt><dd style="margin:0;font-weight:600">Projeto de arquitetura, {{ nt.oque }}</dd></div><div><dt ~"mut">Valor</dt><dd style="margin:0;font-weight:600">{{ nt.valorF }}</dd></div></dl><div ~"mut">Confira antes de emitir. Depois de emitida, a nota só muda com cancelamento.</div><div style="display:flex;gap:10px"><button onClick="{{ emitir }}" ~"btn">Emitir nota</button><button onClick="{{ fechar }}" ~"ghost">Cancelar</button></div></div></div></sc-if>
+
+<div role="status" style="position:fixed;left:0;right:0;bottom:76px;display:flex;justify-content:center;pointer-events:none;z-index:30"><sc-if value="{{ temToast }}"><span style="background:#15201C;color:#fff;border-radius:6px;padding:12px 18px;font-weight:600;margin:0 16px">{{ toast }}</span></sc-if></div>
+</div>
