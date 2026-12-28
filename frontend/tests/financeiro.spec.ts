@@ -208,3 +208,111 @@ test.describe('financeiro: acesso', () => {
     await expect(page.getByText('Algo deu errado. Tente de novo')).toBeVisible()
   })
 })
+
+for (const [nome, viewport] of [
+  ['computador', { width: 1280, height: 800 }],
+  ['celular', { width: 390, height: 800 }],
+] as const) {
+  test.describe(`formulário Novo no ${nome}`, () => {
+    test.use({ viewport })
+
+    test('cria conta única com projeto e converte "1.234,56" em centavos', async ({ page }) => {
+      const estado = await preparar(page, [])
+      await page.goto('/financeiro')
+      await page.getByRole('button', { name: 'Novo', exact: true }).click()
+      await page.getByLabel('Descrição').fill('  Entrada da obra ')
+      await page.getByLabel('Valor (R$)').fill('R$ 1.234,56')
+      await page.getByLabel('Vencimento', { exact: true }).fill('2027-01-20')
+      await page.getByLabel('Projeto (opcional)').selectOption('p1')
+      await page.getByRole('button', { name: 'Criar conta' }).click()
+      await expect(linha(page, 'Helena e Davi Moura')).toContainText('R$ 1.234,56')
+      expect(estado.corposPost[0]).toMatchObject({
+        tipo: 'RECEBER',
+        valorCentavos: 123456,
+        vencimento: '2027-01-20',
+        projetoId: 'p1',
+      })
+      expect(estado.corposPost[0]).not.toHaveProperty('repeticao')
+    })
+
+    test('parcelado cria N contas e vai para o mês do primeiro vencimento', async ({ page }) => {
+      const estado = await preparar(page, [])
+      await page.goto('/financeiro')
+      await page.getByRole('button', { name: 'Novo', exact: true }).click()
+      await page.getByLabel('Tipo', { exact: true }).selectOption('PAGAR')
+      await page.getByLabel('Repetição').selectOption('PARCELADA')
+      await page.getByLabel('Descrição').fill('Marcenaria')
+      await page.getByLabel('Valor total (R$)').fill('10,00')
+      await page.getByLabel('Primeiro vencimento').fill('2027-01-31')
+      await page.getByLabel('Quantidade de parcelas').fill('3')
+      await page.getByRole('button', { name: 'Criar conta' }).click()
+      expect(estado.corposPost[0]).toMatchObject({ valorCentavos: 1000, repeticao: { modo: 'PARCELADA', quantidade: 3 } })
+      await expect(page).toHaveURL(/aba=pagar/)
+      await expect(linha(page, 'Marcenaria')).toContainText('parcela 1 de 3')
+      await expect(linha(page, 'Marcenaria')).toContainText('R$ 3,33')
+      await page.getByRole('button', { name: 'Próximo mês' }).click()
+      await expect(linha(page, 'Marcenaria')).toContainText('Vence 28 fev')
+      await page.getByRole('button', { name: 'Próximo mês' }).click()
+      await expect(linha(page, 'Marcenaria')).toContainText('Vence 31 mar')
+      await expect(linha(page, 'Marcenaria')).toContainText('R$ 3,34')
+    })
+
+    test('todo mês cria contas com o mesmo valor', async ({ page }) => {
+      const estado = await preparar(page, [])
+      await page.goto('/financeiro')
+      await page.getByRole('button', { name: 'Novo', exact: true }).click()
+      await page.getByLabel('Repetição').selectOption('MENSAL')
+      await page.getByLabel('Descrição').fill('Aluguel')
+      await page.getByLabel('Valor (R$)').fill('500')
+      await page.getByLabel('Primeiro vencimento').fill('2027-02-10')
+      await page.getByLabel('Quantidade de meses').fill('4')
+      await page.getByRole('button', { name: 'Criar conta' }).click()
+      expect(estado.contas).toHaveLength(4)
+      expect(estado.corposPost[0]).toMatchObject({ valorCentavos: 50000, repeticao: { modo: 'MENSAL', quantidade: 4 } })
+      await expect(page.getByRole('heading', { name: 'Fevereiro de 2027' })).toBeVisible()
+      await expect(linha(page, 'Aluguel')).toContainText('parcela 1 de 4')
+    })
+
+    test('erros de campo aparecem ao lado do campo e nada é enviado', async ({ page }) => {
+      const estado = await preparar(page, [])
+      await page.goto('/financeiro')
+      await page.getByRole('button', { name: 'Novo', exact: true }).click()
+      await page.getByLabel('Vencimento', { exact: true }).fill('')
+      await page.getByRole('button', { name: 'Criar conta' }).click()
+      await expect(page.getByText('Informe a descrição')).toBeVisible()
+      await expect(page.getByText('Informe um valor entre')).toBeVisible()
+      await expect(page.getByText('Informe um vencimento válido')).toBeVisible()
+      for (const ruim of ['0', '0,00', '-5', '1,234', '1.2345', '12.34.56', '1,2,3', 'abc', '1e3', '10000000']) {
+        await page.getByLabel('Valor (R$)').fill(ruim)
+        await page.getByRole('button', { name: 'Criar conta' }).click()
+        await expect(page.getByText('Informe um valor entre')).toBeVisible()
+      }
+      await page.getByLabel('Repetição').selectOption('PARCELADA')
+      await page.getByLabel('Valor total (R$)').fill('0,05')
+      await page.getByLabel('Quantidade de parcelas').fill('6')
+      await page.getByRole('button', { name: 'Criar conta' }).click()
+      await expect(page.getByText('ao menos 1 centavo por parcela')).toBeVisible()
+      await page.getByLabel('Quantidade de parcelas').fill('61')
+      await page.getByRole('button', { name: 'Criar conta' }).click()
+      await expect(page.getByText('Informe de 2 a 60 meses')).toBeVisible()
+      expect(estado.corposPost).toHaveLength(0)
+    })
+
+    test('erro do servidor em campo e cancelar', async ({ page }) => {
+      await preparar(page, [])
+      await page.route('**/api/contas', (route) =>
+        route.request().method() === 'POST'
+          ? route.fulfill({ status: 400, json: { erro: 'invalido', campos: { descricao: 'Descrição longa demais' } } })
+          : route.fulfill({ status: 200, json: [] }),
+      )
+      await page.goto('/financeiro')
+      await page.getByRole('button', { name: 'Novo', exact: true }).click()
+      await page.getByLabel('Descrição').fill('x')
+      await page.getByLabel('Valor (R$)').fill('10')
+      await page.getByRole('button', { name: 'Criar conta' }).click()
+      await expect(page.getByText('Descrição longa demais')).toBeVisible()
+      await page.getByRole('button', { name: 'Cancelar' }).click()
+      await expect(page.getByRole('heading', { name: 'Nova conta' })).toHaveCount(0)
+    })
+  })
+}

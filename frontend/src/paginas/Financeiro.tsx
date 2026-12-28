@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { chamar, MSG_ERRO_GERAL } from '../api'
 import { hojeISO } from './etapas'
+import NovaConta from './NovaConta'
 import {
   diaCurto,
   emAtraso,
@@ -63,6 +64,8 @@ export default function Financeiro() {
   const [carregando, setCarregando] = useState(true)
   const [falhou, setFalhou] = useState(false)
   const [aviso, setAviso] = useState('')
+  const [formAberto, setFormAberto] = useState(false)
+  const [projetos, setProjetos] = useState<{ id: string; nome: string }[]>([])
 
   const carregar = useCallback(async () => {
     const r = await chamar('/api/contas')
@@ -88,6 +91,23 @@ export default function Financeiro() {
     ir((p) => {
       if (m === hoje.slice(0, 7)) p.delete('mes')
       else p.set('mes', m)
+    })
+  }
+
+  async function abrirForm() {
+    setFormAberto(true)
+    const r = await chamar('/api/projetos')
+    if (r.status === 200) setProjetos(r.corpo)
+  }
+
+  function aposCriar(criadas: Conta[]) {
+    setContas((cs) => [...cs, ...criadas].sort((a, b) => a.vencimento.localeCompare(b.vencimento)))
+    setFormAberto(false)
+    ir((p) => {
+      const m = criadas[0].vencimento.slice(0, 7)
+      if (m === hoje.slice(0, 7)) p.delete('mes')
+      else p.set('mes', m)
+      p.set('aba', criadas[0].tipo === 'PAGAR' ? 'pagar' : 'receber')
     })
   }
 
@@ -124,6 +144,11 @@ export default function Financeiro() {
     <>
       <div className="titulo-linha">
         <h1>Financeiro</h1>
+        {pronto && !formAberto && (
+          <button type="button" className="botao" onClick={abrirForm}>
+            Novo
+          </button>
+        )}
       </div>
 
       {carregando && <p role="status">Carregando...</p>}
@@ -136,6 +161,7 @@ export default function Financeiro() {
 
       {pronto && (
         <>
+          {formAberto && <NovaConta projetos={projetos} aoCancelar={() => setFormAberto(false)} aoCriar={aposCriar} />}
           <div className="navegar-semana">
             <button type="button" className="botao-claro" onClick={() => irParaMes(somarMeses(mes, -1))}>
               Mês anterior
