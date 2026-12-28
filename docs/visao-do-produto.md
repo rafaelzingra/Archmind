@@ -90,7 +90,7 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 022 | Pedidos do formulário do Google | ⬜ | Precisa do link do formulário e de acesso às respostas |
 | 023 | Uso local sem login | ✅ Concluída | PR #30. Pedido direto do dono |
 | 024 | Navegação e botão Novo do protótipo | ✅ Concluída | PR #34. |
-| 025 | Projeto igual ao protótipo | ⬜ | A aba "Agentes" é das Features 011 a 016 |
+| 025 | Projeto igual ao protótipo | ✅ Concluída | PR #36. |
 | 026 | Agenda igual ao protótipo | ⬜ | |
 | 027 | Tarefas e planner iguais ao protótipo | ⬜ | |
 | 028 | Orçamento com valores e Cotações do protótipo | ⬜ | |
@@ -115,15 +115,6 @@ Pedido do dono em 28/12/2026: o sistema funciona igual ao protótipo, "sem tirar
 - **Dados existentes** continuam funcionando. Campo novo é opcional para registro antigo.
 - **Estúdio:** a tela, o item de menu com contador, a aba "Agentes" do projeto e os avisos de agentes já estão na `develop` (Features 011 a 016). Mantenha tudo isso ao refazer menu, projeto e painel. A única mudança permitida é a posição no menu.
 - **Reaproveitar:** `Janela.tsx` (janela com Esc, clique fora e foco) e `Recado.tsx` (aviso curto no rodapé) já existem. Não crie outros.
-
-### Feature 025 - Projeto igual ao protótipo
-
-- **Problema:** a lista não mostra a planta nem o tipo do projeto, e dentro dele faltam tarefas, compromissos e parcelas.
-- **Resultado esperado:** a lista mostra cartões com planta, nome, tipo, área, etapa e próximo marco. O projeto abre com a planta ao lado de nome, tipo, cliente, área, local e próximo marco, e com a faixa das cinco etapas (Concluída, Em andamento, A fazer). As abas são "Visão geral", "Arquivos" e "Financeiro". A visão geral traz as tarefas, que ela conclui ali mesmo, e os próximos compromissos. "Nova tarefa" abre o formulário "Novo" com o projeto escolhido. A aba "Financeiro" mostra as parcelas do mês. "Abrir" em um arquivo mostra a janela com nome, versão, prévia quando o formato permite e "Baixar".
-- **Fora de escopo:** desenhar planta; aba "Agentes".
-- **Depende de:** 003, 004, 024.
-- **Decisões tomadas:** o projeto ganha tipo, local e texto do próximo marco (por exemplo, "Entrega"), que acompanha a data do prazo. A planta é uma imagem que ela escolhe entre os arquivos do projeto. Sem imagem, aparece o desenho simples que o protótipo usa em projeto novo. As abas aceitam receber depois a aba "Agentes". Criar projeto à mão continua possível na lista, porque ela já tem projetos em andamento. Tipo, local e marco podem ser editados.
-- **Interface:** protótipo, `projetos.png`, `projeto-resumo.png`, `projeto-arquivos.png`, `celular-projetos.png` e `celular-projeto.png`.
 
 ### Feature 026 - Agenda igual ao protótipo
 
