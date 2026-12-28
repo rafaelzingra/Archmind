@@ -68,7 +68,7 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 001 | Base do projeto | ✅ Concluída | PR #4. |
 | 002 | Acesso ao escritório | ✅ Concluída | PR #11. |
 | 003 | Clientes e projetos | ✅ Concluída | PR #13. |
-| 004 | Arquivos do projeto em tempo real | ⬜ | |
+| 004 | Arquivos do projeto em tempo real | ✅ Concluída | PR #17. |
 | 005 | Agenda de reuniões e prazos | ⬜ | |
 | 006 | Tarefas e planner | ⬜ | |
 | 007 | Cotações, orçamentos e avisos | ⬜ | Sem a ligação com o formulário do Google, que é a 022 |
@@ -91,15 +91,6 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 ## Próximas features
 
 A ordem dos blocos é a ordem do roadmap. Os campos estão explicados em `metodo/fluxo.md`. O cabeçalho segue sempre o formato "Feature", número de três dígitos, hífen e nome: o modo autônomo lê a fila daqui. Em "Depende de", cite as features pelo número.
-
-### Feature 004 - Arquivos do projeto em tempo real
-
-- **Problema:** não dá para saber qual é a versão atual de uma prancha, nem ver na hora o que a equipe mudou.
-- **Resultado esperado:** ela envia arquivos ao projeto, vê o histórico de versões e abre PDF e imagem na tela. O que uma pessoa muda aparece para as outras sem recarregar.
-- **Fora de escopo:** abrir DWG, RVT ou SKP na tela (ficam para baixar); edição de desenho.
-- **Depende de:** 003.
-- **Decisões tomadas:** acesso em tempo real aos projetos, com a tela atualizada sozinha a cada poucos segundos. O armazenamento local compatível com S3 entra no `docker-compose.yml` aqui, com versão fixa. O MinIO não serve: a imagem não baixa mais (conferido em 28/12/2026).
-- **Interface:** protótipo, tela "Projeto", aba "Arquivos".
 
 ### Feature 005 - Agenda de reuniões e prazos
 

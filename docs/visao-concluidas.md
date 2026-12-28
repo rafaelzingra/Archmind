@@ -28,3 +28,12 @@ Registro histórico, não reescrito. Quando uma feature vira ✅ em `docs/visao-
 - **Depende de:** 002.
 - **Decisões tomadas:** cada projeto é armazenado separadamente. Etapas: Briefing, Estudo preliminar, Anteprojeto, Executivo e Obra (suposição).
 - **Interface:** protótipo, telas "Projetos" e "Projeto".
+
+### Feature 004 - Arquivos do projeto em tempo real
+
+- **Problema:** não dá para saber qual é a versão atual de uma prancha, nem ver na hora o que a equipe mudou.
+- **Resultado esperado:** ela envia arquivos ao projeto, vê o histórico de versões e abre PDF e imagem na tela. O que uma pessoa muda aparece para as outras sem recarregar.
+- **Fora de escopo:** abrir DWG, RVT ou SKP na tela (ficam para baixar); edição de desenho.
+- **Depende de:** 003.
+- **Decisões tomadas:** acesso em tempo real aos projetos, com a tela atualizada sozinha a cada poucos segundos. O armazenamento local compatível com S3 entra no `docker-compose.yml` aqui, com versão fixa. O MinIO não serve: a imagem não baixa mais (conferido em 28/12/2026).
+- **Interface:** protótipo, tela "Projeto", aba "Arquivos".

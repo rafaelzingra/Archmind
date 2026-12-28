@@ -36,6 +36,12 @@ public abstract class AcessoBase extends BaseDeTesteComDocker {
         RelogioTeste relogioTeste() {
             return new RelogioTeste();
         }
+
+        @Bean
+        @Primary
+        com.archmind.arquivos.ArmazenamentoFalso armazenamentoFalso() {
+            return new com.archmind.arquivos.ArmazenamentoFalso();
+        }
     }
 
     @ServiceConnection

@@ -13,6 +13,15 @@ services:
       timeout: 3s
       retries: 20
 
+  storage:
+    image: chrislusf/seaweedfs:4.59
+    command: server -s3 -s3.config=/etc/seaweedfs/s3.json -dir=/data
+    volumes:
+      - ./storage/s3.json:/etc/seaweedfs/s3.json:ro
+      - storage-data:/data
+    ports:
+      - "${S3_PORT:-8333}:8333"
+
   backend:
     build: ./backend
     environment:
@@ -22,11 +31,19 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-archmind}
       JWT_SECRET: ${JWT_SECRET:-segredo-so-de-desenvolvimento-troque-em-producao-0123456789}
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      S3_ENDPOINT: ${S3_ENDPOINT:-http://storage:8333}
+      S3_PUBLIC_URL: ${S3_PUBLIC_URL:-http://localhost:${S3_PORT:-8333}}
+      S3_BUCKET: ${S3_BUCKET:-archmind-arquivos}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-archmind-dev}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-archmind-dev-segredo}
+      S3_REGION: ${S3_REGION:-us-east-1}
     ports:
       - "${SERVER_PORT:-8080}:${SERVER_PORT:-8080}"
     depends_on:
       db:
         condition: service_healthy
+      storage:
+        condition: service_started
     restart: on-failure
 
   frontend:
@@ -38,3 +55,6 @@ services:
       - "${FRONTEND_PORT:-5173}:${FRONTEND_PORT:-5173}"
     depends_on:
       - backend
+
+volumes:
+  storage-data:
