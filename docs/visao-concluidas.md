@@ -46,3 +46,12 @@ Registro histórico, não reescrito. Quando uma feature vira ✅ em `docs/visao-
 - **Depende de:** 003.
 - **Decisões tomadas:** arrastar compromissos entre os dias, pedido da arquiteta ao ver o protótipo. Quem não arrasta (celular ou teclado) muda o dia ao abrir o compromisso.
 - **Interface:** protótipo, tela "Agenda".
+
+### Feature 006 - Tarefas e planner
+
+- **Problema:** o que precisa ser feito fica na memória ou no papel.
+- **Resultado esperado:** ela tem uma lista de afazeres, com ou sem projeto, e um planner em que distribui as tarefas pelos dias da semana.
+- **Fora de escopo:** dependência entre tarefas; gráfico de Gantt; controle de horas.
+- **Depende de:** 003.
+- **Decisões tomadas:** lista e planner mostram as mesmas tarefas.
+- **Interface:** protótipo, tela "Tarefas".

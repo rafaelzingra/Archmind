@@ -70,7 +70,7 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 003 | Clientes e projetos | ✅ Concluída | PR #13. |
 | 004 | Arquivos do projeto em tempo real | ✅ Concluída | PR #17. |
 | 005 | Agenda de reuniões e prazos | ✅ Concluída | PR #18. |
-| 006 | Tarefas e planner | ⬜ | |
+| 006 | Tarefas e planner | ✅ Concluída | PR #21. |
 | 007 | Cotações, orçamentos e avisos | ⬜ | Sem a ligação com o formulário do Google, que é a 022 |
 | 008 | Contas a pagar e a receber | ⬜ | |
 | 009 | Painel do escritório | ⬜ | |
@@ -92,15 +92,6 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 
 A ordem dos blocos é a ordem do roadmap. Os campos estão explicados em `metodo/fluxo.md`. O cabeçalho segue sempre o formato "Feature", número de três dígitos, hífen e nome: o modo autônomo lê a fila daqui. Em "Depende de", cite as features pelo número.
 
-
-### Feature 006 - Tarefas e planner
-
-- **Problema:** o que precisa ser feito fica na memória ou no papel.
-- **Resultado esperado:** ela tem uma lista de afazeres, com ou sem projeto, e um planner em que distribui as tarefas pelos dias da semana.
-- **Fora de escopo:** dependência entre tarefas; gráfico de Gantt; controle de horas.
-- **Depende de:** 003.
-- **Decisões tomadas:** lista e planner mostram as mesmas tarefas.
-- **Interface:** protótipo, tela "Tarefas".
 
 ### Feature 007 - Cotações, orçamentos e avisos
 

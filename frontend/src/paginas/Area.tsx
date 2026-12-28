@@ -2,6 +2,7 @@ import { podeAbrir, type Area as AreaDef } from '../areas'
 import { useSessao } from '../sessao'
 import Equipe from './Equipe'
 import Projetos from './Projetos'
+import Tarefas from './Tarefas'
 
 export default function Area({ area }: { area: AreaDef }) {
   const { estado } = useSessao()
@@ -11,6 +12,7 @@ export default function Area({ area }: { area: AreaDef }) {
   }
   if (area.caminho === '/equipe') return <Equipe />
   if (area.caminho === '/projetos') return <Projetos />
+  if (area.caminho === '/tarefas') return <Tarefas />
   return (
     <>
       <h1>{area.titulo}</h1>
