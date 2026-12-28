@@ -158,3 +158,12 @@ As Features 011 a 016 foram feitas juntas, por pedido do dono em 28/12/2026: os 
 - **Depende de:** 008, 024.
 - **Decisões tomadas:** a conta ganha o campo de quem ou para quem. Conta antiga usa o cliente do projeto ou a descrição. O resumo de vencidas sai da tela, porque os atrasos já aparecem no painel e nos avisos, mas a conta vencida em outro mês continua alcançável pelo aviso. Parcelar e repetir continuam no formulário. A troca de mês fica discreta ao lado do título.
 - **Interface:** protótipo, `financeiro.png`.
+
+### Feature 032 - Instagram com números informados à mão
+
+- **Problema:** a área Instagram está vazia, e ela não tem onde acompanhar o resultado nem guardar roteiros.
+- **Resultado esperado:** a tela mostra as visualizações das últimas quatro semanas em barras, os dados da conta (seguidores, visualizações, interações e visitas ao perfil), o que mais funcionou e os roteiros com cenas, que abrem na tela. "Criar tarefa de gravação" leva o roteiro para as tarefas e depois mostra "Está nas suas tarefas". Ela informa os números da semana, as publicações e os roteiros em formulários curtos.
+- **Fora de escopo:** ligar a conta do Instagram (018); roteiro sugerido por agente (019); publicar.
+- **Depende de:** 006, 024.
+- **Decisões tomadas:** entrada manual antes da integração. Os dados são guardados de um jeito que a 018 possa preencher sozinha depois. Sem números, a tela explica como começar e não mostra exemplos. A tarefa de gravação cai na próxima sexta-feira.
+- **Interface:** protótipo, tela "Instagram", em `docs/prototipo/fonte/`.
