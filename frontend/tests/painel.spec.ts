@@ -358,6 +358,29 @@ test.describe('computador', () => {
   })
 })
 
+test.describe('C6 computador largo', () => {
+  test.use({ viewport: { width: 1600, height: 900 } })
+
+  test('conteúdo de 1240 px, blocos lado a lado e quatro indicadores em linha', async ({ page }) => {
+    await preparar(page)
+    await page.goto('/painel')
+    await expect(page.getByRole('region', { name: 'Projetos em andamento' }).locator('ul.projetos-linhas > li')).toHaveCount(4)
+    const largura = await page.locator('main.conteudo').evaluate((el) => {
+      const e = getComputedStyle(el)
+      return el.clientWidth - parseFloat(e.paddingLeft) - parseFloat(e.paddingRight)
+    })
+    expect(largura).toBe(1240)
+    const caixa = async (nome: string) => (await page.getByRole('region', { name: nome }).boundingBox())!
+    const precisa = await caixa('Precisa de você')
+    const hoje = await caixa('Hoje')
+    expect(Math.abs(precisa.y - hoje.y)).toBeLessThan(2)
+    expect(hoje.x).toBeGreaterThan(precisa.x + precisa.width - 1)
+    const ys = await page.getByRole('region', { name: 'Indicadores' }).getByRole('link').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().y)))
+    expect(ys).toHaveLength(4)
+    expect(new Set(ys).size).toBe(1)
+  })
+})
+
 test.describe('celular', () => {
   test.use({ viewport: { width: 390, height: 780 } })
 
@@ -367,6 +390,15 @@ test.describe('celular', () => {
     await expect(page.getByRole('region', { name: 'Projetos em andamento' }).locator('ul.projetos-linhas > li')).toHaveCount(4)
     const [largura, janela] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth])
     expect(largura).toBeLessThanOrEqual(janela)
+    // C6: ação de cada pendência visível, abaixo do texto e clicável
+    const primeiro = page.getByRole('region', { name: 'Precisa de você' }).getByRole('listitem').first()
+    const texto = (await primeiro.locator('.painel-texto').boundingBox())!
+    const acao = primeiro.getByRole('link')
+    await expect(acao).toBeVisible()
+    expect((await acao.boundingBox())!.y).toBeGreaterThan(texto.y + texto.height - 1)
+    await acao.click()
+    await expect(page).toHaveURL(/\/cotacoes\/c4$/)
+    await page.goBack()
     const topo = async (nome: string) => (await page.getByRole('region', { name: nome }).boundingBox())!.y
     expect(await topo('Precisa de você')).toBeLessThan(await topo('Hoje'))
     expect(await topo('Hoje')).toBeLessThan(await topo('Indicadores'))

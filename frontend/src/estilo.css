@@ -2353,3 +2353,116 @@ textarea {
   padding: 12px 0;
   background: var(--superficie);
 }
+
+/* Painel como o protótipo: blocos com cabeçalho, indicadores em linha e projetos em linhas */
+.painel-bloco {
+  padding: 0;
+}
+.painel-bloco h2 {
+  margin: 0;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--linha);
+}
+.painel-bloco > p,
+.painel-bloco > .painel-falha {
+  margin: 16px 20px;
+}
+.painel-bloco > .botao-claro {
+  margin: 0 20px 16px;
+}
+.painel-bloco .painel-lista {
+  margin: 0;
+}
+.painel-bloco .painel-item {
+  padding: 14px 20px;
+}
+.painel-bloco .painel-hoje {
+  align-items: flex-start;
+  min-height: 0;
+}
+.painel-bloco .painel-hora {
+  min-width: 64px;
+  flex-shrink: 0;
+  font-weight: 600;
+}
+.painel-bloco .painel-hoje .painel-texto strong {
+  font-weight: 600;
+}
+.conteudo a.painel-ver {
+  display: block;
+  text-decoration: none;
+  padding: 14px 20px;
+  border-top: 1px solid var(--linha);
+}
+.painel-indicadores {
+  border-bottom: 1px solid var(--linha);
+  padding: 20px 0;
+  margin: 28px 0;
+}
+.projetos-linhas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+}
+.projetos-linhas > li + li {
+  border-top: 1px solid var(--linha);
+}
+.conteudo a.projeto-linha-link {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 24px;
+  padding: 14px 20px;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+}
+.projeto-linha-nome,
+.projeto-linha-etapa {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.projeto-linha-nome {
+  gap: 2px;
+}
+.projeto-linha-marco {
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.faixa-mini {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3px;
+}
+.faixa-mini li {
+  height: 5px;
+  border-radius: 3px;
+  background: #cdd6d3;
+}
+.faixa-mini li.faixa-feita {
+  background: var(--acao);
+}
+.faixa-mini li.faixa-atual {
+  background: #e08a3c;
+}
+@media (max-width: 767px) {
+  .painel-bloco .painel-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .conteudo a.projeto-linha-link {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .projeto-linha-marco {
+    text-align: left;
+  }
+}
