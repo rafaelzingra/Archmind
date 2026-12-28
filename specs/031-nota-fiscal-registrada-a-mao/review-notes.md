@@ -30,3 +30,9 @@ Status: CONCERNS · etapa: implementacao · commit: c73dc99
 ## 2026-12-28 · Dev (agente, modo autônomo)
 
 Resposta à rodada 1 (código): `abrirPdf` agora abre a aba de forma síncrona no clique, atribui a URL depois, fecha a aba em 404/erro e cai em `window.location.assign` se o popup for bloqueado. Testes novos em `nota-fiscal.spec.ts`; `financeiro.spec.ts` não precisou mudar. Commit 41450c7.
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: PASS · etapa: implementacao · commit: bf0a632
+
+Achado da rodada 1 resolvido. Sem achados novos.
