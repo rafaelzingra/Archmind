@@ -1,15 +1,17 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type DragEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type DragEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { chamar, MSG_ERRO_GERAL } from '../api'
 import {
   dataValida,
-  diasDaSemana,
+  diasVisiveis,
   horasDaGrade,
   nomeDoDia,
   posicionar,
   ROTULO_TIPO,
   segundaDe,
   somarDias,
+  textoDoOrcamento,
+  textoDoPrazo,
   tituloDaSemana,
   type Compromisso,
   type Orcamento,
@@ -39,7 +41,6 @@ export default function Agenda() {
   const hoje = hojeISO()
   const pedida = params.get('semana')
   const segunda = segundaDe(dataValida(pedida) ? pedida : hoje)
-  const dias = diasDaSemana(segunda)
   const computador = useComputador()
 
   const [compromissos, setCompromissos] = useState<Compromisso[]>([])
@@ -94,25 +95,25 @@ export default function Agenda() {
     } else setErroMover(MSG_ERRO_GERAL)
   }
 
+  const dias = diasVisiveis(segunda, compromissos, prazos, orcamentos)
   const horas = horasDaGrade(compromissos)
   const vazia = !carregando && !falhou && compromissos.length === 0 && prazos.length === 0 && orcamentos.length === 0
 
   return (
     <div className="agenda">
-      <div className="titulo-linha">
+      <div className="titulo-linha titulo-semana">
         <h1>{tituloDaSemana(segunda)}</h1>
-      </div>
-
-      <div className="barra-semana">
-        <button type="button" className="botao-claro" onClick={() => irPara(somarDias(segunda, -7))}>
-          Anterior
-        </button>
-        <button type="button" className="botao-claro" onClick={() => irPara(segundaDe(hoje))}>
-          Hoje
-        </button>
-        <button type="button" className="botao-claro" onClick={() => irPara(somarDias(segunda, 7))}>
-          Próxima
-        </button>
+        <div className="troca-semana">
+          <button type="button" className="botao-discreto" onClick={() => irPara(somarDias(segunda, -7))}>
+            Anterior
+          </button>
+          <button type="button" className="botao-discreto" onClick={() => irPara(segundaDe(hoje))}>
+            Hoje
+          </button>
+          <button type="button" className="botao-discreto" onClick={() => irPara(somarDias(segunda, 7))}>
+            Próxima
+          </button>
+        </div>
         {computador && <span className="secundario dica-arrastar">Arraste um compromisso para mudar o dia</span>}
       </div>
 
@@ -126,7 +127,7 @@ export default function Agenda() {
       {vazia && <p className="secundario">Nada marcado nesta semana</p>}
 
       {!falhou && (
-        <div className={computador ? 'semana semana-grade' : 'semana'}>
+        <div className={computador ? 'semana semana-grade' : 'semana'} style={{ '--dias': dias.length } as CSSProperties}>
           {computador && (
             <div className="horas" aria-hidden="true">
               {horas.map((h) => (
@@ -156,14 +157,14 @@ export default function Agenda() {
                   {prazosDoDia.map((p) => (
                     <Link key={p.projetoId} to={`/projetos/${p.projetoId}`} className="item-agenda item-prazo">
                       <span>
-                        <strong>Prazo</strong> {p.projetoNome}
+                        <strong>Prazo</strong> {textoDoPrazo(p)}
                       </span>
                     </Link>
                   ))}
                   {orcamentosDoDia.map((o) => (
                     <Link key={o.cotacaoId} to={`/cotacoes/${o.cotacaoId}`} className="item-agenda item-orcamento">
                       <span>
-                        <strong>Orçamento</strong> {o.solicitante}
+                        <strong>Prazo</strong> {textoDoOrcamento(o)}
                       </span>
                     </Link>
                   ))}

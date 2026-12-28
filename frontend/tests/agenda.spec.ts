@@ -129,11 +129,12 @@ for (const [nome, viewport] of [
     test('semana vazia mostra Nada marcado e não tem botão próprio de criar', async ({ page }) => {
       await servidor(page)
       await page.goto(`/agenda?semana=${SEMANA}`)
-      await expect(page.getByRole('heading', { name: '8 a 14 de março' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: '8 a 12 de março' })).toBeVisible()
       await expect(page.getByText('Nada marcado')).toBeVisible()
       await expect(page.getByRole('button', { name: 'Novo compromisso' })).toHaveCount(0)
       await expect(page.getByRole('button', { name: 'Novo', exact: true })).toBeVisible()
-      await expect(page.getByRole('region', { name: /^(Segunda|Domingo)/ })).toHaveCount(2)
+      await expect(page.getByRole('region')).toHaveCount(5)
+      await expect(page.getByRole('region', { name: /^(Sábado|Domingo)/ })).toHaveCount(0)
     })
 
     test('com itens: prazo antes, horário ordenado, sem rolagem horizontal', async ({ page }) => {
@@ -152,8 +153,7 @@ for (const [nome, viewport] of [
       const quarta = page.getByRole('region', { name: 'Quarta, 10' })
       const itens = quarta.getByRole('link')
       await expect(itens).toHaveCount(3)
-      await expect(itens.nth(0)).toContainText('Prazo')
-      await expect(itens.nth(0)).toContainText('Casa Alfa')
+      await expect(itens.nth(0)).toHaveText('Prazo Obra, Casa Alfa')
       await expect(itens.nth(1)).toContainText('Cedo')
       await expect(itens.nth(1)).toContainText('09:00 às 10:00 · Reunião · Casa Alfa')
       await expect(itens.nth(2)).toContainText('Tarde')
@@ -166,7 +166,7 @@ for (const [nome, viewport] of [
       await servidor(page, [], [prazoCasa])
       await page.route('**/api/projetos/p1', (route) => route.fulfill({ status: 200, json: PROJETO }))
       await page.goto(`/agenda?semana=${SEMANA}`)
-      await page.getByRole('link', { name: /Prazo Casa Alfa/ }).click()
+      await page.getByRole('link', { name: /Prazo Obra, Casa Alfa/ }).click()
       await expect(page).toHaveURL(/\/projetos\/p1$/)
       await expect(page.getByRole('heading', { name: 'Casa Alfa' })).toBeVisible()
     })
@@ -176,11 +176,11 @@ for (const [nome, viewport] of [
       await page.goto(`/agenda?semana=${SEMANA}`)
       await expect(page.getByText('Na outra')).toHaveCount(0)
       await page.getByRole('button', { name: 'Próxima' }).click()
-      await expect(page.getByRole('heading', { name: '15 a 21 de março' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: '15 a 19 de março' })).toBeVisible()
       await expect(page.getByText('Na outra')).toBeVisible()
       await page.getByRole('button', { name: 'Anterior' }).click()
       await page.getByRole('button', { name: 'Anterior' }).click()
-      await expect(page.getByRole('heading', { name: '1 a 7 de março' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: '1 a 5 de março' })).toBeVisible()
       await page.getByRole('button', { name: 'Hoje' }).click()
       await expect(page.getByRole('region').filter({ hasText: '(hoje)' })).toHaveCount(1)
     })
@@ -193,6 +193,26 @@ for (const [nome, viewport] of [
     })
   })
 }
+
+test.describe('fim de semana e grade (C2, C3)', () => {
+  test.use({ viewport: { width: 1280, height: 800 } })
+
+  test('sábado e domingo só aparecem com compromisso ou prazo', async ({ page }) => {
+    await servidor(page, [comp('a', 'No sábado', '2027-03-13')], [{ ...prazoCasa, dia: '2027-03-14' }])
+    await page.goto(`/agenda?semana=${SEMANA}`)
+    await expect(page.getByRole('region')).toHaveCount(7)
+    await expect(page.getByRole('region', { name: 'Sábado, 13' })).toContainText('No sábado')
+    await expect(page.getByRole('region', { name: 'Domingo, 14' })).toContainText('Prazo Obra, Casa Alfa')
+    await expect(page.getByRole('heading', { name: '8 a 12 de março' })).toBeVisible()
+  })
+
+  test('grade das 8 às 17 sem compromissos fora do intervalo', async ({ page }) => {
+    await servidor(page, [comp('a', 'Reunião', '2027-03-09')])
+    await page.goto(`/agenda?semana=${SEMANA}`)
+    await expect(page.locator('.horas span')).toHaveText(['8 h', '9 h', '10 h', '11 h', '12 h', '13 h', '14 h', '15 h', '16 h', '17 h'])
+    await expect(page.getByRole('link', { name: /Reunião/ })).toContainText('09:00 às 10:30 · Reunião')
+  })
+})
 
 test.describe('dia de hoje', () => {
   test('é destacado e marcado', async ({ page }) => {
@@ -317,7 +337,7 @@ test('cartão Orçamento aparece no dia e abre o pedido', async ({ page }) => {
   await page.route('**/api/cotacoes', (route) => route.fulfill({ status: 200, json: [] }))
   await page.goto(`/agenda?semana=${SEMANA}`)
   const quarta = page.getByRole('region', { name: 'Quarta, 10' })
-  await expect(quarta).toContainText('Orçamento Lia Fontes')
+  await expect(quarta).toContainText('Prazo Orçamento de Lia Fontes')
   await expect(page.getByText('Nada marcado')).toHaveCount(0)
   await quarta.getByRole('link', { name: /Orçamento/ }).click()
   await expect(page).toHaveURL(/\/cotacoes\/c1$/)

@@ -714,9 +714,10 @@ input[type='checkbox'] {
   margin: 0;
 }
 .dia-hoje {
-  background: #f0f6f4;
+  background: #f1f7f5;
 }
 .dia-sobre {
+  background: #e9f2ef;
   outline: 2px dashed var(--acao);
   outline-offset: -2px;
 }
@@ -740,13 +741,38 @@ input[type='checkbox'] {
   color: #fff;
 }
 .conteudo a.item-prazo {
-  background: #fbe3d3;
-  color: var(--alerta);
+  background: #fbe7db;
+  color: #7a2c06;
+}
+.titulo-semana {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.troca-semana {
+  display: flex;
+  gap: 4px;
+}
+.botao-discreto {
+  border: 0;
+  background: transparent;
+  color: var(--texto-2);
+  font: inherit;
+  font-size: 0.9rem;
+  padding: 6px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  min-height: 32px;
+}
+.botao-discreto:hover {
+  background: var(--linha);
+  color: var(--texto);
 }
 
 /* No computador, a semana é uma grade de horas: 60 px por hora */
 .semana-grade {
-  grid-template-columns: 52px repeat(7, minmax(0, 1fr));
+  grid-template-columns: 52px repeat(var(--dias, 5), minmax(0, 1fr));
   grid-template-rows: auto auto;
   gap: 0;
   background: var(--superficie);
@@ -945,8 +971,8 @@ input[type='checkbox'] {
   align-items: center;
 }
 .conteudo a.item-orcamento {
-  background: #e4dcf0;
-  color: #3b2a63;
+  background: #fbe7db;
+  color: #7a2c06;
 }
 @media (min-width: 900px) {
   .cotacoes-colunas {
