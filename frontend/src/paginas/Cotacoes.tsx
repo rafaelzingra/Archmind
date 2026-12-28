@@ -45,6 +45,13 @@ type Agir = (url: string, metodo: string, corpo?: unknown) => Promise<Resposta>
 
 const MSG_VALOR = 'Informe um valor entre R$ 0,00 e R$ 99.999.999,99'
 
+// ", às 13:00" quando o pedido chegou hoje.
+function hora(c: Cotacao): string {
+  if (isoLocal(c.criadoEm) !== hojeISO()) return ''
+  const d = new Date(c.criadoEm)
+  return `, às ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+
 function textoDoValor(v: number | null): string {
   return v === null ? '' : reais(v).replace('R$ ', '')
 }
@@ -176,7 +183,8 @@ function Detalhe({ c, agir, aoSubstituir }: { c: Cotacao; agir: Agir; aoSubstitu
       </div>
       <p className="secundario">
         {assuntoDe(c)}
-        {c.areaM2 !== null && `, ${areaTxt(c.areaM2)}`} · {chegou(c).toLowerCase()} · {ROTULO_CANAL[c.canal]}
+        {c.areaM2 !== null && `, ${areaTxt(c.areaM2)}`} · {chegou(c).toLowerCase()}
+        {hora(c)} · {ROTULO_CANAL[c.canal]}
       </p>
       {contato && <p className="secundario">{contato}</p>}
       <p className={mensagemDe(c) === A_DEFINIR ? 'texto-pedido secundario' : 'texto-pedido'}>{mensagemDe(c)}</p>
