@@ -105,6 +105,7 @@ async function servidor(page: Page, compromissos: Comp[] = [], prazos: unknown[]
       dia: corpo.dia,
       inicio: corpo.inicio,
       fim: corpo.fim,
+      local: corpo.local,
     })
     return route.fulfill({ status: 200, json: c })
   })
@@ -263,6 +264,22 @@ test.describe('criar, editar e excluir', () => {
     await page.getByRole('button', { name: 'Salvar' }).click()
     await expect(page.getByRole('region', { name: 'Sexta, 12' })).toContainText('10:00 às 11:00')
     expect(s.compromissos[0].dia).toBe('2027-03-12')
+  })
+
+  test('edição carrega o local, troca e limpa, e o PUT leva o local', async ({ page }) => {
+    const s = await servidor(page, [{ ...comp('a', 'Obra', '2027-03-09'), local: 'Rua das Flores, 10' } as Comp])
+    await page.goto('/agenda/compromissos/a')
+    const campo = page.getByLabel('Local (opcional)')
+    await expect(campo).toHaveValue('Rua das Flores, 10')
+    await campo.fill('Escritório')
+    await page.getByRole('button', { name: 'Salvar' }).click()
+    await expect(page).toHaveURL(/\/agenda\?semana=2027-03-08/)
+    expect((s.gravados[0] as { local: unknown }).local).toBe('Escritório')
+    await page.goto('/agenda/compromissos/a')
+    await campo.fill('')
+    await page.getByRole('button', { name: 'Salvar' }).click()
+    await expect(page).toHaveURL(/\/agenda\?semana=2027-03-08/)
+    expect((s.gravados[1] as { local: unknown }).local).toBe('')
   })
 
   test('exclui com confirmação', async ({ page }) => {

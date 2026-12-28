@@ -64,6 +64,7 @@ async function servidor(page: Page, usuario = TITULAR): Promise<Estado> {
   await page.route('**/api/projetos', (route) =>
     e.projetos === 'erro' ? route.fulfill({ status: 500, json: {} }) : route.fulfill({ status: 200, json: [PROJETO] }),
   )
+  await page.route('**/api/clientes', (route) => route.fulfill({ status: 200, json: [] }))
   await page.route('**/api/agenda?*', (route) => route.fulfill({ status: 200, json: { compromissos: [], prazos: [], orcamentos: [] } }))
   const lista = (nome: 'avisos' | 'cotacoes' | 'contas' | 'tarefas') =>
     page.route(`**/api/${nome}`, (route) => {
