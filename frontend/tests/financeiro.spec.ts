@@ -222,6 +222,7 @@ for (const [nome, viewport] of [
       await page.getByRole('button', { name: 'Novo', exact: true }).click()
       const janela = page.getByRole('dialog', { name: 'Novo' })
       await janela.getByLabel('De quem ou para quem').fill('  Entrada da obra ')
+      await janela.getByLabel('Tipo', { exact: true }).selectOption('RECEBER')
       await janela.getByLabel('Valor em reais').fill('R$ 1.234,56')
       await janela.getByLabel('Vence em').fill('2027-01-20')
       await janela.getByLabel('Projeto').selectOption('p1')

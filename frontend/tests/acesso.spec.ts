@@ -339,7 +339,7 @@ test.describe("computador", () => {
 test.describe("celular", () => {
   test.use({ viewport: { width: 390, height: 780 } });
 
-  test('titular vê Painel, Agenda, Projetos e "Mais" com o resto', async ({
+  test('titular vê Painel, Agenda, Projetos, Estúdio e "Mais" com o resto', async ({
     page,
   }) => {
     await comSessao(page, TITULAR);
@@ -349,13 +349,13 @@ test.describe("celular", () => {
       "Painel",
       "Agenda",
       "Projetos",
+      "Estúdio",
     ]);
     await nav.getByRole("button", { name: "Mais" }).click();
     const painel = page.getByRole("dialog", { name: "Mais áreas" });
     await expect(painel.getByRole("link")).toHaveText([
       "Tarefas",
       "Cotações",
-      "Estúdio",
       "Financeiro",
       "Instagram",
       "Equipe",
@@ -372,7 +372,7 @@ test.describe("celular", () => {
     );
   });
 
-  test('equipe vê Painel, Agenda, Projetos e "Mais" só com Tarefas e Estúdio', async ({
+  test('equipe vê Painel, Agenda, Projetos, Estúdio e "Mais" só com Tarefas', async ({
     page,
   }) => {
     await comSessao(page, EQUIPE);
@@ -382,11 +382,12 @@ test.describe("celular", () => {
       "Painel",
       "Agenda",
       "Projetos",
+      "Estúdio",
     ]);
     await nav.getByRole("button", { name: "Mais" }).click();
     await expect(
       page.getByRole("dialog", { name: "Mais áreas" }).getByRole("link"),
-    ).toHaveText(["Tarefas", "Estúdio"]);
+    ).toHaveText(["Tarefas"]);
   });
 
   test("topo mostra a área, Novo e o sino; Sair fica dentro de Mais", async ({

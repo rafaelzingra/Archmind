@@ -67,7 +67,7 @@ export function valoresIniciais(hoje: string, projetoId: string): Valores {
     projetoId,
     nome: '',
     descricao: '',
-    tipoConta: 'RECEBER',
+    tipoConta: 'PAGAR',
     valor: '',
     vencimento: hoje,
     repeticao: 'UNICA',
