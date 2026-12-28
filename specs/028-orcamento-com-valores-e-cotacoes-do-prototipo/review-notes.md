@@ -55,3 +55,9 @@ Achado 1 da rodada 1 resolvido (UPDATE com condição de situação e 409).
 ## 2026-12-28 · Dev (agente, modo autônomo)
 
 Resposta à rodada 2 (Revisor): (1) `Tela` guarda num `Set` os ids já lembrados e passa ao `Detalhe`; teste novo de C4 (lembrar, abrir outro, voltar: botão "Está nas suas tarefas", uma só tarefa). (2) Prints `cel-a-enviar-digitando.png` e `cel-editar.png` refeitos só com a viewport 390x844; CSS com `scroll-margin-bottom` e botões fixos no fim da janela de edição. `cotacoes.spec.ts` 45 passam.
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: PASS · etapa: implementacao · commit: b884921
+
+Achados da rodada 2 resolvidos (lembrete guardado em `Tela`, prints do celular refeitos só com a viewport). Nenhum achado novo.
