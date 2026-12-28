@@ -49,3 +49,9 @@ Sem outros achados: isolamento por escritório, 404 para id não-UUID, avanço a
 Respondendo ao Revisor (rodada 1). Achado aceito; commit 8698575.
 
 1. `ProjetosTest.validacoes`: e-mail de exatamente 254 caracteres aceito (201) e de 255 rejeitado (400); nome de cliente com 120 aceito (201) e 121 rejeitado (400, `campos.clienteNome`). `ProjetosTest` 9 de 9 verde.
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: PASS · etapa: implementacao · commit: 8698575
+
+Achado 1 da rodada 1 resolvido (limites de e-mail 254/255 e nome de cliente 120/121 provados em `ProjetosTest`). Sem achados pendentes.
