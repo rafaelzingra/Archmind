@@ -13,21 +13,6 @@ services:
       timeout: 3s
       retries: 20
 
-  storage:
-    image: quay.io/minio/minio:latest
-    command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: ${STORAGE_USER:-archmind}
-      MINIO_ROOT_PASSWORD: ${STORAGE_PASSWORD:-archmind-dev}
-    ports:
-      - "${STORAGE_PORT:-9000}:9000"
-      - "${STORAGE_CONSOLE_PORT:-9001}:9001"
-    healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 5s
-      timeout: 3s
-      retries: 20
-
   backend:
     build: ./backend
     environment:

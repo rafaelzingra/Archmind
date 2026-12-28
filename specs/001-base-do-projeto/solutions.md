@@ -22,7 +22,7 @@ Sem dado de escritório nesta feature. O endpoint de saúde não devolve versão
 
 - **backend/**: Spring Boot (Java 21, Maven com `mvnw`), Spring JDBC, Flyway, Actuator desligado; `SaudeController` consulta o banco por `JdbcTemplate`. Spotless configurado. `Dockerfile` multi-stage. A porta (`SERVER_PORT`) e a conexão com o banco (`DB_URL`, `DB_USER`, `DB_PASSWORD`) vêm de variáveis com padrão local.
 - **frontend/**: React, TypeScript e Vite. Scripts `lint`, `build`, `test` (Playwright) e `dev`. Página `App` chama `/api/saude` e mostra o estado. O Vite faz proxy de `/api` para `API_URL` (padrão `http://localhost:<SERVER_PORT>`; o compose define `http://backend:<porta>`, pois `localhost` dentro do container não alcança o servidor). `Dockerfile` roda só o Vite dev server (sem nginx). O Playwright usa `webServer` para subir o Vite e `page.route` para simular `/api/saude`.
-- **docker-compose.yml**: `db` (Postgres), `storage` (MinIO, só sobe, com healthcheck; sem bucket nem uso nesta feature), `backend`, `frontend`; healthcheck no banco e `depends_on` com `service_healthy`. Portas por variáveis.
+- **docker-compose.yml**: `db` (Postgres), `backend`, `frontend`; healthcheck no banco e `depends_on` com `service_healthy`. Portas por variáveis.
 - **.env.example** e **README.md** com o passo a passo (C5). `.gitignore` cobre `.env`, `target/`, `node_modules/`.
 
 ## Testes

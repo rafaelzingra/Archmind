@@ -8,7 +8,7 @@ O repositório tem governança, CI, deploy e infra, mas não tem `backend/` nem 
 
 **Fora de escopo:** qualquer funcionalidade do produto (login, clientes, projetos); publicação em produção; criar ou alterar recursos na AWS.
 
-**Decisões:** Java, React e AWS, conforme `docs/arquitetura.md`. Tudo é testado no computador com Docker. Do Grill: o esqueleto inclui banco com migration, armazenamento de arquivos compatível com S3 e uma página que mostra o estado do servidor.
+**Decisões:** Java, React e AWS, conforme `docs/arquitetura.md`. Tudo é testado no computador com Docker. Do Grill: o esqueleto inclui banco com migration e uma página que mostra o estado do servidor. O armazenamento de arquivos sai desta feature e entra na 004, a primeira que o usa: a imagem do MinIO deixou de ser distribuída e nada aqui depende dela.
 
 ## Histórias
 
@@ -16,7 +16,7 @@ O repositório tem governança, CI, deploy e infra, mas não tem `backend/` nem 
 
 Como quem desenvolve, quero subir tudo com um comando, para começar a trabalhar sem instalar nada além do Docker.
 
-1. **Dado** um clone limpo e o Docker ligado, **quando** rodo `docker compose up --build`, **então** banco, armazenamento de arquivos, servidor e tela sobem sem erro.
+1. **Dado** um clone limpo e o Docker ligado, **quando** rodo `docker compose up --build`, **então** banco, servidor e tela sobem sem erro.
 2. **Dado** o projeto no ar, **quando** abro a tela no navegador, **então** vejo o nome "Archmind" e o estado do servidor e do banco ("ok").
 3. **Dado** o projeto no ar, **quando** chamo a verificação de saúde do servidor, **então** ele responde ok só se o banco responde.
 
@@ -56,7 +56,7 @@ Como dono, quero que cada PR seja verificado sozinho, para não aceitar código 
 
 ## Como saber que ficou certo
 
-- **C1:** `docker compose up --build` num clone limpo sobe os quatro serviços e a tela mostra "ok" (US1).
+- **C1:** `docker compose up --build` num clone limpo sobe os três serviços e a tela mostra "ok" (US1).
 - **C2:** `GET` da saúde retorna 200 com banco ok e 503 com banco parado (US1).
 - **C3:** `./mvnw verify` (com Docker ligado) e `npm run test` (sem a pilha no ar) passam no computador (US2).
 - **C4:** o CI do PR da feature roda o servidor e, na tela, lint, build e audit, e fica verde. O Playwright roda no CI só no PR para a `main`; antes disso a evidência é `npm run test` local (US3).

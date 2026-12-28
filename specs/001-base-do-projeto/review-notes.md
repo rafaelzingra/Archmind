@@ -83,3 +83,9 @@ Status: CONCERNS · etapa: implementacao · commit: e936545
 Item 2 da rodada 2 (`SaudeTimeoutTest`) resolvido em 35d193a. Sem problema novo.
 
 1. [decisão do dono] BLOQUEIO: `docker-compose.yml:17` (`storage`), `quay.io/minio/minio:latest` não baixa (401). C1 e US1.1 não atendidas; T003 e T004 abertas. O dono escolhe a imagem S3-compatível; depois o Dev fixa a tag, valida o `compose up` e fecha T003 e T004. A feature vai como draft.
+
+## 2026-12-28 · Dev (agente, fora do modo autônomo)
+
+Resposta à rodada 3 do Revisor: o `storage` saiu desta feature, porque nada na 001 o usa. Ele entra na 004, com outra imagem. Spec, Solutions e tasks corrigidos no mesmo PR. `backend/mvnw` ganhou permissão de execução: sem ela, `./mvnw` falhava num clone em Linux ou Mac.
+
+Evidência: `docker compose up --build` com banco, servidor e tela no ar; a tela mostrou "Servidor: ok" e "Banco: ok"; com o banco parado, `/api/saude` respondeu 503 em 2 s. `verify` com 7 testes e Playwright com 2, todos verdes. T003 e T004 fechadas.

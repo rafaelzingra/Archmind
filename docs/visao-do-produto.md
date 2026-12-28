@@ -113,7 +113,7 @@ A ordem dos blocos é a ordem do roadmap. Os campos estão explicados em `metodo
 - **Resultado esperado:** ela envia arquivos ao projeto, vê o histórico de versões e abre PDF e imagem na tela. O que uma pessoa muda aparece para as outras sem recarregar.
 - **Fora de escopo:** abrir DWG, RVT ou SKP na tela (ficam para baixar); edição de desenho.
 - **Depende de:** 003.
-- **Decisões tomadas:** acesso em tempo real aos projetos, com a tela atualizada sozinha a cada poucos segundos.
+- **Decisões tomadas:** acesso em tempo real aos projetos, com a tela atualizada sozinha a cada poucos segundos. O armazenamento local compatível com S3 entra no `docker-compose.yml` aqui, com versão fixa. O MinIO não serve: a imagem não baixa mais (conferido em 28/12/2026).
 - **Interface:** protótipo, tela "Projeto", aba "Arquivos".
 
 ### Feature 005 - Agenda de reuniões e prazos
