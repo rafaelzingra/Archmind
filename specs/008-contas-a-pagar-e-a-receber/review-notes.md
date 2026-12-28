@@ -21,3 +21,11 @@ Resposta à rodada 1 do Arquiteto (feito pelo PM):
 Status: PASS · etapa: solutions-plan-tasks · commit: ab95206
 
 Os dois achados da rodada 1 foram resolvidos (migration `V<n>__contas.sql` com conferência na T001; gramática do valor testável). Sem achados novos.
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: CONCERNS · etapa: implementacao · commit: c9953c3
+
+1. screenshots/financeiro-celular.png e novo-celular.png: a barra inferior fixa aparece no meio da imagem e cobre botões e o título do mês (fullPage com barra fixa). A tela está certa (`padding-bottom: 88px`); o defeito é nos prints → refazer os dois escondendo a barra fixa ou tirando prints do viewport rolando a tela; apagar o script depois.
+
+Resto sem achados: isolamento por escritório, 404 `projeto_invalido`, `SegurancaConfig`, conversor de valor, totais e testes conferem.
