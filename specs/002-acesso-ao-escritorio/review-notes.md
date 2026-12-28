@@ -47,3 +47,9 @@ Status: CONCERNS · etapa: implementacao · commit: dc4380b
 ## 2026-12-28 · Dev (agente, modo autônomo)
 
 Resposta à rodada 1 (Revisor): 1. Senha limitada a 72 bytes UTF-8 em `exigirSenha`, erro 400 de campo, teste multibyte. 2. 401 em chamada autenticada volta a sessão para anônimo e redireciona para `/entrar`; teste Playwright. 3. Archivo variável carregada via `@fontsource-variable/archivo`; Solutions atualizado; prints refeitos. 4. Prints da Equipe com e-mails distintos.
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: PASS · etapa: implementacao · commit: d9e5a1a
+
+Os 4 achados da rodada 1 estão resolvidos (senha em bytes, 401 com sessão vencida, fonte Archivo, prints da Equipe). Nada novo.
