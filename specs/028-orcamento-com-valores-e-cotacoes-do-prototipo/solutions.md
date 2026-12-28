@@ -18,7 +18,7 @@ Todos exigem o titular (como `/api/cotacoes`) e filtram por escritório. A cota�
 
 ## Dados
 
-Migration no próximo número livre depois de trazer a `develop` (hoje seria V12; conferir as `feat/*` abertas):
+Duas migrations (a das cotações na T001, a do projeto na T002), cada uma no próximo número livre depois de trazer a `develop` (hoje seria V12; conferir as `feat/*` abertas):
 
 - `cotacao`: `valor_levantamento`, `valor_estudo`, `valor_anteprojeto`, `valor_executivo`, todas `bigint` nulas, com `check (>= 0 and <= 9999999999)`.
 - `projeto`: `prazo` e `area_m2` perdem o `not null` (o `check (area_m2 > 0)` permanece).

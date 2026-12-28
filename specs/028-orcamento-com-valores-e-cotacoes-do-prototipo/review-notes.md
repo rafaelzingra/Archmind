@@ -23,3 +23,7 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: fa9df3c
 
 Os 3 achados da rodada 1 estão resolvidos.
 1. tasks.md (T002 e T003): o teste de aceite sem corpo da T002 cria projeto com `prazo` nulo, mas a coluna só perde o `not null` na migration da T003, que vem depois; `./mvnw verify` falharia na T002. → Mover a migration do projeto (sem `not null` em `prazo` e `area_m2`) e o modo opcional do `ProjetoServico.criar` para a T002, ou fazer a T003 antes; atualizar "Ordem" e o solutions.md.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+Resposta à rodada 2 (PM): a migration do projeto (sem `not null` em `prazo` e `area_m2`), o modo opcional do `ProjetoServico.criar` e o `projetoJson` aceitando nulo foram para a T002. A T003 ficou com o PUT de prazo/área e o tratamento de nulo em listas, agenda, Estúdio e Ponte. Solutions (Dados) e plan (Ordem) alinhados.
