@@ -75,12 +75,12 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 007 | Cotações, orçamentos e avisos | ✅ Concluída | PR #22. |
 | 008 | Contas a pagar e a receber | ✅ Concluída | PR #23. |
 | 009 | Painel do escritório | ✅ Concluída | PR #25. |
-| 011 | Base dos agentes | 🚧 Em andamento | Pronta, com Claude simulado. Falta o primeiro uso com o Claude real |
-| 012 | Agente revisor de executivos | 🚧 Em andamento | Junto com a 011. Falta testar com pranchas reais |
-| 013 | Agente de arquitetura | 🚧 Em andamento | Junto com a 011 |
-| 014 | Agente de marcenaria | 🚧 Em andamento | Junto com a 011 |
-| 015 | Agente de projeto executivo | 🚧 Em andamento | Junto com a 011 |
-| 016 | Agente de design 3D | 🚧 Em andamento | Junto com a 011 |
+| 011 | Base dos agentes | ✅ Concluída | PR #32. Testada com o Claude real em 28/12/2026 |
+| 012 | Agente revisor de executivos | ✅ Concluída | PR #32. |
+| 013 | Agente de arquitetura | ✅ Concluída | PR #32. |
+| 014 | Agente de marcenaria | ✅ Concluída | PR #32. |
+| 015 | Agente de projeto executivo | ✅ Concluída | PR #32. |
+| 016 | Agente de design 3D | ✅ Concluída | PR #32. |
 | 010 | Publicação em produção | ⬜ | Adiada pelo dono. Precisa de aprovação do custo |
 | 017 | Emissão de nota fiscal | ⬜ | Precisa de dados fiscais e do município |
 | 018 | Instagram: conta e estatísticas | ⬜ | Precisa de conta profissional |
@@ -90,7 +90,7 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 022 | Pedidos do formulário do Google | ⬜ | Precisa do link do formulário e de acesso às respostas |
 | 023 | Uso local sem login | ✅ Concluída | PR #30. Pedido direto do dono |
 | 024 | Navegação e botão Novo do protótipo | ✅ Concluída | PR #34. |
-| 025 | Projeto igual ao protótipo | ⬜ | A aba "Agentes" é das Features 011 a 016 |
+| 025 | Projeto igual ao protótipo | ✅ Concluída | PR #36. |
 | 026 | Agenda igual ao protótipo | ⬜ | |
 | 027 | Tarefas e planner iguais ao protótipo | ⬜ | |
 | 028 | Orçamento com valores e Cotações do protótipo | ⬜ | |
@@ -115,15 +115,6 @@ Pedido do dono em 28/12/2026: o sistema funciona igual ao protótipo, "sem tirar
 - **Dados existentes** continuam funcionando. Campo novo é opcional para registro antigo.
 - **Estúdio:** a tela, o item de menu com contador, a aba "Agentes" do projeto e os avisos de agentes já estão na `develop` (Features 011 a 016). Mantenha tudo isso ao refazer menu, projeto e painel. A única mudança permitida é a posição no menu.
 - **Reaproveitar:** `Janela.tsx` (janela com Esc, clique fora e foco) e `Recado.tsx` (aviso curto no rodapé) já existem. Não crie outros.
-
-### Feature 025 - Projeto igual ao protótipo
-
-- **Problema:** a lista não mostra a planta nem o tipo do projeto, e dentro dele faltam tarefas, compromissos e parcelas.
-- **Resultado esperado:** a lista mostra cartões com planta, nome, tipo, área, etapa e próximo marco. O projeto abre com a planta ao lado de nome, tipo, cliente, área, local e próximo marco, e com a faixa das cinco etapas (Concluída, Em andamento, A fazer). As abas são "Visão geral", "Arquivos" e "Financeiro". A visão geral traz as tarefas, que ela conclui ali mesmo, e os próximos compromissos. "Nova tarefa" abre o formulário "Novo" com o projeto escolhido. A aba "Financeiro" mostra as parcelas do mês. "Abrir" em um arquivo mostra a janela com nome, versão, prévia quando o formato permite e "Baixar".
-- **Fora de escopo:** desenhar planta; aba "Agentes".
-- **Depende de:** 003, 004, 024.
-- **Decisões tomadas:** o projeto ganha tipo, local e texto do próximo marco (por exemplo, "Entrega"), que acompanha a data do prazo. A planta é uma imagem que ela escolhe entre os arquivos do projeto. Sem imagem, aparece o desenho simples que o protótipo usa em projeto novo. As abas aceitam receber depois a aba "Agentes". Criar projeto à mão continua possível na lista, porque ela já tem projetos em andamento. Tipo, local e marco podem ser editados.
-- **Interface:** protótipo, `projetos.png`, `projeto-resumo.png`, `projeto-arquivos.png`, `celular-projetos.png` e `celular-projeto.png`.
 
 ### Feature 026 - Agenda igual ao protótipo
 
@@ -203,12 +194,6 @@ Uma linha por feature. O bloco completo é escrito quando ela se aproximar.
 
 | Feature | Resultado esperado | Depende de |
 |---|---|---|
-| 011 Base dos agentes | Pedir um trabalho a um agente dentro do projeto, acompanhar, aprovar ou devolver com comentário, com histórico. Usa a conta do Claude do computador, sem chave de API nem cobrança à parte | 004 |
-| 012 Agente revisor de executivos | Enviar pranchas em PDF e receber apontamentos localizados: cota ausente, divergência entre pranchas, item sem especificação | 011 |
-| 013 Agente de arquitetura | Transformar o briefing em programa de necessidades, setorização e alternativas de partido | 011 |
-| 014 Agente de marcenaria | Gerar, de um móvel descrito ou desenhado, a lista de peças, ferragens e plano de corte para conferência | 011 |
-| 015 Agente de projeto executivo | Montar lista de pranchas, memorial descritivo, quadros de esquadrias e de acabamentos | 011, 013 |
-| 016 Agente de design 3D | Gerar estudos de volume e a descrição pronta para gerar imagens conceituais, a partir de planta e referências | 011 |
 | 010 Publicação em produção | Usar o sistema pela internet, com backup diário e alerta de custo | 009 |
 | 022 Pedidos do formulário do Google | O pedido feito no formulário que o escritório já usa aparece sozinho em Cotações, sem duplicar | 007 |
 | 020 Corrigir cadastros | Editar e arquivar projetos e clientes, e voltar a etapa de um projeto **(suposição)** | 003 |
@@ -216,8 +201,6 @@ Uma linha por feature. O bloco completo é escrito quando ela se aproximar.
 | 017 Emissão de nota fiscal | Emitir a nota de serviço a partir de uma parcela recebida e guardar o PDF e o XML | 008, 010 |
 | 018 Instagram: conta e estatísticas | Conectar a conta e ver alcance, seguidores e desempenho das publicações | 010 |
 | 019 Instagram: ideias e roteiros | Receber sugestões de pauta e roteiros baseados nos números e nos projetos, para aprovar | 011, 018 |
-
-As Features 011 a 016 foram feitas juntas, por pedido do dono em 28/12/2026: os cinco agentes, a tela Estúdio, a aba "Agentes" do projeto e os avisos. O agente de conteúdo do Instagram fica para a 019.
 
 ## Limites externos conhecidos
 

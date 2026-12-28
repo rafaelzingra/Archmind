@@ -9,7 +9,9 @@ import {
 import type { Usuario } from "../api";
 import { areaDoCaminho, areasDe, type Area } from "../areas";
 import { useSessao } from "../sessao";
+import { AbrirNovo } from "./abrirNovo";
 import Sino from "./Avisos";
+import type { TipoNovo } from "./dadosNovo";
 import { useConsultaDoEstudio } from "./dadosEstudio";
 import Janela from "./Janela";
 import Novo from "./Novo";
@@ -160,6 +162,7 @@ function Casca({ usuario }: { usuario: Usuario }) {
   const navegar = useNavigate();
   const { recarregar, contadorCotacoes } = usePendencias();
   const [novoAberto, setNovoAberto] = useState(false);
+  const [tipoInicial, setTipoInicial] = useState<TipoNovo | undefined>();
   const [versao, setVersao] = useState(0);
   const estudio = useConsultaDoEstudio(true);
   const contagem: Contagem = {
@@ -207,7 +210,10 @@ function Casca({ usuario }: { usuario: Usuario }) {
               type="button"
               className="botao botao-novo"
               aria-haspopup="dialog"
-              onClick={() => setNovoAberto(true)}
+              onClick={() => {
+                setTipoInicial(undefined);
+                setNovoAberto(true);
+              }}
             >
               <svg
                 viewBox="0 0 24 24"
@@ -226,7 +232,14 @@ function Casca({ usuario }: { usuario: Usuario }) {
           </div>
         </div>
         <main className="conteudo">
-          <Outlet key={versao} context={estudio} />
+          <AbrirNovo.Provider
+            value={(tipo) => {
+              setTipoInicial(tipo);
+              setNovoAberto(true);
+            }}
+          >
+            <Outlet key={versao} context={estudio} />
+          </AbrirNovo.Provider>
         </main>
       </div>
       {!computador && (
@@ -238,7 +251,11 @@ function Casca({ usuario }: { usuario: Usuario }) {
         />
       )}
       {novoAberto && (
-        <Novo aoFechar={() => setNovoAberto(false)} aoSalvar={salvou} />
+        <Novo
+          tipoInicial={tipoInicial}
+          aoFechar={() => setNovoAberto(false)}
+          aoSalvar={salvou}
+        />
       )}
       <Salvo chave={versao} />
       <Recado />

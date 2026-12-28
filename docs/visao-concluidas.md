@@ -100,3 +100,25 @@ Registro histórico, não reescrito. Quando uma feature vira ✅ em `docs/visao-
 - **Depende de:** 009, 023.
 - **Decisões tomadas:** "Notas fiscais" sai do menu, porque a nota nasce da conta recebida. "Equipe" só aparece com o login ligado. As janelas fecham com Esc, com clique fora e com "Fechar", e o foco volta para onde estava. O compromisso criado por "Novo" dura uma hora, como no protótipo. Os dados que o formulário curto não pede são completados no item. O local do compromisso é gravado já aqui.
 - **Interface:** protótipo, `novo.png`, menu e topo de todas as imagens, e `celular-*`.
+
+### Feature 025 - Projeto igual ao protótipo
+
+- **Problema:** a lista não mostra a planta nem o tipo do projeto, e dentro dele faltam tarefas, compromissos e parcelas.
+- **Resultado esperado:** a lista mostra cartões com planta, nome, tipo, área, etapa e próximo marco. O projeto abre com a planta ao lado de nome, tipo, cliente, área, local e próximo marco, e com a faixa das cinco etapas (Concluída, Em andamento, A fazer). As abas são "Visão geral", "Arquivos" e "Financeiro". A visão geral traz as tarefas, que ela conclui ali mesmo, e os próximos compromissos. "Nova tarefa" abre o formulário "Novo" com o projeto escolhido. A aba "Financeiro" mostra as parcelas do mês. "Abrir" em um arquivo mostra a janela com nome, versão, prévia quando o formato permite e "Baixar".
+- **Fora de escopo:** desenhar planta; aba "Agentes".
+- **Depende de:** 003, 004, 024.
+- **Decisões tomadas:** o projeto ganha tipo, local e texto do próximo marco (por exemplo, "Entrega"), que acompanha a data do prazo. A planta é uma imagem que ela escolhe entre os arquivos do projeto. Sem imagem, aparece o desenho simples que o protótipo usa em projeto novo. As abas aceitam receber depois a aba "Agentes". Criar projeto à mão continua possível na lista, porque ela já tem projetos em andamento. Tipo, local e marco podem ser editados.
+- **Interface:** protótipo, `projetos.png`, `projeto-resumo.png`, `projeto-arquivos.png`, `celular-projetos.png` e `celular-projeto.png`.
+
+### Features 011 a 016 - Estúdio de agentes
+
+As Features 011 a 016 foram feitas juntas, por pedido do dono em 28/12/2026: os cinco agentes, a tela Estúdio, a aba "Agentes" do projeto e os avisos. O agente de conteúdo do Instagram fica para a 019.
+
+| Feature | Resultado esperado | Depende de |
+|---|---|---|
+| 011 Base dos agentes | Pedir um trabalho a um agente dentro do projeto, acompanhar, aprovar ou devolver com comentário, com histórico. Usa a conta do Claude do computador, sem chave de API nem cobrança à parte | 004 |
+| 012 Agente revisor de executivos | Enviar pranchas em PDF e receber apontamentos localizados: cota ausente, divergência entre pranchas, item sem especificação | 011 |
+| 013 Agente de arquitetura | Transformar o briefing em programa de necessidades, setorização e alternativas de partido | 011 |
+| 014 Agente de marcenaria | Gerar, de um móvel descrito ou desenhado, a lista de peças, ferragens e plano de corte para conferência | 011 |
+| 015 Agente de projeto executivo | Montar lista de pranchas, memorial descritivo, quadros de esquadrias e de acabamentos | 011, 013 |
+| 016 Agente de design 3D | Gerar estudos de volume e a descrição pronta para gerar imagens conceituais, a partir de planta e referências | 011 |

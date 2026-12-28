@@ -3,7 +3,9 @@ package com.archmind.projetos;
 import com.archmind.acesso.ApiException;
 import com.archmind.acesso.UsuarioLogado;
 import com.archmind.projetos.ProjetoServico.NovoProjeto;
+import com.archmind.acesso.Validacao;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -16,6 +18,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -26,10 +29,21 @@ public class ProjetoController {
 
     private static final String SELECT =
             """
-            select p.id, p.nome, p.prazo, p.area_m2, p.etapa,
-                   c.id as c_id, c.nome as c_nome, c.email as c_email, c.telefone as c_telefone
+            select p.id, p.nome, p.prazo, p.area_m2, p.etapa, p.tipo, p.local, p.marco_rotulo,
+                   c.id as c_id, c.nome as c_nome, c.email as c_email, c.telefone as c_telefone,
+                   pl.arquivo_id as pl_arquivo, pl.numero as pl_versao, pl.nome as pl_nome
             from projeto p join cliente c on c.id = p.cliente_id
+            left join lateral (
+                select a.id as arquivo_id, v.numero, a.nome
+                from arquivo a
+                join arquivo_versao v on v.arquivo_id = a.id
+                where a.id = p.planta_arquivo_id
+                  and v.numero = (select max(v2.numero) from arquivo_versao v2 where v2.arquivo_id = a.id)
+                  and lower(v.extensao) in ('png', 'jpg', 'jpeg')
+            ) pl on true
             """;
+
+    private static final java.util.Set<String> IMAGENS = java.util.Set.of("png", "jpg", "jpeg");
 
     private final JdbcTemplate jdbc;
     private final ProjetoServico servico;
@@ -52,6 +66,19 @@ public class ProjetoController {
         m.put("areaM2", rs.getBigDecimal("area_m2"));
         m.put("etapa", rs.getString("etapa"));
         m.put("cliente", cliente);
+        m.put("tipo", rs.getString("tipo"));
+        m.put("local", rs.getString("local"));
+        m.put("marcoRotulo", rs.getString("marco_rotulo"));
+        UUID plArquivo = rs.getObject("pl_arquivo", UUID.class);
+        if (plArquivo == null) {
+            m.put("planta", null);
+        } else {
+            Map<String, Object> planta = new LinkedHashMap<>();
+            planta.put("arquivoId", plArquivo);
+            planta.put("versao", rs.getInt("pl_versao"));
+            planta.put("nome", rs.getString("pl_nome"));
+            m.put("planta", planta);
+        }
         return m;
     }
 
@@ -99,6 +126,88 @@ public class ProjetoController {
             @AuthenticationPrincipal UsuarioLogado u, @RequestBody NovoProjeto corpo) {
         UUID id = servico.criar(u.escritorioId(), corpo);
         return ResponseEntity.status(HttpStatus.CREATED).body(buscar(id, u.escritorioId()));
+    }
+
+    @PutMapping(value = "/api/projetos/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public Map<String, Object> editar(
+            @AuthenticationPrincipal UsuarioLogado u,
+            @PathVariable String id,
+            @RequestBody Map<String, Object> corpo) {
+        UUID uuid = uuidOuNulo(id);
+        if (uuid == null) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "projeto_nao_encontrado");
+        }
+        buscar(uuid, u.escritorioId());
+        Map<String, String> erros = Validacao.novo();
+        List<String> sets = new ArrayList<>();
+        List<Object> args = new ArrayList<>();
+        texto(corpo, "tipo", 60, "O tipo pode ter até 60 caracteres", erros, sets, args);
+        texto(corpo, "local", 120, "O local pode ter até 120 caracteres", erros, sets, args);
+        texto(corpo, "marcoRotulo", 40, "O rótulo do marco pode ter até 40 caracteres", erros, sets, args);
+        if (corpo.containsKey("plantaArquivoId")) {
+            Object v = corpo.get("plantaArquivoId");
+            if (v == null) {
+                sets.add("planta_arquivo_id = null");
+            } else {
+                UUID arquivo = v instanceof String s ? uuidOuNulo(s) : null;
+                if (arquivo == null) {
+                    erros.put("plantaArquivoId", "Escolha uma imagem PNG ou JPG do projeto");
+                } else {
+                    List<String> ext = jdbc.queryForList(
+                            "select v.extensao from arquivo a join arquivo_versao v on v.arquivo_id = a.id"
+                                    + " where a.id = ? and a.projeto_id = ? and a.escritorio_id = ?"
+                                    + " order by v.numero desc limit 1",
+                            String.class,
+                            arquivo,
+                            uuid,
+                            u.escritorioId());
+                    if (ext.isEmpty()) {
+                        throw new ApiException(HttpStatus.NOT_FOUND, "arquivo_nao_encontrado");
+                    }
+                    if (!IMAGENS.contains(ext.get(0).toLowerCase(java.util.Locale.ROOT))) {
+                        erros.put("plantaArquivoId", "Escolha uma imagem PNG ou JPG do projeto");
+                    } else {
+                        sets.add("planta_arquivo_id = ?");
+                        args.add(arquivo);
+                    }
+                }
+            }
+        }
+        Validacao.falharSeHouver(erros);
+        if (!sets.isEmpty()) {
+            args.add(uuid);
+            args.add(u.escritorioId());
+            jdbc.update(
+                    "update projeto set " + String.join(", ", sets) + " where id = ? and escritorio_id = ?",
+                    args.toArray());
+        }
+        return buscar(uuid, u.escritorioId());
+    }
+
+    private static void texto(
+            Map<String, Object> corpo,
+            String campo,
+            int max,
+            String msg,
+            Map<String, String> erros,
+            List<String> sets,
+            List<Object> args) {
+        if (!corpo.containsKey(campo)) {
+            return;
+        }
+        Object v = corpo.get(campo);
+        if (v != null && !(v instanceof String)) {
+            erros.put(campo, msg);
+            return;
+        }
+        String t = v == null ? "" : ((String) v).trim();
+        if (t.length() > max) {
+            erros.put(campo, msg);
+            return;
+        }
+        boolean marco = campo.equals("marcoRotulo");
+        sets.add((marco ? "marco_rotulo" : campo) + " = ?");
+        args.add(t.isEmpty() ? (marco ? "Entrega" : null) : t);
     }
 
     @PostMapping(value = "/api/projetos/{id}/avancar", consumes = MediaType.APPLICATION_JSON_VALUE)

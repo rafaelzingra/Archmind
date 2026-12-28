@@ -19,6 +19,11 @@ function subtitulo(t: TrabalhoCompleto): string {
   return t.estado === 'FALHOU' ? 'O agente não conseguiu terminar.' : 'O agente está trabalhando.'
 }
 
+/** Mostra em negrito o que o agente escreve entre dois asteriscos. */
+function rico(texto: string) {
+  return texto.split(/\*\*(.+?)\*\*/g).map((p, i) => (i % 2 ? <strong key={i}>{p}</strong> : p))
+}
+
 function Texto({ texto }: { texto: string }) {
   const blocos = texto.split(/\n+/).filter((l) => l.trim())
   const saida: { lista: boolean; linhas: string[] }[] = []
@@ -32,11 +37,11 @@ function Texto({ texto }: { texto: string }) {
     b.lista ? (
       <ul key={i}>
         {b.linhas.map((l, j) => (
-          <li key={j}>{l}</li>
+          <li key={j}>{rico(l)}</li>
         ))}
       </ul>
     ) : (
-      <p key={i}>{b.linhas[0]}</p>
+      <p key={i}>{rico(b.linhas[0])}</p>
     ),
   )
 }
@@ -67,7 +72,7 @@ function Entrega({ r }: { r: Resultado }) {
               <tbody>
                 {t.linhas.map((l, j) => (
                   <tr key={j}>
-                    {l.map((c, k) => (k === 0 ? <th key={k} scope="row">{c}</th> : <td key={k}>{c}</td>))}
+                    {l.map((c, k) => (k === 0 ? <th key={k} scope="row">{rico(c)}</th> : <td key={k}>{rico(c)}</td>))}
                   </tr>
                 ))}
               </tbody>
@@ -84,7 +89,7 @@ function Observacoes({ r }: { r: Resultado }) {
     <>
       {r.observacao && (
         <p className="entrega-observacao">
-          <strong>Observação do agente:</strong> {r.observacao}
+          <strong>Observação do agente:</strong> {rico(r.observacao)}
         </p>
       )}
       {r.perguntas && r.perguntas.length > 0 && (
@@ -92,7 +97,7 @@ function Observacoes({ r }: { r: Resultado }) {
           <strong>O agente precisa saber:</strong>
           <ul>
             {r.perguntas.map((p, i) => (
-              <li key={i}>{p}</li>
+              <li key={i}>{rico(p)}</li>
             ))}
           </ul>
         </div>
@@ -100,6 +105,8 @@ function Observacoes({ r }: { r: Resultado }) {
     </>
   )
 }
+
+const enderecoDoSvg = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 
 function Devolver({ aoFechar, aoDevolver }: { aoFechar: () => void; aoDevolver: (comentario: string) => Promise<void> }) {
   const [comentario, setComentario] = useState('')
@@ -186,7 +193,7 @@ function Revisao({
                   </span>
                   <span>
                     <strong>{a.titulo}</strong>
-                    <span className="secundario">{a.texto}</span>
+                    <span className="secundario">{rico(a.texto)}</span>
                   </span>
                 </button>
                 <div className="achado-acoes">
@@ -238,6 +245,7 @@ export default function Trabalho() {
   const [t, setT] = useState<TrabalhoCompleto | null>(null)
   const [falha, setFalha] = useState<'' | 'nao-achou' | 'erro'>('')
   const [devolvendo, setDevolvendo] = useState(false)
+  const [ampliado, setAmpliado] = useState(false)
   const [comentario, setComentario] = useState('')
   const [ocupado, setOcupado] = useState(false)
 
@@ -305,10 +313,10 @@ export default function Trabalho() {
       <header>
         {voltar}
         <h1 className="trabalho-h1">
-          {t.titulo}, {t.projeto.nome}
+          {t.titulo.replace(/[\s.,;:]+$/, '')}, {t.projeto.nome}
         </h1>
         <p className="secundario">{subtitulo(t)}</p>
-        {r && <p className="entrega-resumo">{r.resumo}</p>}
+        {r && <p className="entrega-resumo">{rico(r.resumo)}</p>}
       </header>
 
       {r && achados.length > 0 && (
@@ -337,8 +345,10 @@ export default function Trabalho() {
               {r.desenho && (
                 <figure>
                   {/* Como imagem, o navegador não executa nada que venha dentro do SVG */}
-                  <img src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(r.desenho.svg)}`} alt={r.desenho.legenda} />
-                  <figcaption className="secundario">{r.desenho.legenda}</figcaption>
+                  <button type="button" className="desenho-abrir" aria-label="Ampliar o desenho" onClick={() => setAmpliado(true)}>
+                    <img src={enderecoDoSvg(r.desenho.svg)} alt={r.desenho.legenda} />
+                  </button>
+                  <figcaption className="secundario">{r.desenho.legenda.replace(/\.$/, '')}. Clique para ampliar.</figcaption>
                 </figure>
               )}
               {r.volumes && r.volumes.length > 0 && (
@@ -382,6 +392,13 @@ export default function Trabalho() {
             )}
           </div>
         </div>
+      )}
+      {ampliado && r?.desenho && (
+        <Janela titulo="Desenho" apoio={r.desenho.legenda} aoFechar={() => setAmpliado(false)}>
+          <div className="desenho-ampliado" tabIndex={0} role="region" aria-label="Desenho ampliado">
+            <img src={enderecoDoSvg(r.desenho.svg)} alt={r.desenho.legenda} />
+          </div>
+        </Janela>
       )}
       {devolvendo && <Devolver aoFechar={() => setDevolvendo(false)} aoDevolver={devolver} />}
     </div>
