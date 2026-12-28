@@ -4,7 +4,8 @@ import { chamar } from '../api'
 import { useSessao } from '../sessao'
 import { reais, type Conta } from './dinheiro'
 import { dataBR, hojeISO, ROTULO_ETAPA, vencido, type Projeto } from './etapas'
-import { cortar, indicadores, itensPrecisaDeVoce, LIMITE_ITENS, projetosEmAndamento, tituloDoDia, type Item } from './dadosPainel'
+import { cortar, indicadores, itensPrecisaDeVoce, LIMITE_ITENS, projetosEmAndamento, tituloDoDia } from './dadosPainel'
+import LinhaPendencia from './LinhaPendencia'
 import type { Aviso, Cotacao } from './pedidos'
 import type { Compromisso, Orcamento, Prazo } from './semana'
 import type { Tarefa } from './dadosTarefas'
@@ -82,23 +83,6 @@ function Falha({ aoTentar, texto = 'Não foi possível carregar' }: { aoTentar: 
   )
 }
 
-function Linha({ item }: { item: Item }) {
-  return (
-    <li className="painel-item">
-      <div className="painel-texto">
-        <strong>{item.titulo}</strong>
-        <span className="secundario">
-          <span className={item.urgente ? 'painel-situacao vencido' : 'painel-situacao'}>{item.situacao}</span>
-          {item.detalhe && ` · ${item.detalhe}`}
-        </span>
-      </div>
-      <Link to={item.link} className="botao-claro botao-link">
-        {item.acao}
-      </Link>
-    </li>
-  )
-}
-
 function PrecisaDeVoce({ titular, fontes, aoTentar }: { titular: boolean; fontes: Fontes; aoTentar: (n: Nome[]) => void }) {
   const [tudo, setTudo] = useState(false)
   const nomes: Nome[] = titular ? ['avisos', 'contas', 'tarefas'] : ['tarefas']
@@ -132,7 +116,7 @@ function PrecisaDeVoce({ titular, fontes, aoTentar }: { titular: boolean; fontes
       {itens.length > 0 && (
         <ul className="lista painel-lista">
           {visiveis.map((i) => (
-            <Linha key={i.chave} item={i} />
+            <LinhaPendencia key={i.chave} item={i} />
           ))}
         </ul>
       )}
