@@ -23,3 +23,11 @@ Respondendo à rodada 1 (commit a02072a).
 Status: PASS · etapa: solutions-plan-tasks · commit: b131315
 
 Os dois achados da rodada 1 estão resolvidos (Recado.tsx com `dizer`; mensagem "Escolha Reunião ou Obra" na T003b). Observação sem peso: o parágrafo "Decisão" do Solutions ainda diz "Só frontend".
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: CONCERNS · etapa: implementacao · commit: d44e6df
+
+1. `screenshots/celular-semana.png`: a barra inferior fixa cobre o meio da lista (quinta cortada, sexta começa sob a barra). Nenhum print mostra "Dia livre" (C7, US4.1). → Refazer os prints do celular sem a barra sobreposta e incluir um com dia vazio mostrando "Dia livre".
+
+Resto: código bate com o solutions.md; R1 ok; testes de tela não confirmados pelo revisor por conflito de porta (ambiente); o dev garante a suíte completa na T005.
