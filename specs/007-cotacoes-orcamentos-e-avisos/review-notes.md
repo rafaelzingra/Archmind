@@ -25,3 +25,9 @@ Rodada 1 resolvida. Pendente:
 ## 2026-12-28 · Dev (agente, modo autônomo)
 
 Resposta à rodada 2 (PM): T001 passou a incluir ajustar o `RelogioTeste` (fixar instante absoluto e `withZone` que respeite o fuso, sem quebrar a suíte anterior) ou relógio de teste próprio; "Testes" do Solutions cita a limitação do `RelogioTeste` atual.
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: PASS · etapa: solutions-plan-tasks · commit: 43c7278
+
+Sem achados novos. Pendências das rodadas 1 e 2 resolvidas (fuso `America/Sao_Paulo`, guarda `podeAbrir`, `RelogioTeste` na T001).
