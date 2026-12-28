@@ -57,13 +57,31 @@ export function grupoDe(t: Tarefa, hoje = hojeISO()): Grupo {
 }
 
 const ABREV = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
-const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
+const MESES = [
+  'janeiro',
+  'fevereiro',
+  'março',
+  'abril',
+  'maio',
+  'junho',
+  'julho',
+  'agosto',
+  'setembro',
+  'outubro',
+  'novembro',
+  'dezembro',
+]
 
-// "Qua, 6 de janeiro" só para tarefa aberta atrasada (R1).
+// "Qua, 6 de janeiro"
+export function diaExtenso(iso: string): string {
+  const [a, m, d] = partes(iso)
+  return `${ABREV[new Date(a, m - 1, d).getDay()]}, ${d} de ${MESES[m - 1]}`
+}
+
+// Só para tarefa aberta atrasada (R1).
 export function diaDestaque(t: Tarefa, hoje = hojeISO()): string | null {
   if (t.concluida || !t.dia || t.dia >= hoje) return null
-  const [a, m, d] = partes(t.dia)
-  return `${ABREV[new Date(a, m - 1, d).getDay()]}, ${d} de ${MESES[m - 1]}`
+  return diaExtenso(t.dia)
 }
 
 // Segunda a sexta da semana que começa em `semana`.

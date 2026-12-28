@@ -2,7 +2,13 @@ import { expect, test } from '@playwright/test'
 import { diaDestaque, diasUteis, grupoDe, opcoesDeDia, type Tarefa } from '../src/paginas/dadosTarefas'
 
 const HOJE = '2027-01-13' // quarta
-const t = (dia: string | null, concluida = false): Tarefa => ({ id: 'x', titulo: 'x', dia, concluida, projeto: null })
+const t = (dia: string | null, concluida = false): Tarefa => ({
+  id: 'x',
+  titulo: 'x',
+  dia,
+  concluida,
+  projeto: null,
+})
 
 test('grupos: atrasada em Hoje, concluída no grupo do dia', () => {
   expect(grupoDe(t('2027-01-06'), HOJE)).toBe('Hoje')
