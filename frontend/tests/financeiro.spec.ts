@@ -125,7 +125,7 @@ for (const [nome, viewport] of [
       await preparar(page, EXEMPLO)
       for (const mes of ['', '?mes=2027-02']) {
         await page.goto('/financeiro' + mes)
-        await expect(page.getByRole('heading', { level: 2 })).toBeVisible()
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
         await expect(page.getByRole('region', { name: 'Vencidas e próximos vencimentos' })).toHaveCount(0)
         await expect(page.getByText(/vencidas?:|próximos 7 dias/)).toHaveCount(0)
       }

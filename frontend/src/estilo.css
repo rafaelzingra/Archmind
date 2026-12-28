@@ -1164,13 +1164,17 @@ input[type='checkbox'] {
   margin: 0 0 12px;
 }
 .mes-titulo {
-  font-size: 1.6rem;
+  font-size: 2rem;
   margin: 0 8px 0 0;
 }
 .mes-cabecalho .botao-discreto {
   min-height: 44px;
+}
+.mes-cabecalho .seta {
   min-width: 44px;
-  font-size: 1.2rem;
+  font-size: 1.8rem;
+  line-height: 1;
+  padding: 0 10px 4px;
 }
 .totais {
   display: grid;
@@ -1223,6 +1227,9 @@ input[type='checkbox'] {
 .conta-valor {
   text-align: right;
 }
+.conta-venc span:last-child {
+  font-weight: 600;
+}
 .conta-ok {
   color: var(--acao);
   font-weight: 600;
@@ -1237,6 +1244,14 @@ input[type='checkbox'] {
   order: -1;
 }
 @media (max-width: 700px) {
+  .mes-titulo {
+    font-size: 1.4rem;
+    margin-right: 0;
+  }
+  .mes-cabecalho .seta {
+    min-width: 36px;
+    padding: 0 6px 4px;
+  }
   .totais {
     grid-template-columns: 1fr 1fr;
   }

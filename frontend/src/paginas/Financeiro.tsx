@@ -114,10 +114,6 @@ export default function Financeiro() {
 
   return (
     <>
-      <div className="titulo-linha">
-        <h1>Financeiro</h1>
-      </div>
-
       {carregando && <p role="status">Carregando...</p>}
       {falhou && <p role="alert">{MSG_ERRO_GERAL}</p>}
       {aviso && (
@@ -129,11 +125,11 @@ export default function Financeiro() {
       {pronto && (
         <>
           <div className="mes-cabecalho">
-            <button type="button" className="botao-discreto" aria-label="Mês anterior" onClick={() => irParaMes(somarMeses(mes, -1))}>
+            <button type="button" className="botao-discreto seta" aria-label="Mês anterior" onClick={() => irParaMes(somarMeses(mes, -1))}>
               ‹
             </button>
-            <h2 className="mes-titulo">{tituloMes(mes)}</h2>
-            <button type="button" className="botao-discreto" aria-label="Próximo mês" onClick={() => irParaMes(somarMeses(mes, 1))}>
+            <h1 className="mes-titulo">{tituloMes(mes)}</h1>
+            <button type="button" className="botao-discreto seta" aria-label="Próximo mês" onClick={() => irParaMes(somarMeses(mes, 1))}>
               ›
             </button>
             {mes !== hoje.slice(0, 7) && (
