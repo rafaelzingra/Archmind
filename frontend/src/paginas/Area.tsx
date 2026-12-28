@@ -1,3 +1,4 @@
+import { Navigate } from 'react-router'
 import { podeAbrir, type Area as AreaDef } from '../areas'
 import { useSessao } from '../sessao'
 import Equipe from './Equipe'
@@ -11,7 +12,7 @@ export default function Area({ area }: { area: AreaDef }) {
   if (!podeAbrir(area, estado.usuario.papel)) {
     return <h1>Você não tem acesso a esta área</h1>
   }
-  if (area.caminho === '/equipe') return <Equipe />
+  if (area.caminho === '/equipe') return estado.usuario.semLogin ? <Navigate to="/painel" replace /> : <Equipe />
   if (area.caminho === '/projetos') return <Projetos />
   if (area.caminho === '/tarefas') return <Tarefas />
   if (area.caminho === '/financeiro') return <Financeiro />

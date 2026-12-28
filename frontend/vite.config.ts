@@ -9,6 +9,6 @@ export default defineConfig({
   server: {
     host: true,
     port: Number(process.env.FRONTEND_PORT ?? 5173),
-    proxy: { '/api': { target: alvo, changeOrigin: true } },
+    proxy: { '/api': { target: alvo, changeOrigin: false } },
   },
 })

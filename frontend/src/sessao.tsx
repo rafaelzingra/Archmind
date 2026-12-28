@@ -13,6 +13,8 @@ type Contexto = {
   recarregarEntrada: () => Promise<void>
 }
 
+const ESPERA_MS = 2000
+
 const Ctx = createContext<Contexto | null>(null)
 
 async function buscarEntrada(): Promise<boolean> {
@@ -25,18 +27,26 @@ export function SessaoProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let ativo = true
-    ;(async () => {
+    let espera: ReturnType<typeof setTimeout> | undefined
+    const buscar = async () => {
       const r = await chamar('/api/sessao')
       if (!ativo) return
       if (r.status === 200) {
         setEstado({ fase: 'logado', usuario: r.corpo })
         return
       }
+      // O servidor ainda está subindo ou caiu: tenta de novo, em vez de mostrar a tela de entrada.
+      if (r.status !== 401) {
+        espera = setTimeout(buscar, ESPERA_MS)
+        return
+      }
       const precisa = await buscarEntrada()
       if (ativo) setEstado({ fase: 'anonimo', precisaCriarConta: precisa })
-    })()
+    }
+    void buscar()
     return () => {
       ativo = false
+      clearTimeout(espera)
     }
   }, [])
 

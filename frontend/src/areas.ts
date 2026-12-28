@@ -1,4 +1,4 @@
-import type { Papel } from './api'
+import type { Papel, Usuario } from './api'
 
 export type Area = {
   caminho: string
@@ -48,8 +48,9 @@ export const areas: Area[] = [
   },
 ]
 
-export function areasDoPapel(papel: Papel): Area[] {
-  return areas.filter((a) => a.papeis.includes(papel))
+// Sem login, só a arquiteta usa o sistema: não há equipe para gerir.
+export function areasDe(usuario: Usuario): Area[] {
+  return areas.filter((a) => podeAbrir(a, usuario.papel) && !(usuario.semLogin && a.caminho === '/equipe'))
 }
 
 export function podeAbrir(area: Area, papel: Papel): boolean {

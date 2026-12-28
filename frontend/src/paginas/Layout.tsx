@@ -1,6 +1,6 @@
 import { useState, useSyncExternalStore } from 'react'
 import { Navigate, NavLink, Outlet } from 'react-router'
-import { areasDoPapel, type Area } from '../areas'
+import { areasDe, type Area } from '../areas'
 import { useSessao } from '../sessao'
 import Sino from './Avisos'
 import Verificando from './Verificando'
@@ -78,7 +78,7 @@ export default function Layout() {
   }
 
   const { usuario } = estado
-  const lista = areasDoPapel(usuario.papel)
+  const lista = areasDe(usuario)
 
   return (
     <div className={computador ? 'app app-computador' : 'app app-celular'}>
@@ -90,21 +90,25 @@ export default function Layout() {
               <Item key={a.caminho} area={a} />
             ))}
           </nav>
-          <div className="rodape-menu">
-            <p className="usuario-nome">{usuario.nome}</p>
-            <p className="usuario-escritorio">{usuario.escritorio}</p>
-            <button type="button" className="botao-claro" onClick={sair}>
-              Sair
-            </button>
-          </div>
+          {!usuario.semLogin && (
+            <div className="rodape-menu">
+              <p className="usuario-nome">{usuario.nome}</p>
+              <p className="usuario-escritorio">{usuario.escritorio}</p>
+              <button type="button" className="botao-claro" onClick={sair}>
+                Sair
+              </button>
+            </div>
+          )}
         </aside>
       ) : (
         <header className="topo-celular">
-          <span className="marca">{usuario.escritorio}</span>
+          <span className="marca">{usuario.semLogin ? 'Archmind' : usuario.escritorio}</span>
           {usuario.papel === 'TITULAR' && <Sino />}
-          <button type="button" className="botao-claro" onClick={sair}>
-            Sair
-          </button>
+          {!usuario.semLogin && (
+            <button type="button" className="botao-claro" onClick={sair}>
+              Sair
+            </button>
+          )}
         </header>
       )}
       <div className="coluna">

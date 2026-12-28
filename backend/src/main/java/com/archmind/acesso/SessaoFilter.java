@@ -16,27 +16,44 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class SessaoFilter extends OncePerRequestFilter {
 
     private final SessaoService sessoes;
+    private final AcessoSemLogin semLogin;
 
-    public SessaoFilter(SessaoService sessoes) {
+    public SessaoFilter(SessaoService sessoes, AcessoSemLogin semLogin) {
         this.sessoes = sessoes;
+        this.semLogin = semLogin;
+    }
+
+    /** A saúde responde mesmo com o banco fora do ar, e carregar o usuário depende dele. */
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        return "/api/saude".equals(request.getRequestURI());
     }
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
+        if (semLogin.ativo()) {
+            if (semLogin.veioDesteComputador(request)) {
+                autenticar(semLogin.titular());
+            }
+            chain.doFilter(request, response);
+            return;
+        }
         Cookie[] cookies = request.getCookies();
         if (cookies != null) {
             for (Cookie c : cookies) {
                 if (SessaoService.COOKIE.equals(c.getName()) && !c.getValue().isEmpty()) {
-                    sessoes.carregar(c.getValue()).ifPresent(u -> {
-                        var auth = new UsernamePasswordAuthenticationToken(
-                                u, null, List.of(new SimpleGrantedAuthority("ROLE_" + u.papel())));
-                        SecurityContextHolder.getContext().setAuthentication(auth);
-                    });
+                    sessoes.carregar(c.getValue()).ifPresent(SessaoFilter::autenticar);
                     break;
                 }
             }
         }
         chain.doFilter(request, response);
+    }
+
+    private static void autenticar(UsuarioLogado u) {
+        SecurityContextHolder.getContext()
+                .setAuthentication(new UsernamePasswordAuthenticationToken(
+                        u, null, List.of(new SimpleGrantedAuthority("ROLE_" + u.papel()))));
     }
 }

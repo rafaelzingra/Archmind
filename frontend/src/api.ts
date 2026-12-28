@@ -6,6 +6,7 @@ export type Usuario = {
   email: string
   papel: Papel
   escritorio: string
+  semLogin?: boolean
 }
 
 export type Resposta = {

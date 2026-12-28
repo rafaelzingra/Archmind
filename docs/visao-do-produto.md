@@ -27,7 +27,7 @@ Deu certo se, em um mês de uso **(suposição)**:
 | Pessoa | Vê e altera |
 |---|---|
 | Arquiteta (titular) | Tudo do próprio escritório |
-| Equipe do escritório **(suposição)** | Projetos, agenda e tarefas. Não vê financeiro, notas fiscais nem Instagram |
+| Equipe do escritório | Não há, por decisão do dono em 28/12/2026. O papel existe no código, com o login desligado |
 | Quem pede cotação | Só o formulário do Google. Não tem conta |
 
 Nesta fase, o cliente do projeto não acessa o sistema **(suposição)**.
@@ -85,8 +85,9 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 018 | Instagram: conta e estatísticas | ⬜ | Precisa de conta profissional |
 | 019 | Instagram: ideias e roteiros | ⬜ | |
 | 020 | Corrigir cadastros | ⬜ | Ficou fora da 003. O dono deixou para depois |
-| 021 | Gerir a equipe | ⬜ | Ficou fora da 002. O dono deixou para depois |
+| 021 | Gerir a equipe | ⬜ | Só faz sentido se houver equipe. O login está desligado (023) |
 | 022 | Pedidos do formulário do Google | ⬜ | Precisa do link do formulário e de acesso às respostas |
+| 023 | Uso local sem login | ✅ Concluída | PR #NN. Pedido direto do dono |
 
 ## Próximas features
 

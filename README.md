@@ -26,7 +26,6 @@ Estas são as áreas do produto:
 - 🤖 **Estúdio:** os agentes que ajudam a desenvolver o projeto
 - 💰 **Financeiro:** contas a pagar e a receber e emissão de nota fiscal
 - 📱 **Instagram:** estatísticas da conta e roteiros de conteúdo
-- 👥 **Equipe:** convites e o que cada pessoa pode abrir
 
 | Agenda | Cotações |
 |---|---|
@@ -67,11 +66,9 @@ docker compose up --build
 
 O comando sobe o banco, o servidor e a tela, que fica em http://localhost:5173. Para conferir se está tudo no ar, abra http://localhost:5173/estado: devem aparecer "Servidor: ok" e "Banco: ok".
 
-### Primeiro acesso
+O sistema abre direto, sem conta nem senha, e só atende neste computador: outro aparelho da mesma rede não consegue abrir.
 
-1. Com o banco vazio, a tela pede o cadastro do escritório: nome, seu nome, e-mail e senha. Você entra como titular. Esse cadastro só abre uma vez.
-2. Para chamar alguém, abra **Equipe**, informe o e-mail e o papel da pessoa, copie o link do convite e envie a ela.
-3. A pessoa abre o link, informa nome e senha e entra com o papel do convite.
+Os dados ficam guardados mesmo depois de `docker compose down`. Só `docker compose down -v` apaga tudo.
 
 <details>
 <summary><b>🧪 Rodar os testes</b></summary>
@@ -107,6 +104,15 @@ No PowerShell ou no Prompt de Comando, use `.\mvnw.cmd verify`.
 <br/>
 
 Os valores padrão já funcionam. Se uma porta estiver ocupada, copie `.env.example` para `.env` e mude o valor lá. O `.env` não vai para o git.
+
+</details>
+
+<details>
+<summary><b>🔑 Religar o login</b></summary>
+
+<br/>
+
+O login está desligado porque só a arquiteta usa o sistema. Para voltar a ter conta, senha e convites de equipe, copie `.env.example` para `.env`, mude para `LOGIN_LIGADO=true` e suba de novo. Na primeira vez, a tela pede nome, e-mail e senha, e os dados já cadastrados continuam lá.
 
 </details>
 

@@ -82,3 +82,12 @@ Registro histórico, não reescrito. Quando uma feature vira ✅ em `docs/visao-
 - **Depende de:** 005, 006, 007, 008.
 - **Decisões tomadas:** o painel só mostra dados que já existem nas outras telas. A equipe não vê os indicadores de caixa.
 - **Interface:** protótipo, tela "Painel", sem os blocos de Instagram e de agentes.
+
+### Feature 023 - Uso local sem login
+
+- **Problema:** só a arquiteta usa o sistema, no próprio computador, e a entrada com senha atrapalha.
+- **Resultado esperado:** o sistema abre direto no painel. Entrada, convites, equipe e "Sair" somem.
+- **Fora de escopo:** apagar o login; abrir em outro aparelho.
+- **Depende de:** 002.
+- **Decisões tomadas:** desligar sem descartar. `LOGIN_LIGADO=true` religa e mantém os dados.
+- **Interface:** sem protótipo.
