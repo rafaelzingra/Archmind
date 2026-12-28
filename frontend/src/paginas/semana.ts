@@ -1,9 +1,11 @@
+import { ROTULO_ETAPA, type Etapa } from './etapas'
+
 export type Tipo = 'REUNIAO' | 'VISITA'
 
 // Rótulos de tipo em português, num lugar só.
 export const ROTULO_TIPO: Record<Tipo, string> = {
   REUNIAO: 'Reunião',
-  VISITA: 'Visita',
+  VISITA: 'Obra',
 }
 export const TIPOS: Tipo[] = ['REUNIAO', 'VISITA']
 
@@ -60,18 +62,44 @@ export function diasDaSemana(segunda: string): string[] {
   return Array.from({ length: 7 }, (_, i) => somarDias(segunda, i))
 }
 
+// Segunda a sexta, mais sábado e domingo só quando têm algo.
+export function diasVisiveis(
+  segunda: string,
+  compromissos: { dia: string }[],
+  prazos: { dia: string }[],
+  orcamentos: { dia: string }[],
+): string[] {
+  const temAlgo = (dia: string) => [...compromissos, ...prazos, ...orcamentos].some((x) => x.dia === dia)
+  return diasDaSemana(segunda).filter((dia, i) => i < 5 || temAlgo(dia))
+}
+
 export function nomeDoDia(iso: string): string {
   return `${DIAS[(paraData(iso).getUTCDay() + 6) % 7]}, ${paraData(iso).getUTCDate()}`
 }
 
 export function tituloDaSemana(segunda: string): string {
   const a = paraData(segunda)
-  const b = paraData(somarDias(segunda, 6))
+  const b = paraData(somarDias(segunda, 4)) // título vai da segunda à sexta
   if (a.getUTCFullYear() !== b.getUTCFullYear())
     return `${a.getUTCDate()} de ${MESES[a.getUTCMonth()]} de ${a.getUTCFullYear()} a ${b.getUTCDate()} de ${MESES[b.getUTCMonth()]} de ${b.getUTCFullYear()}`
   if (a.getUTCMonth() !== b.getUTCMonth())
     return `${a.getUTCDate()} de ${MESES[a.getUTCMonth()]} a ${b.getUTCDate()} de ${MESES[b.getUTCMonth()]}`
   return `${a.getUTCDate()} a ${b.getUTCDate()} de ${MESES[b.getUTCMonth()]}`
+}
+
+// "Anteprojeto, Casa Alfa", depois de "Prazo" (R2)
+export function textoDoPrazo(p: Prazo): string {
+  const etapa = ROTULO_ETAPA[p.etapa as Etapa] ?? p.etapa
+  return `${etapa}, ${p.projetoNome}`
+}
+
+export function textoDoOrcamento(o: { solicitante: string }): string {
+  return `Orçamento de ${o.solicitante}`
+}
+
+// "quarta" em "<título> agora é quarta"
+export function rotuloDiaMinusculo(iso: string): string {
+  return DIAS[(paraData(iso).getUTCDay() + 6) % 7].toLowerCase()
 }
 
 const minutos = (hhmm: string) => {

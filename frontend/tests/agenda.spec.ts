@@ -223,7 +223,7 @@ test.describe('criar, editar e excluir', () => {
     await janela.getByRole('button', { name: 'Salvar' }).click()
     await expect(page).toHaveURL(/semana=2027-03-22/)
     await expect(page.getByText('Reunião com cliente')).toBeVisible()
-    await expect(page.getByText('14:00 às 15:00 · Visita · Casa Alfa')).toBeVisible()
+    await expect(page.getByText('14:00 às 15:00 · Obra · Casa Alfa')).toBeVisible()
     await expect(page.getByRole('status').filter({ hasText: 'Salvo' })).toBeVisible()
     expect(s.gravados[0]).toEqual({
       titulo: 'Reunião com cliente',
