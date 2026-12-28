@@ -25,6 +25,24 @@ export type Projeto = {
   areaM2: number
   etapa: Etapa
   cliente: Cliente
+  tipo: string | null
+  local: string | null
+  marcoRotulo: string
+  planta: { arquivoId: string; versao: number; nome: string } | null
+}
+
+export type SituacaoEtapa = 'Concluída' | 'Em andamento' | 'A fazer'
+
+export function situacaoEtapa(etapa: Etapa, atual: Etapa): SituacaoEtapa {
+  const i = ETAPAS.indexOf(etapa)
+  const a = ETAPAS.indexOf(atual)
+  return i < a ? 'Concluída' : i === a ? 'Em andamento' : 'A fazer'
+}
+
+// "2027-01-29" -> "29 jan"
+export function diaMes(iso: string): string {
+  const [, m, d] = iso.split('-').map(Number)
+  return `${d} ${MESES[m - 1]}`
 }
 
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez']
@@ -48,3 +66,5 @@ export function vencido(p: Projeto): boolean {
 export function area(m2: number): string {
   return `${m2.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} m²`
 }
+
+export const TIPOS_SUGERIDOS = ['Residência', 'Comercial', 'Interiores', 'Reforma']

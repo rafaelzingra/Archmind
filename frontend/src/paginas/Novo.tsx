@@ -23,12 +23,20 @@ import { ROTULO_TIPO, TIPOS } from './semana'
 
 type Projeto = { id: string; nome: string }
 
-export default function Novo({ aoFechar, aoSalvar }: { aoFechar: () => void; aoSalvar: (destino: string) => void }) {
+export default function Novo({
+  aoFechar,
+  aoSalvar,
+  tipoInicial,
+}: {
+  aoFechar: () => void
+  aoSalvar: (destino: string) => void
+  tipoInicial?: TipoNovo
+}) {
   const { estado } = useSessao()
   const { pathname } = useLocation()
   const papel = estado.fase === 'logado' ? estado.usuario.papel : 'EQUIPE'
 
-  const [tipo, setTipo] = useState<TipoNovo>(() => opcaoPadrao(pathname, papel))
+  const [tipo, setTipo] = useState<TipoNovo>(() => tipoInicial ?? opcaoPadrao(pathname, papel))
   const [v, setV] = useState<Valores>(() => valoresIniciais(hojeISO(), projetoDaRota(pathname)))
   const [projetos, setProjetos] = useState<Projeto[]>([])
   const [semProjetos, setSemProjetos] = useState(false)

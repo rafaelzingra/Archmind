@@ -3,7 +3,9 @@ import { Link, useNavigate } from 'react-router'
 import { chamar, errosDeCampo, MSG_ERRO_GERAL } from '../api'
 import Campo from './Campo'
 import { numeroBR } from '../numero'
-import { area, dataBR, ROTULO_ETAPA, vencido, type Cliente, type Projeto } from './etapas'
+import { area, diaMes, ROTULO_ETAPA, TIPOS_SUGERIDOS, vencido, type Cliente, type Projeto } from './etapas'
+import Planta from './Planta'
+
 
 const NOVO = 'novo'
 
@@ -12,6 +14,9 @@ function NovoProjeto({ clientes, aoCancelar }: { clientes: Cliente[]; aoCancelar
   const [nome, setNome] = useState('')
   const [prazo, setPrazo] = useState('')
   const [areaTxt, setAreaTxt] = useState('')
+  const [tipo, setTipo] = useState('')
+  const [local, setLocal] = useState('')
+  const [marco, setMarco] = useState('')
   const [escolha, setEscolha] = useState(clientes.length ? '' : NOVO)
   const [cNome, setCNome] = useState('')
   const [cEmail, setCEmail] = useState('')
@@ -29,6 +34,9 @@ function NovoProjeto({ clientes, aoCancelar }: { clientes: Cliente[]; aoCancelar
       prazo: prazo || null,
       areaM2: numeroBR(areaTxt),
     }
+    if (tipo) corpo.tipo = tipo
+    if (local) corpo.local = local
+    if (marco) corpo.marcoRotulo = marco
     if (escolha === NOVO) corpo.cliente = { nome: cNome, email: cEmail, telefone: cTelefone }
     else if (escolha) corpo.clienteId = escolha
     setEnviando(true)
@@ -55,6 +63,28 @@ function NovoProjeto({ clientes, aoCancelar }: { clientes: Cliente[]; aoCancelar
             erro={campos.areaM2}
           />
         </div>
+        <div className="linha-campos">
+          <Campo
+            rotulo="Tipo (opcional)"
+            list="tipos-projeto"
+            value={tipo}
+            onChange={(e) => setTipo(e.target.value)}
+            erro={campos.tipo}
+          />
+          <Campo rotulo="Local (opcional)" value={local} onChange={(e) => setLocal(e.target.value)} erro={campos.local} />
+        </div>
+        <datalist id="tipos-projeto">
+          {TIPOS_SUGERIDOS.map((t) => (
+            <option key={t} value={t} />
+          ))}
+        </datalist>
+        <Campo
+          rotulo="Rótulo do marco (opcional)"
+          placeholder="Entrega"
+          value={marco}
+          onChange={(e) => setMarco(e.target.value)}
+          erro={campos.marcoRotulo}
+        />
         <div className="campo">
           <label htmlFor="cliente-escolha">Cliente</label>
           <select
@@ -156,15 +186,20 @@ export default function Projetos() {
           {projetos.map((p) => (
             <li key={p.id} className="cartao-projeto">
               <Link to={`/projetos/${p.id}`} className="cartao-link">
-                <strong className="cartao-nome">{p.nome}</strong>
-                <span className="secundario">{p.cliente.nome}</span>
-                <span className="cartao-dados">
-                  <span className="etiqueta">{ROTULO_ETAPA[p.etapa]}</span>
-                  <span className={vencido(p) ? 'vencido' : undefined}>
-                    Prazo {dataBR(p.prazo)}
-                    {vencido(p) && ' (vencido)'}
+                <Planta projeto={p} />
+                <span className="cartao-corpo">
+                  <strong className="cartao-nome">{p.nome}</strong>
+                  <span className="secundario">
+                    {p.tipo ? `${p.tipo}, ` : ''}
+                    {area(p.areaM2)}
                   </span>
-                  <span className="secundario">{area(p.areaM2)}</span>
+                  <span className="cartao-dados">
+                    <strong>{ROTULO_ETAPA[p.etapa]}</strong>
+                    <span className={vencido(p) ? 'vencido' : undefined}>
+                      {p.marcoRotulo} {diaMes(p.prazo)}
+                      {vencido(p) && ' (vencido)'}
+                    </span>
+                  </span>
                 </span>
               </Link>
             </li>

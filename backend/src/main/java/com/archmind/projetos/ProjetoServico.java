@@ -20,7 +20,12 @@ public class ProjetoServico {
 
     public record NovoCliente(String nome, String email, String telefone) {}
 
-    public record NovoProjeto(String nome, String prazo, BigDecimal areaM2, String clienteId, NovoCliente cliente) {}
+    public record NovoProjeto(String nome, String prazo, BigDecimal areaM2,
+            String clienteId,
+            NovoCliente cliente,
+            String tipo,
+            String local,
+            String marcoRotulo) {}
 
     private final JdbcTemplate jdbc;
     private final Clock clock;
@@ -60,6 +65,19 @@ public class ProjetoServico {
                 || area.stripTrailingZeros().scale() > 2
                 || area.compareTo(new BigDecimal("99999999.99")) > 0) {
             erros.put("areaM2", "Informe uma área maior que zero, com até 2 casas decimais");
+        }
+
+        String tipo = corpo.tipo() == null ? "" : corpo.tipo().trim();
+        if (tipo.length() > 60) {
+            erros.put("tipo", "O tipo pode ter até 60 caracteres");
+        }
+        String local = corpo.local() == null ? "" : corpo.local().trim();
+        if (local.length() > 120) {
+            erros.put("local", "O local pode ter até 120 caracteres");
+        }
+        String marco = corpo.marcoRotulo() == null ? "" : corpo.marcoRotulo().trim();
+        if (marco.length() > 40) {
+            erros.put("marcoRotulo", "O rótulo do marco pode ter até 40 caracteres");
         }
 
         UUID clienteId = null;
@@ -113,8 +131,8 @@ public class ProjetoServico {
         }
         UUID id = UUID.randomUUID();
         jdbc.update(
-                "insert into projeto (id, escritorio_id, cliente_id, nome, prazo, area_m2, etapa, criado_em)"
-                        + " values (?, ?, ?, ?, ?, ?, ?, ?)",
+                "insert into projeto (id, escritorio_id, cliente_id, nome, prazo, area_m2, etapa, criado_em,"
+                        + " tipo, local, marco_rotulo) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 id,
                 escritorioId,
                 clienteId,
@@ -122,7 +140,10 @@ public class ProjetoServico {
                 prazo,
                 area,
                 Etapa.BRIEFING.name(),
-                agora);
+                agora,
+                tipo.isEmpty() ? null : tipo,
+                local.isEmpty() ? null : local,
+                marco.isEmpty() ? "Entrega" : marco);
         return id;
     }
 }

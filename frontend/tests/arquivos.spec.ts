@@ -2,7 +2,14 @@ import { expect, test, type Page } from '@playwright/test'
 
 const TITULAR = { id: '1', nome: 'Ana', email: 'ana@studio.com', papel: 'TITULAR', escritorio: 'Studio Teste' }
 const MARIA = { id: 'c1', nome: 'Maria Souza', email: 'maria@x.com', telefone: '11 99999-0000' }
-const PROJETO = { id: 'p1', nome: 'Casa Alfa', prazo: '2027-03-10', areaM2: 120.5, etapa: 'BRIEFING', cliente: MARIA }
+const PROJETO = {
+  id: 'p1', nome: 'Casa Alfa', prazo: '2027-03-10', areaM2: 120.5, etapa: 'BRIEFING',
+  cliente: MARIA,
+  tipo: null,
+  local: null,
+  marcoRotulo: 'Entrega',
+  planta: null,
+}
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
   'base64',
@@ -40,17 +47,17 @@ for (const [nome, viewport] of [
   test.describe(`aba Arquivos no ${nome}`, () => {
     test.use({ viewport })
 
-    test('abas: Resumo é a inicial e Arquivos troca o conteúdo', async ({ page }) => {
+    test('abas: Visão geral é a inicial e Arquivos troca o conteúdo', async ({ page }) => {
       await preparar(page, () => [])
       await page.goto('/projetos/p1')
-      await expect(page.getByRole('tab', { name: 'Resumo' })).toHaveAttribute('aria-selected', 'true')
-      await expect(page.getByText('Maria Souza')).toBeVisible()
+      await expect(page.getByRole('tab', { name: 'Visão geral' })).toHaveAttribute('aria-selected', 'true')
+      await expect(page.getByRole('heading', { name: 'Cliente' })).toBeVisible()
       await page.getByRole('tab', { name: 'Arquivos' }).click()
       await expect(page.getByRole('tab', { name: 'Arquivos' })).toHaveAttribute('aria-selected', 'true')
-      await expect(page.getByText('Maria Souza')).toHaveCount(0)
+      await expect(page.getByRole('heading', { name: 'Cliente' })).toHaveCount(0)
       await expect(page.getByText('Nenhum arquivo ainda')).toBeVisible()
-      await page.getByRole('tab', { name: 'Resumo' }).click()
-      await expect(page.getByText('Maria Souza')).toBeVisible()
+      await page.getByRole('tab', { name: 'Visão geral' }).click()
+      await expect(page.getByRole('heading', { name: 'Cliente' })).toBeVisible()
     })
 
     test('vazio e carregando', async ({ page }) => {
@@ -118,21 +125,63 @@ for (const [nome, viewport] of [
       expect(pedidos).toEqual([]) // o link nunca é pedido antes do clique
 
       await page.getByRole('button', { name: 'Abrir Planta baixa.pdf versão 3' }).click()
-      const visual = page.getByRole('region', { name: 'Visualização' })
-      await expect(visual.locator('iframe')).toHaveAttribute('src', '/armazenamento/a1-3.pdf')
+      const janela = page.getByRole('dialog', { name: 'Planta baixa.pdf · v3' })
+      await expect(janela).toContainText('Versão 3')
+      await expect(janela.locator('iframe')).toHaveAttribute('src', '/armazenamento/a1-3.pdf')
+      await expect(janela.getByRole('button', { name: 'Baixar' })).toBeVisible()
+      await janela.getByRole('button', { name: 'Fechar' }).first().click()
+      await expect(janela).toHaveCount(0)
 
       await page.getByRole('button', { name: 'Abrir Fachada.png versão 1' }).click()
-      await expect(visual.locator('img')).toHaveAttribute('src', '/armazenamento/a2-1.png')
-      await expect(visual.locator('iframe')).toHaveCount(0)
+      const imagem = page.getByRole('dialog', { name: 'Fachada.png · v1' })
+      await expect(imagem.locator('img')).toHaveAttribute('src', '/armazenamento/a2-1.png')
+      await expect(imagem.locator('iframe')).toHaveCount(0)
+      await page.keyboard.press('Escape')
+      await expect(imagem).toHaveCount(0)
 
-      await expect(page.getByRole('button', { name: /Abrir Modelo.dwg/ })).toHaveCount(0)
+      // sem prévia: a janela mostra só nome, versão e Baixar, sem pedir link para a prévia
+      await page.getByRole('button', { name: 'Abrir Modelo.dwg versão 1' }).click()
+      const dwg = page.getByRole('dialog', { name: 'Modelo.dwg · v1' })
+      await expect(dwg).toContainText('Versão 1')
+      await expect(dwg.locator('iframe, img')).toHaveCount(0)
+      expect(pedidos).toEqual(['a1/3', 'a2/1'])
       const baixando = page.waitForEvent('download')
-      await page.getByRole('button', { name: 'Baixar Modelo.dwg versão 1' }).click()
+      await dwg.getByRole('button', { name: 'Baixar' }).click()
       expect((await baixando).suggestedFilename()).toBe('Modelo.dwg')
       expect(pedidos).toEqual(['a1/3', 'a2/1', 'a3/1'])
+    })
 
-      await visual.getByRole('button', { name: 'Fechar' }).click()
-      await expect(visual).toHaveCount(0)
+    test('C5: Usar como planta só em PNG e JPG, e Remover planta volta ao desenho', async ({ page }) => {
+      let atual: Record<string, unknown> = PROJETO
+      const JPG = arquivo('a4', 'Foto.JPG', [versao(1)])
+      await preparar(page, () => [PLANTA, FACHADA, MODELO, JPG])
+      await page.route('**/api/projetos/p1', (route) => {
+        if (route.request().method() === 'PUT') {
+          const { plantaArquivoId } = route.request().postDataJSON()
+          atual = {
+            ...PROJETO,
+            planta: plantaArquivoId ? { arquivoId: plantaArquivoId, versao: 1, nome: 'Fachada.png' } : null,
+          }
+        }
+        return route.fulfill({ status: 200, json: atual })
+      })
+      await page.route('**/api/projetos/p1/arquivos/a2/versoes/1/link*', (route) =>
+        route.fulfill({ status: 200, json: { url: '/armazenamento/f.png', abreNaTela: true } }),
+      )
+      await page.route('**/armazenamento/f.png', (route) =>
+        route.fulfill({ status: 200, body: PNG, contentType: 'image/png' }),
+      )
+      await page.goto('/projetos/p1?aba=arquivos')
+      await expect(page.getByRole('button', { name: /como planta/ })).toHaveCount(2)
+      await expect(page.getByRole('button', { name: 'Usar Planta baixa.pdf como planta' })).toHaveCount(0)
+      await expect(page.getByRole('button', { name: 'Usar Modelo.dwg como planta' })).toHaveCount(0)
+      const cab = page.getByRole('region', { name: 'Dados do projeto' })
+      await expect(cab.getByRole('img', { name: 'Desenho de planta' })).toBeVisible()
+      await page.getByRole('button', { name: 'Usar Fachada.png como planta' }).click()
+      await expect(cab.getByRole('img', { name: 'Planta de Fachada.png' })).toBeVisible()
+      await page.getByRole('button', { name: 'Remover planta Fachada.png' }).click()
+      await expect(cab.getByRole('img', { name: 'Desenho de planta' })).toBeVisible()
+      await expect(page.getByText('Fachada.png', { exact: true })).toBeVisible()
     })
 
     test('Baixar de PDF e imagem pede o link com baixar=true e baixa com o nome original', async ({ page }) => {
