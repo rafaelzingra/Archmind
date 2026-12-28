@@ -13,3 +13,9 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: 02db7fb
 ## 2026-12-28 · Dev (agente, modo autônomo)
 
 Resposta à rodada 1 (PM corrigiu os docs): (1) projeto inválido/alheio agora é 400 `invalido` com `campos.projeto` no POST e no PUT; 404 só para o `{id}`; API, C4 e testes ajustados. (2) `App.tsx` incluído no Solutions e na T002 (`/agenda` → `Agenda`, fora do laço de `AREAS`, rota `/agenda/compromissos/:id` no `Layout`). (3) Caso de Obra: "aparece como prazo, igual aos demais", sem vencido.
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: PASS · etapa: solutions-plan-tasks · commit: 617b7c7
+
+Os três achados da rodada 1 estão resolvidos. Sem achados novos.
