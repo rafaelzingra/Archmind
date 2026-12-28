@@ -50,7 +50,7 @@ Como usuária, quero corrigir ou apagar um compromisso, para manter a agenda cer
 
 - Compromissos no mesmo horário são permitidos e aparecem lado a lado na lista do dia.
 - Compromisso no passado é aceito.
-- Projeto de prazo em Obra também aparece como prazo; só não é marcado como vencido.
+- Projeto de prazo em Obra também aparece como prazo, igual aos demais.
 - Prazos e compromissos de outro escritório nunca aparecem.
 - Equipe e titular fazem tudo isso, sem diferença.
 
@@ -74,6 +74,6 @@ Como usuária, quero corrigir ou apagar um compromisso, para manter a agenda cer
 - **C1:** criar, ver na semana certa, editar e excluir compromisso, com ou sem projeto (US1, US2, US4).
 - **C2:** mudar o dia mantém início e fim, arrastando ou pelo campo de data; falha do servidor devolve o compromisso ao dia de origem (US3).
 - **C3:** os prazos dos projetos aparecem no dia certo sem cadastro e abrem o projeto (US1).
-- **C4:** sem sessão, 401; compromisso ou projeto de outro escritório retorna 404 e não aparece na semana (R1).
+- **C4:** sem sessão, 401; compromisso de outro escritório retorna 404, projeto de outro escritório é recusado como campo inválido, e nada alheio aparece na semana (R1).
 - **C5:** testes do servidor (`./mvnw verify`) e da tela (`npm run test`) passam; prints da Agenda e do compromisso aberto, no computador e no celular, em `screenshots/` (US1, US3).
 - **C6:** o CI do PR fica verde.
