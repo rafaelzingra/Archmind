@@ -228,7 +228,7 @@ function Casca({ usuario }: { usuario: Usuario }) {
               </svg>
               Novo
             </button>
-            <Sino />
+            <Sino trabalhos={estudio.dados?.trabalhos} />
           </div>
         </div>
         <main className="conteudo">

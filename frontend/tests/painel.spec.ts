@@ -5,8 +5,8 @@ const EQUIPE = { id: '2', nome: 'Bia', email: 'bia@studio.com', papel: 'EQUIPE',
 // Quarta, 13 de janeiro de 2027
 const AGORA = new Date(2027, 0, 13, 10, 0, 0)
 
-function conta(id: string, tipo: 'PAGAR' | 'RECEBER', descricao: string, reais: number, vencimento: string, baixada = false) {
-  return { id, tipo, descricao, valorCentavos: reais * 100, vencimento, baixada, projeto: null, parcela: null }
+function conta(id: string, tipo: 'PAGAR' | 'RECEBER', nome: string, reais: number, vencimento: string, baixada = false) {
+  return { id, tipo, descricao: `Descrição de ${nome}`, nome, valorCentavos: reais * 100, vencimento, baixada, projeto: null, parcela: null }
 }
 
 // Mesmos valores do protótipo e da 008: saldo de janeiro = 20.330
@@ -70,15 +70,15 @@ const TAREFAS = [
 ]
 
 const PROJETOS = [
-  { id: 'j1', nome: 'Casa Jatobá', prazo: '2027-01-29', areaM2: 180, etapa: 'EXECUTIVO', cliente: { id: 'k1', nome: 'Helena Moura', email: null, telefone: null } },
-  { id: 'j2', nome: 'Apartamento 82', prazo: '2027-01-05', areaM2: 90, etapa: 'ANTEPROJETO', cliente: { id: 'k2', nome: 'Renata Prado', email: null, telefone: null } },
-  { id: 'j3', nome: 'Café Miúdo', prazo: '2027-01-02', areaM2: 60, etapa: 'OBRA', cliente: { id: 'k3', nome: 'Café Miúdo Ltda', email: null, telefone: null } },
-  { id: 'j4', nome: 'Consultório Lume', prazo: '2027-03-10', areaM2: 70, etapa: 'BRIEFING', cliente: { id: 'k4', nome: 'Lume', email: null, telefone: null } },
+  { id: 'j1', nome: 'Casa Jatobá', prazo: '2027-01-29', areaM2: 180, marcoRotulo: 'Entrega', etapa: 'EXECUTIVO', cliente: { id: 'k1', nome: 'Helena Moura', email: null, telefone: null } },
+  { id: 'j2', nome: 'Apartamento 82', prazo: '2027-01-05', areaM2: 90, marcoRotulo: 'Entrega', etapa: 'ANTEPROJETO', cliente: { id: 'k2', nome: 'Renata Prado', email: null, telefone: null } },
+  { id: 'j3', nome: 'Café Miúdo', prazo: '2027-01-02', areaM2: 60, marcoRotulo: 'Entrega', etapa: 'OBRA', cliente: { id: 'k3', nome: 'Café Miúdo Ltda', email: null, telefone: null } },
+  { id: 'j4', nome: 'Consultório Lume', prazo: '2027-03-10', areaM2: 70, marcoRotulo: 'Entrega', etapa: 'BRIEFING', cliente: { id: 'k4', nome: 'Lume', email: null, telefone: null } },
 ]
 
 const AGENDA = {
   compromissos: [
-    { id: 'm2', titulo: 'Renata Prado', tipo: 'REUNIAO', dia: '2027-01-13', inicio: '14:00', fim: '15:00', projeto: null },
+    { id: 'm2', titulo: 'Renata Prado', tipo: 'REUNIAO', dia: '2027-01-13', inicio: '14:00', fim: '15:00', local: 'Escritório', projeto: { id: 'j2', nome: 'Apartamento 82' } },
     { id: 'm1', titulo: 'Visita ao Café Miúdo', tipo: 'VISITA', dia: '2027-01-13', inicio: '09:00', fim: '10:00', projeto: { id: 'j3', nome: 'Café Miúdo' } },
   ],
   prazos: [{ projetoId: 'j2', projetoNome: 'Apartamento 82', etapa: 'ANTEPROJETO', dia: '2027-01-13' }],
@@ -130,7 +130,7 @@ test.describe('computador', () => {
     const ordem = [
       'Orçamento de Paulo Brito atrasado',
       'Impostos a pagar em atraso',
-      'Parcela de Renata Prado a receber em atraso',
+      'Parcela de Renata Prado em atraso',
       'Enviar orçamento para Lia Fontes',
       'Mandar fotos',
       'Marina Couto pediu uma cotação',
@@ -175,6 +175,8 @@ test.describe('computador', () => {
     expect(textos[0]).toContain('Visita ao Café Miúdo')
     expect(textos[0]).toContain('Café Miúdo')
     expect(textos[1]).toContain('14:00')
+    expect(textos[1]).toContain('Escritório') // local vence o projeto
+    expect(textos[1]).not.toContain('Apartamento 82')
     expect(textos[2]).toContain('Apartamento 82')
     expect(textos[3]).toContain('Lia Fontes')
     await expect(bloco.getByRole('link', { name: /Visita ao Café/ })).toHaveAttribute('href', '/agenda/compromissos/m1')
@@ -190,20 +192,38 @@ test.describe('computador', () => {
     const ind = page.getByRole('region', { name: 'Indicadores' })
     await expect(ind.getByRole('link', { name: 'Projetos ativos: 4' })).toContainText('1 em obra')
     await expect(ind.getByRole('link', { name: 'Orçamentos a enviar: 2' })).toContainText('2 pedidos novos')
-    const receber = ind.getByRole('link', { name: /A receber no mês/ })
+    const receber = ind.getByRole('link', { name: /A receber em janeiro/ })
     await expect(receber).toContainText('R$ 21.400')
     await expect(receber).toContainText('R$ 6.200 em atraso')
     await expect(ind.getByRole('link', { name: /Saldo previsto do mês/ })).toContainText('R$ 20.330')
+    await expect(ind.getByRole('link', { name: /Saldo previsto do mês/ })).toContainText('Contando os R$ 6.200 em atraso')
     await expect(ind.getByRole('link', { name: 'Projetos ativos: 4' })).toHaveAttribute('href', '/projetos')
     await expect(ind.getByRole('link', { name: /Orçamentos a enviar/ })).toHaveAttribute('href', '/cotacoes')
     await expect(receber).toHaveAttribute('href', '/financeiro?mes=2027-01&aba=receber')
+  })
+
+  test('C4: sem atraso os indicadores dizem Nada em atraso e Se tudo for pago em dia', async ({ page }) => {
+    await preparar(page, { contas: CONTAS.filter((c) => c.id !== 'r1' && c.id !== 'p4'), avisos: [] })
+    await page.goto('/painel')
+    const ind = page.getByRole('region', { name: 'Indicadores' })
+    await expect(ind.getByRole('link', { name: /A receber em janeiro/ })).toContainText('Nada em atraso')
+    await expect(ind.getByRole('link', { name: /Saldo previsto do mês/ })).toContainText('Se tudo for pago em dia')
+  })
+
+  test('C4: atraso de outro mês entra em "A receber" e não no Saldo do mês', async ({ page }) => {
+    const antiga = conta('r0', 'RECEBER', 'Antiga', 1000, '2026-12-20')
+    await preparar(page, { contas: [antiga, ...CONTAS.filter((c) => c.id !== 'r1')] })
+    await page.goto('/painel')
+    const ind = page.getByRole('region', { name: 'Indicadores' })
+    await expect(ind.getByRole('link', { name: /A receber em janeiro/ })).toContainText('R$ 1.000 em atraso')
+    await expect(ind.getByRole('link', { name: /Saldo previsto do mês/ })).toContainText('Se tudo for pago em dia')
   })
 
   test('Projetos em andamento: até 5 por prazo, atrasado fora de Obra, Ver todos', async ({ page }) => {
     await preparar(page)
     await page.goto('/painel')
     const bloco = page.getByRole('region', { name: 'Projetos em andamento' })
-    const cartoes = bloco.getByRole('listitem')
+    const cartoes = bloco.locator('ul.projetos-linhas > li')
     await expect(cartoes).toHaveCount(4)
     const textos = await cartoes.allInnerTexts()
     expect(textos[0]).toContain('Café Miúdo')
@@ -211,6 +231,17 @@ test.describe('computador', () => {
     expect(textos[1]).toContain('Apartamento 82')
     expect(textos[1]).toContain('atrasado')
     await expect(bloco.getByRole('link', { name: /Casa Jatobá/ })).toHaveAttribute('href', '/projetos/j1')
+    // C5: etapa, faixa de cinco passos (feitos, atual, a fazer) e próximo marco
+    const jatoba = cartoes.filter({ hasText: 'Casa Jatobá' })
+    await expect(jatoba).toContainText('Executivo')
+    await expect(jatoba).toContainText('Entrega 29 jan')
+    const faixa = jatoba.locator('ol.faixa-mini > li')
+    await expect(faixa).toHaveCount(5)
+    await expect(jatoba.locator('ol.faixa-mini > li.faixa-feita')).toHaveCount(3)
+    await expect(jatoba.locator('ol.faixa-mini > li.faixa-atual')).toHaveCount(1)
+    await expect(jatoba.locator('ol.faixa-mini')).toHaveAttribute('aria-label', 'Executivo')
+    await jatoba.getByRole('link').click()
+    await expect(page).toHaveURL(/\/projetos\/j1$/)
     await expect(bloco.getByRole('link', { name: 'Ver todos' })).toHaveAttribute('href', '/projetos')
   })
 
@@ -218,7 +249,7 @@ test.describe('computador', () => {
     const sem = { ...PROJETOS[0], id: 'j9', nome: 'Sem data', prazo: null, areaM2: null }
     await preparar(page, { projetos: [sem, ...PROJETOS] })
     await page.goto('/painel')
-    const cartoes = page.getByRole('region', { name: 'Projetos em andamento' }).getByRole('listitem')
+    const cartoes = page.getByRole('region', { name: 'Projetos em andamento' }).locator('ul.projetos-linhas > li')
     await expect(cartoes).toHaveCount(5)
     const textos = await cartoes.allInnerTexts()
     expect(textos[4]).toContain('Sem data')
@@ -230,7 +261,7 @@ test.describe('computador', () => {
     const seis = Array.from({ length: 6 }, (_, i) => ({ ...PROJETOS[0], id: `z${i}`, nome: `Obra ${i}`, prazo: `2027-02-0${i + 1}` }))
     await preparar(page, { projetos: seis })
     await page.goto('/painel')
-    await expect(page.getByRole('region', { name: 'Projetos em andamento' }).getByRole('listitem')).toHaveCount(5)
+    await expect(page.getByRole('region', { name: 'Projetos em andamento' }).locator('ul.projetos-linhas > li')).toHaveCount(5)
   })
 
   test('vazio nos três blocos', async ({ page }) => {
@@ -255,7 +286,7 @@ test.describe('computador', () => {
     const hoje = page.getByRole('region', { name: 'Hoje' })
     await expect(hoje.getByText('Não foi possível carregar')).toBeVisible()
     await expect(page.getByRole('region', { name: 'Precisa de você' }).getByRole('listitem')).toHaveCount(7)
-    await expect(page.getByRole('region', { name: 'Projetos em andamento' }).getByRole('listitem')).toHaveCount(4)
+    await expect(page.getByRole('region', { name: 'Projetos em andamento' }).locator('ul.projetos-linhas > li')).toHaveCount(4)
     falhar.clear()
     await hoje.getByRole('button', { name: 'Tentar de novo' }).click()
     await expect(hoje.getByRole('listitem')).toHaveCount(4)
@@ -327,15 +358,79 @@ test.describe('computador', () => {
   })
 })
 
+test.describe('C1b equipe', () => {
+  test.use({ viewport: { width: 1280, height: 900 } })
+
+  test('equipe vê tarefa e Agente terminou no painel e no sino, sem chamar contas, avisos nem cotações', async ({ page }) => {
+    const { chamadas } = await preparar(page, { usuario: EQUIPE, agenda: { ...AGENDA, orcamentos: [] } })
+    await page.route('**/api/estudio', (route) =>
+      route.fulfill({
+        status: 200,
+        json: {
+          ligado: true,
+          sugestoes: {},
+          trabalhos: [
+            { id: 'w1', agente: 'revisao-de-executivos', titulo: 'Revisar pranchas', estado: 'PRONTO', passo: null, erro: null, temResultado: true, projeto: { id: 'j1', nome: 'Casa Jatobá' } },
+          ],
+        },
+      }),
+    )
+    await page.goto('/painel')
+    const precisa = page.getByRole('region', { name: 'Precisa de você' })
+    await expect(precisa.getByRole('listitem')).toHaveCount(2)
+    await expect(precisa).toContainText('Mandar fotos')
+    await expect(precisa).toContainText('Agente terminou')
+    const doPainel = await precisa.getByRole('listitem').allInnerTexts()
+    await expect(page.getByRole('button', { name: 'Avisos, 2 novos' })).toBeVisible()
+    await page.getByRole('button', { name: /^Avisos/ }).click()
+    const lateral = page.getByRole('dialog', { name: 'Avisos' }).locator('li')
+    await expect(lateral).toHaveCount(2)
+    expect(await lateral.allInnerTexts()).toEqual(doPainel)
+    expect(chamadas.filter((c) => ['cotacoes', 'avisos', 'contas'].includes(c))).toEqual([])
+  })
+})
+
+test.describe('C6 computador largo', () => {
+  test.use({ viewport: { width: 1600, height: 900 } })
+
+  test('conteúdo de 1240 px, blocos lado a lado e quatro indicadores em linha', async ({ page }) => {
+    await preparar(page)
+    await page.goto('/painel')
+    await expect(page.getByRole('region', { name: 'Projetos em andamento' }).locator('ul.projetos-linhas > li')).toHaveCount(4)
+    const largura = await page.locator('main.conteudo').evaluate((el) => {
+      const e = getComputedStyle(el)
+      return el.clientWidth - parseFloat(e.paddingLeft) - parseFloat(e.paddingRight)
+    })
+    expect(largura).toBe(1240)
+    const caixa = async (nome: string) => (await page.getByRole('region', { name: nome }).boundingBox())!
+    const precisa = await caixa('Precisa de você')
+    const hoje = await caixa('Hoje')
+    expect(Math.abs(precisa.y - hoje.y)).toBeLessThan(2)
+    expect(hoje.x).toBeGreaterThan(precisa.x + precisa.width - 1)
+    const ys = await page.getByRole('region', { name: 'Indicadores' }).getByRole('link').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().y)))
+    expect(ys).toHaveLength(4)
+    expect(new Set(ys).size).toBe(1)
+  })
+})
+
 test.describe('celular', () => {
   test.use({ viewport: { width: 390, height: 780 } })
 
   test('blocos empilhados e sem rolagem horizontal', async ({ page }) => {
     await preparar(page)
     await page.goto('/painel')
-    await expect(page.getByRole('region', { name: 'Projetos em andamento' }).getByRole('listitem')).toHaveCount(4)
+    await expect(page.getByRole('region', { name: 'Projetos em andamento' }).locator('ul.projetos-linhas > li')).toHaveCount(4)
     const [largura, janela] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth])
     expect(largura).toBeLessThanOrEqual(janela)
+    // C6: ação de cada pendência visível, abaixo do texto e clicável
+    const primeiro = page.getByRole('region', { name: 'Precisa de você' }).getByRole('listitem').first()
+    const texto = (await primeiro.locator('.painel-texto').boundingBox())!
+    const acao = primeiro.getByRole('link')
+    await expect(acao).toBeVisible()
+    expect((await acao.boundingBox())!.y).toBeGreaterThan(texto.y + texto.height - 1)
+    await acao.click()
+    await expect(page).toHaveURL(/\/cotacoes\/c4$/)
+    await page.goBack()
     const topo = async (nome: string) => (await page.getByRole('region', { name: nome }).boundingBox())!.y
     expect(await topo('Precisa de você')).toBeLessThan(await topo('Hoje'))
     expect(await topo('Hoje')).toBeLessThan(await topo('Indicadores'))

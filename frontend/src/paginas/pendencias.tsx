@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { chamar } from '../api'
 import type { Conta } from './dinheiro'
 import { itensPrecisaDeVoce, type Item } from './dadosPainel'
+import type { Trabalho } from './dadosEstudio'
 import { hojeISO } from './etapas'
 import type { Tarefa } from './dadosTarefas'
 import { INTERVALO_MS, type Aviso, type Cotacao } from './pedidos'
@@ -16,13 +17,12 @@ type Fontes = { [N in Nome]?: Fonte<Dados[N]> }
 const DO_TITULAR: Nome[] = ['avisos', 'cotacoes', 'contas', 'tarefas']
 const DA_EQUIPE: Nome[] = ['tarefas']
 
-export type Pendencias = {
-  itens: Item[]
+type Pendencias = {
+  fontes: Fontes
   // Pedidos NOVO mais orçamentos A_ENVIAR; undefined enquanto as cotações não carregaram.
   contadorCotacoes: number | undefined
   carregando: boolean
   falhas: Nome[]
-  total: number
   recarregar: (quais?: Nome[]) => Promise<void>
 }
 
@@ -74,19 +74,9 @@ export function PendenciasProvider({ titular, children }: { titular: boolean; ch
   }, [recarregar])
 
   const valor = useMemo<Pendencias>(() => {
-    const itens = itensPrecisaDeVoce(
-      {
-        avisos: usar(fontes.avisos),
-        contas: usar(fontes.contas),
-        tarefas: usar(fontes.tarefas),
-        cotacoes: usar(fontes.cotacoes),
-      },
-      hojeISO(),
-    )
     const cotacoes = usar(fontes.cotacoes)
     return {
-      itens,
-      total: itens.length,
+      fontes,
       contadorCotacoes: titular && cotacoes ? cotacoes.filter((c) => c.situacao === 'NOVO' || c.situacao === 'A_ENVIAR').length : undefined,
       carregando: nomes.some((n) => !fontes[n] || (fontes[n]?.estado === 'carregando' && !fontes[n]?.dados)) && nomes.every((n) => fontes[n]?.estado !== 'erro'),
       falhas: nomes.filter((n) => fontes[n]?.estado === 'erro'),
@@ -101,4 +91,32 @@ export function usePendencias(): Pendencias {
   const c = useContext(Ctx)
   if (!c) throw new Error('PendenciasProvider ausente')
   return c
+}
+
+export type ListaPrecisaDeVoce = {
+  itens: Item[]
+  total: number
+  carregando: boolean
+  falhas: Nome[]
+  recarregar: (quais?: Nome[]) => Promise<void>
+}
+
+// Única fonte da lista "Precisa de você", usada pelo painel e pelo sino (R1).
+export function useListaPrecisaDeVoce(trabalhos?: Trabalho[]): ListaPrecisaDeVoce {
+  const { fontes, carregando, falhas, recarregar } = usePendencias()
+  const itens = useMemo(
+    () =>
+      itensPrecisaDeVoce(
+        {
+          avisos: usar(fontes.avisos),
+          contas: usar(fontes.contas),
+          tarefas: usar(fontes.tarefas),
+          cotacoes: usar(fontes.cotacoes),
+          trabalhos,
+        },
+        hojeISO(),
+      ),
+    [fontes, trabalhos],
+  )
+  return { itens, total: itens.length, carregando, falhas, recarregar }
 }

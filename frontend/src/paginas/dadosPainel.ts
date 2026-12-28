@@ -94,7 +94,7 @@ export function itensPrecisaDeVoce(f: Fontes, hoje: string): Item[] {
     saida.push({
       chave: `CONTA-${c.id}`,
       tipo: 'CONTA_VENCIDA',
-      titulo: c.tipo === 'RECEBER' ? `${c.descricao} a receber em atraso` : `${c.descricao} a pagar em atraso`,
+      titulo: c.tipo === 'RECEBER' ? `${c.nome} em atraso` : `${c.nome} a pagar em atraso`,
       situacao: `Venceu em ${diaCurto(c.vencimento)}`,
       urgente: true,
       detalhe: reais(c.valorCentavos),
@@ -143,7 +143,9 @@ export function cortar<T>(itens: T[], mostrarTudo: boolean): T[] {
 export type Indicadores = {
   projetos?: { total: number; emObra: number }
   orcamentos?: { aEnviar: number; novos: number }
+  mesAtual?: string
   receber?: { noMes: number; emAtraso: number }
+  saldoAtraso?: number
   saldo?: number
 }
 
@@ -160,6 +162,11 @@ export function indicadores(f: { projetos?: Projeto[]; cotacoes?: Cotacao[]; con
     const t = totaisDoMes(f.contas, hoje.slice(0, 7))
     r.receber = { noMes: t.aReceber, emAtraso: resumo(f.contas, hoje).vencidasReceber[1] }
     r.saldo = t.saldo
+    r.mesAtual = MESES[Number(hoje.slice(5, 7)) - 1]
+    const mes = hoje.slice(0, 7)
+    r.saldoAtraso = f.contas
+      .filter((c) => c.tipo === 'RECEBER' && emAtraso(c, hoje) && c.vencimento.startsWith(mes))
+      .reduce((soma, c) => soma + c.valorCentavos, 0)
   }
   return r
 }

@@ -17,7 +17,7 @@ A área Instagram está vazia. O objetivo é ela acompanhar o resultado das últ
 Como arquiteta, quero ver as últimas quatro semanas, para saber se o Instagram está andando.
 
 1. **Dado** números informados, **então** a tela mostra "Visualizações por semana" em quatro barras (a semana atual e as três anteriores, rótulo "14 a 20 dez"), com o valor sobre cada barra, altura proporcional à maior e semana sem número com barra vazia e "-" (R1).
-2. **Dado** o painel "Conta", **então** mostra Seguidores (com "N a mais" ou "N a menos" contra a semana anterior informada), Visualizações, Interações e Visitas ao perfil (somas das quatro semanas, "no período"); o que nunca foi informado mostra "-" (R2).
+2. **Dado** o painel "Conta", **então** mostra Seguidores (com "N a mais" ou "N a menos" contra a semana anterior informada), Visualizações, Interações e Visitas ao perfil (somas das quatro semanas; "no período" e, em Interações, "curtidas, comentários e salvos"); o que nunca foi informado mostra "-" (R2).
 3. **Dado** publicações, **então** "O que mais funcionou" lista até três, das mais visualizadas, com título, "Vídeo, 6 jan" e visualizações.
 4. **Dado** nada informado em lugar nenhum, **então** a tela explica como começar ("Informe os números da semana, as publicações e os roteiros nos botões abaixo") e não mostra barras, valores nem exemplos. Cada painel sem dado diz o que falta ("Nenhuma publicação ainda").
 
@@ -36,7 +36,7 @@ Como arquiteta, quero ver as últimas quatro semanas, para saber se o Instagram 
 
 1. **Dado** "Novo roteiro", **então** a janela pede título, formato livre ("Vídeo de 30 segundos") e as cenas (tempo e descrição), com "Adicionar cena"; de 1 a 12 cenas (R4).
 2. **Dado** a lista "Roteiros", **então** cada um mostra título, formato e "Ver"; ao abrir, mostra as cenas em ordem e o botão muda para "Fechar".
-3. **Dado** roteiro aberto sem tarefa, **quando** clica em "Criar tarefa de gravação", **então** nasce a tarefa "Gravar: <título>" para a próxima sexta, o botão vira "Está nas suas tarefas" e a tarefa aparece em Tarefas (R5).
+3. **Dado** roteiro aberto sem tarefa, **quando** clica em "Criar tarefa de gravação", **então** nasce a tarefa "Gravar: <título>" para a próxima sexta, o botão vira "Está nas suas tarefas", o recado diz "Tarefa criada para sexta" e a tarefa aparece em Tarefas (R5).
 4. **Dado** o roteiro já com tarefa, **então** reabrir a tela ou clicar de novo não cria outra; se a tarefa for apagada em Tarefas, o botão volta.
 5. **Dado** "Apagar roteiro", **então** pede confirmação e remove roteiro e cenas, sem apagar a tarefa já criada.
 
