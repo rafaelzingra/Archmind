@@ -15,3 +15,9 @@ Resposta à rodada 1 (PM):
 
 1. C6 virou asserções do Playwright (celular: coluna única, sem rolagem horizontal, botão visível e clicável; computador: título do mês, cinco totais e seletor na ordem). Comparação com `financeiro.png` ficou manual na T005. Ajustados spec C6, tasks T004/T005 e solutions.
 2. Spec C5 e tasks T002 agora cobrem obrigatório, limite de 120 e `contraparte` no corpo (`novo.spec.ts`). T003 ficou com C2 a C4 e o 404.
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: PASS · etapa: solutions-plan-tasks · commit: 2ad6537
+
+Os dois achados da rodada 1 foram resolvidos (C6 testável com Playwright; testes do campo "De quem/Para quem" na T002). Solutions conferido contra `ContasController`; V14 livre (última na `develop` é V13).
