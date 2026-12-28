@@ -95,7 +95,7 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 027 | Tarefas e planner iguais ao protótipo | ✅ Concluída | PR #41. |
 | 028 | Orçamento com valores e Cotações do protótipo | ✅ Concluída | PR #49. |
 | 029 | Financeiro igual ao protótipo | ✅ Concluída | PR #51. |
-| 030 | Painel igual ao protótipo | ⬜ | O bloco "Agente terminou" é das Features 011 a 016 |
+| 030 | Painel igual ao protótipo | ✅ Concluída | PR #54. |
 | 031 | Nota fiscal registrada à mão | ⬜ | A emissão automática continua na 017 |
 | 032 | Instagram com números informados à mão | ✅ Concluída | PR #53. |
 | 033 | Conferência final com o protótipo | ⬜ | |
@@ -116,15 +116,6 @@ Pedido do dono em 28/12/2026: o sistema funciona igual ao protótipo, "sem tirar
 - **Dados existentes** continuam funcionando. Campo novo é opcional para registro antigo.
 - **Estúdio:** a tela, o item de menu com contador, a aba "Agentes" do projeto e os avisos de agentes já estão na `develop` (Features 011 a 016). Mantenha tudo isso ao refazer menu, projeto e painel. A única mudança permitida é a posição no menu.
 - **Reaproveitar:** `Janela.tsx` (janela com Esc, clique fora e foco) e `Recado.tsx` (aviso curto no rodapé) já existem. Não crie outros.
-
-### Feature 030 - Painel igual ao protótipo
-
-- **Problema:** a primeira tela do dia tem outra largura, outros textos e menos informação sobre os projetos.
-- **Resultado esperado:** o painel ocupa a largura do protótipo e mostra "Precisa de você", "Hoje" com hora e local, os quatro indicadores com os textos do protótipo ("A receber em janeiro", "R$ X em atraso" ou "Nada em atraso", "Contando os R$ X em atraso" ou "Se tudo for pago em dia") e os projetos em andamento, cada um em uma linha com etapa, faixa de progresso e próximo marco.
-- **Fora de escopo:** avisos de agentes e indicadores de Instagram.
-- **Depende de:** 009, 025, 026, 028, 029.
-- **Decisões tomadas:** "Precisa de você" e o painel do sino usam a mesma lista e a mesma ordem.
-- **Interface:** protótipo, `painel.png` e `celular-painel.png`.
 
 ### Feature 031 - Nota fiscal registrada à mão
 

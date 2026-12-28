@@ -305,7 +305,8 @@ test.describe('Novo e avisos no computador', () => {
       {
         id: 'k1',
         tipo: 'RECEBER',
-        descricao: 'Parcela de Renata',
+        descricao: 'Entrada',
+        nome: 'Parcela de Renata',
         valorCentavos: 620000,
         vencimento: '2027-01-03',
         baixada: false,
@@ -313,14 +314,28 @@ test.describe('Novo e avisos no computador', () => {
         parcela: null,
       },
     ]
+    await page.route('**/api/estudio', (route) =>
+      route.fulfill({
+        status: 200,
+        json: {
+          ligado: true,
+          sugestoes: {},
+          trabalhos: [
+            { id: 'w1', agente: 'revisao-de-executivos', titulo: 'Revisar pranchas', estado: 'PRONTO', passo: null, erro: null, temResultado: true, projeto: { id: 'p1', nome: 'Casa Jatobá' } },
+          ],
+        },
+      }),
+    )
     await page.goto('/painel')
     const doPainel = page.locator('section[aria-labelledby="t-precisa"] li')
-    await expect(doPainel).toHaveCount(4)
+    await expect(doPainel).toHaveCount(5)
+    await expect(doPainel.nth(1)).toContainText('Parcela de Renata em atraso')
+    await expect(doPainel.nth(4)).toContainText('Agente terminou')
     const textosPainel = await doPainel.allInnerTexts()
-    await expect(page.getByRole('button', { name: 'Avisos, 4 novos' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Avisos, 5 novos' })).toBeVisible()
     await page.getByRole('button', { name: /^Avisos/ }).click()
     const lateral = page.getByRole('dialog', { name: 'Avisos' }).locator('li')
-    await expect(lateral).toHaveCount(4)
+    await expect(lateral).toHaveCount(5)
     expect(await lateral.allInnerTexts()).toEqual(textosPainel)
     await lateral.nth(1).getByRole('link').click()
     await expect(page).toHaveURL(/\/financeiro\?mes=2027-01&aba=receber$/)

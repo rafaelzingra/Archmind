@@ -423,3 +423,15 @@ test("o Painel leva ao trabalho que o agente terminou", async ({ page }) => {
   await precisa.getByRole("link", { name: "Conferir" }).first().click();
   await expect(page).toHaveURL(/\/estudio\/t1$/);
 });
+
+test("o sino lista o mesmo trabalho pronto do Painel e conta no total", async ({ page }) => {
+  await preparar(page);
+  await page.goto("/painel");
+  const precisa = page.getByRole("region", { name: "Precisa de você" });
+  await expect(precisa.getByRole("listitem")).toHaveCount(2);
+  await expect(page.getByRole("button", { name: "Avisos, 2 novos" })).toBeVisible();
+  await page.getByRole("button", { name: /^Avisos/ }).click();
+  const lateral = page.getByRole("dialog", { name: "Avisos" }).locator("li");
+  await expect(lateral).toHaveCount(2);
+  await expect(lateral.first()).toContainText("Agente terminou");
+});

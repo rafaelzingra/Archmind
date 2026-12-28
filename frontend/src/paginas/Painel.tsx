@@ -4,19 +4,17 @@ import { chamar } from '../api'
 import { useSessao } from '../sessao'
 import { useEstudio } from './dadosEstudio'
 import { reais, type Conta } from './dinheiro'
-import { dataBR, hojeISO, ROTULO_ETAPA, SEM_PRAZO, vencido, type Projeto } from './etapas'
-import { cortar, indicadores, itensPrecisaDeVoce, LIMITE_ITENS, projetosEmAndamento, tituloDoDia } from './dadosPainel'
+import { ETAPAS, hojeISO, marcoTexto, ROTULO_ETAPA, situacaoEtapa, vencido, type Projeto } from './etapas'
+import { cortar, indicadores, LIMITE_ITENS, projetosEmAndamento, tituloDoDia } from './dadosPainel'
 import LinhaPendencia from './LinhaPendencia'
-import type { Aviso, Cotacao } from './pedidos'
+import type { Cotacao } from './pedidos'
 import type { Compromisso, Orcamento, Prazo } from './semana'
-import type { Tarefa } from './dadosTarefas'
+import { useListaPrecisaDeVoce } from './pendencias'
 
 type Agenda = { compromissos: Compromisso[]; prazos: Prazo[]; orcamentos?: Orcamento[] }
 type Dados = {
   agenda: Agenda
-  tarefas: Tarefa[]
   projetos: Projeto[]
-  avisos: Aviso[]
   cotacoes: Cotacao[]
   contas: Conta[]
 }
@@ -29,8 +27,8 @@ function usar<T>(f: Fonte<T> | undefined): T | undefined {
   return f && f.estado !== 'erro' ? f.dados : undefined
 }
 
-const DO_TITULAR: Nome[] = ['avisos', 'cotacoes', 'contas']
-const DE_TODOS: Nome[] = ['agenda', 'tarefas', 'projetos']
+const DO_TITULAR: Nome[] = ['cotacoes', 'contas']
+const DE_TODOS: Nome[] = ['agenda', 'projetos']
 
 function endereco(n: Nome, hoje: string): string {
   return n === 'agenda' ? `/api/agenda?de=${hoje}&ate=${hoje}` : `/api/${n}`
@@ -84,24 +82,11 @@ function Falha({ aoTentar, texto = 'Não foi possível carregar' }: { aoTentar: 
   )
 }
 
-function PrecisaDeVoce({ titular, fontes, aoTentar }: { titular: boolean; fontes: Fontes; aoTentar: (n: Nome[]) => void }) {
+function PrecisaDeVoce() {
   const [tudo, setTudo] = useState(false)
   const { dados: estudio } = useEstudio()
-  const nomes: Nome[] = titular ? ['avisos', 'contas', 'tarefas'] : ['tarefas']
-  const estados = nomes.map((n) => fontes[n]?.estado ?? 'carregando')
-  const falhas = nomes.filter((n) => fontes[n]?.estado === 'erro')
-  const carregando = nomes.some((n) => !fontes[n] || (fontes[n]?.estado === 'carregando' && !fontes[n]?.dados)) && estados.every((e) => e !== 'erro')
-  const hoje = hojeISO()
-  const itens = itensPrecisaDeVoce(
-    {
-      avisos: usar(fontes.avisos),
-      contas: usar(fontes.contas),
-      tarefas: usar(fontes.tarefas),
-      cotacoes: usar(fontes.cotacoes),
-      trabalhos: estudio?.trabalhos,
-    },
-    hoje,
-  )
+  const { itens, carregando, falhas, recarregar } = useListaPrecisaDeVoce(estudio?.trabalhos)
+  const todas = falhas.length > 0 && itens.length === 0
   const visiveis = cortar(itens, tudo)
   const resto = itens.length - LIMITE_ITENS
 
@@ -109,11 +94,11 @@ function PrecisaDeVoce({ titular, fontes, aoTentar }: { titular: boolean; fontes
     <section className="bloco painel-bloco" aria-labelledby="t-precisa">
       <h2 id="t-precisa">Precisa de você</h2>
       {carregando && <p role="status">Carregando...</p>}
-      {!carregando && falhas.length === nomes.length && <Falha aoTentar={() => aoTentar(nomes)} />}
-      {!carregando && falhas.length > 0 && falhas.length < nomes.length && (
-        <Falha aoTentar={() => aoTentar(falhas)} texto="Lista incompleta: parte não foi carregada" />
+      {!carregando && todas && <Falha aoTentar={() => void recarregar(falhas)} />}
+      {!carregando && !todas && falhas.length > 0 && (
+        <Falha aoTentar={() => void recarregar(falhas)} texto="Lista incompleta: parte não foi carregada" />
       )}
-      {!carregando && falhas.length < nomes.length && itens.length === 0 && falhas.length === 0 && (
+      {!carregando && itens.length === 0 && falhas.length === 0 && (
         <p className="secundario">Nada pede decisão agora</p>
       )}
       {itens.length > 0 && (
@@ -152,7 +137,7 @@ function Hoje({ fonte, aoTentar }: { fonte: Fonte<Agenda> | undefined; aoTentar:
                 <span className="painel-hora">{c.inicio}</span>
                 <span className="painel-texto">
                   <strong>{c.titulo}</strong>
-                  {c.projeto && <span className="secundario">{c.projeto.nome}</span>}
+                  {(c.local || c.projeto) && <span className="secundario">{c.local || c.projeto?.nome}</span>}
                 </span>
               </Link>
             </li>
@@ -224,6 +209,32 @@ function Cartao({
   )
 }
 
+function LinhaProjeto({ p }: { p: Projeto }) {
+  return (
+    <li className="projeto-linha">
+      <Link to={`/projetos/${p.id}`} className="projeto-linha-link">
+        <span className="projeto-linha-nome">
+          <strong>{p.nome}</strong>
+          <span className="secundario">{p.cliente.nome}</span>
+        </span>
+        <span className="projeto-linha-etapa">
+          <span>{ROTULO_ETAPA[p.etapa]}</span>
+          <ol className="faixa-mini" aria-label={ROTULO_ETAPA[p.etapa]}>
+            {ETAPAS.map((e) => {
+              const s = situacaoEtapa(e, p.etapa)
+              return <li key={e} className={s === 'Concluída' ? 'faixa-feita' : s === 'Em andamento' ? 'faixa-atual' : undefined} />
+            })}
+          </ol>
+        </span>
+        <span className={vencido(p) ? 'projeto-linha-marco vencido' : 'projeto-linha-marco'}>
+          {marcoTexto(p)}
+          {vencido(p) && ' · atrasado'}
+        </span>
+      </Link>
+    </li>
+  )
+}
+
 export default function Painel() {
   const { estado } = useSessao()
   const titular = estado.fase === 'logado' && estado.usuario.papel === 'TITULAR'
@@ -243,7 +254,7 @@ export default function Painel() {
     <>
       <h1>{tituloDoDia(hoje)}</h1>
       <div className="painel-topo">
-        <PrecisaDeVoce titular={titular} fontes={fontes} aoTentar={(n) => void carregar(n)} />
+        <PrecisaDeVoce />
         <Hoje fonte={fontes.agenda} aoTentar={() => void carregar(['agenda'])} />
       </div>
 
@@ -267,9 +278,9 @@ export default function Painel() {
               aoTentar={() => void carregar(['cotacoes'])}
             />
             <Cartao
-              rotulo="A receber no mês"
+              rotulo={`A receber em ${ind.mesAtual ?? ''}`}
               valor={ind.receber && reais(ind.receber.noMes)}
-              sub={ind.receber ? `${reais(ind.receber.emAtraso)} em atraso` : ''}
+              sub={ind.receber ? (ind.receber.emAtraso > 0 ? `${reais(ind.receber.emAtraso)} em atraso` : 'Nada em atraso') : ''}
               para={`/financeiro?mes=${hoje.slice(0, 7)}&aba=receber`}
               fontes={[fontes.contas]}
               aoTentar={() => void carregar(['contas'])}
@@ -277,7 +288,7 @@ export default function Painel() {
             <Cartao
               rotulo="Saldo previsto do mês"
               valor={ind.saldo === undefined ? undefined : reais(ind.saldo)}
-              sub="Pago e em aberto no mês"
+              sub={ind.saldoAtraso ? `Contando os ${reais(ind.saldoAtraso)} em atraso` : 'Se tudo for pago em dia'}
               para={`/financeiro?mes=${hoje.slice(0, 7)}`}
               fontes={[fontes.contas]}
               aoTentar={() => void carregar(['contas'])}
@@ -299,21 +310,9 @@ export default function Painel() {
           <p className="secundario">Nenhum projeto em andamento</p>
         )}
         {projetos.length > 0 && (
-          <ul className="cartoes">
+          <ul className="projetos-linhas">
             {projetos.map((p) => (
-              <li key={p.id} className="cartao-projeto">
-                <Link to={`/projetos/${p.id}`} className="cartao-link">
-                  <strong className="cartao-nome">{p.nome}</strong>
-                  <span className="secundario">{p.cliente.nome}</span>
-                  <span className="cartao-dados">
-                    <span className="etiqueta">{ROTULO_ETAPA[p.etapa]}</span>
-                    <span className={vencido(p) ? 'vencido' : undefined}>
-                      {p.prazo === null ? SEM_PRAZO : `Prazo ${dataBR(p.prazo)}`}
-                      {vencido(p) && ' · atrasado'}
-                    </span>
-                  </span>
-                </Link>
-              </li>
+              <LinhaProjeto key={p.id} p={p} />
             ))}
           </ul>
         )}
