@@ -94,7 +94,7 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 026 | Agenda igual ao protótipo | ✅ Concluída | PR #40. |
 | 027 | Tarefas e planner iguais ao protótipo | ✅ Concluída | PR #41. |
 | 028 | Orçamento com valores e Cotações do protótipo | ✅ Concluída | PR #49. |
-| 029 | Financeiro igual ao protótipo | ⬜ | |
+| 029 | Financeiro igual ao protótipo | ✅ Concluída | PR #51. |
 | 030 | Painel igual ao protótipo | ⬜ | O bloco "Agente terminou" é das Features 011 a 016 |
 | 031 | Nota fiscal registrada à mão | ⬜ | A emissão automática continua na 017 |
 | 032 | Instagram com números informados à mão | ⬜ | A ligação com a conta continua na 018 |
@@ -116,15 +116,6 @@ Pedido do dono em 28/12/2026: o sistema funciona igual ao protótipo, "sem tirar
 - **Dados existentes** continuam funcionando. Campo novo é opcional para registro antigo.
 - **Estúdio:** a tela, o item de menu com contador, a aba "Agentes" do projeto e os avisos de agentes já estão na `develop` (Features 011 a 016). Mantenha tudo isso ao refazer menu, projeto e painel. A única mudança permitida é a posição no menu.
 - **Reaproveitar:** `Janela.tsx` (janela com Esc, clique fora e foco) e `Recado.tsx` (aviso curto no rodapé) já existem. Não crie outros.
-
-### Feature 029 - Financeiro igual ao protótipo
-
-- **Problema:** a tela tem blocos e botões que ela não viu, e a conta não diz com clareza de quem é.
-- **Resultado esperado:** a tela abre no mês atual, com o mês no título, os cinco totais, o seletor "A receber" e "A pagar" e a lista. Cada linha mostra de quem ou para quem, do que se trata com projeto e parcela, vencimento, situação, valor e uma ação: "Registrar recebimento" ou "Marcar como paga". Depois da baixa, ela pode desfazer.
-- **Fora de escopo:** nota fiscal (031); cobrança e pagamento pelo sistema.
-- **Depende de:** 008, 024.
-- **Decisões tomadas:** a conta ganha o campo de quem ou para quem. Conta antiga usa o cliente do projeto ou a descrição. O resumo de vencidas sai da tela, porque os atrasos já aparecem no painel e nos avisos, mas a conta vencida em outro mês continua alcançável pelo aviso. Parcelar e repetir continuam no formulário. A troca de mês fica discreta ao lado do título.
-- **Interface:** protótipo, `financeiro.png`.
 
 ### Feature 030 - Painel igual ao protótipo
 
