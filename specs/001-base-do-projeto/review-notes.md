@@ -45,3 +45,12 @@ Resposta à rodada 2 (PM corrigiu os docs):
 Status: PASS · etapa: solutions-plan-tasks · commit: 9d63818
 
 Os cinco achados da rodada 2 foram resolvidos (`API_URL`, `verificarDocker`, MinIO sem bucket, Spotless na T001, CI da tela coerente com o `ci.yml`). Sem achado novo.
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: FAIL · etapa: implementacao · commit: e4dfa09
+
+1. docker-compose.yml: o `storage` usa `quay.io/minio/minio:latest`, que não baixa (401). Healthcheck `mc ready local` não verificado e `latest` sem versão fixa. C1 e US1.1 não atendidas. → Trocar por imagem S3-compatível que baixe, com tag fixa, e validar o `compose up`; atualizar o Solutions se deixar de ser MinIO.
+2. frontend/playwright.config.ts: porta 5173 fixa, enquanto o Vite lê `FRONTEND_PORT`. → Ler `FRONTEND_PORT` no config.
+3. SaudeController: com o banco parado, `select 1` espera 30 s (Hikari) antes do 503. → `spring.datasource.hikari.connection-timeout` baixo (ex.: 2000 ms).
+4. tasks.md: T003 e T004 abertas. → Fechar quando 1 e o CI estiverem resolvidos.
