@@ -1,0 +1,4 @@
+# Estado, variáveis locais e cache de providers
+*.tfvars
+.terraform/
+*.tfstate*

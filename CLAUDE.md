@@ -1,15 +1,19 @@
-# Omphalos
+# Archmind
 
-Repositório modelo do método de trabalho. Antes de qualquer coisa, veja onde você está (`git remote get-url origin`):
+Leia primeiro `metodo/README.md`, que diz como trabalhar e aponta para o resto. Depois, só o que o pedido precisar. Os dados do projeto estão em `metodo.config.json` e em `docs/`.
 
-- **Repo novo, criado a partir do modelo** (o endereço não termina em `omphalos`): o projeto ainda não foi iniciado. Siga `metodo/guia-de-inicio.md` com o dono. O script de início troca este arquivo pelo do projeto.
-- **O próprio modelo:** você está mudando o método de todos os projetos. Siga as regras abaixo.
+Lembretes (se divergirem dos documentos, vale o documento):
 
-## Ao mudar o modelo
+- Em branch `spec/*`, não implemente.
+- Roadmap e status das features ficam só em `docs/visao-do-produto.md`.
+- Não edite `metodo/` para resolver algo deste projeto. Se uma regra do método precisar mudar, siga `metodo/atualizacao.md` e abra o PR no repositório modelo.
 
-- `metodo/` vai igual para todos os projetos. Nada nela pode citar um projeto, uma pessoa, uma tecnologia obrigatória ou um dado privado. Os textos usam as chaves `{{...}}` ou apontam para o `metodo.config.json`.
-- Mudou `metodo/`? Suba `metodo/VERSAO` e descreva no topo de `metodo/MUDANCAS.md`. Se o projeto precisar fazer algo, inclua a linha `Ação no projeto:`.
-- `inicio/` são os arquivos que cada projeto recebe uma vez e passa a ser dono. Mudança ali não chega aos projetos existentes.
-- `kits/` são pontos de partida por tecnologia, usados só no início.
-- Antes do PR: `node scripts/verificar.mjs origin/main` e `node --test "testes/*.test.mjs"`.
-- O merge na `main` abre PR nos projetos do `projetos.json`. Não faça merge sem o dono.
+## Modo autônomo (opcional)
+
+Desligado por padrão. Quando o dono pedir em texto, rode o comando e mostre a saída:
+
+- "liga o modo autônomo": `node metodo/scripts/autonomo.mjs liga`
+- "desliga o modo autônomo": `node metodo/scripts/autonomo.mjs desliga` e mostre o relatório, começando por "Precisa de você". "Desliga agora" usa `--agora`.
+- "status do modo autônomo": `node metodo/scripts/autonomo.mjs status`
+
+Sessão que já é o orquestrador ou um agente do modo autônomo ignora esta seção.
