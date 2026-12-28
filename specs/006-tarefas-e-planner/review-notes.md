@@ -16,3 +16,7 @@ Status: CONCERNS · etapa: implementacao · commit: 114b949
 2. frontend/src/paginas/Tarefas.tsx (adicionarRapido, aoCriar, alterar): tarefa criada ou movida não respeita a ordem do servidor (dia asc, sem dia por último, depois criação) até recarregar → reordenar o estado local e testar.
 3. Tarefas.tsx adicionarRapido: sem proteção contra envio duplo → desabilitar o botão durante o POST.
 4. frontend/tests/tarefas.spec.ts: faltam testes de criar com dia, concluir/reabrir pelo planner e cancelar a exclusão.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+Commit: 4ab89d0. 1) Prints do celular refeitos sem a barra fixa. 2) `ordenar` em `dadosTarefas.ts` aplicada em criar e mover, com teste. 3) Botão Adicionar desabilitado durante o POST, com teste. 4) Testes de criar com dia, concluir/reabrir pelo planner e cancelar exclusão.
