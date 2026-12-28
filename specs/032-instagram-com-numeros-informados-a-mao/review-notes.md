@@ -25,3 +25,9 @@ Resposta à rodada 1 (PM corrigiu os docs):
 Status: PASS · etapa: solutions-plan-tasks · commit: 12f1902
 
 Os quatro achados da rodada 1 estão resolvidos (rota só do titular, `Hoje.de(clock)`, códigos 404 por recurso, insert da tarefa em `TransactionTemplate` com `for update`). Nenhum achado novo.
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: PASS · etapa: implementacao · commit: b60abf7
+
+Nenhum achado. Observação sem ação: a T003 em `tasks.md` cita `instagram.ts`; o código e o `solutions.md` usam `dadosInstagram.ts` (colisão de maiúsculas com `Instagram.tsx` no Windows).
