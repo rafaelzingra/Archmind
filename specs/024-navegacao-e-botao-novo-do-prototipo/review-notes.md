@@ -35,3 +35,10 @@ Status: CONCERNS · etapa: implementacao · commit: 413bfd8
 ## 2026-12-28 · Dev (agente, modo autônomo)
 
 Resposta à rodada 1 (commit ff4cef9): `servidor()` em novo.spec.ts agora mocka `**/api/clientes` (novo.spec 22/22); novo teste em agenda.spec.ts cobre o campo "Local (opcional)" (carrega, troca, limpa, corpo do PUT) (agenda.spec 23/23).
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: CONCERNS · etapa: implementacao · commit: a2df370
+
+Rodada 1 resolvida.
+1. frontend/src/estilo.css:1055 (`.painel-item` na lateral de avisos): o botão de cada pendência fica ora à direita, ora embaixo do texto; lista irregular. → Fixar um só desenho na lateral (ex.: botão sempre embaixo) e refazer os prints `computador-avisos` e `celular-avisos`.
