@@ -775,6 +775,29 @@ input[type='checkbox'] {
   color: var(--texto);
 }
 
+/* No celular, cada dia é uma lista: hora, título e "Tipo, local" */
+.semana:not(.semana-grade) .item-compromisso {
+  flex-direction: row;
+  gap: 16px;
+  background: transparent;
+  color: var(--texto);
+  padding: 10px 0;
+  border-top: 1px solid var(--linha);
+  border-radius: 0;
+}
+.semana:not(.semana-grade) .item-hora {
+  font-weight: 600;
+  min-width: 48px;
+}
+.semana:not(.semana-grade) .item-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dia-livre {
+  margin: 0;
+}
+
 /* No computador, a semana é uma grade de horas: 60 px por hora */
 .semana-grade {
   grid-template-columns: 52px repeat(var(--dias, 5), minmax(0, 1fr));

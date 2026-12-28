@@ -156,7 +156,7 @@ for (const [nome, viewport] of [
       await expect(itens).toHaveCount(3)
       await expect(itens.nth(0)).toHaveText('Prazo Obra, Casa Alfa')
       await expect(itens.nth(1)).toContainText('Cedo')
-      await expect(itens.nth(1)).toContainText('09:00 às 10:00 · Reunião · Casa Alfa')
+      await expect(itens.nth(1)).toContainText(nome === 'computador' ? '09:00 às 10:00 · Reunião' : '09:00')
       await expect(itens.nth(2)).toContainText('Tarde')
       await expect(page.getByText('Nada marcado')).toHaveCount(0)
       const largura = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth])
@@ -244,7 +244,7 @@ test.describe('criar, editar e excluir', () => {
     await janela.getByRole('button', { name: 'Salvar' }).click()
     await expect(page).toHaveURL(/semana=2027-03-22/)
     await expect(page.getByText('Reunião com cliente')).toBeVisible()
-    await expect(page.getByText('14:00 às 15:00 · Obra · Casa Alfa')).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Quarta, 24' })).toContainText('14:00Reunião com clienteObra')
     await expect(page.getByRole('status').filter({ hasText: 'Salvo' })).toBeVisible()
     expect(s.gravados[0]).toEqual({
       titulo: 'Reunião com cliente',
@@ -284,7 +284,7 @@ test.describe('criar, editar e excluir', () => {
     await expect(page.getByLabel('Início')).toHaveValue('10:00')
     await page.getByLabel('Dia').fill('2027-03-12')
     await page.getByRole('button', { name: 'Salvar' }).click()
-    await expect(page.getByRole('region', { name: 'Sexta, 12' })).toContainText('10:00 às 11:00')
+    await expect(page.getByRole('region', { name: 'Sexta, 12' })).toContainText('10:00')
     expect(s.compromissos[0].dia).toBe('2027-03-12')
   })
 
@@ -470,6 +470,18 @@ test.describe('janela do compromisso (C5, C8)', () => {
 
 test.describe('celular não arrasta', () => {
   test.use({ viewport: { width: 390, height: 800 } })
+
+  test('C7: lista por dia com Dia livre, hora, Tipo e local, e a janela abre ao tocar', async ({ page }) => {
+    await servidor(page, [{ ...comp('a', 'Reunião da equipe', '2027-03-09', '10:00', '11:00'), local: 'Escritório' } as Comp])
+    await page.goto(`/agenda?semana=${SEMANA}`)
+    await expect(page.getByRole('region')).toHaveCount(5)
+    await expect(page.getByRole('region', { name: 'Segunda, 8' })).toContainText('Dia livre')
+    const terca = page.getByRole('region', { name: 'Terça, 9' })
+    await expect(terca).not.toContainText('Dia livre')
+    await expect(terca.getByRole('button')).toHaveText('10:00Reunião da equipeReunião, Escritório')
+    await terca.getByRole('button').click()
+    await expect(page.getByRole('dialog', { name: 'Reunião da equipe' })).toBeVisible()
+  })
 
   test('cartões não são arrastáveis', async ({ page }) => {
     await servidor(page, [comp('a', 'Reunião', '2027-03-09')])

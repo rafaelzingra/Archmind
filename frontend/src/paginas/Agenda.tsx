@@ -181,7 +181,7 @@ export default function Agenda() {
                 </div>
                 <div className="dia-corpo" style={computador ? { height: horas.length * 60 } : undefined}>
                   {posicionar(itens, horas[0]).map(({ compromisso: c, topo, altura, faixa, faixas }) => {
-                    const quando = `${c.inicio} às ${c.fim} · ${ROTULO_TIPO[c.tipo]}${c.projeto ? ` · ${c.projeto.nome}` : ''}`
+                    const quando = `${c.inicio} às ${c.fim} · ${ROTULO_TIPO[c.tipo]}`
                     return (
                       <button
                         type="button"
@@ -205,11 +205,26 @@ export default function Agenda() {
                           e.dataTransfer.effectAllowed = 'move'
                         }}
                       >
-                        <strong>{c.titulo}</strong>
-                        <span>{quando}</span>
+                        {computador ? (
+                          <>
+                            <strong>{c.titulo}</strong>
+                            <span>{quando}</span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="item-hora">{c.inicio}</span>
+                            <span className="item-texto">
+                              <strong>{c.titulo}</strong>
+                              <span className="secundario">{[ROTULO_TIPO[c.tipo], c.local].filter(Boolean).join(', ')}</span>
+                            </span>
+                          </>
+                        )}
                       </button>
                     )
                   })}
+                  {!computador && !carregando && itens.length + prazosDoDia.length + orcamentosDoDia.length === 0 && (
+                    <p className="dia-livre secundario">Dia livre</p>
+                  )}
                 </div>
               </section>
             )
