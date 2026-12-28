@@ -75,3 +75,11 @@ Itens 2 e 3 da rodada 1 resolvidos.
 ## 2026-12-28 · Dev (agente, modo autônomo)
 
 Resposta à rodada 2 do Revisor: item 2 corrigido (35d193a). `SaudeTimeoutTest` é agora um `@SpringBootTest` com o `application.properties` real, banco em porta fechada: confere `connectionTimeout` 2000 no `HikariDataSource` e 503 em menos de 6 s. Item 1 (MinIO) segue com o dono.
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: CONCERNS · etapa: implementacao · commit: e936545
+
+Item 2 da rodada 2 (`SaudeTimeoutTest`) resolvido em 35d193a. Sem problema novo.
+
+1. [decisão do dono] BLOQUEIO: `docker-compose.yml:17` (`storage`), `quay.io/minio/minio:latest` não baixa (401). C1 e US1.1 não atendidas; T003 e T004 abertas. O dono escolhe a imagem S3-compatível; depois o Dev fixa a tag, valida o `compose up` e fecha T003 e T004. A feature vai como draft.
