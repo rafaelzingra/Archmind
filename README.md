@@ -10,8 +10,7 @@ Hoje essas informações costumam ficar espalhadas, e responder a uma cotação 
 
 <sub>As imagens são do protótipo aprovado pela arquiteta, com dados de exemplo. Ele é a referência das telas.</sub>
 
-> [!NOTE]
-> O projeto está em construção. O que já foi entregue e o que vem a seguir estão no [roadmap](docs/visao-do-produto.md#roadmap).
+> 🚧 **Em construção.** O que já foi entregue e o que vem a seguir estão no [roadmap](docs/visao-do-produto.md#roadmap).
 
 **Ir para:** [O que faz](#-o-que-faz) · [Estúdio de agentes](#-estúdio-de-agentes) · [Rodar no computador](#-rodar-no-computador) · [Arquitetura](#%EF%B8%8F-arquitetura) · [Como é construído](#-como-é-construído) · [Documentos](#-documentos)
 
