@@ -1,3 +1,4 @@
+import { DESCRICAO_PEDIDO, TITULO_PEDIDO } from './dadosNovo'
 import { dataBR, diaMes, hojeISO } from './etapas'
 
 export type Canal = 'FORMULARIO' | 'WHATSAPP' | 'EMAIL' | 'INSTAGRAM' | 'TELEFONE' | 'INDICACAO' | 'OUTRO'
@@ -181,4 +182,14 @@ export function prazoFrase(dia: string, hoje: string = hojeISO()): string {
 // "6 jan" no ano de hoje e "6 jan 2027" nos outros.
 export function dataCurta(iso: string, hoje: string = hojeISO()): string {
   return iso.slice(0, 4) === hoje.slice(0, 4) ? diaMes(iso) : dataBR(iso)
+}
+
+export const A_DEFINIR = 'A definir'
+
+// Assunto e mensagem de um pedido registrado à mão ainda são o texto reservado (K3).
+export function assuntoDe(c: Cotacao): string {
+  return c.titulo === TITULO_PEDIDO ? A_DEFINIR : c.titulo
+}
+export function mensagemDe(c: Cotacao): string {
+  return !c.descricao || c.descricao === DESCRICAO_PEDIDO ? A_DEFINIR : c.descricao
 }

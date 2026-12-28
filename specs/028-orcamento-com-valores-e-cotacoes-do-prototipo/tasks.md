@@ -8,7 +8,7 @@ Feitas na `feat/028-orcamento-com-valores-e-cotacoes-do-prototipo`, criada a par
 - [x] T004 [US3] **Projeto sem prazo no frontend**: tipos, `Projeto.tsx`, `Projetos.tsx`, `Painel.tsx`, `dadosPainel.ts` e `etapas.ts` com "Sem prazo definido" e "Área a definir" (a agenda não lista o projeto); "Editar dados" com prazo e área; `npx tsc -b` e `npm run test` verdes; testes de C3 na parte do projeto passam
 - [x] T005 [US1, US2] **Regras puras**: `pedidos.ts` com `reais`, `centavos`, `proximoDiaUtil` e frases do grupo; testes de unidade passam, incluindo arredondamento (K4)
 - [x] T006 [US1, US2, US4] **Tela de Cotações**: `Cotacoes.tsx` e estilos como `cotacoes.png`, com prazo sugerido, quatro valores e total ao vivo, enviar, "Cliente aceitou", "Lembrar de retomar contato", "Ver projetos" e recusar; atualizar `cotacoes.spec.ts` ao que mudou (K2); testes de C1, C2, C3, C4, C6 e C7 passam
-- [ ] T007 [US3] **Editar pedido**: `JanelaPedido.tsx` com "Salvo", "A definir" e erros 400, 404 e 409; teste de C5 passa
+- [x] T007 [US3] **Editar pedido**: `JanelaPedido.tsx` com "Salvo", "A definir" e erros 400, 404 e 409; teste de C5 passa
 - [ ] T008 [US5] **Celular**: grupos e detalhe em coluna única; teste de C6 no celular passa
 - [ ] T009 [US1 a US5] **CI verde e validação ponta a ponta**: `npx tsc -b`, `npm run test` e `./mvnw verify` verdes; `docker compose up --build` conferido no computador e no celular; prints comparados com o protótipo; PR para a `develop` com o check "CI results" verde
 

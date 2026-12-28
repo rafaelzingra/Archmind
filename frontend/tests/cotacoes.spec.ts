@@ -150,6 +150,27 @@ async function servidor(page: Page, lista: Cot[] = [], usuario = TITULAR, relogi
     e.lista.unshift(nova)
     return route.fulfill({ status: 201, json: nova })
   })
+  await page.route(/\/api\/cotacoes\/[^/]+$/, async (route) => {
+    const id = route.request().url().split('/').pop()!
+    const c = e.lista.find((x) => x.id === id)
+    if (route.request().method() !== 'PUT') return route.fulfill({ status: 200, json: c })
+    const corpo = route.request().postDataJSON()
+    e.chamadas.push(`editar ${JSON.stringify(corpo)}`)
+    if (e.proximo) {
+      const s = e.proximo
+      e.proximo = null
+      return route.fulfill({ status: s, json: { erro: 'situacao_invalida' } })
+    }
+    if (corpo.titulo === 'x'.repeat(121))
+      return route.fulfill({
+        status: 400,
+        json: { erro: 'invalido', campos: { titulo: 'Informe o título do pedido (até 120 caracteres)' } },
+      })
+    const { solicitante, ...resto } = corpo
+    Object.assign(c!, resto)
+    if (solicitante) Object.assign(c!.solicitante, solicitante)
+    return route.fulfill({ status: 200, json: c })
+  })
   await page.route(/\/api\/cotacoes\/[^/]+\/(prazo|valores|enviado|recusar|aceitar)$/, async (route) => {
     const partes = route.request().url().split('/')
     const acao = partes.pop()!
@@ -363,6 +384,66 @@ for (const [nome, viewport] of [
       expect(e.tarefas).toEqual([{ titulo: 'Retomar contato com Lia', dia: '2027-01-14' }])
       await det.getByRole('button', { name: 'Está nas suas tarefas' }).click({ force: true })
       expect(e.tarefas).toHaveLength(1)
+    })
+
+    test('C5: pedido registrado à mão mostra A definir e Editar salva os dados', async ({ page }) => {
+      const e = await servidor(page, [
+        cot('a', 'Marina', 'NOVO', {
+          titulo: 'Pedido registrado à mão',
+          descricao: 'Complete os dados do pedido quando falar com a pessoa.',
+          areaM2: null,
+        }),
+      ])
+      await page.goto('/cotacoes/a')
+      const det = page.getByRole('region', { name: 'Detalhe do pedido' })
+      await expect(det.getByText('A definir', { exact: true })).toHaveCount(4) // mensagem, área, início, contato
+      await expect(det).toContainText('A definir · chegou hoje')
+      await expect(det).not.toContainText('Complete os dados do pedido')
+      await det.getByRole('button', { name: 'Editar' }).click()
+      const janela = page.getByRole('dialog', { name: 'Editar pedido' })
+      await expect(janela.getByLabel('Assunto')).toHaveValue('')
+      await janela.getByLabel('Assunto').fill('Reforma de cobertura')
+      await janela.getByLabel('Mensagem').fill('Integrar a cozinha')
+      await janela.getByLabel('Área (m²)').fill('140,5')
+      await janela.getByLabel('Início desejado').fill('Abril')
+      await janela.getByLabel('Canal').selectOption('EMAIL')
+      await janela.getByLabel('E-mail').fill('m@x.com')
+      await janela.getByRole('button', { name: 'Salvar' }).click()
+      await expect(page.getByRole('dialog')).toHaveCount(0)
+      await expect(page.getByRole('status').filter({ hasText: 'Salvo' })).toBeVisible()
+      expect(e.chamadas.at(-1)).toBe(
+        'editar {"titulo":"Reforma de cobertura","descricao":"Integrar a cozinha","areaM2":140.5,"inicioDesejado":"Abril","canal":"EMAIL","solicitante":{"email":"m@x.com"}}',
+      )
+      await expect(det).toContainText('Reforma de cobertura, 140,5 m²')
+      await expect(det).toContainText('Integrar a cozinha')
+      await expect(det.getByText('A definir', { exact: true })).toHaveCount(1) // só o contato preferido
+      await expect(page.getByRole('region', { name: 'Pedidos novos' })).toContainText('Reforma de cobertura')
+    })
+
+    test('C7: Editar com erro 400, 409 e 404 mostra a mensagem na janela', async ({ page }) => {
+      const e = await servidor(page, [cot('a', 'Lia', 'AGUARDANDO', { enviadoEm: HA_CINCO_DIAS })])
+      await page.goto('/cotacoes/a')
+      await page.getByRole('button', { name: 'Editar' }).click()
+      const janela = page.getByRole('dialog', { name: 'Editar pedido' })
+      await janela.getByLabel('Assunto').fill('x'.repeat(121))
+      await janela.getByRole('button', { name: 'Salvar' }).click()
+      await expect(janela).toContainText('Informe o título do pedido')
+      await janela.getByLabel('Assunto').fill('Novo assunto')
+      e.proximo = 409
+      await janela.getByRole('button', { name: 'Salvar' }).click()
+      await expect(janela.getByRole('alert')).toContainText('Este pedido mudou. Atualize a tela')
+      e.proximo = 404
+      await janela.getByRole('button', { name: 'Salvar' }).click()
+      await expect(janela.getByRole('alert')).toContainText('Pedido não encontrado')
+      await janela.getByRole('button', { name: 'Cancelar' }).click()
+      await expect(page.getByRole('dialog')).toHaveCount(0)
+    })
+
+    test('Editar não aparece em pedido aceito', async ({ page }) => {
+      await servidor(page, [cot('a', 'Bia', 'ACEITO', { aceitoEm: AGORA, projetoId: 'p9' })])
+      await page.goto('/cotacoes/a')
+      await expect(page.getByRole('region', { name: 'Detalhe do pedido' })).toContainText('Aceito em 13 jan')
+      await expect(page.getByRole('button', { name: 'Editar' })).toHaveCount(0)
     })
 
     test('recusar pede confirmação', async ({ page }) => {

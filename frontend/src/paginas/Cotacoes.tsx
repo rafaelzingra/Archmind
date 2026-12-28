@@ -5,9 +5,12 @@ import { areas, podeAbrir } from '../areas'
 import { useSessao } from '../sessao'
 import { EVENTO_AVISOS } from './pendencias'
 import Campo from './Campo'
+import JanelaPedido from './JanelaPedido'
 import Salvo from './Salvo'
 import {
+  A_DEFINIR,
   amanhaISO,
+  assuntoDe,
   centavos,
   chegou,
   chegouHa,
@@ -16,6 +19,7 @@ import {
   GRUPOS,
   isoLocal,
   INTERVALO_MS,
+  mensagemDe,
   MSG_MUDOU,
   prazoFrase,
   proximoDiaUtil,
@@ -57,6 +61,7 @@ function Detalhe({ c, agir, aoSubstituir }: { c: Cotacao; agir: Agir; aoSubstitu
   const [confirmaRecusa, setConfirmaRecusa] = useState(false)
   const [criado, setCriado] = useState<string | null>(null)
   const [lembrado, setLembrado] = useState(false)
+  const [editando, setEditando] = useState(false)
   const [campos, setCampos] = useState<Record<string, string>>({})
   const [erro, setErro] = useState('')
   const [ocupado, setOcupado] = useState(false)
@@ -161,25 +166,32 @@ function Detalhe({ c, agir, aoSubstituir }: { c: Cotacao; agir: Agir; aoSubstitu
 
   return (
     <section className="bloco detalhe-cotacao" aria-label="Detalhe do pedido">
-      <h2>{s.nome}</h2>
+      <div className="detalhe-cabeca">
+        <h2>{s.nome}</h2>
+        {aberto && (
+          <button type="button" className="botao-texto" onClick={() => setEditando(true)}>
+            Editar
+          </button>
+        )}
+      </div>
       <p className="secundario">
-        {c.titulo}
+        {assuntoDe(c)}
         {c.areaM2 !== null && `, ${areaTxt(c.areaM2)}`} · {chegou(c).toLowerCase()} · {ROTULO_CANAL[c.canal]}
       </p>
       {contato && <p className="secundario">{contato}</p>}
-      {c.descricao && <p className="texto-pedido">{c.descricao}</p>}
+      <p className={mensagemDe(c) === A_DEFINIR ? 'texto-pedido secundario' : 'texto-pedido'}>{mensagemDe(c)}</p>
       <dl className="dados-pedido">
         <div>
           <dt>Área</dt>
-          <dd>{c.areaM2 === null ? '-' : areaTxt(c.areaM2)}</dd>
+          <dd>{c.areaM2 === null ? A_DEFINIR : areaTxt(c.areaM2)}</dd>
         </div>
         <div>
           <dt>Início desejado</dt>
-          <dd>{c.inicioDesejado ?? '-'}</dd>
+          <dd>{c.inicioDesejado ?? A_DEFINIR}</dd>
         </div>
         <div>
           <dt>Contato preferido</dt>
-          <dd>{c.contatoPreferido ?? '-'}</dd>
+          <dd>{c.contatoPreferido ?? A_DEFINIR}</dd>
         </div>
       </dl>
       {c.situacao === 'RECUSADO' && (
@@ -319,6 +331,18 @@ function Detalhe({ c, agir, aoSubstituir }: { c: Cotacao; agir: Agir; aoSubstitu
           {erro}
         </p>
       )}
+      {editando && (
+        <JanelaPedido
+          c={c}
+          agir={agir}
+          aoFechar={() => setEditando(false)}
+          aoSalvar={(novo) => {
+            aoSubstituir(novo)
+            setEditando(false)
+            setSalvos((n) => n + 1)
+          }}
+        />
+      )}
       <Salvo chave={salvos} />
     </section>
   )
@@ -451,7 +475,7 @@ function Tela() {
                           >
                             <strong>{c.solicitante.nome}</strong>
                             <span className="secundario">
-                              {c.titulo}
+                              {assuntoDe(c)}
                               {c.areaM2 !== null && `, ${areaTxt(c.areaM2)}`}
                             </span>
                             <span

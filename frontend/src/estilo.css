@@ -1062,6 +1062,15 @@ input[type='checkbox'] {
   text-decoration: underline;
   cursor: pointer;
 }
+.detalhe-cabeca {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.detalhe-cabeca h2 {
+  margin: 0 0 4px;
+}
 .destaque-prazo {
   font-weight: 600;
 }
