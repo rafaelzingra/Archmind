@@ -97,7 +97,7 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 029 | Financeiro igual ao protótipo | ✅ Concluída | PR #51. |
 | 030 | Painel igual ao protótipo | ⬜ | O bloco "Agente terminou" é das Features 011 a 016 |
 | 031 | Nota fiscal registrada à mão | ⬜ | A emissão automática continua na 017 |
-| 032 | Instagram com números informados à mão | ⬜ | A ligação com a conta continua na 018 |
+| 032 | Instagram com números informados à mão | ✅ Concluída | PR #53. |
 | 033 | Conferência final com o protótipo | ⬜ | |
 | 034 | Agentes dentro do Docker | ⬜ | Débito, adiado pelo dono em 28/12/2026. Até lá, os agentes ligam pelo `Archmind.cmd` |
 
@@ -134,15 +134,6 @@ Pedido do dono em 28/12/2026: o sistema funciona igual ao protótipo, "sem tirar
 - **Depende de:** 004, 029.
 - **Decisões tomadas:** a janela diz com clareza que a emissão é feita fora do Archmind, para ela não achar que a nota já saiu. Um registro errado pode ser desfeito. Com nota registrada, a baixa não pode ser desfeita, como no protótipo.
 - **Interface:** protótipo, tela "Financeiro", botão "Emitir nota fiscal" e janela da nota, em `docs/prototipo/fonte/`.
-
-### Feature 032 - Instagram com números informados à mão
-
-- **Problema:** a área Instagram está vazia, e ela não tem onde acompanhar o resultado nem guardar roteiros.
-- **Resultado esperado:** a tela mostra as visualizações das últimas quatro semanas em barras, os dados da conta (seguidores, visualizações, interações e visitas ao perfil), o que mais funcionou e os roteiros com cenas, que abrem na tela. "Criar tarefa de gravação" leva o roteiro para as tarefas e depois mostra "Está nas suas tarefas". Ela informa os números da semana, as publicações e os roteiros em formulários curtos.
-- **Fora de escopo:** ligar a conta do Instagram (018); roteiro sugerido por agente (019); publicar.
-- **Depende de:** 006, 024.
-- **Decisões tomadas:** entrada manual antes da integração. Os dados são guardados de um jeito que a 018 possa preencher sozinha depois. Sem números, a tela explica como começar e não mostra exemplos. A tarefa de gravação cai na próxima sexta-feira.
-- **Interface:** protótipo, tela "Instagram", em `docs/prototipo/fonte/`.
 
 ### Feature 033 - Conferência final com o protótipo
 
