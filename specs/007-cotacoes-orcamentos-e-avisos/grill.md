@@ -50,6 +50,18 @@
 - **B:** aceitar passado; atualizar o pedido existente.
 - **Resposta:** Decidido no modo autônomo (2026-12-28), revisar: opção A. Alternativas: B (a 022 decide se quer atualizar; aqui só evita duplicar).
 
+### Q8 - Qual "hoje" vale no servidor?
+
+- **A (recomendada):** fuso fixo `America/Sao_Paulo` aplicado ao `Clock` (UTC) só nesta feature, sem mudar o bean. Um escritório, uma cidade.
+- **B:** usar o dia UTC; ou a tela enviar o dia dela.
+- **Resposta:** Decidido no modo autônomo (2026-12-28), revisar: opção A. Alternativas: B (UTC erra o dia à noite no Brasil; o dia vindo da tela seria confiado ao cliente). A 005 calcula o hoje no navegador, só para destacar o dia; não é a mesma regra.
+
+### Q9 - Como Cotações mantém a proteção por papel fora do laço de `AREAS`?
+
+- **A (recomendada):** a tela usa `podeAbrir(area, papel)` e mostra "Você não tem acesso a esta área", coberto por teste nas duas rotas.
+- **B:** manter `/cotacoes` no laço e só abrir o detalhe por query.
+- **Resposta:** Decidido no modo autônomo (2026-12-28), revisar: opção A. Alternativas: B (complica a rota do detalhe).
+
 ## Riscos
 
 - **K1:** dois acessos agindo no mesmo pedido. Tratado: toda mudança confere a situação anterior (409).
