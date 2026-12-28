@@ -162,11 +162,19 @@ class ProjetosTest extends AcessoBase {
         mvc.perform(postJson("/api/projetos", semPrazo, c)).andExpect(status().isBadRequest());
         semPrazo.put("prazo", "10/03/2027");
         mvc.perform(postJson("/api/projetos", semPrazo, c)).andExpect(status().isBadRequest());
-
         // limites do cliente
-        String email254 = "a".repeat(254 - 8) + "@ex.com.b";
-        mvc.perform(postJson("/api/projetos", corpo("P", Map.of("nome", "M", "email", email254 + "c")), c))
+        String email254 = "a".repeat(254 - 7) + "@ex.com";
+        String email255 = "a".repeat(255 - 7) + "@ex.com";
+        assertEquals(254, email254.length());
+        mvc.perform(postJson("/api/projetos", corpo("P", Map.of("nome", "M", "email", email254)), c))
+                .andExpect(status().isCreated());
+        mvc.perform(postJson("/api/projetos", corpo("P", Map.of("nome", "M", "email", email255)), c))
                 .andExpect(status().isBadRequest());
+        mvc.perform(postJson("/api/projetos", corpo("P", Map.of("nome", "c".repeat(120))), c))
+                .andExpect(status().isCreated());
+        mvc.perform(postJson("/api/projetos", corpo("P", Map.of("nome", "c".repeat(121))), c))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.clienteNome").exists());
         mvc.perform(postJson("/api/projetos", corpo("P", Map.of("nome", "M", "telefone", "1".repeat(31))), c))
                 .andExpect(status().isBadRequest());
         mvc.perform(postJson("/api/projetos", corpo("P", Map.of("nome", "M", "telefone", "1".repeat(30))), c))
