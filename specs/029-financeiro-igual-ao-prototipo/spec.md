@@ -29,7 +29,7 @@ Como arquiteta, quero informar de quem recebo ou a quem pago, para a lista dizer
 
 1. **Dado** uma conta, **então** a linha mostra o nome de quem ou para quem, o "do que se trata" (projeto e "parcela X de Y"; sem projeto, a descrição), "Vence D mmm", a situação (Em aberto, Em atraso, Recebida ou Paga), o valor e uma ação (R2).
 2. **Dado** conta em aberto, **então** a ação é "Registrar recebimento" (a receber) ou "Marcar como paga" (a pagar), e a conta passa a Recebida ou Paga.
-3. **Dado** conta baixada, **então** a ação é "Desfazer baixa", e a conta volta a Em aberto ou Em atraso.
+3. **Dado** conta baixada, **então** a ação é "Desfazer", em texto discreto como no protótipo, e a conta volta a Em aberto ou Em atraso.
 4. **Dado** a linha, **então** "Excluir" continua existindo, só como texto discreto, sem botão de destaque, com confirmação como hoje.
 
 ### US4 - Celular (P2)
