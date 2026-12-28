@@ -6,7 +6,7 @@ Mesmo desenho das anteriores: Spring JDBC, sessão por cookie, escritório da se
 
 ## Dados
 
-Migration `V6__cotacoes.sql` (ou o próximo número livre):
+Migration `V7__cotacoes.sql`:
 
 - `cotacao(id uuid pk, escritorio_id fk, titulo, descricao null, solicitante_nome, solicitante_email null, solicitante_telefone null, area_m2 numeric(10,2) null check > 0, inicio_desejado null, contato_preferido null, canal, id_externo null, situacao, prazo_orcamento date null, criado_em, enviado_em null, aceito_em null, projeto_id fk null)`.
 - `canal` com check em `FORMULARIO, WHATSAPP, EMAIL, INSTAGRAM, TELEFONE, INDICACAO, OUTRO`. `situacao` com check em `NOVO, A_ENVIAR, AGUARDANDO, ACEITO, RECUSADO`, padrão `NOVO`.
