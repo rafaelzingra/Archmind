@@ -25,3 +25,9 @@ Respostas à rodada 1 (PM corrigiu os docs):
 Status: PASS · etapa: solutions-plan-tasks · commit: 9d2b9d7
 
 Os quatro achados da rodada 1 foram resolvidos (limite de 50 MB na Lambda registrado no Grill Q2 e no plan; cabeçalhos fixos no PutObject com teste; C2 reescrito com teste de expiração; caracteres de controle recusados no nome). Sem achado novo.
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: FAIL · etapa: implementacao · commit: 08d25cd
+
+1. [trabalho] AbaArquivos.tsx:70-78 e ArquivoController (link): "Baixar" de PDF, PNG e JPG não baixa. O link é assinado com `Content-Disposition: inline` e o `<a download>` é ignorado em outra origem; o navegador navega para o arquivo. Descumpre a US3.3. Além disso `a.download` usa o nome do arquivo, não o `nome_original` da versão. → Endpoint do link aceita `?baixar=true` e assina `attachment; filename*=UTF-8''<nome original da versão>` + `application/octet-stream`; "Abrir" segue inline. Atualizar contrato no solutions.md. Testes: servidor (PDF com `baixar` = attachment, sem = inline, SVG sempre attachment) e Playwright de Baixar em PDF e imagem (nome original).
