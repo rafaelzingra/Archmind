@@ -1,7 +1,9 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { areas } from './areas'
 import { SessaoProvider } from './sessao'
+import Agenda from './paginas/Agenda'
 import Area from './paginas/Area'
+import Compromisso from './paginas/Compromisso'
 import CriarConta from './paginas/CriarConta'
 import Convite from './paginas/Convite'
 import Entrar from './paginas/Entrar'
@@ -20,9 +22,13 @@ export default function App() {
           <Route path="/convite/:token" element={<Convite />} />
           <Route element={<Layout />}>
             <Route index element={<Navigate to="/projetos" replace />} />
-            {areas.map((a) => (
-              <Route key={a.caminho} path={a.caminho} element={<Area area={a} />} />
-            ))}
+            {areas
+              .filter((a) => a.caminho !== '/agenda')
+              .map((a) => (
+                <Route key={a.caminho} path={a.caminho} element={<Area area={a} />} />
+              ))}
+            <Route path="/agenda" element={<Agenda />} />
+            <Route path="/agenda/compromissos/:id" element={<Compromisso />} />
             <Route path="/projetos/:id" element={<Projeto />} />
             <Route path="*" element={<Navigate to="/projetos" replace />} />
           </Route>

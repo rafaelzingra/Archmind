@@ -69,7 +69,7 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 002 | Acesso ao escritório | ✅ Concluída | PR #11. |
 | 003 | Clientes e projetos | ✅ Concluída | PR #13. |
 | 004 | Arquivos do projeto em tempo real | ✅ Concluída | PR #17. |
-| 005 | Agenda de reuniões e prazos | ⬜ | |
+| 005 | Agenda de reuniões e prazos | ✅ Concluída | PR #18. |
 | 006 | Tarefas e planner | ⬜ | |
 | 007 | Cotações, orçamentos e avisos | ⬜ | Sem a ligação com o formulário do Google, que é a 022 |
 | 008 | Contas a pagar e a receber | ⬜ | |
@@ -92,14 +92,6 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 
 A ordem dos blocos é a ordem do roadmap. Os campos estão explicados em `metodo/fluxo.md`. O cabeçalho segue sempre o formato "Feature", número de três dígitos, hífen e nome: o modo autônomo lê a fila daqui. Em "Depende de", cite as features pelo número.
 
-### Feature 005 - Agenda de reuniões e prazos
-
-- **Problema:** reuniões, visitas e prazos ficam em lugares diferentes.
-- **Resultado esperado:** ela vê a semana do escritório com reuniões, visitas e prazos, cria um compromisso e o liga a um projeto. Ela arrasta um compromisso de um dia para outro, e o horário se mantém. Os prazos dos projetos aparecem sozinhos.
-- **Fora de escopo:** sincronizar com o Google Agenda; convite por e-mail.
-- **Depende de:** 003.
-- **Decisões tomadas:** arrastar compromissos entre os dias, pedido da arquiteta ao ver o protótipo. Quem não arrasta (celular ou teclado) muda o dia ao abrir o compromisso.
-- **Interface:** protótipo, tela "Agenda".
 
 ### Feature 006 - Tarefas e planner
 

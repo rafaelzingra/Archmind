@@ -37,3 +37,12 @@ Registro histórico, não reescrito. Quando uma feature vira ✅ em `docs/visao-
 - **Depende de:** 003.
 - **Decisões tomadas:** acesso em tempo real aos projetos, com a tela atualizada sozinha a cada poucos segundos. O armazenamento local compatível com S3 entra no `docker-compose.yml` aqui, com versão fixa. O MinIO não serve: a imagem não baixa mais (conferido em 28/12/2026).
 - **Interface:** protótipo, tela "Projeto", aba "Arquivos".
+
+### Feature 005 - Agenda de reuniões e prazos
+
+- **Problema:** reuniões, visitas e prazos ficam em lugares diferentes.
+- **Resultado esperado:** ela vê a semana do escritório com reuniões, visitas e prazos, cria um compromisso e o liga a um projeto. Ela arrasta um compromisso de um dia para outro, e o horário se mantém. Os prazos dos projetos aparecem sozinhos.
+- **Fora de escopo:** sincronizar com o Google Agenda; convite por e-mail.
+- **Depende de:** 003.
+- **Decisões tomadas:** arrastar compromissos entre os dias, pedido da arquiteta ao ver o protótipo. Quem não arrasta (celular ou teclado) muda o dia ao abrir o compromisso.
+- **Interface:** protótipo, tela "Agenda".

@@ -667,3 +667,148 @@ input[type='checkbox'] {
   height: auto;
   border-radius: 6px;
 }
+
+/* Agenda */
+.conteudo:has(.agenda) {
+  max-width: 1280px;
+}
+.botao-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.conteudo a.botao-link {
+  color: inherit;
+}
+.barra-semana {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.dica-arrastar {
+  margin-left: auto;
+  font-size: 0.9rem;
+}
+.semana {
+  display: grid;
+  gap: 12px;
+}
+.dia {
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  padding: 12px;
+  min-width: 0;
+}
+.dia-topo,
+.dia-corpo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dia-corpo:not(:empty) {
+  margin-top: 8px;
+}
+.dia h2 {
+  font-size: 1rem;
+  margin: 0;
+}
+.dia-hoje {
+  background: #f0f6f4;
+}
+.dia-sobre {
+  outline: 2px dashed var(--acao);
+  outline-offset: -2px;
+}
+.conteudo a.item-agenda {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  color: var(--texto);
+  text-decoration: none;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+  min-height: 44px;
+}
+.conteudo a.item-compromisso {
+  background: #d2e6df;
+}
+.conteudo a.item-visita {
+  background: #173f3a;
+  color: #fff;
+}
+.conteudo a.item-prazo {
+  background: #fbe3d3;
+  color: var(--alerta);
+}
+
+/* No computador, a semana é uma grade de horas: 60 px por hora */
+.semana-grade {
+  grid-template-columns: 52px repeat(7, minmax(0, 1fr));
+  grid-template-rows: auto auto;
+  gap: 0;
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.semana-grade .horas {
+  grid-row: 2;
+  border-top: 1px solid var(--linha);
+}
+.semana-grade .horas span {
+  display: block;
+  height: 60px;
+  padding: 2px 8px 0 0;
+  text-align: right;
+  font-size: 0.8rem;
+  color: var(--texto-2);
+}
+.semana-grade .dia {
+  display: grid;
+  grid-row: 1 / span 2;
+  grid-template-rows: subgrid;
+  padding: 0;
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+}
+.semana-grade .dia-topo {
+  padding: 12px 6px;
+}
+.semana-grade .dia h2 {
+  font-size: 0.9rem;
+  padding: 0 4px;
+}
+.semana-grade .dia-corpo {
+  display: block;
+  position: relative;
+  margin: 0;
+  border-top: 1px solid var(--linha);
+  background: repeating-linear-gradient(transparent 0 59px, var(--linha) 59px 60px);
+}
+.conteudo .semana-grade a.item-agenda {
+  min-height: 0;
+  padding: 5px 8px;
+  font-size: 0.8rem;
+  line-height: 1.25;
+}
+.semana-grade .item-compromisso {
+  position: absolute;
+  overflow: hidden;
+  cursor: grab;
+}
+/* Compromisso curto: só o título cabe; o horário fica na dica e para o leitor de tela */
+.semana-grade .item-curto strong {
+  white-space: nowrap;
+}
+.semana-grade .item-curto span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
