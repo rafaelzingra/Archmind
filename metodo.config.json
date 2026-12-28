@@ -1,5 +1,14 @@
 {
+  "projeto": "Archmind",
+  "dono": "Rafael",
+  "repositorio": "rafaelzingra/Archmind",
+  "modelo": "rafaelzingra/omphalos",
+  "atualizar_metodo": "sim",
+  "branch_principal": "main",
+  "branch_integracao": "develop",
+  "limite_de_dados": "Cada escritório só acessa os próprios dados, e só o titular vê ou altera financeiro, notas fiscais e Instagram.",
   "usa_docker": "sim",
+  "modelo_ia": "sonnet",
   "travas_extras": [
     "Bash(aws *)",
     "Bash(terraform apply*)",
@@ -15,6 +24,7 @@
       "cd backend && ./mvnw -B test -Dtest=<Classe>",
       "cd frontend && npx playwright test tests/<arquivo>.spec.ts"
     ],
-    "teste_completo": "npm --prefix frontend run test && cd backend && ./mvnw -B verify"
+    "teste_completo": "npm --prefix frontend run test && cd backend && ./mvnw -B verify",
+    "limpar_testes": ""
   }
 }
