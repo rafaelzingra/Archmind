@@ -72,7 +72,7 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 005 | Agenda de reuniões e prazos | ✅ Concluída | PR #18. |
 | 006 | Tarefas e planner | ✅ Concluída | PR #21. |
 | 007 | Cotações, orçamentos e avisos | ✅ Concluída | PR #22. |
-| 008 | Contas a pagar e a receber | ⬜ | |
+| 008 | Contas a pagar e a receber | ✅ Concluída | PR #23. |
 | 009 | Painel do escritório | ⬜ | |
 | 011 | Base dos agentes | ⬜ | Precisa de limite de gasto com IA |
 | 012 | Agente revisor de executivos | ⬜ | Precisa de pranchas de exemplo |
@@ -91,16 +91,6 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 ## Próximas features
 
 A ordem dos blocos é a ordem do roadmap. Os campos estão explicados em `metodo/fluxo.md`. O cabeçalho segue sempre o formato "Feature", número de três dígitos, hífen e nome: o modo autônomo lê a fila daqui. Em "Depende de", cite as features pelo número.
-
-
-### Feature 008 - Contas a pagar e a receber
-
-- **Problema:** não dá para saber com segurança o que venceu, o que falta receber de cada projeto e como o mês vai fechar.
-- **Resultado esperado:** ela registra contas a pagar e parcelas a receber, com ou sem projeto, dá baixa e desfaz a baixa. Vê o que venceu, o que vence nos próximos dias e o saldo previsto do mês.
-- **Fora de escopo:** nota fiscal (017); conexão com banco, boleto ou Pix; cobrança automática do cliente; contabilidade.
-- **Depende de:** 003.
-- **Decisões tomadas:** só o titular vê e altera o financeiro, também na API. Valores em reais, guardados em centavos. Conta que se repete todo mês e parcelas são criadas de uma vez (suposição).
-- **Interface:** protótipo, tela "Financeiro", sem a parte de nota fiscal.
 
 ### Feature 009 - Painel do escritório
 
