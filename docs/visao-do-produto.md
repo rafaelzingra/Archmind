@@ -91,7 +91,7 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 023 | Uso local sem login | ✅ Concluída | PR #30. Pedido direto do dono |
 | 024 | Navegação e botão Novo do protótipo | ✅ Concluída | PR #34. |
 | 025 | Projeto igual ao protótipo | ✅ Concluída | PR #36. |
-| 026 | Agenda igual ao protótipo | ⬜ | |
+| 026 | Agenda igual ao protótipo | ✅ Concluída | PR #40. |
 | 027 | Tarefas e planner iguais ao protótipo | ⬜ | |
 | 028 | Orçamento com valores e Cotações do protótipo | ⬜ | |
 | 029 | Financeiro igual ao protótipo | ⬜ | |
@@ -115,15 +115,6 @@ Pedido do dono em 28/12/2026: o sistema funciona igual ao protótipo, "sem tirar
 - **Dados existentes** continuam funcionando. Campo novo é opcional para registro antigo.
 - **Estúdio:** a tela, o item de menu com contador, a aba "Agentes" do projeto e os avisos de agentes já estão na `develop` (Features 011 a 016). Mantenha tudo isso ao refazer menu, projeto e painel. A única mudança permitida é a posição no menu.
 - **Reaproveitar:** `Janela.tsx` (janela com Esc, clique fora e foco) e `Recado.tsx` (aviso curto no rodapé) já existem. Não crie outros.
-
-### Feature 026 - Agenda igual ao protótipo
-
-- **Problema:** a semana, os prazos e a abertura do compromisso são diferentes do que ela aprovou.
-- **Resultado esperado:** a tela mostra de segunda a sexta com o título no formato "11 a 15 de janeiro", o dia de hoje destacado, os prazos no topo de cada dia, as horas das 8 às 17 e cada compromisso com horário e tipo. Clicar em um compromisso abre a janela com data, horário, tipo, local, "Mudar para outro dia" e o botão para abrir o projeto. Arrastar para outro dia destaca o dia de destino e confirma com a mensagem do protótipo. No celular, a semana é uma lista por dia, com "Dia livre" quando não há nada.
-- **Fora de escopo:** sincronizar com o Google Agenda.
-- **Depende de:** 005, 024.
-- **Decisões tomadas:** sábado, domingo e horas fora do intervalo só aparecem quando há algo neles, para nenhum compromisso sumir. Os tipos na tela são "Reunião" e "Obra". A troca de semana continua, discreta, ao lado do título.
-- **Interface:** protótipo, `agenda.png` e `celular-agenda.png`.
 
 ### Feature 027 - Tarefas e planner iguais ao protótipo
 

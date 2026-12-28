@@ -183,7 +183,7 @@ public class AgendaController {
         }
         String tipo = c.tipo();
         if (!"REUNIAO".equals(tipo) && !"VISITA".equals(tipo)) {
-            erros.put("tipo", "Escolha Reunião ou Visita");
+            erros.put("tipo", "Escolha Reunião ou Obra");
         }
         LocalDate dia = dataOuNula(c.dia());
         if (dia == null) {

@@ -122,3 +122,12 @@ As Features 011 a 016 foram feitas juntas, por pedido do dono em 28/12/2026: os 
 | 014 Agente de marcenaria | Gerar, de um móvel descrito ou desenhado, a lista de peças, ferragens e plano de corte para conferência | 011 |
 | 015 Agente de projeto executivo | Montar lista de pranchas, memorial descritivo, quadros de esquadrias e de acabamentos | 011, 013 |
 | 016 Agente de design 3D | Gerar estudos de volume e a descrição pronta para gerar imagens conceituais, a partir de planta e referências | 011 |
+
+### Feature 026 - Agenda igual ao protótipo
+
+- **Problema:** a semana, os prazos e a abertura do compromisso são diferentes do que ela aprovou.
+- **Resultado esperado:** a tela mostra de segunda a sexta com o título no formato "11 a 15 de janeiro", o dia de hoje destacado, os prazos no topo de cada dia, as horas das 8 às 17 e cada compromisso com horário e tipo. Clicar em um compromisso abre a janela com data, horário, tipo, local, "Mudar para outro dia" e o botão para abrir o projeto. Arrastar para outro dia destaca o dia de destino e confirma com a mensagem do protótipo. No celular, a semana é uma lista por dia, com "Dia livre" quando não há nada.
+- **Fora de escopo:** sincronizar com o Google Agenda.
+- **Depende de:** 005, 024.
+- **Decisões tomadas:** sábado, domingo e horas fora do intervalo só aparecem quando há algo neles, para nenhum compromisso sumir. Os tipos na tela são "Reunião" e "Obra". A troca de semana continua, discreta, ao lado do título.
+- **Interface:** protótipo, `agenda.png` e `celular-agenda.png`.

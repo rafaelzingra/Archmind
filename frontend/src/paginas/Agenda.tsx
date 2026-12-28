@@ -1,21 +1,26 @@
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type DragEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type DragEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { chamar, MSG_ERRO_GERAL } from '../api'
 import {
   dataValida,
-  diasDaSemana,
+  diasVisiveis,
   horasDaGrade,
   nomeDoDia,
   posicionar,
+  rotuloDiaMinusculo,
   ROTULO_TIPO,
   segundaDe,
   somarDias,
+  textoDoOrcamento,
+  textoDoPrazo,
   tituloDaSemana,
   type Compromisso,
   type Orcamento,
   type Prazo,
 } from './semana'
 import { hojeISO } from './etapas'
+import { dizer } from './Recado'
+import JanelaCompromisso from './JanelaCompromisso'
 
 const CONSULTA_ARRASTAR = '(min-width: 1024px)'
 
@@ -39,7 +44,6 @@ export default function Agenda() {
   const hoje = hojeISO()
   const pedida = params.get('semana')
   const segunda = segundaDe(dataValida(pedida) ? pedida : hoje)
-  const dias = diasDaSemana(segunda)
   const computador = useComputador()
 
   const [compromissos, setCompromissos] = useState<Compromisso[]>([])
@@ -49,6 +53,7 @@ export default function Agenda() {
   const [falhou, setFalhou] = useState(false)
   const [erroMover, setErroMover] = useState('')
   const [sobre, setSobre] = useState('')
+  const [aberto, setAberto] = useState<string | null>(null)
 
   const semanaAtual = useRef(segunda)
 
@@ -79,40 +84,46 @@ export default function Agenda() {
     setParams({ semana: s })
   }
 
-  async function soltar(e: DragEvent, dia: string) {
+  function soltar(e: DragEvent, dia: string) {
     e.preventDefault()
     setSobre('')
-    const id = e.dataTransfer.getData('text/plain')
-    const c = compromissos.find((x) => x.id === id)
-    if (!c || c.dia === dia) return
+    const c = compromissos.find((x) => x.id === e.dataTransfer.getData('text/plain'))
+    if (c) mover(c, dia)
+  }
+
+  async function mover(c: Compromisso, dia: string) {
+    if (c.dia === dia) return
     setErroMover('')
     const r = await chamar(`/api/compromissos/${c.id}/dia`, 'PATCH', { dia })
-    if (r.status === 200) setCompromissos((lista) => lista.map((x) => (x.id === c.id ? r.corpo : x)))
-    else if (r.status === 404) {
+    if (r.status === 200) {
+      setCompromissos((lista) => lista.map((x) => (x.id === c.id ? r.corpo : x)))
+      dizer(`${c.titulo} agora é ${rotuloDiaMinusculo(dia)}`)
+    } else if (r.status === 404) {
       setErroMover('Compromisso não encontrado')
       carregar()
     } else setErroMover(MSG_ERRO_GERAL)
   }
 
+  const dias = diasVisiveis(segunda, compromissos, prazos, orcamentos)
   const horas = horasDaGrade(compromissos)
+  const abertoC = compromissos.find((c) => c.id === aberto)
   const vazia = !carregando && !falhou && compromissos.length === 0 && prazos.length === 0 && orcamentos.length === 0
 
   return (
     <div className="agenda">
-      <div className="titulo-linha">
+      <div className="titulo-linha titulo-semana">
         <h1>{tituloDaSemana(segunda)}</h1>
-      </div>
-
-      <div className="barra-semana">
-        <button type="button" className="botao-claro" onClick={() => irPara(somarDias(segunda, -7))}>
-          Anterior
-        </button>
-        <button type="button" className="botao-claro" onClick={() => irPara(segundaDe(hoje))}>
-          Hoje
-        </button>
-        <button type="button" className="botao-claro" onClick={() => irPara(somarDias(segunda, 7))}>
-          Próxima
-        </button>
+        <div className="troca-semana">
+          <button type="button" className="botao-discreto" onClick={() => irPara(somarDias(segunda, -7))}>
+            Anterior
+          </button>
+          <button type="button" className="botao-discreto" onClick={() => irPara(segundaDe(hoje))}>
+            Hoje
+          </button>
+          <button type="button" className="botao-discreto" onClick={() => irPara(somarDias(segunda, 7))}>
+            Próxima
+          </button>
+        </div>
         {computador && <span className="secundario dica-arrastar">Arraste um compromisso para mudar o dia</span>}
       </div>
 
@@ -126,7 +137,7 @@ export default function Agenda() {
       {vazia && <p className="secundario">Nada marcado nesta semana</p>}
 
       {!falhou && (
-        <div className={computador ? 'semana semana-grade' : 'semana'}>
+        <div className={computador ? 'semana semana-grade' : 'semana'} style={{ '--dias': dias.length } as CSSProperties}>
           {computador && (
             <div className="horas" aria-hidden="true">
               {horas.map((h) => (
@@ -156,25 +167,26 @@ export default function Agenda() {
                   {prazosDoDia.map((p) => (
                     <Link key={p.projetoId} to={`/projetos/${p.projetoId}`} className="item-agenda item-prazo">
                       <span>
-                        <strong>Prazo</strong> {p.projetoNome}
+                        <strong>Prazo</strong> {textoDoPrazo(p)}
                       </span>
                     </Link>
                   ))}
                   {orcamentosDoDia.map((o) => (
                     <Link key={o.cotacaoId} to={`/cotacoes/${o.cotacaoId}`} className="item-agenda item-orcamento">
                       <span>
-                        <strong>Orçamento</strong> {o.solicitante}
+                        <strong>Prazo</strong> {textoDoOrcamento(o)}
                       </span>
                     </Link>
                   ))}
                 </div>
                 <div className="dia-corpo" style={computador ? { height: horas.length * 60 } : undefined}>
                   {posicionar(itens, horas[0]).map(({ compromisso: c, topo, altura, faixa, faixas }) => {
-                    const quando = `${c.inicio} às ${c.fim} · ${ROTULO_TIPO[c.tipo]}${c.projeto ? ` · ${c.projeto.nome}` : ''}`
+                    const quando = `${c.inicio} às ${c.fim} · ${ROTULO_TIPO[c.tipo]}`
                     return (
-                      <Link
+                      <button
+                        type="button"
                         key={c.id}
-                        to={`/agenda/compromissos/${c.id}`}
+                        onClick={() => setAberto(c.id)}
                         className={`item-agenda item-compromisso${c.tipo === 'VISITA' ? ' item-visita' : ''}${altura < 50 ? ' item-curto' : ''}`}
                         title={computador ? `${c.titulo}, ${quando}` : undefined}
                         style={
@@ -193,16 +205,42 @@ export default function Agenda() {
                           e.dataTransfer.effectAllowed = 'move'
                         }}
                       >
-                        <strong>{c.titulo}</strong>
-                        <span>{quando}</span>
-                      </Link>
+                        {computador ? (
+                          <>
+                            <strong>{c.titulo}</strong>
+                            <span>{quando}</span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="item-hora">{c.inicio}</span>
+                            <span className="item-texto">
+                              <strong>{c.titulo}</strong>
+                              <span className="secundario">{[ROTULO_TIPO[c.tipo], c.local].filter(Boolean).join(', ')}</span>
+                            </span>
+                          </>
+                        )}
+                      </button>
                     )
                   })}
+                  {!computador && !carregando && itens.length + prazosDoDia.length + orcamentosDoDia.length === 0 && (
+                    <p className="dia-livre secundario">Dia livre</p>
+                  )}
                 </div>
               </section>
             )
           })}
         </div>
+      )}
+      {abertoC && (
+        <JanelaCompromisso
+          compromisso={abertoC}
+          dias={dias}
+          aoFechar={() => setAberto(null)}
+          aoMudarDia={(dia) => {
+            setAberto(null)
+            mover(abertoC, dia)
+          }}
+        />
       )}
     </div>
   )
