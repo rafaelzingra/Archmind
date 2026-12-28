@@ -25,3 +25,7 @@ Os dois achados da rodada 1 estão resolvidos (largura de 1240 px de conteúdo; 
 Status: CONCERNS · etapa: implementacao · commit: 2915273
 
 1. [trabalho] frontend/tests/painel.spec.ts:343 (T001): critério C1b sem teste. → Teste com `usuario: EQUIPE` e `/api/estudio` com um trabalho PRONTO: painel lista a tarefa e "Agente terminou" (2 itens), sino mostra "Avisos, 2 novos" com os mesmos 2 itens, sem chamadas a cotacoes, avisos nem contas.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+1. Teste de C1b adicionado (commit 7e4d26d), painel.spec.ts 18/18.
