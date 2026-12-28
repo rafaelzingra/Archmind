@@ -19,3 +19,12 @@ Registro histórico, não reescrito. Quando uma feature vira ✅ em `docs/visao-
 - **Depende de:** 001.
 - **Decisões tomadas:** dois papéis, titular e equipe (suposição).
 - **Interface:** protótipo, menu lateral e barra do celular.
+
+### Feature 003 - Clientes e projetos
+
+- **Problema:** cada projeto vive espalhado em pastas e conversas.
+- **Resultado esperado:** ela cadastra cliente e projeto, vê todos em uma lista e abre cada um separadamente, com etapa atual, prazo, área e dados do cliente. Ela avança a etapa.
+- **Fora de escopo:** arquivos; financeiro do projeto; agentes.
+- **Depende de:** 002.
+- **Decisões tomadas:** cada projeto é armazenado separadamente. Etapas: Briefing, Estudo preliminar, Anteprojeto, Executivo e Obra (suposição).
+- **Interface:** protótipo, telas "Projetos" e "Projeto".
