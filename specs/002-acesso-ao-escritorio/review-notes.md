@@ -43,3 +43,7 @@ Status: CONCERNS · etapa: implementacao · commit: dc4380b
 2. api.ts:20, Equipe.tsx:36: sessão vencida com a tela aberta mostra "Algo deu errado" em vez de ir para a entrada. → Tratar 401 no contexto de sessão (voltar a anônimo, recarregarEntrada) e teste Playwright com /api/equipe 401 indo para /entrar.
 3. estilo.css:20, index.html: fonte Archivo declarada mas não carregada (sem @font-face), font-stretch sem efeito. → Carregar a Archivo variável (atualizar Solutions se houver dependência nova) e refazer os prints; ou registrar o adiamento no Solutions e na spec.
 4. screenshots/computador-equipe.png e celular-equipe.png: dois membros com o mesmo e-mail. → Refazer os prints com e-mails distintos.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+Resposta à rodada 1 (Revisor): 1. Senha limitada a 72 bytes UTF-8 em `exigirSenha`, erro 400 de campo, teste multibyte. 2. 401 em chamada autenticada volta a sessão para anônimo e redireciona para `/entrar`; teste Playwright. 3. Archivo variável carregada via `@fontsource-variable/archivo`; Solutions atualizado; prints refeitos. 4. Prints da Equipe com e-mails distintos.
