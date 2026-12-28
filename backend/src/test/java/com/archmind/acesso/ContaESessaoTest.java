@@ -59,6 +59,16 @@ class ContaESessaoTest extends AcessoBase {
     }
 
     @Test
+    void senhaMultibyteAcimaDe72BytesDevolve400() throws Exception {
+        String longa = "é".repeat(40); // 40 caracteres, 80 bytes
+        mvc.perform(postJson("/api/conta", Map.of("escritorio", "Studio", "nome", "Ana", "email", "a@x.com", "senha", longa)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.senha").exists());
+        mvc.perform(postJson("/api/conta", Map.of("escritorio", "Studio", "nome", "Ana", "email", "a@x.com", "senha", "é".repeat(36))))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
     void entraComSenhaCertaEmailSemDiferenciarMaiusculas() throws Exception {
         criarContaTitular("ana@studio.com");
         MvcResult r = mvc.perform(postJson("/api/sessao", Map.of("email", "ANA@studio.com", "senha", "senha-longa-123")))

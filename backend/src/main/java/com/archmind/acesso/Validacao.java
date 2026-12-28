@@ -35,7 +35,7 @@ public final class Validacao {
     }
 
     public static void exigirSenha(Map<String, String> erros, String senha) {
-        if (senha == null || senha.length() < SENHA_MINIMA || senha.length() > 72) {
+        if (senha == null || senha.length() < SENHA_MINIMA || senha.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
             erros.put("senha", "A senha precisa ter de " + SENHA_MINIMA + " a 72 caracteres");
         }
     }
