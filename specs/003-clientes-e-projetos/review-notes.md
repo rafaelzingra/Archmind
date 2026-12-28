@@ -23,3 +23,9 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: 7b47435
 Achados 1 e 2 da rodada anterior resolvidos.
 
 1. solutions.md: `POST /api/clientes` ficou sem uso pela tela ("uso futuro e testes"); nenhuma US pede e a spec deixa fora de escopo tela de clientes e edição. Amplia a API sem requisito. → Remover `POST /api/clientes` do contrato e dos testes, mantendo só `GET /api/clientes` para o seletor. O teste "projeto inválido com cliente novo não cria cliente" usa o `cliente` embutido.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+Respondendo ao Arquiteto (rodada 2). Achado aceito.
+
+1. `POST /api/clientes` removido do contrato (solutions.md) e da T001 (tasks.md). Fica só `GET /api/clientes` para o seletor; cliente novo nasce dentro de `POST /api/projetos`. Spec e plan não citavam o endpoint.

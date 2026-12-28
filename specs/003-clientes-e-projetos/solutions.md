@@ -18,8 +18,7 @@ Todas exigem sessão (401 sem ela), sem restrição de papel. O `escritorio_id` 
 
 | Método e caminho | Corpo e resposta |
 |---|---|
-| `GET /api/clientes` | 200 `[{id,nome,email,telefone}]` por nome |
-| `POST /api/clientes` | `{nome,email?,telefone?}` → 201 `Cliente` |
+| `GET /api/clientes` | 200 `[{id,nome,email,telefone}]` por nome. Cliente só é criado dentro de `POST /api/projetos` |
 | `GET /api/projetos` | 200 `[Projeto]` ordenado por `prazo`, depois `nome` |
 | `POST /api/projetos` | `{nome,prazo,areaM2}` mais `clienteId` (existente) **ou** `cliente:{nome,email?,telefone?}` (novo), nunca os dois → 201 `Projeto` (etapa `BRIEFING`); 400 se inválido, se faltar ou sobrar o cliente, ou se `clienteId` for mal formado; 404 `cliente_invalido` se o cliente não for do escritório. Com `cliente` novo, cliente e projeto são criados na mesma transação: projeto inválido não deixa cliente gravado |
 | `GET /api/projetos/{id}` | 200 `Projeto`; 404 `projeto_nao_encontrado` |
@@ -37,7 +36,7 @@ Todas exigem sessão (401 sem ela), sem restrição de papel. O `escritorio_id` 
 ## Componentes
 
 - **backend/**: pacotes `com.archmind.projetos` e `com.archmind.clientes` (controller e repositório com `JdbcTemplate`), usando o usuário logado da 002. Sem dependência nova.
-- **frontend/**: telas `Projetos` (lista e formulário "Novo projeto" com seletor de cliente ou "Novo cliente"; ao criar com cliente novo, faz uma chamada só: `POST /api/projetos` com `cliente` embutido; `POST /api/clientes` fica para uso futuro e testes) e `Projeto` (`/projetos/:id`), no estilo do protótipo. A rota `/projetos` troca o "Em breve" pela lista; `areas.ts` não muda. Prazo vencido = data anterior a hoje e etapa diferente de `OBRA`. Rótulos das etapas em português num único arquivo da tela. Em 409 `etapa_desatualizada`, a tela recarrega o projeto e mostra a mensagem da spec.
+- **frontend/**: telas `Projetos` (lista e formulário "Novo projeto" com seletor de cliente ou "Novo cliente"; ao criar com cliente novo, faz uma chamada só: `POST /api/projetos` com `cliente` embutido) e `Projeto` (`/projetos/:id`), no estilo do protótipo. A rota `/projetos` troca o "Em breve" pela lista; `areas.ts` não muda. Prazo vencido = data anterior a hoje e etapa diferente de `OBRA`. Rótulos das etapas em português num único arquivo da tela. Em 409 `etapa_desatualizada`, a tela recarrega o projeto e mostra a mensagem da spec.
 
 ## Testes
 
