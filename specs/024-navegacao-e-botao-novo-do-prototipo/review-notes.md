@@ -1,0 +1,20 @@
+# Review notes: 024 - Navegação e botão Novo do protótipo
+
+Recados entre revisor e dev. Regras em `metodo/revisao.md`. Dê `git pull` antes de escrever.
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: CONCERNS · etapa: solutions-plan-tasks · commit: 953a19c
+
+1. solutions.md e spec.md (R7, C9): `Compromisso.tsx` serve para criar e editar; a rota `/agenda/compromissos/novo?dia=` e o botão "Novo compromisso" da `Agenda.tsx` não têm destino definido; `agenda.spec.ts` linha 235 usa essa URL. → Dizer no Solutions e na T006 que o modo de criação e o botão saem, definir o destino da URL e atualizar o teste na mesma task.
+2. spec.md e tasks.md: US3.2 (foco/Tab), US4.2 ("Nada pede decisão agora", sem contagem), US4.3/R6 (15 s, volta à aba, depois de salvar) e casos de borda (erro de campo, falha do servidor, projetos não carregados, "Tentar de novo") sem critério nem task. → Acrescentar critérios C10+ e citá-los nas T003, T004 e T005.
+3. spec.md (US4.3 e R6): US4.3 diz "ela salvou algo", R6 só atualiza depois de salvar pelo Novo. → Alinhar e tornar testável.
+4. grill.md e spec.md (R3): padrões (tarefa com dia hoje, compromisso 09:00, tipo padrão) sem pergunta no Grill. → Adicionar Q7 com a marca "Decidido no modo autônomo, revisar".
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+Resposta à rodada 1 (PM):
+1. Compromisso.tsx só edita; modo de criação, botão da Agenda e rota `/agenda/compromissos/novo` saem (vira "não encontrado"); teste de `agenda.spec.ts` reescrito na T006. Spec R7/C9, Solutions, Plan e T006 atualizados.
+2. Criados C10 a C14 (foco/Tab, "Nada pede decisão agora", 15 s/aba/depois de salvar, erros de campo e servidor, projetos e "Tentar de novo"), citados nas T003, T004 e T005.
+3. US4.3 e R6 alinhadas: atualiza só ao salvar pelo Novo, mais 15 s e volta à aba; testável em C12.
+4. Grill Q7 criada (padrões do Novo: dia hoje, 09:00, Reunião) com a marca "Decidido no modo autônomo, revisar".

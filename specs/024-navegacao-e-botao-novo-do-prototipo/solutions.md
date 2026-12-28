@@ -31,10 +31,11 @@ Sem rota nova. O limite de dados continua no servidor, pela sessão. Equipe: `/a
   - `paginas/pendencias.tsx`: `PendenciasProvider` e `usePendencias()` (itens, contador de Cotações, `recarregar`), com o carregamento do `Avisos.tsx` atual (15 s, `visibilitychange`, `EVENTO_AVISOS`, ignora resposta antiga).
   - `paginas/Salvo.tsx` (aviso "Salvo") e `paginas/Avisos.tsx` (vira a lateral, com as `Linha`s de `Painel.tsx` extraídas para um componente comum).
   - `Layout.tsx`: menu com contador, barra do topo (área, Novo, sino), barra inferior do celular com "Mais".
-  - `Tarefas.tsx`, `Cotacoes.tsx`, `Financeiro.tsx`, `Agenda.tsx`, `Compromisso.tsx`: removem botão e formulário de criação (R7); `NovaConta.tsx` e `NovoPedido` saem.
+  - `Tarefas.tsx`, `Cotacoes.tsx`, `Financeiro.tsx`, `Agenda.tsx`: removem botão e formulário de criação (R7); `NovaConta.tsx` e `NovoPedido` saem.
+  - `Compromisso.tsx` só edita: sai o modo de criação (`criando`) e o botão "Novo compromisso" da `Agenda.tsx`. A rota `/agenda/compromissos/novo` não é mais tratada: `novo` vira um `:id` inexistente e mostra "não encontrado". O teste de `agenda.spec.ts` (linha 235, `?dia=2027-03-09`) passa a criar o compromisso pelo "Novo" da Agenda.
 
 ## Testes
 
 - **Unidade (Playwright, sem navegador, se não houver runner):** `dadosNovo.ts` (opção padrão por rota, corpos, hora de fim com virada de meia-noite, destino).
 - **Servidor:** `AgendaTest` com `local` em POST, PUT (mantém, troca, limpa), leitura e 400 acima de 120.
-- **Tela (Playwright, `page.route`, relógio fixo):** C1 a C9, titular, equipe, login desligado, computador e celular; Esc, clique fora, Fechar e foco; erro de campo e falha do servidor. Atualizar os testes de `tarefas`, `cotacoes`, `financeiro`, `agenda`, `acesso`, `sem-login` e `painel` que usam o que sai. Prints em `screenshots/`, por script temporário apagado depois, comparados com o protótipo (rolando a janela no celular).
+- **Tela (Playwright, `page.route`, relógio fixo):** C1 a C9, titular, equipe, login desligado, computador e celular; Esc, clique fora, Fechar e foco; erro de campo e falha do servidor; C10 a C14 (foco preso, "Nada pede decisão agora", 15 s com relógio controlado e aba oculta/visível, projetos e pendências com falha). Atualizar os testes de `tarefas`, `cotacoes`, `financeiro`, `agenda`, `acesso`, `sem-login` e `painel` que usam o que sai. Prints em `screenshots/`, por script temporário apagado depois, comparados com o protótipo (rolando a janela no celular).

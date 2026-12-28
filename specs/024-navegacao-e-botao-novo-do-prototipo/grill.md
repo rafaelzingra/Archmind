@@ -45,6 +45,12 @@
 - **B:** criar o tipo Obra agora.
 - **Resposta:** Decidido no modo autônomo (2026-12-28), revisar: opção A. Alternativas: B (é escopo da 026).
 
+### Q7 - Quais os padrões do formulário curto?
+
+- **A (recomendada):** tarefa com dia hoje (pode limpar); compromisso hoje às 09:00, tipo Reunião; conta vence hoje e repetição única; "hoje" é o dia do relógio do navegador. Em `/agenda`, o dia padrão do compromisso é hoje.
+- **B:** deixar dia e hora em branco e obrigar a preencher.
+- **Resposta:** Decidido no modo autônomo (2026-12-28), revisar: opção A. Alternativas: B (formulário mais lento que o do protótipo).
+
 ## Riscos
 
 - **K1:** testes Playwright atuais usam os formulários e botões que saem. Atualizar na mesma task que remove cada um, sem enfraquecer o que verificam.

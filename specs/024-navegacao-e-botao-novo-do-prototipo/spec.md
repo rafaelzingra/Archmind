@@ -44,7 +44,7 @@ Como arquiteta, quero ver pelo sino tudo o que precisa de mim, para agir de qual
 
 1. **Dado** pendências, **quando** clica no sino, **então** abre uma lateral com as mesmas pendências, na mesma ordem e com o mesmo texto, de "Precisa de você" do painel (título, quando, detalhe e o botão de cada uma, que leva ao item e fecha a lateral).
 2. **Dado** nenhuma pendência, **então** a lateral diz "Nada pede decisão agora" e o sino fica sem contagem.
-3. **Dado** que ela salvou algo ou voltou à aba, **então** a contagem do sino e o contador de Cotações atualizam sem recarregar a página.
+3. **Dado** que ela salvou um item pelo "Novo" ou voltou à aba, **então** a contagem do sino e o contador de Cotações atualizam sem recarregar a página.
 
 ### Casos de borda
 
@@ -53,21 +53,22 @@ Como arquiteta, quero ver pelo sino tudo o que precisa de mim, para agir de qual
 - Lista de projetos não carregou: o formulário abre, sem escolher projeto, com aviso "Não foi possível carregar os projetos"; salvar sem projeto continua possível.
 - Tela atual sem opção para o papel (equipe em Cotações não existe): usa tarefa.
 - Rota `/notas-fiscais` cai no painel, como qualquer rota desconhecida.
+- Rota antiga `/agenda/compromissos/novo?dia=...`: deixa de ser criação e cai na mensagem de compromisso não encontrado, como qualquer id inexistente (R7).
 - Falha ao calcular pendências: o sino mostra o que carregou; sem nada carregado, abre com "Não foi possível carregar" e "Tentar de novo".
 
 ## Regras
 
 - **R1:** o menu vem de uma só lista (`areas.ts`) com ordem, papel e posição no celular (barra ou "Mais").
 - **R2:** "O que é" para a equipe só tem Tarefa e Compromisso; Pedido de cotação e Conta são do titular.
-- **R3:** campos de cada tipo:
+- **R3:** padrões e campos de cada tipo (padrões no [Grill](grill.md), Q7):
   - Tarefa: título (obrigatório), dia (padrão hoje, pode limpar), projeto (opcional).
   - Compromisso: com quem ou sobre o quê (obrigatório), dia (padrão hoje), hora (padrão 09:00), tipo (Reunião ou Visita), local (opcional, até 120 caracteres), projeto (opcional). Dura uma hora; passando da meia-noite, termina às 23:59.
   - Pedido de cotação: só o nome de quem pediu (obrigatório). Nasce com título "Pedido registrado à mão", descrição "Complete os dados do pedido quando falar com a pessoa." e canal Outro.
   - Conta: de quem ou para quem (vai para a descrição), tipo (a receber ou a pagar), valor em reais, vence em (padrão hoje), projeto (opcional) e repetição (única, parcelada ou todo mês, com quantidade), como já existe.
 - **R4:** o item criado segue as regras das telas e APIs de origem (003, 005, 006, 007, 008); o formulário não cria regra nova de negócio.
 - **R5:** destino depois de salvar: tarefa em `/tarefas`; compromisso na semana dele na Agenda; pedido em `/cotacoes/:id`; conta no mês e na aba dela no Financeiro. "Salvo" some sozinho em cerca de 3 segundos e não bloqueia a tela.
-- **R6:** a contagem do sino é o número de pendências da lista da lateral (sem o corte de 8 do painel). O contador de Cotações vem das cotações. Atualizam a cada 15 s com a aba visível, ao voltar à aba e depois de salvar pelo "Novo".
-- **R7:** as telas deixam de ter formulário e botão próprios de criação de tarefa, compromisso, pedido e conta. Ficam o campo rápido de tarefa para hoje e "Novo projeto".
+- **R6:** a contagem do sino é o número de pendências da lista da lateral (sem o corte de 8 do painel). O contador de Cotações vem das cotações. Atualizam a cada 15 s com a aba visível, ao voltar à aba e depois de salvar um item pelo "Novo" (só o "Novo"; salvar em outra tela não dispara a atualização, vale o ciclo de 15 s).
+- **R7:** as telas deixam de ter formulário e botão próprios de criação de tarefa, compromisso, pedido e conta. Ficam o campo rápido de tarefa para hoje e "Novo projeto". `Compromisso.tsx` passa a só editar (sem modo de criação) e a rota `/agenda/compromissos/novo` deixa de existir.
 
 ## Interface
 
@@ -86,4 +87,9 @@ Como arquiteta, quero ver pelo sino tudo o que precisa de mim, para agir de qual
 - **C6:** a lateral do sino lista as mesmas pendências do painel, com o botão de cada uma; a contagem bate.
 - **C7:** no celular a barra tem Painel, Agenda, Projetos e Mais, com o resto dentro de Mais.
 - **C8:** a equipe não vê Pedido nem Conta no "Novo" e não chama `/api/cotacoes`, `/api/contas` nem `/api/avisos`.
-- **C9:** nenhuma tela mantém botão ou formulário próprio de criação de tarefa, compromisso, pedido ou conta.
+- **C9:** nenhuma tela mantém botão ou formulário próprio de criação de tarefa, compromisso, pedido ou conta; `/agenda/compromissos/novo` mostra "não encontrado".
+- **C10:** com a janela aberta, o foco entra nela e Tab e Shift+Tab ficam dentro dela (US3.2).
+- **C11:** sem pendências, a lateral diz "Nada pede decisão agora" e o sino não mostra contagem (US4.2).
+- **C12:** com relógio controlado, a contagem do sino e o contador de Cotações mudam depois de 15 s com a aba visível, não mudam com a aba oculta, mudam ao voltar à aba e mudam depois de salvar pelo "Novo" (US4.3, R6).
+- **C13:** campo obrigatório vazio mostra o erro no campo e não chama a API; falha do servidor (500) mostra a mensagem geral, mantém os dados e a janela aberta (casos de borda).
+- **C14:** com `GET /api/projetos` falhando, o formulário abre com o aviso "Não foi possível carregar os projetos" e salva sem projeto; com as pendências falhando, a lateral mostra "Não foi possível carregar" e "Tentar de novo" recarrega.
