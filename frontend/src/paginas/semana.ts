@@ -116,3 +116,9 @@ export function posicionar(doDia: Compromisso[], primeiraHora: number): NaGrade[
   fechar()
   return saida
 }
+
+export type Orcamento = {
+  cotacaoId: string
+  solicitante: string
+  dia: string
+}

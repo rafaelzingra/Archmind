@@ -55,3 +55,12 @@ Registro histórico, não reescrito. Quando uma feature vira ✅ em `docs/visao-
 - **Depende de:** 003.
 - **Decisões tomadas:** lista e planner mostram as mesmas tarefas.
 - **Interface:** protótipo, tela "Tarefas".
+
+### Feature 007 - Cotações, orçamentos e avisos
+
+- **Problema:** pedidos de cotação passam despercebidos e orçamentos saem depois do prazo.
+- **Resultado esperado:** ela registra o pedido de cotação que chegou, por qualquer canal, e ele aparece na hora entre os pedidos novos e nos avisos. Cada pedido tem um prazo para o orçamento, e ela é avisada antes de vencer. Ela acompanha o pedido até o aceite, que cria o projeto.
+- **Fora de escopo:** ligação com o formulário do Google (022); envio de e-mail; formulário público próprio; leitura automática de WhatsApp, e-mail ou direct; assinatura eletrônica; cálculo automático do preço.
+- **Depende de:** 003, 005.
+- **Decisões tomadas:** aviso ao receber solicitação e quando precisa enviar o orçamento. O pedido guarda o canal de origem e um identificador externo opcional e único por escritório, para a 022 importar respostas sem duplicar. Os avisos aparecem no sistema; e-mail fica para depois, porque exige um serviço externo (suposição). Nada aqui espera pelo dono.
+- **Interface:** protótipo, tela "Cotações" e painel de avisos.

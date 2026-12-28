@@ -6,6 +6,7 @@ import Area from './paginas/Area'
 import Compromisso from './paginas/Compromisso'
 import CriarConta from './paginas/CriarConta'
 import Convite from './paginas/Convite'
+import Cotacoes from './paginas/Cotacoes'
 import Entrar from './paginas/Entrar'
 import Estado from './paginas/Estado'
 import Layout from './paginas/Layout'
@@ -23,11 +24,13 @@ export default function App() {
           <Route element={<Layout />}>
             <Route index element={<Navigate to="/projetos" replace />} />
             {areas
-              .filter((a) => a.caminho !== '/agenda')
+              .filter((a) => a.caminho !== '/agenda' && a.caminho !== '/cotacoes')
               .map((a) => (
                 <Route key={a.caminho} path={a.caminho} element={<Area area={a} />} />
               ))}
             <Route path="/agenda" element={<Agenda />} />
+            <Route path="/cotacoes" element={<Cotacoes />} />
+            <Route path="/cotacoes/:id" element={<Cotacoes />} />
             <Route path="/agenda/compromissos/:id" element={<Compromisso />} />
             <Route path="/projetos/:id" element={<Projeto />} />
             <Route path="*" element={<Navigate to="/projetos" replace />} />

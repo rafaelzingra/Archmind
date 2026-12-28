@@ -71,7 +71,7 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 004 | Arquivos do projeto em tempo real | ✅ Concluída | PR #17. |
 | 005 | Agenda de reuniões e prazos | ✅ Concluída | PR #18. |
 | 006 | Tarefas e planner | ✅ Concluída | PR #21. |
-| 007 | Cotações, orçamentos e avisos | ⬜ | Sem a ligação com o formulário do Google, que é a 022 |
+| 007 | Cotações, orçamentos e avisos | ✅ Concluída | PR #22. |
 | 008 | Contas a pagar e a receber | ⬜ | |
 | 009 | Painel do escritório | ⬜ | |
 | 011 | Base dos agentes | ⬜ | Precisa de limite de gasto com IA |
@@ -92,15 +92,6 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 
 A ordem dos blocos é a ordem do roadmap. Os campos estão explicados em `metodo/fluxo.md`. O cabeçalho segue sempre o formato "Feature", número de três dígitos, hífen e nome: o modo autônomo lê a fila daqui. Em "Depende de", cite as features pelo número.
 
-
-### Feature 007 - Cotações, orçamentos e avisos
-
-- **Problema:** pedidos de cotação passam despercebidos e orçamentos saem depois do prazo.
-- **Resultado esperado:** ela registra o pedido de cotação que chegou, por qualquer canal, e ele aparece na hora entre os pedidos novos e nos avisos. Cada pedido tem um prazo para o orçamento, e ela é avisada antes de vencer. Ela acompanha o pedido até o aceite, que cria o projeto.
-- **Fora de escopo:** ligação com o formulário do Google (022); envio de e-mail; formulário público próprio; leitura automática de WhatsApp, e-mail ou direct; assinatura eletrônica; cálculo automático do preço.
-- **Depende de:** 003, 005.
-- **Decisões tomadas:** aviso ao receber solicitação e quando precisa enviar o orçamento. O pedido guarda o canal de origem e um identificador externo opcional e único por escritório, para a 022 importar respostas sem duplicar. Os avisos aparecem no sistema; e-mail fica para depois, porque exige um serviço externo (suposição). Nada aqui espera pelo dono.
-- **Interface:** protótipo, tela "Cotações" e painel de avisos.
 
 ### Feature 008 - Contas a pagar e a receber
 
