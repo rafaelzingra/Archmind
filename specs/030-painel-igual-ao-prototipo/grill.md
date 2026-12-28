@@ -35,6 +35,14 @@ Hoje não: o painel inclui os trabalhos prontos do Estúdio, o sino não. A deci
 - **B:** sempre vazio.
 - **Resposta:** Decidido no modo autônomo (2026-12-28), revisar: opção A. Alternativas: B (perde o dado que o painel mostra hoje).
 
+### Q5 - A equipe vê "Agente terminou"?
+
+Hoje o painel já passa os trabalhos sem checar o papel, e `/estudio` é aberto a todos.
+
+- **A (recomendada):** sim, para todos os papéis, no painel e no sino; sem mudança de acesso.
+- **B:** só o titular, o que mudaria o painel atual da equipe.
+- **Resposta:** Decidido no modo autônomo (2026-12-28), revisar: opção A. Alternativas: B.
+
 ## Riscos
 
 - **K1:** `painel.spec.ts`, `estudio.spec.ts` (linha do "Agente terminou") e o teste do sino usam os textos e a estrutura antigos (cartões, "A receber no mês", título com `descricao`). Atualizar na mesma task, sem enfraquecer.

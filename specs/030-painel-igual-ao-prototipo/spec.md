@@ -18,7 +18,7 @@ Como arquiteta, quero ver as mesmas pendências, na mesma ordem, no painel e no 
 
 1. **Dado** o titular, **então** "Precisa de você" e o painel do sino têm os mesmos itens, na mesma ordem, e o número no sino é o total dessa lista (R1).
 2. **Dado** conta em atraso, **então** o título usa o nome da conta (campo `nome` da 029): "Parcela de Renata Prado em atraso" (a receber) ou "Luz do escritório a pagar em atraso" (a pagar), com "Venceu em 10 jan · R$ 6.200".
-3. **Dado** a equipe (sem titular), **então** a lista só tem tarefas, como hoje.
+3. **Dado** a equipe (sem titular), **então** a lista tem as tarefas atrasadas e os trabalhos de agente prontos (o Estúdio é aberto a todos os papéis), no painel e no sino.
 
 ### US2 - Hoje com hora e local (P1)
 
@@ -39,7 +39,7 @@ Como arquiteta, quero ver as mesmas pendências, na mesma ordem, no painel e no 
 
 ### US5 - Largura e celular (P2)
 
-1. **Dado** o computador, **então** o painel ocupa a mesma largura das demais telas do protótipo (1240 px de conteúdo), com "Precisa de você" e "Hoje" lado a lado e os indicadores em quatro colunas.
+1. **Dado** o computador, **então** o conteúdo do painel tem 1240 px de largura (como o protótipo), com "Precisa de você" e "Hoje" lado a lado e os indicadores em quatro colunas.
 2. **Dado** o celular, **então** os blocos ficam em coluna única, a ação de cada pendência abaixo do texto, sem rolagem horizontal, como `celular-painel.png`.
 
 ### Casos de borda
@@ -64,8 +64,9 @@ Como arquiteta, quero ver as mesmas pendências, na mesma ordem, no painel e no 
 ## Como saber que ficou certo
 
 - **C1:** com os mesmos dados, o painel e a lateral do sino listam os mesmos itens na mesma ordem, incluindo "Agente terminou"; o número do sino é o total.
+- **C1b:** a equipe vê tarefas e "Agente terminou" nos dois lugares, sem chamar contas, avisos ou cotações.
 - **C2:** conta em atraso aparece com o `nome` da conta e o valor.
 - **C3:** "Hoje" mostra hora, título e local (ou projeto).
 - **C4:** os quatro indicadores com os textos da US3, incluindo "Nada em atraso" e "Se tudo for pago em dia" quando não há atraso.
 - **C5:** cada projeto é uma linha com etapa, cinco passos da faixa e próximo marco, e abre o projeto.
-- **C6:** asserções do Playwright. Computador: largura do conteúdo igual à da tela de Projetos, "Precisa de você" e "Hoje" lado a lado, quatro indicadores em linha. Celular: coluna única, sem rolagem horizontal, ação de cada pendência visível e clicável. A comparação visual com os dois prints é validação manual.
+- **C6:** asserções do Playwright. Computador: conteúdo com 1240 px, "Precisa de você" e "Hoje" lado a lado, quatro indicadores em linha. Celular: coluna única, sem rolagem horizontal, ação de cada pendência visível e clicável. A comparação visual com os dois prints é validação manual.

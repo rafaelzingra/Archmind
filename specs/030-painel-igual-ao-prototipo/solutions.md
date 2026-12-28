@@ -24,7 +24,7 @@ Sem rota nova; o titular continua sendo o único a ver contas, avisos e cotaçõ
 - **`Painel.tsx`:** `PrecisaDeVoce` usa o mesmo hook com `useEstudio().dados?.trabalhos` e deixa de carregar `avisos` e `tarefas` por conta própria (as fontes `agenda`, `projetos`, `cotacoes` e `contas` ficam para "Hoje", indicadores e projetos). `Hoje` ganha o local (US2). Os quatro `Cartao` passam a usar os textos da US3. Os cartões de projeto viram `LinhaProjeto` (US4).
 - **`dadosPainel.ts`:** o título de conta em atraso usa `c.nome` (US1.2); `indicadores` devolve também `mesAtual` (nome do mês), `receber.emAtraso` (todos os meses) e `saldoAtraso` (só os do mês, R2); `LIMITE_PROJETOS` fica em 5.
 - **`LinhaProjeto` (em `Painel.tsx`):** `Link` para `/projetos/{id}` com nome, `ROTULO_ETAPA`, `ol` de cinco `li` marcados por `situacaoEtapa` (`faixa-feita`, `faixa-atual`, sem classe) e `marcoTexto(p)`; o `aria-label` da faixa é a etapa atual.
-- **`estilo.css`:** blocos "Hoje" e "Projetos em andamento" como `painel.png`; linha de projeto em três colunas que quebram no celular; faixa de cinco passos de 5 px; remover o que ficar sem uso (`.cartao-*` só se nenhum outro lugar usar; conferir com Grep). Sem o `.cartoes` no painel, o `.conteudo:has(.cartoes)` deixa de se aplicar a ele (K2) e vale o `.conteudo` de 1304 px.
+- **`estilo.css`:** blocos "Hoje" e "Projetos em andamento" como `painel.png`; linha de projeto em três colunas que quebram no celular; faixa de cinco passos de 5 px; remover o que ficar sem uso (`.cartao-*` só se nenhum outro lugar usar; conferir com Grep). Sem o `.cartoes` no painel, o `.conteudo:has(.cartoes)` deixa de se aplicar a ele (K2) e vale o `.conteudo` de 1304 px (1240 px de conteúdo, alvo da asserção). A tela de Projetos não muda.
 
 ## Testes
 
