@@ -29,3 +29,12 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: b9a281e
 Status: PASS · etapa: solutions-plan-tasks · commit: 1383afd
 
 Achado da rodada 2 resolvido (spec C4/R2, Solutions e Grill K2 batem com o código). Sem achados novos.
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: CONCERNS · etapa: implementacao · commit: 4053638
+
+1. screenshots/painel-celular.png: captura de página inteira deixa a barra inferior fixa no meio do conteúdo, cobrindo "Ver pedido" → refazer o print só da janela visível (duas posições de rolagem) e apagar o script temporário.
+2. frontend/src/paginas/dinheiro.ts:104: `aReceberEmAtraso` duplica a conta de `resumo().vencidasReceber[1]` (R3: sem segunda regra de soma) → usar `resumo` em `indicadores` e remover a função, ou fazer `resumo` chamá-la.
+3. frontend/src/paginas/Painel.tsx (`useFontes`, `Hoje`, `PrecisaDeVoce`): na recarga ao voltar para a aba os dados somem e voltam (pisca) → manter os dados anteriores enquanto recarrega e acrescentar teste que segura a segunda resposta.
+4. tasks.md T002 cita `paginas/painel.ts`; o código e o Solutions usam `dadosPainel.ts` → corrigir o nome.
