@@ -131,3 +131,12 @@ As Features 011 a 016 foram feitas juntas, por pedido do dono em 28/12/2026: os 
 - **Depende de:** 005, 024.
 - **Decisões tomadas:** sábado, domingo e horas fora do intervalo só aparecem quando há algo neles, para nenhum compromisso sumir. Os tipos na tela são "Reunião" e "Obra". A troca de semana continua, discreta, ao lado do título.
 - **Interface:** protótipo, `agenda.png` e `celular-agenda.png`.
+
+### Feature 027 - Tarefas e planner iguais ao protótipo
+
+- **Problema:** a lista e o planner têm outra disposição e botões a mais.
+- **Resultado esperado:** o título conta as tarefas abertas ("5 tarefas abertas"). A lista tem o campo "Escreva uma tarefa para hoje" e os grupos Hoje, Resto da semana e Sem dia. O planner mostra em uma linha as colunas de segunda a sexta e "Sem dia", e cada tarefa tem a caixa de concluir, o projeto e a escolha do dia.
+- **Fora de escopo:** dependência entre tarefas; controle de horas.
+- **Depende de:** 006, 024.
+- **Decisões tomadas:** tarefa atrasada e tarefa de outra semana não somem: atrasadas ficam em "Hoje", com o dia em destaque, e as futuras em um grupo no fim da lista, que só aparece quando há alguma. Editar e excluir ficam ao abrir a tarefa.
+- **Interface:** protótipo, `tarefas.png` e `planner.png`.
