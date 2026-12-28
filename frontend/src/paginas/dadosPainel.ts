@@ -1,8 +1,8 @@
 import { diaCurto, emAtraso, MESES, reais, resumo, totaisDoMes, type Conta } from './dinheiro'
 import { atrasada, nomeDoDia, type Tarefa } from './dadosTarefas'
-import { chegou, diasEntre, type Aviso, type Cotacao } from './pedidos'
+import { chegouHa, diasEntre, type Aviso, type Cotacao } from './pedidos'
 import type { Trabalho } from './dadosEstudio'
-import type { Projeto } from './etapas'
+import { area, type Projeto } from './etapas'
 
 export const LIMITE_ITENS = 8
 export const LIMITE_PROJETOS = 5
@@ -39,7 +39,7 @@ function quandoVence(dia: string, hoje: string): string {
 
 function itemDeAviso(a: Aviso, hoje: string, cotacoes: Cotacao[] | undefined): Item {
   const c = cotacoes?.find((x) => x.id === a.cotacaoId)
-  const detalhe = c?.titulo ?? ''
+  const detalhe = c ? [c.titulo, c.areaM2 === null ? null : area(c.areaM2)].filter(Boolean).join(', ') : ''
   const base = { chave: `${a.tipo}-${a.cotacaoId}`, tipo: a.tipo, detalhe, link: `/cotacoes/${a.cotacaoId}` }
   if (a.tipo === 'ORCAMENTO_ATRASADO') {
     return {
@@ -60,7 +60,7 @@ function itemDeAviso(a: Aviso, hoje: string, cotacoes: Cotacao[] | undefined): I
       acao: 'Montar orçamento',
     }
   }
-  const chegada = c ? chegou(c) : chegou({ criadoEm: a.quando } as Cotacao)
+  const chegada = chegouHa(c ?? ({ criadoEm: a.quando } as Cotacao))
   return {
     ...base,
     titulo: `${a.solicitante} pediu uma cotação`,
@@ -68,6 +68,11 @@ function itemDeAviso(a: Aviso, hoje: string, cotacoes: Cotacao[] | undefined): I
     urgente: false,
     acao: 'Ver pedido',
   }
+}
+
+// Sem "De quem" nem projeto, o nome da conta é a própria descrição.
+function temNome(c: Conta): boolean {
+  return !!c.contraparte || !!c.projeto
 }
 
 // Itens de "Precisa de você", já ordenados e sem pedido repetido. `hoje` vem de fora.
@@ -87,14 +92,14 @@ export function itensPrecisaDeVoce(f: Fontes, hoje: string): Item[] {
     doAviso[a.tipo].push(itemDeAviso(a, hoje, f.cotacoes))
   }
 
-  saida.push(...doAviso.ORCAMENTO_ATRASADO)
+  saida.push(...doAviso.ORCAMENTO_ATRASADO, ...doAviso.ORCAMENTO_A_VENCER)
 
   const vencidas = (f.contas ?? []).filter((c) => emAtraso(c, hoje)).sort((a, b) => a.vencimento.localeCompare(b.vencimento))
   for (const c of vencidas) {
     saida.push({
       chave: `CONTA-${c.id}`,
       tipo: 'CONTA_VENCIDA',
-      titulo: c.tipo === 'RECEBER' ? `${c.nome} em atraso` : `${c.nome} a pagar em atraso`,
+      titulo: c.tipo === 'RECEBER' ? `${temNome(c) ? 'Parcela de ' : ''}${c.nome} em atraso` : `${c.nome} a pagar em atraso`,
       situacao: `Venceu em ${diaCurto(c.vencimento)}`,
       urgente: true,
       detalhe: reais(c.valorCentavos),
@@ -102,8 +107,6 @@ export function itensPrecisaDeVoce(f: Fontes, hoje: string): Item[] {
       link: `/financeiro?mes=${c.vencimento.slice(0, 7)}&aba=${c.tipo === 'RECEBER' ? 'receber' : 'pagar'}`,
     })
   }
-
-  saida.push(...doAviso.ORCAMENTO_A_VENCER)
 
   const atrasadas = (f.tarefas ?? []).filter((t) => atrasada(t, hoje)).sort((a, b) => (a.dia ?? '').localeCompare(b.dia ?? ''))
   for (const t of atrasadas) {

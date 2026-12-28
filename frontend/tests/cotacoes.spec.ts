@@ -565,12 +565,12 @@ for (const [nome, viewport] of [
       await expect(painel).toHaveCount(0)
     })
 
-    test('lateral sem pendências diz Nada pede decisão agora', async ({ page }) => {
+    test('lateral sem pendências diz que nada espera decisão', async ({ page }) => {
       await servidor(page)
       await page.goto('/projetos')
       await expect(page.getByRole('button', { name: 'Avisos', exact: true })).toBeVisible()
       await page.getByRole('button', { name: 'Avisos' }).click()
-      await expect(page.getByText('Nada pede decisão agora')).toBeVisible()
+      await expect(page.getByText(/Nada esperando decisão/)).toBeVisible()
     })
 
     test('equipe não vê Cotações e não chama avisos', async ({ page }) => {

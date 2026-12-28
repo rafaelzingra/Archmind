@@ -8,7 +8,7 @@ export default function LinhaPendencia({ item, aoIr }: { item: Item; aoIr?: () =
       <div className="painel-texto">
         <strong>{item.titulo}</strong>
         <span className="secundario">
-          <span className={item.urgente ? 'painel-situacao vencido' : 'painel-situacao'}>{item.situacao}</span>
+          <span className={`painel-situacao${item.urgente ? ' vencido' : item.tipo === 'AGENTE_TERMINOU' ? ' terminou' : ''}`}>{item.situacao}</span>
           {item.detalhe && ` · ${item.detalhe}`}
         </span>
       </div>

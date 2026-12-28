@@ -99,7 +99,7 @@ function PrecisaDeVoce() {
         <Falha aoTentar={() => void recarregar(falhas)} texto="Lista incompleta: parte não foi carregada" />
       )}
       {!carregando && itens.length === 0 && falhas.length === 0 && (
-        <p className="secundario">Nada pede decisão agora</p>
+        <p className="secundario">Nada esperando decisão. Bom momento para olhar os projetos.</p>
       )}
       {itens.length > 0 && (
         <ul className="lista painel-lista">
@@ -215,7 +215,6 @@ function LinhaProjeto({ p }: { p: Projeto }) {
       <Link to={`/projetos/${p.id}`} className="projeto-linha-link">
         <span className="projeto-linha-nome">
           <strong>{p.nome}</strong>
-          <span className="secundario">{p.cliente.nome}</span>
         </span>
         <span className="projeto-linha-etapa">
           <span>{ROTULO_ETAPA[p.etapa]}</span>
@@ -300,7 +299,9 @@ export default function Painel() {
       <section aria-labelledby="t-projetos">
         <div className="titulo-linha">
           <h2 id="t-projetos">Projetos em andamento</h2>
-          <Link to="/projetos">Ver todos</Link>
+          <Link to="/projetos" className="painel-todos">
+            Ver todos
+          </Link>
         </div>
         {(!fontes.projetos || fontes.projetos.estado === 'carregando') && !fontes.projetos?.dados && (
           <p role="status">Carregando...</p>

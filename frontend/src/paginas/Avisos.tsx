@@ -25,7 +25,7 @@ function Lateral({ aoFechar, trabalhos }: { aoFechar: () => void; trabalhos?: Tr
       {!carregando && !tudoFalhou && falhas.length > 0 && (
         <Falha texto="Lista incompleta: parte não foi carregada" aoTentar={() => void recarregar(falhas)} />
       )}
-      {!carregando && falhas.length === 0 && itens.length === 0 && <p className="secundario">Nada pede decisão agora</p>}
+      {!carregando && falhas.length === 0 && itens.length === 0 && <p className="secundario">Nada esperando decisão. Bom momento para olhar os projetos.</p>}
       {itens.length > 0 && (
         <ul className="lista painel-lista">
           {itens.map((i) => (

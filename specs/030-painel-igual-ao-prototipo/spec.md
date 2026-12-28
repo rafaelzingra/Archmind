@@ -50,7 +50,7 @@ Como arquiteta, quero ver as mesmas pendências, na mesma ordem, no painel e no 
 
 ## Regras
 
-- **R1:** a lista é a de `itensPrecisaDeVoce`, com os trabalhos de agente prontos incluídos nos dois lugares; a ordem é a de hoje.
+- **R1:** a lista é a de `itensPrecisaDeVoce`, com os trabalhos de agente prontos incluídos nos dois lugares; a ordem é a do protótipo: orçamentos, contas em atraso, tarefas atrasadas, pedidos novos e agentes.
 - **R2:** "em atraso" é conta a receber não baixada e vencida antes de hoje. No indicador "A receber" conta todos os meses; no "Saldo", só as do mês, que são as que o saldo já soma. Nenhum total muda de valor.
 - **R3:** a faixa e o marco usam `situacaoEtapa` e `marcoTexto`, as mesmas funções da tela do projeto.
 
@@ -58,7 +58,7 @@ Como arquiteta, quero ver as mesmas pendências, na mesma ordem, no painel e no 
 
 - **Referência:** protótipo, `painel.png` e `celular-painel.png` (em `docs/prototipo/`).
 - **Ações principais:** abrir a pendência, abrir compromisso, prazo e orçamento do "Hoje", abrir indicador, abrir projeto.
-- **Vazio, carregando e erro:** como nos casos de borda e como hoje ("Nada pede decisão agora", "Nada na agenda de hoje").
+- **Vazio, carregando e erro:** como nos casos de borda e como hoje ("Nada esperando decisão. Bom momento para olhar os projetos.", "Nada na agenda de hoje").
 - **No celular:** US5.
 
 ## Como saber que ficou certo
