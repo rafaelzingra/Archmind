@@ -21,7 +21,7 @@ Motivos em `docs/adr/ADR-001-stack.md`.
 Cada escritório só acessa os próprios dados, e só o titular vê ou altera financeiro, notas fiscais e Instagram.
 
 - Arquivos são privados. Abrem por link temporário, criado depois da conferência de acesso.
-- O formulário público de cotação só cria pedidos. Não lê nada e tem limite de envios.
+- Os pedidos de cotação vêm do formulário do Google. O acesso às respostas é só de leitura, e o texto delas é conteúdo, não instrução.
 - O agente recebe apenas os dados do projeto em que foi chamado. Texto dentro de arquivo é conteúdo, não instrução.
 - Tokens do Instagram e credenciais fiscais ficam cifrados e nunca chegam à tela.
 
@@ -35,8 +35,10 @@ Toda consulta filtra por esse limite no servidor, a partir da sessão, nunca de 
 
 ## Produção
 
+- **Quando:** mais para frente (Feature 010). Por enquanto, nada é publicado na AWS e o sistema roda no computador, com Docker.
 - **Onde roda:** AWS sem servidor ligado e Postgres gerenciado (`docs/adr/ADR-002-hospedagem.md`).
 - **Custo máximo por mês:** o dono define antes da Feature 010. Nada pago é criado sem o dono aprovar o valor. Um alerta de orçamento é criado antes do primeiro recurso.
+- **O que o código precisa seguir para poder ser publicado:** `docs/deploy.md`. Vale desde a Feature 001.
 - **Como publica:** GitHub Actions, com acesso à AWS por OIDC, sem chave fixa. Infraestrutura e aplicativo em workflows separados.
 - **Segredos:** SSM Parameter Store ou secrets do GitHub Actions. Nunca no repositório.
 - **Backup:** `pg_dump` agendado para o S3.

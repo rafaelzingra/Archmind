@@ -28,7 +28,7 @@ Deu certo se, em um mês de uso **(suposição)**:
 |---|---|
 | Arquiteta (titular) | Tudo do próprio escritório |
 | Equipe do escritório **(suposição)** | Projetos, agenda e tarefas. Não vê financeiro, notas fiscais nem Instagram |
-| Quem pede cotação | Só o formulário público. Não tem conta |
+| Quem pede cotação | Só o formulário do Google. Não tem conta |
 
 Nesta fase, o cliente do projeto não acessa o sistema **(suposição)**.
 
@@ -53,9 +53,11 @@ A arquiteta viu e aprovou o [protótipo navegável](https://claude.ai/artifact/M
 
 São três fases. Cada uma já é útil sem a seguinte:
 
-1. **Escritório em ordem** (001 a 010): a gestão do dia a dia. É a primeira entrega.
+1. **Escritório em ordem** (001 a 009): a gestão do dia a dia. É a primeira entrega.
 2. **Estúdio de agentes** (011 a 016): o desenvolvimento de projetos com IA.
-3. **Conexões** (017 a 019): nota fiscal e Instagram, que dependem de serviços externos.
+3. **Publicação e conexões** (010 e 017 a 019): o sistema na internet, nota fiscal e Instagram.
+
+A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/2026. Até lá, o sistema roda no computador, com Docker.
 
 ## Status das features
 
@@ -69,16 +71,16 @@ São três fases. Cada uma já é útil sem a seguinte:
 | 004 | Arquivos do projeto em tempo real | ⬜ | |
 | 005 | Agenda de reuniões e prazos | ⬜ | |
 | 006 | Tarefas e planner | ⬜ | |
-| 007 | Cotações, orçamentos e avisos | ⬜ | Precisa saber por onde os pedidos chegam |
+| 007 | Cotações, orçamentos e avisos | ⬜ | Precisa do link do formulário do Google e de acesso às respostas |
 | 008 | Contas a pagar e a receber | ⬜ | |
 | 009 | Painel do escritório | ⬜ | |
-| 010 | Publicação em produção | ⬜ | Precisa de aprovação do custo |
 | 011 | Base dos agentes | ⬜ | Precisa de limite de gasto com IA |
 | 012 | Agente revisor de executivos | ⬜ | Precisa de pranchas de exemplo |
 | 013 | Agente de arquitetura | ⬜ | |
 | 014 | Agente de marcenaria | ⬜ | |
 | 015 | Agente de projeto executivo | ⬜ | |
 | 016 | Agente de design 3D | ⬜ | |
+| 010 | Publicação em produção | ⬜ | Adiada pelo dono. Precisa de aprovação do custo |
 | 017 | Emissão de nota fiscal | ⬜ | Precisa de dados fiscais e do município |
 | 018 | Instagram: conta e estatísticas | ⬜ | Precisa de conta profissional |
 | 019 | Instagram: ideias e roteiros | ⬜ | |
@@ -144,10 +146,10 @@ A ordem dos blocos é a ordem do roadmap. Os campos estão explicados em `metodo
 ### Feature 007 - Cotações, orçamentos e avisos
 
 - **Problema:** pedidos de cotação passam despercebidos e orçamentos saem depois do prazo.
-- **Resultado esperado:** quem pede cotação preenche um formulário público, e a arquiteta é avisada na hora. Cada pedido tem um prazo para o orçamento, e ela é avisada antes de vencer. Ela acompanha o pedido até o aceite, que cria o projeto.
-- **Fora de escopo:** leitura automática de WhatsApp, e-mail ou direct; assinatura eletrônica; cálculo automático do preço.
+- **Resultado esperado:** quem pede cotação preenche o formulário do Google que o escritório já usa. O pedido aparece sozinho no Archmind em poucos minutos, sem duplicar, e a arquiteta é avisada. Cada pedido tem um prazo para o orçamento, e ela é avisada antes de vencer. Ela acompanha o pedido até o aceite, que cria o projeto.
+- **Fora de escopo:** formulário público próprio; leitura automática de WhatsApp, e-mail ou direct; assinatura eletrônica; cálculo automático do preço.
 - **Depende de:** 003, 005.
-- **Decisões tomadas:** aviso ao receber solicitação e quando precisa enviar o orçamento. Avisos no sistema e por e-mail; formulário próprio, com registro manual do que chegar por outros canais (suposição).
+- **Decisões tomadas:** aviso ao receber solicitação e quando precisa enviar o orçamento. Os pedidos chegam hoje por um formulário do Google. O Archmind busca as respostas de tempos em tempos, o que funciona sem publicar o sistema na internet (suposição). Avisos no sistema e por e-mail, com registro manual do que chegar por outros canais (suposição).
 - **Interface:** protótipo, tela "Cotações" e painel de avisos.
 
 ## Depois
@@ -158,13 +160,13 @@ Uma linha por feature. O bloco completo é escrito quando ela se aproximar.
 |---|---|---|
 | 008 Contas a pagar e a receber | Registrar contas e parcelas por projeto, dar baixa e ver o que venceu e o saldo previsto do mês | 003 |
 | 009 Painel do escritório | Ver em uma tela o que pede decisão, a agenda do dia e os indicadores de projetos, cotações e caixa | 005, 006, 007, 008 |
-| 010 Publicação em produção | Usar o sistema pela internet, com backup diário e alerta de custo | 009 |
-| 011 Base dos agentes | Pedir um trabalho a um agente dentro do projeto, acompanhar, aprovar ou devolver com comentário, com histórico e limite de gasto | 004, 010 |
+| 011 Base dos agentes | Pedir um trabalho a um agente dentro do projeto, acompanhar, aprovar ou devolver com comentário, com histórico e limite de gasto | 004 |
 | 012 Agente revisor de executivos | Enviar pranchas em PDF e receber apontamentos localizados: cota ausente, divergência entre pranchas, item sem especificação | 011 |
 | 013 Agente de arquitetura | Transformar o briefing em programa de necessidades, setorização e alternativas de partido | 011 |
 | 014 Agente de marcenaria | Gerar, de um móvel descrito ou desenhado, a lista de peças, ferragens e plano de corte para conferência | 011 |
 | 015 Agente de projeto executivo | Montar lista de pranchas, memorial descritivo, quadros de esquadrias e de acabamentos | 011, 013 |
 | 016 Agente de design 3D | Gerar estudos de volume e imagens conceituais a partir de planta e referências | 011 |
+| 010 Publicação em produção | Usar o sistema pela internet, com backup diário e alerta de custo | 009 |
 | 017 Emissão de nota fiscal | Emitir a nota de serviço a partir de uma parcela recebida e guardar o PDF e o XML | 008, 010 |
 | 018 Instagram: conta e estatísticas | Conectar a conta e ver alcance, seguidores e desempenho das publicações | 010 |
 | 019 Instagram: ideias e roteiros | Receber sugestões de pauta e roteiros baseados nos números e nos projetos, para aprovar | 011, 018 |
@@ -180,7 +182,7 @@ Conferidos em 28/12/2026. Rever antes de escrever a spec de cada feature.
 
 ## Perguntas em aberto
 
-1. Por onde os pedidos de cotação chegam hoje: site, WhatsApp, Instagram ou e-mail?
+1. Qual é o link do formulário de cotação do Google, e em qual conta ficam as respostas?
 2. Quantas pessoas usam o sistema além da arquiteta, e alguma não pode ver o financeiro?
 3. Quais programas de desenho ela usa e em que formato entrega?
 4. O escritório tem CNPJ? Em qual regime e município?
