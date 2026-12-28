@@ -3,7 +3,10 @@ import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import type { Volume } from './dadosEstudio'
 
-/** Estudo de volume em metros. No desenho, x e y são o chão e z é a altura; no three.js, a altura é y. */
+/**
+ * Estudo de volume em metros. No desenho, x vai para a direita, y vai da frente para o fundo e z é a altura.
+ * No three.js a altura é y e o fundo é -z. A cena abre vista da frente, um pouco pela direita.
+ */
 export default function Volumes({ volumes }: { volumes: Volume[] }) {
   const ref = useRef<HTMLDivElement>(null)
   const [falhou, setFalhou] = useState(false)
@@ -31,7 +34,7 @@ export default function Volumes({ volumes }: { volumes: Volume[] }) {
       const geo = new THREE.BoxGeometry(v.largura, v.altura, v.profundidade)
       const mat = new THREE.MeshStandardMaterial({ color: v.cor, roughness: 0.85 })
       const bloco = new THREE.Mesh(geo, mat)
-      bloco.position.set(v.x + v.largura / 2, v.z + v.altura / 2, v.y + v.profundidade / 2)
+      bloco.position.set(v.x + v.largura / 2, v.z + v.altura / 2, -(v.y + v.profundidade / 2))
       bloco.castShadow = bloco.receiveShadow = true
       const bordas = new THREE.EdgesGeometry(geo)
       const linha = new THREE.LineBasicMaterial({ color: '#15201c' })

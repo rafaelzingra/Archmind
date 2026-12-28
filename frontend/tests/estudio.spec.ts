@@ -82,7 +82,7 @@ const REVISAO = trabalho(
 const ESTANTE = trabalho(
   "t2",
   "marcenaria",
-  "Lista de peças da estante da sala",
+  "Lista de peças da estante da sala.",
   APTO,
   "PRONTO",
   {
@@ -92,7 +92,7 @@ const ESTANTE = trabalho(
     resultado: {
       resumo: "Seis tipos de peça em MDF 18.",
       observacao: "O fundo inteiro não cabe em uma chapa.",
-      perguntas: ["A TV vai no vão do meio?"],
+      perguntas: ["A TV vai no vão do meio? **(suposição)**"],
       secoes: [
         { titulo: "Conferência", texto: "Soma dos vãos:\n- 3 × 774\n- 4 × 18" },
       ],
@@ -357,6 +357,13 @@ for (const [nome, viewport] of [
         page.getByRole("img", { name: "2400 × 2100 mm" }),
       ).toBeVisible();
       await expect(page.getByText("A TV vai no vão do meio?")).toBeVisible();
+      await expect(page.getByText("**")).toHaveCount(0);
+      await page.getByRole("button", { name: "Ampliar o desenho" }).click();
+      const desenho = page.getByRole("dialog", { name: "Desenho" });
+      await expect(
+        desenho.getByRole("img", { name: "2400 × 2100 mm" }),
+      ).toBeVisible();
+      await desenho.getByRole("button", { name: "Fechar" }).click();
       await expect(
         page
           .getByRole("img", { name: "Estudo de volume com 1 volumes" })

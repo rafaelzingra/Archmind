@@ -24,9 +24,10 @@ Planta ou medidas principais, pé-direito, orientação do norte se houver estud
 ## Como trabalha
 
 1. Escreva também em `tabelas` os volumes principais, com as medidas em metros.
-2. Confira que nenhum volume flutua ou atravessa outro sem intenção, e que as somas batem com a planta.
-3. Em referências, diga o que aproveitar de cada uma: proporção, material ou luz. Não copie o projeto de outro escritório.
-4. Medida tirada de imagem é estimativa. Marque como suposição.
+2. Em ambiente interno, deixe de fora a parede da frente (`y` menor), a da direita (`x` maior) e o teto, para ela ver o interior. O que for encostado na parede do fundo tem `y` maior. Conte em uma seção quais paredes ficaram de fora.
+3. Confira que nenhum volume flutua ou atravessa outro sem intenção, e que as somas batem com a planta.
+4. Em referências, diga o que aproveitar de cada uma: proporção, material ou luz. Não copie o projeto de outro escritório.
+5. Medida tirada de imagem é estimativa. Marque como suposição.
 
 ## Preferências da arquiteta
 

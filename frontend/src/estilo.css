@@ -1482,6 +1482,35 @@ textarea {
   flex: 999 1 520px;
   padding: 12px;
 }
+/* Lado a lado, a prancha acompanha a rolagem dos apontamentos */
+@media (min-width: 1200px) {
+  .revisao-prancha {
+    position: sticky;
+    top: 16px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+  }
+}
+.desenho-abrir {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.janela:has(.desenho-ampliado) {
+  max-width: 1200px;
+}
+.desenho-ampliado {
+  overflow: auto;
+  max-height: calc(100vh - 160px);
+}
+.desenho-ampliado img {
+  display: block;
+  width: 100%;
+  min-width: 900px;
+}
 .revisao-lista {
   flex: 1 1 340px;
 }

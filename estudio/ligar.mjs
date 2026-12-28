@@ -62,6 +62,7 @@ function rodarAgente(agente, pasta, mensagem, aoAndar) {
   const args = [
     '-p', '--agent', agente, '--settings', '../../.claude/trabalho.json',
     '--permission-mode', 'dontAsk', '--strict-mcp-config', '--output-format', 'stream-json', '--verbose',
+    '--no-session-persistence', // dados do cliente não ficam no histórico do Claude
   ]
   const ambiente = { ...process.env }
   delete ambiente.ANTHROPIC_API_KEY // usa a conta do Claude deste computador, nunca cobrança por chave
@@ -156,6 +157,7 @@ async function trabalhar(t) {
       saida = lerResultado(pasta)
       if (saida.erros.length === 0) break
       if (!fim.ok) throw new Error(fim.detalhe || 'O Claude parou antes de terminar')
+      if (tentativa === 1) dizer(`${t.agenteNome} vai corrigir a entrega: ${saida.erros.join(' ')}`)
       mensagem = `O resultado.json desta pasta tem problemas. Leia o pedido.md, corrija só o que está errado e grave de novo:\n- ${saida.erros.join('\n- ')}`
     }
     if (perdido) return dizer('Trabalho cancelado ou assumido por outro computador')
