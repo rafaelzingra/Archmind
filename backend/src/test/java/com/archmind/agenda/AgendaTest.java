@@ -98,6 +98,31 @@ class AgendaTest extends AcessoBase {
     }
 
     @Test
+    void localEGravadoMantidoTrocadoELimpo() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        Map<String, Object> m = corpo("Obra", "2027-03-10", null);
+        m.put("local", "  Rua das Flores, 10  ");
+        String id = criar(c, m);
+        mvc.perform(getCom("/api/compromissos/" + id, c)).andExpect(jsonPath("$.local").value("Rua das Flores, 10"));
+        mvc.perform(getCom("/api/agenda?de=2027-03-08&ate=2027-03-14", c))
+                .andExpect(jsonPath("$.compromissos[0].local").value("Rua das Flores, 10"));
+        mvc.perform(com(put("/api/compromissos/" + id), corpo("Obra", "2027-03-10", null), c))
+                .andExpect(jsonPath("$.local").value("Rua das Flores, 10"));
+        Map<String, Object> troca = corpo("Obra", "2027-03-10", null);
+        troca.put("local", "Escritório");
+        mvc.perform(com(put("/api/compromissos/" + id), troca, c)).andExpect(jsonPath("$.local").value("Escritório"));
+        troca.put("local", "");
+        mvc.perform(com(put("/api/compromissos/" + id), troca, c)).andExpect(jsonPath("$.local").isEmpty());
+        Map<String, Object> longo = corpo("Obra", "2027-03-10", null);
+        longo.put("local", "a".repeat(121));
+        mvc.perform(postJson("/api/compromissos", longo, c))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.local").value("O local pode ter até 120 caracteres"));
+        String semLocal = criar(c, corpo("Sem", "2027-03-10", null));
+        mvc.perform(getCom("/api/compromissos/" + semLocal, c)).andExpect(jsonPath("$.local").isEmpty());
+    }
+
+    @Test
     void intervaloInclusivoEValidado() throws Exception {
         Cookie c = criarContaTitular("ana@studio.com");
         criar(c, corpo("A", "2027-03-08", null));

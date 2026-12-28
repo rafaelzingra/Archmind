@@ -32,7 +32,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class AgendaController {
 
-    public record Corpo(String titulo, String tipo, String dia, String inicio, String fim, String projetoId) {}
+    public record Corpo(String titulo, String tipo, String dia, String inicio, String fim, String projetoId, String local) {}
 
     public record NovoDia(String dia) {}
 
@@ -42,7 +42,7 @@ public class AgendaController {
 
     private static final String SELECT =
             """
-            select c.id, c.titulo, c.tipo, c.dia, c.inicio, c.fim, p.id as p_id, p.nome as p_nome
+            select c.id, c.titulo, c.tipo, c.dia, c.inicio, c.fim, c.local, p.id as p_id, p.nome as p_nome
             from compromisso c left join projeto p on p.id = c.projeto_id and p.escritorio_id = c.escritorio_id
             """;
 
@@ -62,6 +62,7 @@ public class AgendaController {
         m.put("dia", rs.getObject("dia", LocalDate.class).toString());
         m.put("inicio", rs.getObject("inicio", LocalTime.class).format(HORA));
         m.put("fim", rs.getObject("fim", LocalTime.class).format(HORA));
+        m.put("local", rs.getString("local"));
         UUID projeto = rs.getObject("p_id", UUID.class);
         if (projeto == null) {
             m.put("projeto", null);
@@ -172,7 +173,7 @@ public class AgendaController {
         return r;
     }
 
-    private record Validado(String titulo, String tipo, LocalDate dia, LocalTime inicio, LocalTime fim, UUID projeto) {}
+    private record Validado(String titulo, String tipo, LocalDate dia, LocalTime inicio, LocalTime fim, UUID projeto, String local) {}
 
     private Validado validar(Corpo c, UUID escritorio) {
         Map<String, String> erros = Validacao.novo();
@@ -198,6 +199,10 @@ public class AgendaController {
         } else if (inicio != null && !fim.isAfter(inicio)) {
             erros.put("fim", "A hora de fim precisa ser depois do início");
         }
+        String local = c.local() == null ? null : c.local().trim();
+        if (local != null && local.length() > 120) {
+            erros.put("local", "O local pode ter até 120 caracteres");
+        }
         UUID projeto = null;
         if (c.projetoId() != null) {
             projeto = uuidOuNulo(c.projetoId());
@@ -216,7 +221,7 @@ public class AgendaController {
                 throw ApiException.invalido(Map.of("projeto", "Escolha um projeto válido"));
             }
         }
-        return new Validado(titulo, tipo, dia, inicio, fim, projeto);
+        return new Validado(titulo, tipo, dia, inicio, fim, projeto, local);
     }
 
     @PostMapping(value = "/api/compromissos", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -225,8 +230,8 @@ public class AgendaController {
         Validado v = validar(corpo, u.escritorioId());
         UUID id = UUID.randomUUID();
         jdbc.update(
-                "insert into compromisso (id, escritorio_id, projeto_id, titulo, tipo, dia, inicio, fim, criado_em)"
-                        + " values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "insert into compromisso (id, escritorio_id, projeto_id, titulo, tipo, dia, inicio, fim, local, criado_em)"
+                        + " values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 id,
                 u.escritorioId(),
                 v.projeto(),
@@ -235,6 +240,7 @@ public class AgendaController {
                 v.dia(),
                 v.inicio(),
                 v.fim(),
+                v.local() == null || v.local().isEmpty() ? null : v.local(),
                 OffsetDateTime.now(clock));
         return ResponseEntity.status(HttpStatus.CREATED).body(buscar(id, u.escritorioId()));
     }
@@ -248,10 +254,17 @@ public class AgendaController {
     public Map<String, Object> editar(
             @AuthenticationPrincipal UsuarioLogado u, @PathVariable String id, @RequestBody Corpo corpo) {
         UUID uuid = idOu404(id);
-        buscar(uuid, u.escritorioId());
+        Map<String, Object> atual = buscar(uuid, u.escritorioId());
         Validado v = validar(corpo, u.escritorioId());
+        String local;
+        if (v.local() == null) {
+            Object atualLocal = atual.get("local");
+            local = atualLocal == null ? null : atualLocal.toString();
+        } else {
+            local = v.local().isEmpty() ? null : v.local();
+        }
         jdbc.update(
-                "update compromisso set projeto_id = ?, titulo = ?, tipo = ?, dia = ?, inicio = ?, fim = ?"
+                "update compromisso set projeto_id = ?, titulo = ?, tipo = ?, dia = ?, inicio = ?, fim = ?, local = ?"
                         + " where id = ? and escritorio_id = ?",
                 v.projeto(),
                 v.titulo(),
@@ -259,6 +272,7 @@ public class AgendaController {
                 v.dia(),
                 v.inicio(),
                 v.fim(),
+                local,
                 uuid,
                 u.escritorioId());
         return buscar(uuid, u.escritorioId());

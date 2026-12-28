@@ -2,7 +2,7 @@
 
 Feitas na `feat/024-navegacao-e-botao-novo-do-prototipo`, criada a partir da `spec/024-navegacao-e-botao-novo-do-prototipo` sem esperar merge, com PR único de docs e código (`metodo/modo-autonomo.md`). Um commit por task com o ID. As regras ficam na spec e o desenho no [Solutions](solutions.md).
 
-- [ ] T001 [US2] **Local do compromisso**: migration, `local` em POST, PUT e leituras de compromisso, e testes de `AgendaTest` (C4, parte do servidor) passam ([Solutions](solutions.md))
+- [x] T001 [US2] **Local do compromisso**: migration, `local` em POST, PUT e leituras de compromisso, e testes de `AgendaTest` (C4, parte do servidor) passam ([Solutions](solutions.md))
 - [ ] T002 [US1] **Menu e topo**: `areas.ts` na ordem nova, sem Notas fiscais, com posição no celular; `Layout` com topo (área, "Novo" ainda sem ação, sino) e barra do celular com "Mais"; testes de C1, C7 e C8 (menu) passam
 - [ ] T003 [US4] **Pendências, contador e lateral de avisos**: `PendenciasProvider`, contador de Cotações no menu, sino e lateral igual ao "Precisa de você" (linhas compartilhadas com o painel), para titular e equipe; estado vazio, atualização a cada 15 s, ao voltar à aba, e falha com "Tentar de novo"; testes de C2, C6, C11, C12 (15 s e aba) e C14 (pendências) passam
 - [ ] T004 [US3] **Janela comum**: `Janela.tsx` com Esc, clique fora, "Fechar" e foco; usada pela lateral; foco entra e Tab fica preso; testes de C5 (avisos) e C10 passam
