@@ -99,6 +99,7 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 031 | Nota fiscal registrada à mão | ⬜ | A emissão automática continua na 017 |
 | 032 | Instagram com números informados à mão | ⬜ | A ligação com a conta continua na 018 |
 | 033 | Conferência final com o protótipo | ⬜ | |
+| 034 | Agentes dentro do Docker | ⬜ | Débito, adiado pelo dono em 28/12/2026. Até lá, os agentes ligam pelo `Archmind.cmd` |
 
 ## Próximas features
 
@@ -183,6 +184,7 @@ Uma linha por feature. O bloco completo é escrito quando ela se aproximar.
 | 017 Emissão de nota fiscal | Emitir a nota de serviço a partir de uma parcela recebida e guardar o PDF e o XML | 008, 010 |
 | 018 Instagram: conta e estatísticas | Conectar a conta e ver alcance, seguidores e desempenho das publicações | 010 |
 | 019 Instagram: ideias e roteiros | Receber sugestões de pauta e roteiros baseados nos números e nos projetos, para aprovar | 011, 018 |
+| 034 Agentes dentro do Docker | Os agentes do Estúdio funcionam sem o `Archmind.cmd` aberto: ela só abre o Archmind no navegador | 011 |
 
 ## Limites externos conhecidos
 
@@ -190,6 +192,11 @@ Conferidos em 28/12/2026. Rever antes de escrever a spec de cada feature.
 
 - **Instagram (018):** as estatísticas só existem para conta profissional. Parte delas não aparece com menos de 100 seguidores, e as da conta ficam guardadas por até 90 dias, então o histórico precisa ser salvo no Archmind. Atender só contas próprias ou administradas, adicionadas ao aplicativo, usa o acesso padrão; atender contas de terceiros exige acesso avançado da Meta. [Documentação](https://developers.facebook.com/documentation/instagram-platform/insights.md)
 - **Nota fiscal (017):** para empresas do Simples Nacional, a emissão no padrão nacional é obrigatória desde 01/09/2026, segundo a [Omie](https://www.omie.com.br/blog/nfse-padrao-nacional-simples-nacional-prazos-2026/). Falta confirmar com o contador o regime do escritório, a regra do município e se é preciso certificado digital.
+- **Agentes dentro do Docker (034):** a ponte (`estudio/ligar.mjs`) vira um serviço do `docker-compose.yml`, com o Claude Code instalado na imagem e acesso só ao servidor.
+  - **Credencial:** um token de `claude setup-token`, que vale um ano e usa o limite do plano, ou uma chave de API, cobrada à parte. Fica no `.env` do computador, nunca no repositório nem na tela. [Documentação](https://code.claude.com/docs/en/authentication)
+  - **Cada pessoa com a sua:** os [termos da Anthropic](https://www.anthropic.com/legal/consumer-terms) não permitem dividir a conta nem a credencial. O token do dono serve para o uso dele. Para a arquiteta usar, precisa ser o token do plano dela ou uma chave de API da Console, criada para o escritório.
+  - **Limite:** com o token, os agentes gastam o mesmo limite do plano que o modo autônomo e as conversas do dono.
+  - **Cuidados:** os agentes não podem ler o token, e os arquivos do cliente só existem durante o trabalho.
 
 ## Perguntas em aberto
 
