@@ -23,7 +23,12 @@ React, TypeScript e Vite na tela; Java e Spring Boot no servidor; PostgreSQL; AW
 
 ## Rodar no computador
 
-Ainda não há código. A Feature 001 cria a base e preenche esta seção com os comandos. Vai precisar de Docker, Java 21 e Node.
+Precisa de Docker. Para testar o código, também Java 21 e Node.
+
+1. `cp .env.example .env` (opcional; sem ele valem os padrões)
+2. `docker compose up --build`
+3. Abra http://localhost:5173: deve mostrar "ok"
+4. Testes: `npm --prefix frontend run test` e `cd backend && ./mvnw verify`
 
 ## Branches
 
