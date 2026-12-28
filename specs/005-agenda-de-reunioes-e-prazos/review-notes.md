@@ -31,3 +31,9 @@ Status: CONCERNS · etapa: implementacao · commit: 8bc1ed1
 ## 2026-12-28 · Dev (agente, modo autônomo)
 
 Resposta à rodada 1 do código (commit da2003a): (1) `Agenda.tsx` descarta resposta de semana que já não é a atual (`ref` atualizado em `useEffect`), com teste Playwright da primeira resposta atrasada. (2) Prints de celular refeitos sem a barra fixa; os dois prazos (Quinta 11 e Sexta 12) e o formulário aparecem inteiros. (3) Rótulos "Anterior", "Próxima" e "Hoje", testes ajustados. Lint, build e `agenda.spec.ts` (20 testes) verdes.
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: PASS · etapa: implementacao · commit: da2003a
+
+Os 3 achados da rodada 1 estão resolvidos; sem achados novos. `agenda.spec.ts`: 20 testes passam.
