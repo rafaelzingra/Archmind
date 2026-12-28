@@ -6,6 +6,8 @@ Lembretes (se divergirem dos documentos, vale o documento):
 
 - Em branch `spec/*`, não implemente.
 - Roadmap e status das features ficam só em `docs/visao-do-produto.md`.
+- Antes de criar arquivo de tela, migration ou print, veja "Armadilhas" em `docs/arquitetura.md`.
+- Os agentes da arquiteta ficam em `estudio/`, com regras próprias. Não são os agentes do método, que desenvolvem o sistema.
 - Não edite `metodo/` para resolver algo deste projeto. Se uma regra do método precisar mudar, siga `metodo/atualizacao.md` e abra o PR no repositório modelo.
 
 ## Modo autônomo (opcional)

@@ -1,0 +1,418 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const TITULAR = {
+  id: "1",
+  nome: "Ana",
+  email: "ana@studio.com",
+  papel: "TITULAR",
+  escritorio: "Studio Teste",
+};
+const CASA = { id: "p1", nome: "Casa Jatobá" };
+const APTO = { id: "p2", nome: "Apartamento 82" };
+const PROJETOS = [CASA, APTO].map((p) => ({
+  ...p,
+  prazo: "2027-03-10",
+  areaM2: 79,
+  etapa: "EXECUTIVO",
+  cliente: { id: "c1", nome: "Helena", email: null, telefone: null },
+}));
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+type T = Record<string, unknown>;
+function trabalho(
+  id: string,
+  agente: string,
+  titulo: string,
+  projeto: T,
+  estado: string,
+  extra: T = {},
+): T {
+  return {
+    id,
+    agente,
+    titulo,
+    projeto,
+    estado,
+    passo: null,
+    erro: null,
+    temResultado: false,
+    ...extra,
+  };
+}
+
+const prancha = { id: "a1", numero: 6, nome: "Prancha 04.png" };
+const REVISAO = trabalho(
+  "t1",
+  "revisao-de-executivos",
+  "Revisar as pranchas 01 a 09",
+  CASA,
+  "PRONTO",
+  {
+    rodada: 1,
+    comentario: null,
+    decisoes: {},
+    resultado: {
+      resumo: "Li 9 pranchas e encontrei 2 pontos para você decidir.",
+      achados: [
+        {
+          n: 1,
+          titulo: "Janela sem peitoril",
+          texto: "Prancha 04.",
+          pagina: 1,
+          x: 50,
+          y: 20,
+          arquivo: prancha,
+        },
+        {
+          n: 2,
+          titulo: "Porta com duas medidas",
+          texto: "Prancha 04.",
+          pagina: 1,
+          x: 30,
+          y: 50,
+          arquivo: prancha,
+        },
+      ],
+    },
+  },
+);
+const ESTANTE = trabalho(
+  "t2",
+  "marcenaria",
+  "Lista de peças da estante da sala",
+  APTO,
+  "PRONTO",
+  {
+    rodada: 1,
+    comentario: null,
+    decisoes: {},
+    resultado: {
+      resumo: "Seis tipos de peça em MDF 18.",
+      observacao: "O fundo inteiro não cabe em uma chapa.",
+      perguntas: ["A TV vai no vão do meio?"],
+      secoes: [
+        { titulo: "Conferência", texto: "Soma dos vãos:\n- 3 × 774\n- 4 × 18" },
+      ],
+      tabelas: [
+        {
+          titulo: "Peças",
+          colunas: ["Peça", "Quantidade"],
+          linhas: [["Lateral", "2"]],
+        },
+      ],
+      desenho: {
+        svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><script>window.top.invadiu = 1</script><path d="M1 1H9" stroke="#000"/></svg>',
+        legenda: "2400 × 2100 mm",
+      },
+      volumes: [
+        {
+          nome: "Estante",
+          x: 0,
+          y: 0,
+          z: 0,
+          largura: 2.4,
+          profundidade: 0.35,
+          altura: 2.1,
+          cor: "#C9A27A",
+        },
+      ],
+    },
+  },
+);
+
+async function preparar(
+  page: Page,
+  { ligado = true, trabalhos }: { ligado?: boolean; trabalhos?: T[] } = {},
+) {
+  const lista = structuredClone(
+    trabalhos ?? [
+      REVISAO,
+      ESTANTE,
+      trabalho("t3", "design-3d", "Volume da recepção", CASA, "ANDANDO", {
+        passo: "Lendo planta.pdf",
+      }),
+      trabalho("t4", "arquitetura", "Setorização", APTO, "APROVADO"),
+      trabalho("t5", "arquitetura", "Programa", APTO, "FALHOU", {
+        erro: "Claude desconectado",
+      }),
+    ],
+  );
+  const enviados: { acao: string; corpo: T }[] = [];
+  await page.route("**/api/**", (route) => {
+    const url = new URL(route.request().url());
+    if (!url.pathname.startsWith("/api/")) return route.fallback();
+    return route.fulfill({ status: 200, json: [] });
+  });
+  await page.route("**/api/sessao", (route) =>
+    route.fulfill({ status: 200, json: TITULAR }),
+  );
+  await page.route("**/api/projetos", (route) =>
+    route.fulfill({ status: 200, json: PROJETOS }),
+  );
+  await page.route("**/api/projetos/p1", (route) =>
+    route.fulfill({ status: 200, json: PROJETOS[0] }),
+  );
+  await page.route("**/api/estudio", (route) =>
+    route.fulfill({
+      status: 200,
+      json: {
+        trabalhos: lista,
+        ligado,
+        sugestoes: {
+          "projeto-executivo": {
+            projetoId: "p2",
+            projeto: "Apartamento 82",
+            etapa: "EXECUTIVO",
+          },
+        },
+      },
+    }),
+  );
+  await page.route("**/api/estudio/trabalhos**", (route) => {
+    const corpo = route.request().postDataJSON();
+    enviados.push({ acao: "pedir", corpo });
+    const novo = trabalho("t9", corpo.agente, corpo.pedido, CASA, "ANDANDO", {
+      passo: "Lendo os dados do projeto",
+    });
+    lista.unshift(novo);
+    return route.fulfill({ status: 201, json: novo });
+  });
+  await page.route("**/api/estudio/trabalhos/**", (route) => {
+    const [id, acao] = new URL(route.request().url()).pathname
+      .split("/")
+      .slice(4);
+    if (acao === "arquivos")
+      return route.fulfill({
+        status: 200,
+        contentType: "image/png",
+        body: PNG,
+      });
+    const t = lista.find((x) => x.id === id);
+    if (!t)
+      return route.fulfill({
+        status: 404,
+        json: { erro: "trabalho_nao_encontrado" },
+      });
+    if (acao) {
+      const corpo = route.request().postDataJSON() ?? {};
+      enviados.push({ acao, corpo });
+      const decisoes = t.decisoes as Record<string, string>;
+      if (acao === "aprovar") t.estado = "APROVADO";
+      if (acao === "devolver") t.estado = "DEVOLVIDO";
+      if (acao === "tentar") t.estado = "ANDANDO";
+      if (acao === "decisao" && corpo.decisao)
+        decisoes[corpo.achado] = corpo.decisao;
+      if (acao === "decisao" && !corpo.decisao) delete decisoes[corpo.achado];
+    }
+    return route.fulfill({ status: 200, json: t });
+  });
+  return enviados;
+}
+
+const lista = (page: Page) =>
+  page
+    .getByRole("list", { name: "Trabalhos dos agentes" })
+    .getByRole("listitem");
+
+for (const [nome, viewport] of [
+  ["computador", { width: 1440, height: 900 }],
+  ["celular", { width: 390, height: 844 }],
+] as const) {
+  test.describe(`Estúdio no ${nome}`, () => {
+    test.use({ viewport });
+
+    test("mostra os trabalhos, os cinco agentes e quem está na hora", async ({
+      page,
+    }) => {
+      await preparar(page);
+      await page.goto("/estudio");
+      await expect(lista(page)).toHaveCount(5);
+      await expect(lista(page).nth(0)).toContainText(
+        "Agente de revisão de executivos · Casa Jatobá",
+      );
+      await expect(lista(page).nth(0)).toContainText("Esperando você");
+      await expect(lista(page).nth(2)).toContainText("Em andamento");
+      await expect(lista(page).nth(2)).toContainText("Lendo planta.pdf");
+      await expect(lista(page).nth(2).getByRole("link")).toHaveCount(0);
+      await expect(
+        lista(page).nth(3).getByRole("link", { name: "Abrir: Setorização" }),
+      ).toBeVisible();
+      const agentes = page
+        .getByRole("list", { name: "Agentes", exact: true })
+        .getByRole("listitem");
+      await expect(agentes).toHaveCount(5);
+      await expect(agentes.nth(3)).toContainText(
+        "Hora de chamar: Apartamento 82 está em Executivo",
+      );
+      await expect(page.getByLabel("2 esperando você").first()).toBeVisible();
+      const [largura, janela] = await page.evaluate(() => [
+        document.documentElement.scrollWidth,
+        window.innerWidth,
+      ]);
+      expect(largura).toBeLessThanOrEqual(janela);
+    });
+
+    test("pede um trabalho com o agente e o projeto certos", async ({
+      page,
+    }) => {
+      const enviados = await preparar(page);
+      await page.goto("/estudio");
+      await page
+        .getByRole("button", { name: "Pedir trabalho: Projeto executivo" })
+        .click();
+      const janela = page.getByRole("dialog", { name: "Pedir trabalho" });
+      await expect(janela.getByLabel("Agente")).toHaveValue(
+        "projeto-executivo",
+      );
+      await expect(janela.getByLabel("Projeto")).toHaveValue("p2");
+      await janela
+        .getByLabel("O que você precisa")
+        .fill("Quadro de esquadrias");
+      await janela.getByRole("button", { name: "Enviar ao agente" }).click();
+      await expect(janela).toHaveCount(0);
+      await expect(page.getByText("Pedido enviado ao agente")).toBeVisible();
+      await expect(lista(page).nth(0)).toContainText("Quadro de esquadrias");
+      expect(enviados).toEqual([
+        {
+          acao: "pedir",
+          corpo: {
+            agente: "projeto-executivo",
+            projetoId: "p2",
+            pedido: "Quadro de esquadrias",
+          },
+        },
+      ]);
+    });
+
+    test("revisão: só conclui com tudo decidido, e dá para desfazer", async ({
+      page,
+    }) => {
+      const enviados = await preparar(page);
+      await page.goto("/estudio/t1");
+      const concluir = page.getByRole("button", { name: "Concluir revisão" });
+      await expect(
+        page.getByRole("button", {
+          name: "Apontamento 2: Porta com duas medidas",
+        }),
+      ).toBeVisible();
+      await expect(concluir).toBeDisabled();
+      await expect(page.getByText("Faltam 2")).toBeVisible();
+      await page
+        .getByRole("button", { name: "Corrigir: Janela sem peitoril" })
+        .click();
+      await page
+        .getByRole("button", { name: "Não procede: Porta com duas medidas" })
+        .click();
+      await expect(page.getByText("A correção vira tarefa")).toBeVisible();
+      await page
+        .getByRole("button", { name: "Desfazer: Porta com duas medidas" })
+        .click();
+      await expect(page.getByText("Faltam 1")).toBeVisible();
+      await page
+        .getByRole("button", { name: "Corrigir: Porta com duas medidas" })
+        .click();
+      await concluir.click();
+      await expect(
+        page.getByText("Revisão concluída. 2 correções foram para as tarefas"),
+      ).toBeVisible();
+      await expect(concluir).toBeDisabled();
+      expect(enviados.at(-1)?.acao).toBe("aprovar");
+    });
+
+    test("revisão: devolve pela janela", async ({ page }) => {
+      const enviados = await preparar(page);
+      await page.goto("/estudio/t1");
+      await page.getByRole("button", { name: "Devolver", exact: true }).click();
+      const janela = page.getByRole("dialog", { name: "Devolver ao agente" });
+      await janela
+        .getByLabel("O que ele deve refazer")
+        .fill("Confira os níveis");
+      await janela
+        .getByRole("button", { name: "Devolver", exact: true })
+        .click();
+      await expect(page).toHaveURL(/\/estudio$/);
+      await expect(lista(page).nth(0)).toContainText(
+        "Refazendo com seu comentário",
+      );
+      expect(enviados).toEqual([
+        { acao: "devolver", corpo: { comentario: "Confira os níveis" } },
+      ]);
+    });
+
+    test("confere a entrega e exige comentário para devolver", async ({
+      page,
+    }) => {
+      const enviados = await preparar(page);
+      await page.goto("/estudio/t2");
+      await expect(
+        page.getByRole("heading", {
+          name: "Lista de peças da estante da sala, Apartamento 82",
+        }),
+      ).toBeVisible();
+      await expect(page.getByRole("row", { name: "Lateral 2" })).toBeVisible();
+      await expect(
+        page.getByRole("img", { name: "2400 × 2100 mm" }),
+      ).toBeVisible();
+      await expect(page.getByText("A TV vai no vão do meio?")).toBeVisible();
+      await expect(
+        page
+          .getByRole("img", { name: "Estudo de volume com 1 volumes" })
+          .locator("canvas"),
+      ).toBeVisible();
+      expect(await page.evaluate(() => "invadiu" in window)).toBe(false);
+      await page
+        .getByRole("button", { name: "Devolver com comentário" })
+        .click();
+      await expect(
+        page.getByText("Escreva o que o agente deve mudar"),
+      ).toBeVisible();
+      expect(enviados).toEqual([]);
+      await page.getByRole("button", { name: "Aprovar" }).click();
+      await expect(page.getByText("Aprovado por você.")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Aprovar" })).toHaveCount(
+        0,
+      );
+    });
+  });
+}
+
+test("avisa quando os agentes estão desligados e tenta de novo o que falhou", async ({
+  page,
+}) => {
+  const enviados = await preparar(page, { ligado: false });
+  await page.goto("/estudio");
+  await expect(
+    page.getByText("Os agentes estão desligados neste computador"),
+  ).toBeVisible();
+  await expect(lista(page).nth(4)).toContainText("Claude desconectado");
+  await page.getByRole("button", { name: "Tentar de novo: Programa" }).click();
+  await expect(lista(page).nth(4)).toContainText("Em andamento");
+  expect(enviados[0].acao).toBe("tentar");
+});
+
+test("o projeto tem a aba Agentes só com os trabalhos dele", async ({
+  page,
+}) => {
+  await preparar(page);
+  await page.goto("/projetos/p1?aba=agentes");
+  const itens = page
+    .getByRole("list", { name: "Trabalhos deste projeto" })
+    .getByRole("listitem");
+  await expect(itens).toHaveCount(2);
+  await page.getByRole("button", { name: "Pedir trabalho" }).click();
+  await expect(page.getByRole("dialog").getByLabel("Projeto")).toHaveValue(
+    "p1",
+  );
+});
+
+test("o Painel leva ao trabalho que o agente terminou", async ({ page }) => {
+  await preparar(page);
+  await page.goto("/painel");
+  const precisa = page.getByRole("region", { name: "Precisa de você" });
+  await expect(precisa.getByText("Agente terminou").first()).toBeVisible();
+  await precisa.getByRole("link", { name: "Conferir" }).first().click();
+  await expect(page).toHaveURL(/\/estudio\/t1$/);
+});

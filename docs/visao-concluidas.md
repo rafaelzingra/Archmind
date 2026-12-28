@@ -10,3 +10,93 @@ Registro histórico, não reescrito. Quando uma feature vira ✅ em `docs/visao-
 - **Depende de:** nada.
 - **Decisões tomadas:** Java, React e AWS, conforme `docs/arquitetura.md`. Tudo é testado no computador com Docker.
 - **Interface:** sem tela.
+
+### Feature 002 - Acesso ao escritório
+
+- **Problema:** os dados do escritório são privados, e nem toda a equipe pode ver o financeiro.
+- **Resultado esperado:** a arquiteta entra na conta, convida alguém da equipe e define se é titular ou equipe. Quem não foi convidado não entra. A navegação do sistema já existe, com as áreas que cada papel pode abrir.
+- **Fora de escopo:** acesso do cliente; permissões por projeto; vários escritórios na mesma conta.
+- **Depende de:** 001.
+- **Decisões tomadas:** dois papéis, titular e equipe (suposição).
+- **Interface:** protótipo, menu lateral e barra do celular.
+
+### Feature 003 - Clientes e projetos
+
+- **Problema:** cada projeto vive espalhado em pastas e conversas.
+- **Resultado esperado:** ela cadastra cliente e projeto, vê todos em uma lista e abre cada um separadamente, com etapa atual, prazo, área e dados do cliente. Ela avança a etapa.
+- **Fora de escopo:** arquivos; financeiro do projeto; agentes.
+- **Depende de:** 002.
+- **Decisões tomadas:** cada projeto é armazenado separadamente. Etapas: Briefing, Estudo preliminar, Anteprojeto, Executivo e Obra (suposição).
+- **Interface:** protótipo, telas "Projetos" e "Projeto".
+
+### Feature 004 - Arquivos do projeto em tempo real
+
+- **Problema:** não dá para saber qual é a versão atual de uma prancha, nem ver na hora o que a equipe mudou.
+- **Resultado esperado:** ela envia arquivos ao projeto, vê o histórico de versões e abre PDF e imagem na tela. O que uma pessoa muda aparece para as outras sem recarregar.
+- **Fora de escopo:** abrir DWG, RVT ou SKP na tela (ficam para baixar); edição de desenho.
+- **Depende de:** 003.
+- **Decisões tomadas:** acesso em tempo real aos projetos, com a tela atualizada sozinha a cada poucos segundos. O armazenamento local compatível com S3 entra no `docker-compose.yml` aqui, com versão fixa. O MinIO não serve: a imagem não baixa mais (conferido em 28/12/2026).
+- **Interface:** protótipo, tela "Projeto", aba "Arquivos".
+
+### Feature 005 - Agenda de reuniões e prazos
+
+- **Problema:** reuniões, visitas e prazos ficam em lugares diferentes.
+- **Resultado esperado:** ela vê a semana do escritório com reuniões, visitas e prazos, cria um compromisso e o liga a um projeto. Ela arrasta um compromisso de um dia para outro, e o horário se mantém. Os prazos dos projetos aparecem sozinhos.
+- **Fora de escopo:** sincronizar com o Google Agenda; convite por e-mail.
+- **Depende de:** 003.
+- **Decisões tomadas:** arrastar compromissos entre os dias, pedido da arquiteta ao ver o protótipo. Quem não arrasta (celular ou teclado) muda o dia ao abrir o compromisso.
+- **Interface:** protótipo, tela "Agenda".
+
+### Feature 006 - Tarefas e planner
+
+- **Problema:** o que precisa ser feito fica na memória ou no papel.
+- **Resultado esperado:** ela tem uma lista de afazeres, com ou sem projeto, e um planner em que distribui as tarefas pelos dias da semana.
+- **Fora de escopo:** dependência entre tarefas; gráfico de Gantt; controle de horas.
+- **Depende de:** 003.
+- **Decisões tomadas:** lista e planner mostram as mesmas tarefas.
+- **Interface:** protótipo, tela "Tarefas".
+
+### Feature 007 - Cotações, orçamentos e avisos
+
+- **Problema:** pedidos de cotação passam despercebidos e orçamentos saem depois do prazo.
+- **Resultado esperado:** ela registra o pedido de cotação que chegou, por qualquer canal, e ele aparece na hora entre os pedidos novos e nos avisos. Cada pedido tem um prazo para o orçamento, e ela é avisada antes de vencer. Ela acompanha o pedido até o aceite, que cria o projeto.
+- **Fora de escopo:** ligação com o formulário do Google (022); envio de e-mail; formulário público próprio; leitura automática de WhatsApp, e-mail ou direct; assinatura eletrônica; cálculo automático do preço.
+- **Depende de:** 003, 005.
+- **Decisões tomadas:** aviso ao receber solicitação e quando precisa enviar o orçamento. O pedido guarda o canal de origem e um identificador externo opcional e único por escritório, para a 022 importar respostas sem duplicar. Os avisos aparecem no sistema; e-mail fica para depois, porque exige um serviço externo (suposição). Nada aqui espera pelo dono.
+- **Interface:** protótipo, tela "Cotações" e painel de avisos.
+
+### Feature 008 - Contas a pagar e a receber
+
+- **Problema:** não dá para saber com segurança o que venceu, o que falta receber de cada projeto e como o mês vai fechar.
+- **Resultado esperado:** ela registra contas a pagar e parcelas a receber, com ou sem projeto, dá baixa e desfaz a baixa. Vê o que venceu, o que vence nos próximos dias e o saldo previsto do mês.
+- **Fora de escopo:** nota fiscal (017); conexão com banco, boleto ou Pix; cobrança automática do cliente; contabilidade.
+- **Depende de:** 003.
+- **Decisões tomadas:** só o titular vê e altera o financeiro, também na API. Valores em reais, guardados em centavos. Conta que se repete todo mês e parcelas são criadas de uma vez (suposição).
+- **Interface:** protótipo, tela "Financeiro", sem a parte de nota fiscal.
+
+### Feature 009 - Painel do escritório
+
+- **Problema:** ela precisa abrir várias telas para saber o que fazer primeiro.
+- **Resultado esperado:** ao entrar, ela vê em uma tela o que pede decisão, a agenda do dia e os indicadores de projetos, cotações e caixa. Cada item leva à tela de origem.
+- **Fora de escopo:** indicadores de Instagram e de agentes; painel configurável; exportar relatório.
+- **Depende de:** 005, 006, 007, 008.
+- **Decisões tomadas:** o painel só mostra dados que já existem nas outras telas. A equipe não vê os indicadores de caixa.
+- **Interface:** protótipo, tela "Painel", sem os blocos de Instagram e de agentes.
+
+### Feature 023 - Uso local sem login
+
+- **Problema:** só a arquiteta usa o sistema, no próprio computador, e a entrada com senha atrapalha.
+- **Resultado esperado:** o sistema abre direto no painel. Entrada, convites, equipe e "Sair" somem.
+- **Fora de escopo:** apagar o login; abrir em outro aparelho.
+- **Depende de:** 002.
+- **Decisões tomadas:** desligar sem descartar. `LOGIN_LIGADO=true` religa e mantém os dados.
+- **Interface:** sem protótipo.
+
+### Feature 024 - Navegação e botão Novo do protótipo
+
+- **Problema:** o menu, a barra do topo e a criação de itens são diferentes do que ela aprovou, e cada tela cria do seu jeito.
+- **Resultado esperado:** o menu segue a ordem Painel, Agenda, Tarefas, Cotações, Projetos, Estúdio (quando existir), Financeiro e Instagram, com o contador de Cotações (pedidos novos mais orçamentos a enviar). A barra do topo mostra o nome da área, o botão "Novo" e o sino com a contagem. "Novo" abre em qualquer tela o mesmo formulário, com "O que é": tarefa, compromisso, pedido de cotação ou conta, já na opção da tela atual e com o projeto preenchido quando ela está em um. Depois de salvar, ela vai para a tela do item e vê "Salvo". O sino abre a lateral de avisos com título, quando, detalhe e o botão de cada pendência, igual à lista "Precisa de você". No celular, a barra inferior tem Painel, Agenda, Projetos, Estúdio (quando existir) e Mais, com Tarefas, Cotações, Financeiro e Instagram dentro de Mais.
+- **Fora de escopo:** mudar o conteúdo das telas; tela Estúdio.
+- **Depende de:** 009, 023.
+- **Decisões tomadas:** "Notas fiscais" sai do menu, porque a nota nasce da conta recebida. "Equipe" só aparece com o login ligado. As janelas fecham com Esc, com clique fora e com "Fechar", e o foco volta para onde estava. O compromisso criado por "Novo" dura uma hora, como no protótipo. Os dados que o formulário curto não pede são completados no item. O local do compromisso é gravado já aqui.
+- **Interface:** protótipo, `novo.png`, menu e topo de todas as imagens, e `celular-*`.

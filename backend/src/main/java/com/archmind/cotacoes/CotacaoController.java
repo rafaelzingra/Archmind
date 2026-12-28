@@ -1,0 +1,374 @@
+package com.archmind.cotacoes;
+
+import com.archmind.acesso.ApiException;
+import com.archmind.acesso.UsuarioLogado;
+import com.archmind.acesso.Validacao;
+import com.archmind.projetos.ProjetoController;
+import com.archmind.projetos.ProjetoServico;
+import com.archmind.projetos.ProjetoServico.NovoCliente;
+import com.archmind.projetos.ProjetoServico.NovoProjeto;
+import java.math.BigDecimal;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class CotacaoController {
+
+    public record Solicitante(String nome, String email, String telefone) {}
+
+    public record Novo(
+            Solicitante solicitante,
+            String titulo,
+            String descricao,
+            BigDecimal areaM2,
+            String inicioDesejado,
+            String contatoPreferido,
+            String canal,
+            String idExterno) {}
+
+    public record Prazo(String dia) {}
+
+    public record Aceite(String prazo, BigDecimal areaM2) {}
+
+    private static final Set<String> CANAIS =
+            Set.of("FORMULARIO", "WHATSAPP", "EMAIL", "INSTAGRAM", "TELEFONE", "INDICACAO", "OUTRO");
+    private static final String NAO_ENCONTRADA = "cotacao_nao_encontrada";
+    private static final String SITUACAO_INVALIDA = "situacao_invalida";
+    private static final BigDecimal AREA_MAXIMA = new BigDecimal("99999999.99");
+
+    private static final String SELECT =
+            """
+            select id, titulo, descricao, solicitante_nome, solicitante_email, solicitante_telefone, area_m2,
+                   inicio_desejado, contato_preferido, canal, id_externo, situacao, prazo_orcamento,
+                   criado_em, enviado_em, aceito_em, projeto_id
+            from cotacao
+            """;
+
+    private final JdbcTemplate jdbc;
+    private final Clock clock;
+    private final ProjetoServico projetos;
+
+    public CotacaoController(JdbcTemplate jdbc, Clock clock, ProjetoServico projetos) {
+        this.jdbc = jdbc;
+        this.clock = clock;
+        this.projetos = projetos;
+    }
+
+    private static String instante(OffsetDateTime t) {
+        return t == null ? null : t.toInstant().toString();
+    }
+
+    private static String dia(LocalDate d) {
+        return d == null ? null : d.toString();
+    }
+
+    private static Map<String, Object> mapear(ResultSet rs, int n) throws SQLException {
+        Map<String, Object> s = new LinkedHashMap<>();
+        s.put("nome", rs.getString("solicitante_nome"));
+        s.put("email", rs.getString("solicitante_email"));
+        s.put("telefone", rs.getString("solicitante_telefone"));
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", rs.getObject("id", UUID.class));
+        m.put("titulo", rs.getString("titulo"));
+        m.put("descricao", rs.getString("descricao"));
+        m.put("solicitante", s);
+        m.put("areaM2", rs.getBigDecimal("area_m2"));
+        m.put("inicioDesejado", rs.getString("inicio_desejado"));
+        m.put("contatoPreferido", rs.getString("contato_preferido"));
+        m.put("canal", rs.getString("canal"));
+        m.put("idExterno", rs.getString("id_externo"));
+        m.put("situacao", rs.getString("situacao"));
+        m.put("prazoOrcamento", dia(rs.getObject("prazo_orcamento", LocalDate.class)));
+        m.put("criadoEm", instante(rs.getObject("criado_em", OffsetDateTime.class)));
+        m.put("enviadoEm", instante(rs.getObject("enviado_em", OffsetDateTime.class)));
+        m.put("aceitoEm", instante(rs.getObject("aceito_em", OffsetDateTime.class)));
+        m.put("projetoId", rs.getObject("projeto_id", UUID.class));
+        return m;
+    }
+
+    private static UUID idOu404(String id) {
+        try {
+            return UUID.fromString(id);
+        } catch (IllegalArgumentException | NullPointerException e) {
+            throw new ApiException(HttpStatus.NOT_FOUND, NAO_ENCONTRADA);
+        }
+    }
+
+    private Map<String, Object> buscar(UUID id, UUID escritorio) {
+        List<Map<String, Object>> r =
+                jdbc.query(SELECT + " where id = ? and escritorio_id = ?", CotacaoController::mapear, id, escritorio);
+        if (r.isEmpty()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, NAO_ENCONTRADA);
+        }
+        return r.get(0);
+    }
+
+    private static String texto(String s) {
+        if (s == null) {
+            return null;
+        }
+        String t = s.trim();
+        return t.isEmpty() ? null : t;
+    }
+
+    private static LocalDate dataOuNula(String s) {
+        try {
+            return s == null ? null : LocalDate.parse(s.trim());
+        } catch (DateTimeParseException e) {
+            return null;
+        }
+    }
+
+    private static boolean areaInvalida(BigDecimal a) {
+        return a.signum() <= 0 || a.stripTrailingZeros().scale() > 2 || a.compareTo(AREA_MAXIMA) > 0;
+    }
+
+    /** Muda a situação só se ainda estiver na anterior; 0 linhas = 409. */
+    private void mudar(UUID id, UUID esc, String anterior, String nova, String extra, Object... args) {
+        List<Object> p = new ArrayList<>(List.of(nova));
+        p.addAll(List.of(args));
+        p.add(id);
+        p.add(esc);
+        p.add(anterior);
+        int n = jdbc.update(
+                "update cotacao set situacao = ?" + extra + " where id = ? and escritorio_id = ? and situacao = ?",
+                p.toArray());
+        if (n == 0) {
+            throw new ApiException(HttpStatus.CONFLICT, SITUACAO_INVALIDA);
+        }
+    }
+
+    @GetMapping("/api/cotacoes")
+    public List<Map<String, Object>> listar(@AuthenticationPrincipal UsuarioLogado u) {
+        return jdbc.query(
+                SELECT + " where escritorio_id = ? order by criado_em desc, id", CotacaoController::mapear, u.escritorioId());
+    }
+
+    @GetMapping("/api/cotacoes/{id}")
+    public Map<String, Object> abrir(@AuthenticationPrincipal UsuarioLogado u, @PathVariable String id) {
+        return buscar(idOu404(id), u.escritorioId());
+    }
+
+    @PostMapping(value = "/api/cotacoes", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<String, Object>> criar(
+            @AuthenticationPrincipal UsuarioLogado u, @RequestBody Novo corpo) {
+        Map<String, String> erros = Validacao.novo();
+        Solicitante s = corpo.solicitante() == null ? new Solicitante(null, null, null) : corpo.solicitante();
+        String nome = texto(s.nome());
+        if (nome == null || nome.length() > 120) {
+            erros.put("solicitanteNome", "Informe o nome de quem pediu (até 120 caracteres)");
+        }
+        String email = texto(s.email());
+        if (email != null && !Validacao.emailValido(email)) {
+            erros.put("solicitanteEmail", "Informe um e-mail válido");
+        }
+        String telefone = texto(s.telefone());
+        if (telefone != null && telefone.length() > 30) {
+            erros.put("solicitanteTelefone", "O telefone pode ter até 30 caracteres");
+        }
+        String titulo = texto(corpo.titulo());
+        if (titulo == null || titulo.length() > 120) {
+            erros.put("titulo", "Informe o título do pedido (até 120 caracteres)");
+        }
+        String descricao = texto(corpo.descricao());
+        if (descricao != null && descricao.length() > 2000) {
+            erros.put("descricao", "A descrição pode ter até 2000 caracteres");
+        }
+        BigDecimal area = corpo.areaM2();
+        if (area != null && areaInvalida(area)) {
+            erros.put("areaM2", "Informe uma área maior que zero, com até 2 casas decimais");
+        }
+        String inicio = texto(corpo.inicioDesejado());
+        if (inicio != null && inicio.length() > 60) {
+            erros.put("inicioDesejado", "Use até 60 caracteres");
+        }
+        String contato = texto(corpo.contatoPreferido());
+        if (contato != null && contato.length() > 60) {
+            erros.put("contatoPreferido", "Use até 60 caracteres");
+        }
+        if (corpo.canal() == null || !CANAIS.contains(corpo.canal())) {
+            erros.put("canal", "Escolha o canal do pedido");
+        }
+        String idExterno = texto(corpo.idExterno());
+        if (idExterno != null && idExterno.length() > 200) {
+            erros.put("idExterno", "Use até 200 caracteres");
+        }
+        Validacao.falharSeHouver(erros);
+
+        UUID id = UUID.randomUUID();
+        try {
+            jdbc.update(
+                    """
+                    insert into cotacao (id, escritorio_id, titulo, descricao, solicitante_nome, solicitante_email,
+                        solicitante_telefone, area_m2, inicio_desejado, contato_preferido, canal, id_externo,
+                        situacao, criado_em)
+                    values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'NOVO', ?)
+                    """,
+                    id,
+                    u.escritorioId(),
+                    titulo,
+                    descricao,
+                    nome,
+                    email,
+                    telefone,
+                    area,
+                    inicio,
+                    contato,
+                    corpo.canal(),
+                    idExterno,
+                    OffsetDateTime.now(clock));
+        } catch (DuplicateKeyException e) {
+            throw new ApiException(HttpStatus.CONFLICT, "pedido_duplicado");
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(buscar(id, u.escritorioId()));
+    }
+
+    @PutMapping(value = "/api/cotacoes/{id}/prazo", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public Map<String, Object> prazo(
+            @AuthenticationPrincipal UsuarioLogado u, @PathVariable String id, @RequestBody Prazo corpo) {
+        UUID uuid = idOu404(id);
+        Map<String, Object> atual = buscar(uuid, u.escritorioId());
+        String sit = (String) atual.get("situacao");
+        if (!"NOVO".equals(sit) && !"A_ENVIAR".equals(sit)) {
+            throw new ApiException(HttpStatus.CONFLICT, SITUACAO_INVALIDA);
+        }
+        LocalDate dia = dataOuNula(corpo == null ? null : corpo.dia());
+        if (dia == null || dia.isBefore(Hoje.de(clock))) {
+            throw ApiException.invalido(Map.of("dia", "Informe um dia de hoje em diante"));
+        }
+        mudar(uuid, u.escritorioId(), sit, "A_ENVIAR", ", prazo_orcamento = ?", dia);
+        return buscar(uuid, u.escritorioId());
+    }
+
+    @PostMapping("/api/cotacoes/{id}/enviado")
+    public Map<String, Object> enviado(@AuthenticationPrincipal UsuarioLogado u, @PathVariable String id) {
+        UUID uuid = idOu404(id);
+        buscar(uuid, u.escritorioId());
+        mudar(uuid, u.escritorioId(), "A_ENVIAR", "AGUARDANDO", ", enviado_em = ?", OffsetDateTime.now(clock));
+        return buscar(uuid, u.escritorioId());
+    }
+
+    @PostMapping("/api/cotacoes/{id}/recusar")
+    public Map<String, Object> recusar(@AuthenticationPrincipal UsuarioLogado u, @PathVariable String id) {
+        UUID uuid = idOu404(id);
+        String sit = (String) buscar(uuid, u.escritorioId()).get("situacao");
+        if ("ACEITO".equals(sit) || "RECUSADO".equals(sit)) {
+            throw new ApiException(HttpStatus.CONFLICT, SITUACAO_INVALIDA);
+        }
+        mudar(uuid, u.escritorioId(), sit, "RECUSADO", "");
+        return buscar(uuid, u.escritorioId());
+    }
+
+    @Transactional
+    @PostMapping(value = "/api/cotacoes/{id}/aceitar", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<String, Object>> aceitar(
+            @AuthenticationPrincipal UsuarioLogado u, @PathVariable String id, @RequestBody Aceite corpo) {
+        UUID uuid = idOu404(id);
+        Map<String, Object> c = buscar(uuid, u.escritorioId());
+        if (!"AGUARDANDO".equals(c.get("situacao"))) {
+            throw new ApiException(HttpStatus.CONFLICT, SITUACAO_INVALIDA);
+        }
+        BigDecimal area = corpo.areaM2() != null ? corpo.areaM2() : (BigDecimal) c.get("areaM2");
+        Map<String, String> erros = Validacao.novo();
+        if (dataOuNula(corpo.prazo()) == null) {
+            erros.put("prazo", "Informe o prazo do projeto");
+        }
+        if (area == null) {
+            erros.put("areaM2", "Informe a área do projeto");
+        }
+        Validacao.falharSeHouver(erros);
+
+        mudar(uuid, u.escritorioId(), "AGUARDANDO", "ACEITO", ", aceito_em = ?", OffsetDateTime.now(clock));
+        @SuppressWarnings("unchecked")
+        Map<String, Object> sol = (Map<String, Object>) c.get("solicitante");
+        UUID projetoId = projetos.criar(
+                u.escritorioId(),
+                new NovoProjeto(
+                        (String) c.get("titulo"),
+                        corpo.prazo(),
+                        area,
+                        null,
+                        new NovoCliente((String) sol.get("nome"), (String) sol.get("email"), (String) sol.get("telefone"))));
+        jdbc.update(
+                "update cotacao set projeto_id = ? where id = ? and escritorio_id = ?",
+                projetoId,
+                uuid,
+                u.escritorioId());
+        Map<String, Object> r = new LinkedHashMap<>();
+        r.put("cotacao", buscar(uuid, u.escritorioId()));
+        r.put("projeto", ProjetoController.projetoJson(jdbc, projetoId, u.escritorioId()));
+        return ResponseEntity.status(HttpStatus.CREATED).body(r);
+    }
+
+    @GetMapping("/api/avisos")
+    public List<Map<String, Object>> avisos(@AuthenticationPrincipal UsuarioLogado u) {
+        if (!"TITULAR".equals(u.papel())) {
+            return List.of();
+        }
+        LocalDate hoje = Hoje.de(clock);
+        List<Map<String, Object>> atrasados = new ArrayList<>();
+        List<Map<String, Object>> aVencer = new ArrayList<>();
+        List<Map<String, Object>> novas = new ArrayList<>();
+        List<Map<String, Object>> todas = jdbc.query(
+                SELECT + " where escritorio_id = ? and (situacao = 'NOVO' or (situacao = 'A_ENVIAR' and prazo_orcamento <= ?))"
+                        + " order by prazo_orcamento, criado_em desc, id",
+                CotacaoController::mapear,
+                u.escritorioId(),
+                hoje.plusDays(1));
+        for (Map<String, Object> c : todas) {
+            Map<String, Object> a = new LinkedHashMap<>();
+            @SuppressWarnings("unchecked")
+            Map<String, Object> sol = (Map<String, Object>) c.get("solicitante");
+            String tipo;
+            if ("NOVO".equals(c.get("situacao"))) {
+                tipo = "NOVA_SOLICITACAO";
+            } else if (LocalDate.parse((String) c.get("prazoOrcamento")).isBefore(hoje)) {
+                tipo = "ORCAMENTO_ATRASADO";
+            } else {
+                tipo = "ORCAMENTO_A_VENCER";
+            }
+            a.put("tipo", tipo);
+            a.put("cotacaoId", c.get("id"));
+            a.put("solicitante", sol.get("nome"));
+            a.put("dia", "NOVA_SOLICITACAO".equals(tipo) ? null : c.get("prazoOrcamento"));
+            a.put("quando", "NOVA_SOLICITACAO".equals(tipo) ? c.get("criadoEm") : c.get("prazoOrcamento"));
+            switch (tipo) {
+                case "ORCAMENTO_ATRASADO" -> atrasados.add(a);
+                case "ORCAMENTO_A_VENCER" -> aVencer.add(a);
+                default -> novas.add(a);
+            }
+        }
+        Comparator<Map<String, Object>> porDia = Comparator.comparing(m -> (String) m.get("dia"));
+        atrasados.sort(porDia);
+        aVencer.sort(porDia);
+        novas.sort(Comparator.comparing((Map<String, Object> m) -> (String) m.get("quando")).reversed());
+        List<Map<String, Object>> r = new ArrayList<>(atrasados);
+        r.addAll(aVencer);
+        r.addAll(novas);
+        return r;
+    }
+}

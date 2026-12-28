@@ -5,13 +5,24 @@ services:
       POSTGRES_USER: ${DB_USER:-archmind}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-archmind}
       POSTGRES_DB: ${DB_NAME:-archmind}
+    volumes:
+      - db-data:/var/lib/postgresql/data
     ports:
-      - "${DB_PORT:-5432}:5432"
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-archmind} -d ${DB_NAME:-archmind}"]
       interval: 3s
       timeout: 3s
       retries: 20
+
+  storage:
+    image: chrislusf/seaweedfs:4.59
+    command: server -s3 -s3.config=/etc/seaweedfs/s3.json -dir=/data
+    volumes:
+      - ./storage/s3.json:/etc/seaweedfs/s3.json:ro
+      - storage-data:/data
+    ports:
+      - "127.0.0.1:${S3_PORT:-8333}:8333"
 
   backend:
     build: ./backend
@@ -20,11 +31,23 @@ services:
       DB_URL: jdbc:postgresql://db:5432/${DB_NAME:-archmind}
       DB_USER: ${DB_USER:-archmind}
       DB_PASSWORD: ${DB_PASSWORD:-archmind}
+      JWT_SECRET: ${JWT_SECRET:-segredo-so-de-desenvolvimento-troque-em-producao-0123456789}
+      LOGIN_LIGADO: ${LOGIN_LIGADO:-false}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      ESTUDIO_TOKEN: ${ESTUDIO_TOKEN:-estudio-so-neste-computador}
+      S3_ENDPOINT: ${S3_ENDPOINT:-http://storage:8333}
+      S3_PUBLIC_URL: ${S3_PUBLIC_URL:-http://localhost:${S3_PORT:-8333}}
+      S3_BUCKET: ${S3_BUCKET:-archmind-arquivos}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-archmind-dev}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-archmind-dev-segredo}
+      S3_REGION: ${S3_REGION:-us-east-1}
     ports:
-      - "${SERVER_PORT:-8080}:${SERVER_PORT:-8080}"
+      - "127.0.0.1:${SERVER_PORT:-8080}:${SERVER_PORT:-8080}"
     depends_on:
       db:
         condition: service_healthy
+      storage:
+        condition: service_started
     restart: on-failure
 
   frontend:
@@ -33,6 +56,10 @@ services:
       API_URL: http://backend:${SERVER_PORT:-8080}
       FRONTEND_PORT: ${FRONTEND_PORT:-5173}
     ports:
-      - "${FRONTEND_PORT:-5173}:${FRONTEND_PORT:-5173}"
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:${FRONTEND_PORT:-5173}"
     depends_on:
       - backend
+
+volumes:
+  db-data:
+  storage-data:

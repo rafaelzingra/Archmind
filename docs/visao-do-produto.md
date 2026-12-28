@@ -27,7 +27,7 @@ Deu certo se, em um mês de uso **(suposição)**:
 | Pessoa | Vê e altera |
 |---|---|
 | Arquiteta (titular) | Tudo do próprio escritório |
-| Equipe do escritório **(suposição)** | Projetos, agenda e tarefas. Não vê financeiro, notas fiscais nem Instagram |
+| Equipe do escritório | Não há, por decisão do dono em 28/12/2026. O papel existe no código, com o login desligado |
 | Quem pede cotação | Só o formulário do Google. Não tem conta |
 
 Nesta fase, o cliente do projeto não acessa o sistema **(suposição)**.
@@ -49,13 +49,14 @@ Tudo aqui é **(suposição)**:
 
 # Roadmap
 
-A arquiteta viu e aprovou o [protótipo navegável](https://claude.ai/artifact/M38kVJyNLTgPFuaMWBh3B8), que é a referência das telas. Os dados nele são exemplos.
+A arquiteta viu e aprovou o [protótipo navegável](https://claude.ai/artifact/M38kVJyNLTgPFuaMWBh3B8), que é a referência das telas (imagens em `docs/prototipo/`). Os dados nele são exemplos.
 
-São três fases. Cada uma já é útil sem a seguinte:
+São quatro fases. Cada uma já é útil sem a seguinte:
 
 1. **Escritório em ordem** (001 a 009): a gestão do dia a dia. É a primeira entrega.
 2. **Estúdio de agentes** (011 a 016): o desenvolvimento de projetos com IA.
-3. **Publicação e conexões** (010 e 017 a 019): o sistema na internet, nota fiscal e Instagram.
+3. **Igual ao protótipo** (024 a 033): o funcionamento de cada tela como a arquiteta aprovou. Pode andar junto com a fase 2.
+4. **Publicação e conexões** (010 e 017 a 019): o sistema na internet, nota fiscal e Instagram.
 
 A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/2026. Até lá, o sistema roda no computador, com Docker.
 
@@ -66,82 +67,135 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | Feature | Nome | Status | Observação |
 |---|---|---|---|
 | 001 | Base do projeto | ✅ Concluída | PR #4. |
-| 002 | Acesso ao escritório | ⬜ | |
-| 003 | Clientes e projetos | ⬜ | |
-| 004 | Arquivos do projeto em tempo real | ⬜ | |
-| 005 | Agenda de reuniões e prazos | ⬜ | |
-| 006 | Tarefas e planner | ⬜ | |
-| 007 | Cotações, orçamentos e avisos | ⬜ | Precisa do link do formulário do Google e de acesso às respostas |
-| 008 | Contas a pagar e a receber | ⬜ | |
-| 009 | Painel do escritório | ⬜ | |
-| 011 | Base dos agentes | ⬜ | Precisa de limite de gasto com IA |
-| 012 | Agente revisor de executivos | ⬜ | Precisa de pranchas de exemplo |
-| 013 | Agente de arquitetura | ⬜ | |
-| 014 | Agente de marcenaria | ⬜ | |
-| 015 | Agente de projeto executivo | ⬜ | |
-| 016 | Agente de design 3D | ⬜ | |
+| 002 | Acesso ao escritório | ✅ Concluída | PR #11. |
+| 003 | Clientes e projetos | ✅ Concluída | PR #13. |
+| 004 | Arquivos do projeto em tempo real | ✅ Concluída | PR #17. |
+| 005 | Agenda de reuniões e prazos | ✅ Concluída | PR #18. |
+| 006 | Tarefas e planner | ✅ Concluída | PR #21. |
+| 007 | Cotações, orçamentos e avisos | ✅ Concluída | PR #22. |
+| 008 | Contas a pagar e a receber | ✅ Concluída | PR #23. |
+| 009 | Painel do escritório | ✅ Concluída | PR #25. |
+| 011 | Base dos agentes | 🚧 Em andamento | Pronta, com Claude simulado. Falta o primeiro uso com o Claude real |
+| 012 | Agente revisor de executivos | 🚧 Em andamento | Junto com a 011. Falta testar com pranchas reais |
+| 013 | Agente de arquitetura | 🚧 Em andamento | Junto com a 011 |
+| 014 | Agente de marcenaria | 🚧 Em andamento | Junto com a 011 |
+| 015 | Agente de projeto executivo | 🚧 Em andamento | Junto com a 011 |
+| 016 | Agente de design 3D | 🚧 Em andamento | Junto com a 011 |
 | 010 | Publicação em produção | ⬜ | Adiada pelo dono. Precisa de aprovação do custo |
 | 017 | Emissão de nota fiscal | ⬜ | Precisa de dados fiscais e do município |
 | 018 | Instagram: conta e estatísticas | ⬜ | Precisa de conta profissional |
 | 019 | Instagram: ideias e roteiros | ⬜ | |
+| 020 | Corrigir cadastros | ⬜ | Ficou fora da 003. O dono deixou para depois |
+| 021 | Gerir a equipe | ⬜ | Só faz sentido se houver equipe. O login está desligado (023) |
+| 022 | Pedidos do formulário do Google | ⬜ | Precisa do link do formulário e de acesso às respostas |
+| 023 | Uso local sem login | ✅ Concluída | PR #30. Pedido direto do dono |
+| 024 | Navegação e botão Novo do protótipo | ✅ Concluída | PR #34. |
+| 025 | Projeto igual ao protótipo | ⬜ | A aba "Agentes" é das Features 011 a 016 |
+| 026 | Agenda igual ao protótipo | ⬜ | |
+| 027 | Tarefas e planner iguais ao protótipo | ⬜ | |
+| 028 | Orçamento com valores e Cotações do protótipo | ⬜ | |
+| 029 | Financeiro igual ao protótipo | ⬜ | |
+| 030 | Painel igual ao protótipo | ⬜ | O bloco "Agente terminou" é das Features 011 a 016 |
+| 031 | Nota fiscal registrada à mão | ⬜ | A emissão automática continua na 017 |
+| 032 | Instagram com números informados à mão | ⬜ | A ligação com a conta continua na 018 |
+| 033 | Conferência final com o protótipo | ⬜ | |
 
 ## Próximas features
 
 A ordem dos blocos é a ordem do roadmap. Os campos estão explicados em `metodo/fluxo.md`. O cabeçalho segue sempre o formato "Feature", número de três dígitos, hífen e nome: o modo autônomo lê a fila daqui. Em "Depende de", cite as features pelo número.
 
-### Feature 002 - Acesso ao escritório
+### Regras das Features 024 a 033
 
-- **Problema:** os dados do escritório são privados, e nem toda a equipe pode ver o financeiro.
-- **Resultado esperado:** a arquiteta entra na conta, convida alguém da equipe e define se é titular ou equipe. Quem não foi convidado não entra. A navegação do sistema já existe, com as áreas que cada papel pode abrir.
-- **Fora de escopo:** acesso do cliente; permissões por projeto; vários escritórios na mesma conta.
-- **Depende de:** 001.
-- **Decisões tomadas:** dois papéis, titular e equipe (suposição).
-- **Interface:** protótipo, menu lateral e barra do celular.
+Pedido do dono em 28/12/2026: o sistema funciona igual ao protótipo, "sem tirar nem por". Estas regras valem para todos os blocos abaixo.
 
-### Feature 003 - Clientes e projetos
+- **Referência:** as imagens em `docs/prototipo/` mostram a aparência. `docs/prototipo/fonte/telas.html` traz os textos e a ordem dos elementos, `docs/prototipo/fonte/estilos.md` diz as medidas, as cores e os ícones de cada estilo, e `docs/prototipo/fonte/comportamento.js` traz o que cada ação faz. Na dúvida, vale a fonte. Nomes, valores e datas nela são exemplos e não entram no sistema.
+- **O que o sistema já faz e o protótipo não mostra** (trocar de semana ou de mês, editar, excluir, recusar, avançar etapa) continua existindo, porque dados reais precisam disso. Sai da vista principal: fica dentro do item aberto ou como ação discreta, sem mudar o desenho da tela.
+- **O que o protótipo mostra e não entra:** "Júlia, da equipe, está neste projeto agora", porque não há equipe, e o aviso "Protótipo com dados de exemplo".
+- **Mensagens:** toda ação que grava mostra o aviso curto no rodapé, com o texto do protótipo.
+- **Dados existentes** continuam funcionando. Campo novo é opcional para registro antigo.
+- **Estúdio:** a tela, o item de menu com contador, a aba "Agentes" do projeto e os avisos de agentes já estão na `develop` (Features 011 a 016). Mantenha tudo isso ao refazer menu, projeto e painel. A única mudança permitida é a posição no menu.
+- **Reaproveitar:** `Janela.tsx` (janela com Esc, clique fora e foco) e `Recado.tsx` (aviso curto no rodapé) já existem. Não crie outros.
 
-- **Problema:** cada projeto vive espalhado em pastas e conversas.
-- **Resultado esperado:** ela cadastra cliente e projeto, vê todos em uma lista e abre cada um separadamente, com etapa atual, prazo, área e dados do cliente. Ela avança a etapa.
-- **Fora de escopo:** arquivos; financeiro do projeto; agentes.
-- **Depende de:** 002.
-- **Decisões tomadas:** cada projeto é armazenado separadamente. Etapas: Briefing, Estudo preliminar, Anteprojeto, Executivo e Obra (suposição).
-- **Interface:** protótipo, telas "Projetos" e "Projeto".
+### Feature 025 - Projeto igual ao protótipo
 
-### Feature 004 - Arquivos do projeto em tempo real
+- **Problema:** a lista não mostra a planta nem o tipo do projeto, e dentro dele faltam tarefas, compromissos e parcelas.
+- **Resultado esperado:** a lista mostra cartões com planta, nome, tipo, área, etapa e próximo marco. O projeto abre com a planta ao lado de nome, tipo, cliente, área, local e próximo marco, e com a faixa das cinco etapas (Concluída, Em andamento, A fazer). As abas são "Visão geral", "Arquivos" e "Financeiro". A visão geral traz as tarefas, que ela conclui ali mesmo, e os próximos compromissos. "Nova tarefa" abre o formulário "Novo" com o projeto escolhido. A aba "Financeiro" mostra as parcelas do mês. "Abrir" em um arquivo mostra a janela com nome, versão, prévia quando o formato permite e "Baixar".
+- **Fora de escopo:** desenhar planta; aba "Agentes".
+- **Depende de:** 003, 004, 024.
+- **Decisões tomadas:** o projeto ganha tipo, local e texto do próximo marco (por exemplo, "Entrega"), que acompanha a data do prazo. A planta é uma imagem que ela escolhe entre os arquivos do projeto. Sem imagem, aparece o desenho simples que o protótipo usa em projeto novo. As abas aceitam receber depois a aba "Agentes". Criar projeto à mão continua possível na lista, porque ela já tem projetos em andamento. Tipo, local e marco podem ser editados.
+- **Interface:** protótipo, `projetos.png`, `projeto-resumo.png`, `projeto-arquivos.png`, `celular-projetos.png` e `celular-projeto.png`.
 
-- **Problema:** não dá para saber qual é a versão atual de uma prancha, nem ver na hora o que a equipe mudou.
-- **Resultado esperado:** ela envia arquivos ao projeto, vê o histórico de versões e abre PDF e imagem na tela. O que uma pessoa muda aparece para as outras sem recarregar.
-- **Fora de escopo:** abrir DWG, RVT ou SKP na tela (ficam para baixar); edição de desenho.
-- **Depende de:** 003.
-- **Decisões tomadas:** acesso em tempo real aos projetos, com a tela atualizada sozinha a cada poucos segundos. O armazenamento local compatível com S3 entra no `docker-compose.yml` aqui, com versão fixa. O MinIO não serve: a imagem não baixa mais (conferido em 28/12/2026).
-- **Interface:** protótipo, tela "Projeto", aba "Arquivos".
+### Feature 026 - Agenda igual ao protótipo
 
-### Feature 005 - Agenda de reuniões e prazos
+- **Problema:** a semana, os prazos e a abertura do compromisso são diferentes do que ela aprovou.
+- **Resultado esperado:** a tela mostra de segunda a sexta com o título no formato "11 a 15 de janeiro", o dia de hoje destacado, os prazos no topo de cada dia, as horas das 8 às 17 e cada compromisso com horário e tipo. Clicar em um compromisso abre a janela com data, horário, tipo, local, "Mudar para outro dia" e o botão para abrir o projeto. Arrastar para outro dia destaca o dia de destino e confirma com a mensagem do protótipo. No celular, a semana é uma lista por dia, com "Dia livre" quando não há nada.
+- **Fora de escopo:** sincronizar com o Google Agenda.
+- **Depende de:** 005, 024.
+- **Decisões tomadas:** sábado, domingo e horas fora do intervalo só aparecem quando há algo neles, para nenhum compromisso sumir. Os tipos na tela são "Reunião" e "Obra". A troca de semana continua, discreta, ao lado do título.
+- **Interface:** protótipo, `agenda.png` e `celular-agenda.png`.
 
-- **Problema:** reuniões, visitas e prazos ficam em lugares diferentes.
-- **Resultado esperado:** ela vê a semana do escritório com reuniões, visitas e prazos, cria um compromisso e o liga a um projeto. Ela arrasta um compromisso de um dia para outro, e o horário se mantém. Os prazos dos projetos aparecem sozinhos.
-- **Fora de escopo:** sincronizar com o Google Agenda; convite por e-mail.
-- **Depende de:** 003.
-- **Decisões tomadas:** arrastar compromissos entre os dias, pedido da arquiteta ao ver o protótipo. Quem não arrasta (celular ou teclado) muda o dia ao abrir o compromisso.
-- **Interface:** protótipo, tela "Agenda".
+### Feature 027 - Tarefas e planner iguais ao protótipo
 
-### Feature 006 - Tarefas e planner
+- **Problema:** a lista e o planner têm outra disposição e botões a mais.
+- **Resultado esperado:** o título conta as tarefas abertas ("5 tarefas abertas"). A lista tem o campo "Escreva uma tarefa para hoje" e os grupos Hoje, Resto da semana e Sem dia. O planner mostra em uma linha as colunas de segunda a sexta e "Sem dia", e cada tarefa tem a caixa de concluir, o projeto e a escolha do dia.
+- **Fora de escopo:** dependência entre tarefas; controle de horas.
+- **Depende de:** 006, 024.
+- **Decisões tomadas:** tarefa atrasada e tarefa de outra semana não somem: atrasadas ficam em "Hoje", com o dia em destaque, e as futuras em um grupo no fim da lista, que só aparece quando há alguma. Editar e excluir ficam ao abrir a tarefa.
+- **Interface:** protótipo, `tarefas.png` e `planner.png`.
 
-- **Problema:** o que precisa ser feito fica na memória ou no papel.
-- **Resultado esperado:** ela tem uma lista de afazeres, com ou sem projeto, e um planner em que distribui as tarefas pelos dias da semana.
-- **Fora de escopo:** dependência entre tarefas; gráfico de Gantt; controle de horas.
-- **Depende de:** 003.
-- **Decisões tomadas:** lista e planner mostram as mesmas tarefas.
-- **Interface:** protótipo, tela "Tarefas".
+### Feature 028 - Orçamento com valores e Cotações do protótipo
 
-### Feature 007 - Cotações, orçamentos e avisos
+- **Problema:** ela marca o orçamento como enviado sem registrar quanto cobrou, e o valor não acompanha o pedido.
+- **Resultado esperado:** no pedido com orçamento a enviar, ela preenche o valor de Levantamento e briefing, Estudo preliminar, Anteprojeto e Projeto executivo, vê o total e só então pode "Marcar como enviado". Depois vê "Orçamento de R$ X enviado em D", com "Cliente aceitou", que cria o projeto, e "Lembrar de retomar contato", que cria a tarefa. O pedido aceito mostra o valor e o botão "Ver projetos". Os grupos, os textos e a disposição são os do protótipo, com "Você recebe um aviso um dia antes do prazo".
+- **Fora de escopo:** gerar PDF ou enviar e-mail; formulário do Google (022).
+- **Depende de:** 007, 024, 025.
+- **Decisões tomadas:** os valores são guardados enquanto ela preenche e ficam em centavos. "Cliente aceitou" cria o projeto com um clique, como no protótipo: nome de quem pediu, tipo e área do pedido, e prazo "Sem prazo definido" até ela informar. Por isso o prazo e a área do projeto passam a ser opcionais. O lembrete vira tarefa para o dia seguinte. O prazo do orçamento é uma data livre com o próximo dia útil sugerido. Recusar continua, como ação discreta. O pedido criado em "Novo" só tem o nome, então os dados do pedido (assunto, mensagem, área, início, contato, canal, e-mail e telefone) podem ser editados no próprio pedido, por um "Editar" discreto. Enquanto ela não preenche, o que falta aparece como "A definir".
+- **Interface:** protótipo, `cotacoes.png`.
 
-- **Problema:** pedidos de cotação passam despercebidos e orçamentos saem depois do prazo.
-- **Resultado esperado:** quem pede cotação preenche o formulário do Google que o escritório já usa. O pedido aparece sozinho no Archmind em poucos minutos, sem duplicar, e a arquiteta é avisada. Cada pedido tem um prazo para o orçamento, e ela é avisada antes de vencer. Ela acompanha o pedido até o aceite, que cria o projeto.
-- **Fora de escopo:** formulário público próprio; leitura automática de WhatsApp, e-mail ou direct; assinatura eletrônica; cálculo automático do preço.
-- **Depende de:** 003, 005.
-- **Decisões tomadas:** aviso ao receber solicitação e quando precisa enviar o orçamento. Os pedidos chegam hoje por um formulário do Google. O Archmind busca as respostas de tempos em tempos, o que funciona sem publicar o sistema na internet (suposição). Avisos no sistema e por e-mail, com registro manual do que chegar por outros canais (suposição).
-- **Interface:** protótipo, tela "Cotações" e painel de avisos.
+### Feature 029 - Financeiro igual ao protótipo
+
+- **Problema:** a tela tem blocos e botões que ela não viu, e a conta não diz com clareza de quem é.
+- **Resultado esperado:** a tela abre no mês atual, com o mês no título, os cinco totais, o seletor "A receber" e "A pagar" e a lista. Cada linha mostra de quem ou para quem, do que se trata com projeto e parcela, vencimento, situação, valor e uma ação: "Registrar recebimento" ou "Marcar como paga". Depois da baixa, ela pode desfazer.
+- **Fora de escopo:** nota fiscal (031); cobrança e pagamento pelo sistema.
+- **Depende de:** 008, 024.
+- **Decisões tomadas:** a conta ganha o campo de quem ou para quem. Conta antiga usa o cliente do projeto ou a descrição. O resumo de vencidas sai da tela, porque os atrasos já aparecem no painel e nos avisos, mas a conta vencida em outro mês continua alcançável pelo aviso. Parcelar e repetir continuam no formulário. A troca de mês fica discreta ao lado do título.
+- **Interface:** protótipo, `financeiro.png`.
+
+### Feature 030 - Painel igual ao protótipo
+
+- **Problema:** a primeira tela do dia tem outra largura, outros textos e menos informação sobre os projetos.
+- **Resultado esperado:** o painel ocupa a largura do protótipo e mostra "Precisa de você", "Hoje" com hora e local, os quatro indicadores com os textos do protótipo ("A receber em janeiro", "R$ X em atraso" ou "Nada em atraso", "Contando os R$ X em atraso" ou "Se tudo for pago em dia") e os projetos em andamento, cada um em uma linha com etapa, faixa de progresso e próximo marco.
+- **Fora de escopo:** avisos de agentes e indicadores de Instagram.
+- **Depende de:** 009, 025, 026, 028, 029.
+- **Decisões tomadas:** "Precisa de você" e o painel do sino usam a mesma lista e a mesma ordem.
+- **Interface:** protótipo, `painel.png` e `celular-painel.png`.
+
+### Feature 031 - Nota fiscal registrada à mão
+
+- **Problema:** depois de receber, ela não tem onde ver se a nota daquela parcela já saiu.
+- **Resultado esperado:** na conta recebida aparece "Emitir nota fiscal", que abre a janela com cliente, serviço e valor prontos para copiar. Ela emite no site da prefeitura ou no portal nacional, volta, informa o número e, se quiser, anexa o PDF. A conta passa a mostrar "Nota emitida" e abre os dados da nota.
+- **Fora de escopo:** emitir pelo sistema (017); calcular imposto; cancelar nota no órgão.
+- **Depende de:** 004, 029.
+- **Decisões tomadas:** a janela diz com clareza que a emissão é feita fora do Archmind, para ela não achar que a nota já saiu. Um registro errado pode ser desfeito. Com nota registrada, a baixa não pode ser desfeita, como no protótipo.
+- **Interface:** protótipo, tela "Financeiro", botão "Emitir nota fiscal" e janela da nota, em `docs/prototipo/fonte/`.
+
+### Feature 032 - Instagram com números informados à mão
+
+- **Problema:** a área Instagram está vazia, e ela não tem onde acompanhar o resultado nem guardar roteiros.
+- **Resultado esperado:** a tela mostra as visualizações das últimas quatro semanas em barras, os dados da conta (seguidores, visualizações, interações e visitas ao perfil), o que mais funcionou e os roteiros com cenas, que abrem na tela. "Criar tarefa de gravação" leva o roteiro para as tarefas e depois mostra "Está nas suas tarefas". Ela informa os números da semana, as publicações e os roteiros em formulários curtos.
+- **Fora de escopo:** ligar a conta do Instagram (018); roteiro sugerido por agente (019); publicar.
+- **Depende de:** 006, 024.
+- **Decisões tomadas:** entrada manual antes da integração. Os dados são guardados de um jeito que a 018 possa preencher sozinha depois. Sem números, a tela explica como começar e não mostra exemplos. A tarefa de gravação cai na próxima sexta-feira.
+- **Interface:** protótipo, tela "Instagram", em `docs/prototipo/fonte/`.
+
+### Feature 033 - Conferência final com o protótipo
+
+- **Problema:** cada tela foi feita em separado, e pequenas diferenças passam.
+- **Resultado esperado:** todas as telas, janelas e ações do protótipo foram percorridas no sistema, no computador e no celular, com dados equivalentes aos do exemplo. Cada diferença foi corrigida ou está listada no PR com o motivo.
+- **Fora de escopo:** função que não está no protótipo; telas do Estúdio.
+- **Depende de:** 024, 025, 026, 027, 028, 029, 030, 031, 032.
+- **Decisões tomadas:** a lista de conferência sai de `docs/prototipo/fonte/comportamento.js`, ação por ação. Os dados de exemplo ficam só nos testes.
+- **Interface:** protótipo, todas as telas menos "Estúdio".
 
 ## Depois
 
@@ -149,20 +203,21 @@ Uma linha por feature. O bloco completo é escrito quando ela se aproximar.
 
 | Feature | Resultado esperado | Depende de |
 |---|---|---|
-| 008 Contas a pagar e a receber | Registrar contas e parcelas por projeto, dar baixa e ver o que venceu e o saldo previsto do mês | 003 |
-| 009 Painel do escritório | Ver em uma tela o que pede decisão, a agenda do dia e os indicadores de projetos, cotações e caixa | 005, 006, 007, 008 |
-| 011 Base dos agentes | Pedir um trabalho a um agente dentro do projeto, acompanhar, aprovar ou devolver com comentário, com histórico e limite de gasto | 004 |
+| 011 Base dos agentes | Pedir um trabalho a um agente dentro do projeto, acompanhar, aprovar ou devolver com comentário, com histórico. Usa a conta do Claude do computador, sem chave de API nem cobrança à parte | 004 |
 | 012 Agente revisor de executivos | Enviar pranchas em PDF e receber apontamentos localizados: cota ausente, divergência entre pranchas, item sem especificação | 011 |
 | 013 Agente de arquitetura | Transformar o briefing em programa de necessidades, setorização e alternativas de partido | 011 |
 | 014 Agente de marcenaria | Gerar, de um móvel descrito ou desenhado, a lista de peças, ferragens e plano de corte para conferência | 011 |
 | 015 Agente de projeto executivo | Montar lista de pranchas, memorial descritivo, quadros de esquadrias e de acabamentos | 011, 013 |
-| 016 Agente de design 3D | Gerar estudos de volume e imagens conceituais a partir de planta e referências | 011 |
+| 016 Agente de design 3D | Gerar estudos de volume e a descrição pronta para gerar imagens conceituais, a partir de planta e referências | 011 |
 | 010 Publicação em produção | Usar o sistema pela internet, com backup diário e alerta de custo | 009 |
+| 022 Pedidos do formulário do Google | O pedido feito no formulário que o escritório já usa aparece sozinho em Cotações, sem duplicar | 007 |
+| 020 Corrigir cadastros | Editar e arquivar projetos e clientes, e voltar a etapa de um projeto **(suposição)** | 003 |
+| 021 Gerir a equipe | Tirar o acesso de alguém, trocar o papel e recuperar a senha **(suposição)** | 002 |
 | 017 Emissão de nota fiscal | Emitir a nota de serviço a partir de uma parcela recebida e guardar o PDF e o XML | 008, 010 |
 | 018 Instagram: conta e estatísticas | Conectar a conta e ver alcance, seguidores e desempenho das publicações | 010 |
 | 019 Instagram: ideias e roteiros | Receber sugestões de pauta e roteiros baseados nos números e nos projetos, para aprovar | 011, 018 |
 
-O revisor de executivos vem antes dos outros agentes porque trabalha sobre pranchas que já existem, é fácil de conferir e mostra cedo se a IA ajuda de verdade.
+As Features 011 a 016 foram feitas juntas, por pedido do dono em 28/12/2026: os cinco agentes, a tela Estúdio, a aba "Agentes" do projeto e os avisos. O agente de conteúdo do Instagram fica para a 019.
 
 ## Limites externos conhecidos
 
@@ -173,7 +228,7 @@ Conferidos em 28/12/2026. Rever antes de escrever a spec de cada feature.
 
 ## Perguntas em aberto
 
-1. Qual é o link do formulário de cotação do Google, e em qual conta ficam as respostas?
+1. Qual é o link do formulário de cotação do Google, e em qual conta ficam as respostas? Só é preciso para a Feature 022.
 2. Quantas pessoas usam o sistema além da arquiteta, e alguma não pode ver o financeiro?
 3. Quais programas de desenho ela usa e em que formato entrega?
 4. O escritório tem CNPJ? Em qual regime e município?
