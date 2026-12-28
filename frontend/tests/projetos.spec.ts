@@ -155,3 +155,64 @@ test.describe('novo projeto', () => {
     await expect(page.getByRole('heading', { name: 'Novo projeto' })).toBeVisible()
   })
 })
+
+const ETAPAS = ['BRIEFING', 'ESTUDO_PRELIMINAR', 'ANTEPROJETO', 'EXECUTIVO', 'OBRA']
+
+for (const [nome, viewport] of [
+  ['computador', { width: 1280, height: 800 }],
+  ['celular', { width: 390, height: 800 }],
+] as const) {
+  test.describe(`página do projeto no ${nome}`, () => {
+    test.use({ viewport })
+
+    test('mostra etapa, prazo, área e cliente, e avança até Obra sem botão', async ({ page }) => {
+      await comSessao(page)
+      let etapa = 'BRIEFING'
+      await page.route('**/api/projetos/p1', (route) =>
+        route.fulfill({ status: 200, json: projeto('p1', 'Casa Alfa', '2027-03-10', etapa) }),
+      )
+      await page.route('**/api/projetos/p1/avancar', (route) => {
+        expect(route.request().postDataJSON()).toEqual({ etapaAtual: etapa })
+        etapa = ETAPAS[ETAPAS.indexOf(etapa) + 1]
+        return route.fulfill({ status: 200, json: projeto('p1', 'Casa Alfa', '2027-03-10', etapa) })
+      })
+      await page.goto('/projetos/p1')
+      await expect(page.getByRole('heading', { name: 'Casa Alfa' })).toBeVisible()
+      await expect(page.getByText('10 mar 2027')).toBeVisible()
+      await expect(page.getByText('120,5 m²')).toBeVisible()
+      await expect(page.getByText('Maria Souza')).toBeVisible()
+      await expect(page.getByText('maria@x.com')).toBeVisible()
+      await expect(page.getByText('11 99999-0000')).toBeVisible()
+      for (const rotulo of ['Estudo preliminar', 'Anteprojeto', 'Executivo', 'Obra']) {
+        await page.getByRole('button', { name: `Avançar para ${rotulo}` }).click()
+        await expect(page.getByText('Etapa atual').locator('xpath=following-sibling::dd[1]')).toHaveText(rotulo)
+      }
+      await expect(page.getByRole('button', { name: /Avançar/ })).toHaveCount(0)
+    })
+
+    test('etapa desatualizada recarrega e avisa', async ({ page }) => {
+      await comSessao(page)
+      let etapa = 'BRIEFING'
+      await page.route('**/api/projetos/p1', (route) =>
+        route.fulfill({ status: 200, json: projeto('p1', 'Casa Alfa', '2027-03-10', etapa) }),
+      )
+      await page.route('**/api/projetos/p1/avancar', (route) => {
+        etapa = 'ESTUDO_PRELIMINAR'
+        return route.fulfill({ status: 409, json: { erro: 'etapa_desatualizada' } })
+      })
+      await page.goto('/projetos/p1')
+      await page.getByRole('button', { name: 'Avançar para Estudo preliminar' }).click()
+      await expect(page.getByRole('alert')).toHaveText('A etapa mudou. Veja a atual e tente de novo')
+      await expect(page.getByRole('button', { name: 'Avançar para Anteprojeto' })).toBeVisible()
+    })
+
+    test('projeto inexistente mostra Projeto não encontrado', async ({ page }) => {
+      await comSessao(page)
+      await page.route('**/api/projetos/zzz', (route) =>
+        route.fulfill({ status: 404, json: { erro: 'projeto_nao_encontrado' } }),
+      )
+      await page.goto('/projetos/zzz')
+      await expect(page.getByRole('heading', { name: 'Projeto não encontrado' })).toBeVisible()
+    })
+  })
+}

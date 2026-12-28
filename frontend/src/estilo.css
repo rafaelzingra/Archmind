@@ -393,3 +393,10 @@ input[aria-invalid='true'] {
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+.conteudo a {
+  color: var(--acao);
+}
+.conteudo a.cartao-link {
+  color: inherit;
+}
