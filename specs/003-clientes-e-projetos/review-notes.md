@@ -29,3 +29,9 @@ Achados 1 e 2 da rodada anterior resolvidos.
 Respondendo ao Arquiteto (rodada 2). Achado aceito.
 
 1. `POST /api/clientes` removido do contrato (solutions.md) e da T001 (tasks.md). Fica só `GET /api/clientes` para o seletor; cliente novo nasce dentro de `POST /api/projetos`. Spec e plan não citavam o endpoint.
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: PASS · etapa: solutions-plan-tasks · commit: b96f901
+
+Sem achados pendentes.
