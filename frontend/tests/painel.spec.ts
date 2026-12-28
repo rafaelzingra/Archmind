@@ -70,10 +70,10 @@ const TAREFAS = [
 ]
 
 const PROJETOS = [
-  { id: 'j1', nome: 'Casa Jatobá', prazo: '2027-01-29', areaM2: 180, etapa: 'EXECUTIVO', cliente: { id: 'k1', nome: 'Helena Moura', email: null, telefone: null } },
-  { id: 'j2', nome: 'Apartamento 82', prazo: '2027-01-05', areaM2: 90, etapa: 'ANTEPROJETO', cliente: { id: 'k2', nome: 'Renata Prado', email: null, telefone: null } },
-  { id: 'j3', nome: 'Café Miúdo', prazo: '2027-01-02', areaM2: 60, etapa: 'OBRA', cliente: { id: 'k3', nome: 'Café Miúdo Ltda', email: null, telefone: null } },
-  { id: 'j4', nome: 'Consultório Lume', prazo: '2027-03-10', areaM2: 70, etapa: 'BRIEFING', cliente: { id: 'k4', nome: 'Lume', email: null, telefone: null } },
+  { id: 'j1', nome: 'Casa Jatobá', prazo: '2027-01-29', areaM2: 180, marcoRotulo: 'Entrega', etapa: 'EXECUTIVO', cliente: { id: 'k1', nome: 'Helena Moura', email: null, telefone: null } },
+  { id: 'j2', nome: 'Apartamento 82', prazo: '2027-01-05', areaM2: 90, marcoRotulo: 'Entrega', etapa: 'ANTEPROJETO', cliente: { id: 'k2', nome: 'Renata Prado', email: null, telefone: null } },
+  { id: 'j3', nome: 'Café Miúdo', prazo: '2027-01-02', areaM2: 60, marcoRotulo: 'Entrega', etapa: 'OBRA', cliente: { id: 'k3', nome: 'Café Miúdo Ltda', email: null, telefone: null } },
+  { id: 'j4', nome: 'Consultório Lume', prazo: '2027-03-10', areaM2: 70, marcoRotulo: 'Entrega', etapa: 'BRIEFING', cliente: { id: 'k4', nome: 'Lume', email: null, telefone: null } },
 ]
 
 const AGENDA = {
@@ -223,7 +223,7 @@ test.describe('computador', () => {
     await preparar(page)
     await page.goto('/painel')
     const bloco = page.getByRole('region', { name: 'Projetos em andamento' })
-    const cartoes = bloco.getByRole('listitem')
+    const cartoes = bloco.locator('ul.projetos-linhas > li')
     await expect(cartoes).toHaveCount(4)
     const textos = await cartoes.allInnerTexts()
     expect(textos[0]).toContain('Café Miúdo')
@@ -231,6 +231,17 @@ test.describe('computador', () => {
     expect(textos[1]).toContain('Apartamento 82')
     expect(textos[1]).toContain('atrasado')
     await expect(bloco.getByRole('link', { name: /Casa Jatobá/ })).toHaveAttribute('href', '/projetos/j1')
+    // C5: etapa, faixa de cinco passos (feitos, atual, a fazer) e próximo marco
+    const jatoba = cartoes.filter({ hasText: 'Casa Jatobá' })
+    await expect(jatoba).toContainText('Executivo')
+    await expect(jatoba).toContainText('Entrega 29 jan')
+    const faixa = jatoba.locator('ol.faixa-mini > li')
+    await expect(faixa).toHaveCount(5)
+    await expect(jatoba.locator('ol.faixa-mini > li.faixa-feita')).toHaveCount(3)
+    await expect(jatoba.locator('ol.faixa-mini > li.faixa-atual')).toHaveCount(1)
+    await expect(jatoba.locator('ol.faixa-mini')).toHaveAttribute('aria-label', 'Executivo')
+    await jatoba.getByRole('link').click()
+    await expect(page).toHaveURL(/\/projetos\/j1$/)
     await expect(bloco.getByRole('link', { name: 'Ver todos' })).toHaveAttribute('href', '/projetos')
   })
 
@@ -238,7 +249,7 @@ test.describe('computador', () => {
     const sem = { ...PROJETOS[0], id: 'j9', nome: 'Sem data', prazo: null, areaM2: null }
     await preparar(page, { projetos: [sem, ...PROJETOS] })
     await page.goto('/painel')
-    const cartoes = page.getByRole('region', { name: 'Projetos em andamento' }).getByRole('listitem')
+    const cartoes = page.getByRole('region', { name: 'Projetos em andamento' }).locator('ul.projetos-linhas > li')
     await expect(cartoes).toHaveCount(5)
     const textos = await cartoes.allInnerTexts()
     expect(textos[4]).toContain('Sem data')
@@ -250,7 +261,7 @@ test.describe('computador', () => {
     const seis = Array.from({ length: 6 }, (_, i) => ({ ...PROJETOS[0], id: `z${i}`, nome: `Obra ${i}`, prazo: `2027-02-0${i + 1}` }))
     await preparar(page, { projetos: seis })
     await page.goto('/painel')
-    await expect(page.getByRole('region', { name: 'Projetos em andamento' }).getByRole('listitem')).toHaveCount(5)
+    await expect(page.getByRole('region', { name: 'Projetos em andamento' }).locator('ul.projetos-linhas > li')).toHaveCount(5)
   })
 
   test('vazio nos três blocos', async ({ page }) => {
@@ -275,7 +286,7 @@ test.describe('computador', () => {
     const hoje = page.getByRole('region', { name: 'Hoje' })
     await expect(hoje.getByText('Não foi possível carregar')).toBeVisible()
     await expect(page.getByRole('region', { name: 'Precisa de você' }).getByRole('listitem')).toHaveCount(7)
-    await expect(page.getByRole('region', { name: 'Projetos em andamento' }).getByRole('listitem')).toHaveCount(4)
+    await expect(page.getByRole('region', { name: 'Projetos em andamento' }).locator('ul.projetos-linhas > li')).toHaveCount(4)
     falhar.clear()
     await hoje.getByRole('button', { name: 'Tentar de novo' }).click()
     await expect(hoje.getByRole('listitem')).toHaveCount(4)
@@ -353,7 +364,7 @@ test.describe('celular', () => {
   test('blocos empilhados e sem rolagem horizontal', async ({ page }) => {
     await preparar(page)
     await page.goto('/painel')
-    await expect(page.getByRole('region', { name: 'Projetos em andamento' }).getByRole('listitem')).toHaveCount(4)
+    await expect(page.getByRole('region', { name: 'Projetos em andamento' }).locator('ul.projetos-linhas > li')).toHaveCount(4)
     const [largura, janela] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth])
     expect(largura).toBeLessThanOrEqual(janela)
     const topo = async (nome: string) => (await page.getByRole('region', { name: nome }).boundingBox())!.y

@@ -4,7 +4,7 @@ import { chamar } from '../api'
 import { useSessao } from '../sessao'
 import { useEstudio } from './dadosEstudio'
 import { reais, type Conta } from './dinheiro'
-import { dataBR, hojeISO, ROTULO_ETAPA, SEM_PRAZO, vencido, type Projeto } from './etapas'
+import { ETAPAS, hojeISO, marcoTexto, ROTULO_ETAPA, situacaoEtapa, vencido, type Projeto } from './etapas'
 import { cortar, indicadores, LIMITE_ITENS, projetosEmAndamento, tituloDoDia } from './dadosPainel'
 import LinhaPendencia from './LinhaPendencia'
 import type { Cotacao } from './pedidos'
@@ -209,6 +209,32 @@ function Cartao({
   )
 }
 
+function LinhaProjeto({ p }: { p: Projeto }) {
+  return (
+    <li className="projeto-linha">
+      <Link to={`/projetos/${p.id}`} className="projeto-linha-link">
+        <span className="projeto-linha-nome">
+          <strong>{p.nome}</strong>
+          <span className="secundario">{p.cliente.nome}</span>
+        </span>
+        <span className="projeto-linha-etapa">
+          <span>{ROTULO_ETAPA[p.etapa]}</span>
+          <ol className="faixa-mini" aria-label={ROTULO_ETAPA[p.etapa]}>
+            {ETAPAS.map((e) => {
+              const s = situacaoEtapa(e, p.etapa)
+              return <li key={e} className={s === 'Concluída' ? 'faixa-feita' : s === 'Em andamento' ? 'faixa-atual' : undefined} />
+            })}
+          </ol>
+        </span>
+        <span className={vencido(p) ? 'projeto-linha-marco vencido' : 'projeto-linha-marco'}>
+          {marcoTexto(p)}
+          {vencido(p) && ' · atrasado'}
+        </span>
+      </Link>
+    </li>
+  )
+}
+
 export default function Painel() {
   const { estado } = useSessao()
   const titular = estado.fase === 'logado' && estado.usuario.papel === 'TITULAR'
@@ -284,21 +310,9 @@ export default function Painel() {
           <p className="secundario">Nenhum projeto em andamento</p>
         )}
         {projetos.length > 0 && (
-          <ul className="cartoes">
+          <ul className="projetos-linhas">
             {projetos.map((p) => (
-              <li key={p.id} className="cartao-projeto">
-                <Link to={`/projetos/${p.id}`} className="cartao-link">
-                  <strong className="cartao-nome">{p.nome}</strong>
-                  <span className="secundario">{p.cliente.nome}</span>
-                  <span className="cartao-dados">
-                    <span className="etiqueta">{ROTULO_ETAPA[p.etapa]}</span>
-                    <span className={vencido(p) ? 'vencido' : undefined}>
-                      {p.prazo === null ? SEM_PRAZO : `Prazo ${dataBR(p.prazo)}`}
-                      {vencido(p) && ' · atrasado'}
-                    </span>
-                  </span>
-                </Link>
-              </li>
+              <LinhaProjeto key={p.id} p={p} />
             ))}
           </ul>
         )}
