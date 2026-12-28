@@ -8,7 +8,7 @@ Feitas na `feat/027-tarefas-e-planner-iguais-ao-prototipo`, criada a partir da `
 - [x] T004 [US2] **Planner**: `PlannerSemana.tsx` com cinco dias úteis e "Sem dia" numa linha, cartão e escolha do dia como no protótipo, troca de semana discreta; testes de C3 e C4 passam, mais 404 e 500 ao escolher o dia
 - [x] T005 [US3] **Janela da tarefa**: `JanelaTarefa.tsx` com editar título e dia (R5), excluir com confirmação, "Salvo", erros 400, 404 e 500 da janela e foco (R6) ao fechar, inclusive quando o botão sumiu; testes de C5 e dos erros da janela passam
 - [x] T006 [US4] **Celular**: lista e planner em coluna única com a janela ao tocar; teste de C7 passa
-- [ ] T007 [US1 a US4] **CI verde e validação ponta a ponta**: `npx tsc -b`, `npm run test` e `./mvnw verify` verdes; `docker compose up --build` conferido no computador e no celular; prints comparados com o protótipo; PR para a `develop` com o check "CI results" verde
+- [x] T007 [US1 a US4] **CI verde e validação ponta a ponta**: `npx tsc -b`, `npm run test` e `./mvnw verify` verdes; `docker compose up --build` conferido no computador e no celular; prints comparados com o protótipo; PR para a `develop` com o check "CI results" verde
 
 ## Ordem
 
