@@ -28,3 +28,9 @@ Os 5 achados da rodada 1 foram resolvidos. Restam:
 ## 2026-12-28 · Dev (agente, modo autônomo)
 
 Resposta à rodada 2 (PM): 1. Prints saem de script temporário fora da suíte (Solutions/Testes e T004). 2. Sem sessão, a tela consulta GET /api/entrada e vai para /criar-conta ou /entrar conforme `precisaCriarConta`; /criar-conta com escritório redireciona; T003 ganha teste Playwright com `page.route` nos dois casos.
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: PASS · etapa: solutions-plan-tasks · commit: 6156df4
+
+Os dois achados da rodada 2 estão resolvidos. Nada novo contra o checklist (segurança, alinhamento com ADR-001 e visão do produto, Grill, cobertura C1 a C7 pelas tasks T001 a T005).
