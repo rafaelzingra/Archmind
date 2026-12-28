@@ -41,7 +41,7 @@ Como arquiteta, quero escolher a planta entre os arquivos do projeto, para a lis
 
 Como arquiteta, quero ver tarefas, compromissos e parcelas dentro do projeto.
 
-1. **Dado** a "Visão geral", **então** lista as tarefas abertas do projeto (marcar a caixa conclui ali mesmo) e os próximos compromissos (de hoje até 42 dias adiante, no máximo 5), com dia, hora e local.
+1. **Dado** a "Visão geral", **então** lista as tarefas abertas do projeto (marcar a caixa conclui ali mesmo) e os próximos compromissos (de hoje até hoje+41, 42 dias contando hoje, no máximo 5), com dia, hora e local.
 2. **Dado** "Nova tarefa", **quando** clica, **então** abre o "Novo" já em Tarefa e com o projeto escolhido.
 3. **Dado** a aba "Financeiro" (só titular), **então** mostra as parcelas e contas do projeto com vencimento no mês atual, com descrição, vencimento, situação e valor; sem nenhuma, "Nada neste mês".
 4. **Dado** a equipe, **então** não vê a aba "Financeiro" e a tela não chama `/api/contas`; com `?aba=financeiro` na URL, abre a Visão geral.
@@ -77,7 +77,7 @@ Como arquiteta, quero ver tarefas, compromissos e parcelas dentro do projeto.
 - **C3:** o cabeçalho mostra os dados da US2.1 e a faixa marca Concluída, Em andamento e A fazer conforme a etapa (as cinco etapas testadas).
 - **C4:** "Editar dados" altera e limpa tipo, local e rótulo; validações de tamanho aparecem no campo.
 - **C5:** "Usar como planta" só aparece para PNG e JPG; a planta aparece no cabeçalho e no cartão; "Remover planta" volta ao desenho; arquivo de outro projeto ou de formato inválido dá erro na API.
-- **C6:** a Visão geral lista só tarefas abertas e, dos próximos 42 dias, até 5 compromissos daquele projeto; marcar conclui; "Nova tarefa" abre o Novo com projeto.
+- **C6:** a Visão geral lista só tarefas abertas e, de hoje até hoje+41 (42 dias contando hoje), até 5 compromissos daquele projeto; marcar conclui; "Nova tarefa" abre o Novo com projeto.
 - **C7:** a aba Financeiro lista só as contas do projeto no mês atual, e a equipe não vê a aba nem chama `/api/contas`, nem abrindo `?aba=financeiro` pela URL (cai na Visão geral).
 - **C8:** "Abrir" mostra nome, versão, prévia (PDF e imagem) e "Baixar"; formato sem prévia mostra só "Baixar".
 - **C9:** falha em tarefas, compromissos ou parcelas mostra a mensagem na seção e "Tentar de novo", sem derrubar a tela.

@@ -21,7 +21,7 @@ Servidor: quatro colunas novas em `projeto` e um `PUT` para editar os dados e a 
 - 200 `Projeto`; 400 por campo (`tipo` "O tipo pode ter até 60 caracteres", `local` até 120, `marcoRotulo` até 40, `plantaArquivoId` "Escolha uma imagem PNG ou JPG do projeto" para formato inválido ou UUID malformado); 404 `projeto_nao_encontrado`; 404 `arquivo_nao_encontrado` se o arquivo não for deste projeto e escritório.
 - Equipe e titular podem editar, como já vale para projetos.
 
-Nada muda em tarefas, compromissos, contas e arquivos. A tela usa `GET /api/tarefas`, `GET /api/agenda?de=&ate=` (42 dias), `GET /api/contas` (só titular), `PATCH /api/tarefas/{id}` para concluir, `GET /api/projetos/{id}/arquivos` e o link de versão.
+Nada muda em tarefas, compromissos, contas e arquivos. A tela usa `GET /api/tarefas`, `GET /api/agenda?de=hoje&ate=hoje+41` (42 dias contando hoje, o máximo aceito), `GET /api/contas` (só titular), `PATCH /api/tarefas/{id}` para concluir, `GET /api/projetos/{id}/arquivos` e o link de versão.
 
 ## Dados
 
@@ -52,4 +52,4 @@ Todas as consultas continuam filtradas pelo escritório da sessão. O arquivo da
 ## Testes
 
 - **Servidor (`ProjetosTest`, Testcontainers):** POST e PUT com os campos (limpar, manter, padrão do rótulo), limites, planta válida (`png`, `jpg`, `jpeg`), remoção, PDF recusado, `plantaArquivoId` malformado (400 no campo), arquivo de outro projeto e de outro escritório (404), `planta` null quando a versão atual deixa de ser imagem, 401 e isolamento (C10).
-- **Tela (Playwright, `page.route`):** C1 a C9 e C11 (C6 inclui "Nova tarefa" abrindo o Novo em Tarefa com o projeto), titular e equipe, computador e celular; imagens de teste servidas por rota. Atualizar `projetos.spec.ts` e o teste do resumo antigo. Prints em `screenshots/`, por script temporário apagado depois, comparados com o protótipo (celular rolando a janela).
+- **Tela (Playwright, `page.route`):** C1 a C9 e C11 (C6 confere a chamada `de=hoje&ate=hoje+41` e inclui "Nova tarefa" abrindo o Novo em Tarefa com o projeto), titular e equipe, computador e celular; imagens de teste servidas por rota. Atualizar `projetos.spec.ts` e o teste do resumo antigo. Prints em `screenshots/`, por script temporário apagado depois, comparados com o protótipo (celular rolando a janela).

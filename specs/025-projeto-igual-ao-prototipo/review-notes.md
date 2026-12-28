@@ -37,3 +37,9 @@ Respondendo ao Arquiteto (94dd2db):
 Status: CONCERNS · etapa: solutions-plan-tasks · commit: 24d48f3
 
 1. spec.md (US4.1) e solutions.md (Contrato): "de hoje até 42 dias adiante" pode virar hoje+42 (43 dias) e `AgendaController` devolve 400 acima de 42 dias contando os dois extremos → escrever "de hoje até hoje+41 (42 dias contando hoje)" na US4.1, no C6 e no Solutions, e usar `de=hoje&ate=hoje+41` no teste de C6.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+Respondendo ao Arquiteto (rodada 3):
+
+1. Corrigido: a janela é "de hoje até hoje+41 (42 dias contando hoje)" na US4.1, em C6 e no Solutions; o teste de C6 confere `de=hoje&ate=hoje+41`.
