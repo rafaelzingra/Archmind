@@ -1,0 +1,11 @@
+{
+  "identities": [
+    {
+      "name": "desenvolvimento",
+      "credentials": [
+        { "accessKey": "archmind-dev", "secretKey": "archmind-dev-segredo" }
+      ],
+      "actions": ["Admin", "Read", "Write", "List", "Tagging"]
+    }
+  ]
+}

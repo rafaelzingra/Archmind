@@ -7,7 +7,7 @@ Mesmo desenho das anteriores: Spring JDBC, sessão por cookie, escritório sempr
 ## Armazenamento no `docker-compose.yml`
 
 - Serviço `storage`: `chrislusf/seaweedfs:4.00`, comando `server -s3 -dir=/data` com `-s3.config` apontando para um JSON de desenvolvimento versionado em `storage/s3.json` (chave e segredo de desenvolvimento), volume nomeado, porta `8333` publicada. O bucket `archmind-arquivos` é criado pelo servidor na subida se não existir.
-- `backend` ganha `S3_ENDPOINT` (`http://storage:8333`), `S3_PUBLIC_URL` (`http://localhost:8333`), `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_REGION` (`us-east-1`), com padrões de desenvolvimento, e `depends_on: storage`. Acesso por path-style.
+- `backend` ganha `S3_ENDPOINT` (`http://storage:8333`), `S3_PUBLIC_URL` (`http://localhost:8333`), `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_REGION` (`us-east-1`), com padrões de desenvolvimento, e `depends_on: storage`. Acesso por path-style. O cliente S3 usa `requestChecksumCalculation` e `responseChecksumValidation` em `WHEN_REQUIRED`: com o padrão do SDK (soma de verificação em trailer, `aws-chunked`) o SeaweedFS 4.00 grava a moldura do envio dentro do objeto.
 - Se o `storage` não subir com esse comando, ajustar os argumentos mantendo a imagem e a versão; trocar de imagem exige novo Grill.
 
 ## Dados
@@ -26,7 +26,7 @@ Todas exigem sessão (401 sem ela), sem restrição de papel. Erros no formato d
 |---|---|
 | `GET /api/projetos/{id}/arquivos` | 200 `[Arquivo]` ordenado por nome (sem maiúsculas) |
 | `POST /api/projetos/{id}/arquivos` | `multipart/form-data`, campo `arquivo` (um por chamada; a tela envia um após o outro) → 201 `Arquivo`. 400 `arquivo_vazio`; 413 `arquivo_grande` (> 50 MB); 400 `nome_invalido` (vazio, > 200, com `/`, `\` ou caractere de controle: CR, LF, NUL e demais abaixo de 0x20, ou 0x7F) |
-| `GET /api/projetos/{id}/arquivos/{arquivoId}/versoes/{numero}/link` | 200 `{url,expiraEm,abreNaTela}`; 404 se a versão não existir |
+| `GET /api/projetos/{id}/arquivos/{arquivoId}/versoes/{numero}/link` | 200 `{url,expiraEm,abreNaTela}`; 404 `versao_nao_encontrada` se a versão não existir (ou o número não for inteiro) |
 
 `Arquivo` = `{id,nome,versaoAtual,versoes:[Versao]}`. `Versao` = `{numero,tamanho,enviadoPor:{id,nome},criadoEm,abreNaTela}`, da mais nova para a mais antiga. `abreNaTela` é verdadeiro só para `pdf`, `png`, `jpg`, `jpeg`.
 
