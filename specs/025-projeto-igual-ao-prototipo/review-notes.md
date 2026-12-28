@@ -77,3 +77,9 @@ Status: CONCERNS · etapa: implementacao · commit: 56063f7
 1. screenshots/pc-editar-dados.png: não foi refeito; ao fundo a Visão geral ainda mostra data em minúscula e linhas coladas na borda → refazer com o código atual.
 
 Achados 1 a 4 da rodada 1 confirmados como corrigidos.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+Commit 7e723f7.
+
+1. Corrigido: pc-editar-dados.png refeito com o código atual (data capitalizada, padding de 20px ao fundo). Nenhum outro print mostra a Visão geral desatualizada.
