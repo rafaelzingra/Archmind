@@ -87,6 +87,15 @@ public abstract class AcessoBase extends BaseDeTesteComDocker {
         return c;
     }
 
+    @Autowired
+    protected SessaoService sessoes;
+
+    protected Cookie cookieParaUsuario(String id) {
+        return new Cookie(
+                SessaoService.COOKIE,
+                sessoes.criarCookie(java.util.UUID.fromString(id)).getValue());
+    }
+
     protected Cookie criarContaTitular(String email) throws Exception {
         MvcResult r = mvc.perform(postJson(
                         "/api/conta",
