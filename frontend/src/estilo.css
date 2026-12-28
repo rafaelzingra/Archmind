@@ -2577,3 +2577,114 @@ textarea {
     font-size: 0.75rem;
   }
 }
+
+/* Nota fiscal registrada à mão (031) */
+.nota-emitida {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--acao);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nota-aviso {
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var(--fundo);
+  border: 1px solid var(--linha);
+}
+.nota-dados {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+}
+.nota-dado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.nota-dado dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.nota-dado .botao-claro {
+  flex: none;
+  min-height: 44px;
+}
+.nota-janela .acoes .botao,
+.nota-janela .acoes .botao-claro {
+  min-height: 44px;
+}
+@media (max-width: 700px) {
+  .nota-janela .acoes {
+    flex-direction: column;
+  }
+  .nota-janela .acoes .botao,
+  .nota-janela .acoes .botao-claro {
+    width: 100%;
+  }
+}
+
+/* Nota fiscal registrada à mão (031) */
+.nota-emitida {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--acao);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.nota-aviso {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 6px;
+  background: var(--fundo);
+  border: 1px solid var(--linha);
+}
+.nota-dados {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+}
+.nota-dado {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.nota-dado dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.nota-dado .botao-claro {
+  flex: none;
+  min-height: 44px;
+}
+.nota-janela .acoes .botao,
+.nota-janela .acoes .botao-claro {
+  min-height: 44px;
+}
+@media (max-width: 700px) {
+  .nota-janela .acoes {
+    flex-direction: column;
+  }
+  .nota-janela .acoes .botao,
+  .nota-janela .acoes .botao-claro {
+    width: 100%;
+  }
+}
