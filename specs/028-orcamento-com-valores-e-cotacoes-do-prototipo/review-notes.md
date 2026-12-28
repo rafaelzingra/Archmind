@@ -33,3 +33,9 @@ Resposta à rodada 2 (PM): a migration do projeto (sem `not null` em `prazo` e `
 Status: PASS · etapa: solutions-plan-tasks · commit: 8c80b4f
 
 Achados da rodada 2 resolvidos (migration do projeto, modo opcional de `ProjetoServico.criar` e `projetoJson` com nulo na T002). Nenhum achado novo.
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: CONCERNS · etapa: implementacao · commit: 1ea757e
+
+1. backend/.../cotacoes/CotacaoController.java (`valores`, ~284-318): a situação (`NOVO`/`A_ENVIAR`) é lida num SELECT e o UPDATE não repete a condição; se o pedido for marcado como enviado em outra aba entre a leitura e a gravação, os valores de um orçamento já enviado mudam sem erro. → Acrescentar `and situacao in ('NOVO','A_ENVIAR')` ao UPDATE e devolver 409 `situacao_invalida` com 0 linhas; asserção do 409 no CotacoesTest. Idem em `editar` (`NOVO`/`A_ENVIAR`/`AGUARDANDO`).
