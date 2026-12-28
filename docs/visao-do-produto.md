@@ -65,7 +65,7 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 
 | Feature | Nome | Status | Observação |
 |---|---|---|---|
-| 001 | Base do projeto | ⬜ | |
+| 001 | Base do projeto | ✅ Concluída | PR #4. |
 | 002 | Acesso ao escritório | ⬜ | |
 | 003 | Clientes e projetos | ⬜ | |
 | 004 | Arquivos do projeto em tempo real | ⬜ | |
@@ -88,15 +88,6 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 ## Próximas features
 
 A ordem dos blocos é a ordem do roadmap. Os campos estão explicados em `metodo/fluxo.md`. O cabeçalho segue sempre o formato "Feature", número de três dígitos, hífen e nome: o modo autônomo lê a fila daqui. Em "Depende de", cite as features pelo número.
-
-### Feature 001 - Base do projeto
-
-- **Problema:** ainda não há onde construir.
-- **Resultado esperado:** o projeto roda no computador com um comando, em Docker, tem um teste de exemplo e o CI verifica cada PR.
-- **Fora de escopo:** qualquer funcionalidade do produto; publicação em produção.
-- **Depende de:** nada.
-- **Decisões tomadas:** Java, React e AWS, conforme `docs/arquitetura.md`. Tudo é testado no computador com Docker.
-- **Interface:** sem tela.
 
 ### Feature 002 - Acesso ao escritório
 
@@ -122,7 +113,7 @@ A ordem dos blocos é a ordem do roadmap. Os campos estão explicados em `metodo
 - **Resultado esperado:** ela envia arquivos ao projeto, vê o histórico de versões e abre PDF e imagem na tela. O que uma pessoa muda aparece para as outras sem recarregar.
 - **Fora de escopo:** abrir DWG, RVT ou SKP na tela (ficam para baixar); edição de desenho.
 - **Depende de:** 003.
-- **Decisões tomadas:** acesso em tempo real aos projetos, com a tela atualizada sozinha a cada poucos segundos.
+- **Decisões tomadas:** acesso em tempo real aos projetos, com a tela atualizada sozinha a cada poucos segundos. O armazenamento local compatível com S3 entra no `docker-compose.yml` aqui, com versão fixa. O MinIO não serve: a imagem não baixa mais (conferido em 28/12/2026).
 - **Interface:** protótipo, tela "Projeto", aba "Arquivos".
 
 ### Feature 005 - Agenda de reuniões e prazos
