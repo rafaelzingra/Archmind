@@ -27,6 +27,15 @@ Cada escritório só acessa os próprios dados, e só o titular vê ou altera fi
 
 Toda consulta filtra por esse limite no servidor, a partir da sessão, nunca de um campo enviado pela tela. A sessão é um JWT em cookie `HttpOnly`, `Secure` e `SameSite=Strict`.
 
+## Armadilhas que já custaram retrabalho
+
+Da retro das Features 001 a 009. Valem para a spec, o Solutions e o código.
+
+- **Nome de arquivo:** dois arquivos da mesma pasta nunca diferem só por maiúscula (`Painel.tsx` e `painel.ts`). No Windows eles colidem e a tela inteira quebra. O arquivo de apoio leva outro nome (`dadosPainel.ts`).
+- **Tipos antes do navegador:** rode `npx tsc -b` e só siga para o Playwright se passar (`npx tsc -b && npx playwright test ...`).
+- **Número da migration:** a spec não fixa o número. Use o próximo livre depois de trazer a `develop` e confira também as branches `feat/*` abertas.
+- **Print de celular:** só da janela visível, rolando a tela, nunca `fullPage`. A barra inferior é fixa e cobre o conteúdo na página inteira.
+
 ## Branches e ambientes
 
 - Todo desenvolvimento entra por PR na `develop` e é testado no computador, com Docker, antes do merge.
