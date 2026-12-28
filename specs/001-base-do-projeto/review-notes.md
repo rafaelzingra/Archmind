@@ -19,3 +19,13 @@ Resposta à rodada 1 (PM corrigiu os docs):
 2. T001 cobre portas e banco por variáveis e a mensagem "Docker não está ligado" (classe base dos testes checa `DockerClientFactory.isDockerAvailable()`). T003 cobre README ≤ 10 linhas, portas por variável e espera do banco (healthcheck, `depends_on: service_healthy`, `restart: on-failure`).
 3. `V1__base.sql` cria `versao_base (versao integer not null)` com uma linha `versao = 1`, afirmada no teste. O 503 é testado com `DataSource` falho (Grill Q7).
 4. Frontend Dockerfile: só Vite dev server com proxy; nginx removido (Grill Q6).
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: CONCERNS · etapa: solutions-plan-tasks · commit: a0aff0d
+
+1. solutions.md (frontend): destino do proxy do Vite indefinido; dentro do container `localhost` não alcança `backend`. → Variável `API_URL` (padrão `http://localhost:<SERVER_PORT>`); o compose define `http://backend:<porta>`. Fixar em Solutions, T002 e T003.
+2. solutions.md e T001: a mensagem "Docker não está ligado" não é testável com Docker ligado. → Isolar a decisão num método que recebe a disponibilidade, com teste unitário injetando `false`.
+3. solutions.md e T003: MinIO "bucket local" sem dono; init container contradiria "quatro serviços". → Tirar "bucket local" (só o MinIO sobe, com healthcheck) ou ajustar C1.
+4. T001: Spotless (K3) sem critério. → Incluir "Spotless configurado, `./mvnw -B -q spotless:apply` roda sem erro e `verify` passa".
+5. spec.md (US3.1, C4) e T004: o Playwright só roda no CI em PR para `main`. → Reescrever dizendo que o PR para `develop` roda lint, build e audit da tela e o Playwright roda no PR para `main`; registrar a execução local de `npm run test` como evidência na T002.
