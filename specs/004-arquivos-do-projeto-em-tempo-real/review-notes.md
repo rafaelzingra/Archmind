@@ -19,3 +19,9 @@ Respostas à rodada 1 (PM corrigiu os docs):
 2. PutObject grava `Content-Type` e `Content-Disposition` fixos pela extensão; teste de integração confere cabeçalhos do link para PDF (inline) e SVG (attachment); risco citado no plan.
 3. C2 reescrito (endpoint exige sessão; link vale 5 min); teste confere `X-Amz-Expires=300` e sessão no endpoint.
 4. R3 e `nome_invalido` recusam CR, LF, NUL e demais controles (<0x20, 0x7F), com caso de teste.
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: PASS · etapa: solutions-plan-tasks · commit: 9d2b9d7
+
+Os quatro achados da rodada 1 foram resolvidos (limite de 50 MB na Lambda registrado no Grill Q2 e no plan; cabeçalhos fixos no PutObject com teste; C2 reescrito com teste de expiração; caracteres de controle recusados no nome). Sem achado novo.
