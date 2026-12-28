@@ -79,7 +79,7 @@ export default function JanelaPedido({
 
   return (
     <Janela titulo="Editar pedido" apoio={c.solicitante.nome} aoFechar={aoFechar}>
-      <form onSubmit={enviar} noValidate>
+      <form onSubmit={enviar} noValidate className="form-pedido">
         <Campo rotulo="Assunto" placeholder="A definir" value={v.titulo} onChange={set('titulo')} erro={campos.titulo} />
         <div className="campo">
           <label htmlFor="pedido-mensagem">Mensagem</label>

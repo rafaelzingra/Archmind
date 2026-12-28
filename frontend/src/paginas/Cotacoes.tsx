@@ -56,7 +56,19 @@ function textoDoValor(v: number | null): string {
   return v === null ? '' : reais(v).replace('R$ ', '')
 }
 
-function Detalhe({ c, agir, aoSubstituir }: { c: Cotacao; agir: Agir; aoSubstituir: (c: Cotacao) => void }) {
+function Detalhe({
+  c,
+  agir,
+  aoSubstituir,
+  lembrado,
+  aoLembrar,
+}: {
+  c: Cotacao
+  agir: Agir
+  aoSubstituir: (c: Cotacao) => void
+  lembrado: boolean
+  aoLembrar: () => void
+}) {
   const [dia, setDia] = useState(c.prazoOrcamento ?? proximoDiaUtil(hojeISO()))
   const [textos, setTextos] = useState<Record<EtapaValor, string>>(() => ({
     levantamento: textoDoValor(c.valores?.levantamento ?? null),
@@ -67,7 +79,6 @@ function Detalhe({ c, agir, aoSubstituir }: { c: Cotacao; agir: Agir; aoSubstitu
   const [salvos, setSalvos] = useState(0)
   const [confirmaRecusa, setConfirmaRecusa] = useState(false)
   const [criado, setCriado] = useState<string | null>(null)
-  const [lembrado, setLembrado] = useState(false)
   const [editando, setEditando] = useState(false)
   const [campos, setCampos] = useState<Record<string, string>>({})
   const [erro, setErro] = useState('')
@@ -156,7 +167,7 @@ function Detalhe({ c, agir, aoSubstituir }: { c: Cotacao; agir: Agir; aoSubstitu
       titulo: `Retomar contato com ${c.solicitante.nome}`,
       dia: amanhaISO(),
     }, true)
-    if (r) setLembrado(true)
+    if (r) aoLembrar()
   }
 
   const s = c.solicitante
@@ -386,6 +397,7 @@ function Tela() {
   const [falhou, setFalhou] = useState(false)
   const [aviso, setAviso] = useState('')
   const [recusadosAbertos, setRecusadosAbertos] = useState(false)
+  const [lembrados, setLembrados] = useState<Set<string>>(() => new Set())
   const sequencia = useRef(0)
   const carregouUma = useRef(false)
 
@@ -506,7 +518,14 @@ function Tela() {
           </div>
           <div className="cotacoes-detalhe">
             {selecionada ? (
-              <Detalhe key={selecionada.id} c={selecionada} agir={agir} aoSubstituir={substituir} />
+              <Detalhe
+                key={selecionada.id}
+                c={selecionada}
+                agir={agir}
+                aoSubstituir={substituir}
+                lembrado={lembrados.has(selecionada.id)}
+                aoLembrar={() => setLembrados((l) => new Set(l).add(selecionada.id))}
+              />
             ) : id ? (
               <p role="alert">Pedido não encontrado</p>
             ) : (

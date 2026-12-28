@@ -446,6 +446,22 @@ for (const [nome, viewport] of [
       await expect(page.getByRole('button', { name: 'Editar' })).toHaveCount(0)
     })
 
+    test('C4: o lembrete continua marcado ao abrir outro pedido e voltar', async ({ page }) => {
+      const e = await servidor(page, [
+        cot('a', 'Lia', 'AGUARDANDO', { enviadoEm: HA_CINCO_DIAS }),
+        cot('b', 'Ze', 'AGUARDANDO', { enviadoEm: HA_CINCO_DIAS }),
+      ])
+      await page.goto('/cotacoes/a')
+      const det = page.getByRole('region', { name: 'Detalhe do pedido' })
+      await det.getByRole('button', { name: 'Lembrar de retomar contato' }).click()
+      await expect(det.getByRole('button', { name: 'Está nas suas tarefas' })).toBeDisabled()
+      await page.getByRole('region', { name: 'Aguardando o cliente' }).getByRole('link', { name: /Ze/ }).click()
+      await expect(det.getByRole('button', { name: 'Lembrar de retomar contato' })).toBeEnabled()
+      await page.getByRole('region', { name: 'Aguardando o cliente' }).getByRole('link', { name: /Lia/ }).click()
+      await expect(det.getByRole('button', { name: 'Está nas suas tarefas' })).toBeDisabled()
+      expect(e.tarefas).toHaveLength(1)
+    })
+
     test('recusar pede confirmação', async ({ page }) => {
       await servidor(page, [cot('a', 'Lia', 'NOVO')])
       await page.goto('/cotacoes/a')

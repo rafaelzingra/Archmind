@@ -2296,3 +2296,19 @@ textarea {
   margin: 0;
   padding: 14px 20px 0;
 }
+
+/* Celular: campo em foco não fica atrás da barra inferior */
+@media (max-width: 640px) {
+  .cotacoes input,
+  .cotacoes select,
+  .cotacoes textarea,
+  .cotacoes .botao {
+    scroll-margin-bottom: 96px;
+  }
+}
+.form-pedido .acoes {
+  position: sticky;
+  bottom: 0;
+  padding: 12px 0;
+  background: var(--superficie);
+}
