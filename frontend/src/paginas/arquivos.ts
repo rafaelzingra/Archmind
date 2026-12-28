@@ -23,6 +23,23 @@ export function dataHoraBR(iso: string): string {
   return `${d.getDate()} ${MESES[d.getMonth()]} ${p(d.getHours())}:${p(d.getMinutes())}`
 }
 
+// "enviou há 12 minutos", "enviou ontem", "enviou em 8 jan" (no fuso do navegador)
+export function enviouQuando(iso: string, agora = new Date()): string {
+  const d = new Date(iso)
+  const minutos = Math.floor((agora.getTime() - d.getTime()) / 60000)
+  if (minutos < 1) return 'enviou agora'
+  const dia = (x: Date) => Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()) / 86400000
+  const dias = dia(agora) - dia(d)
+  if (dias <= 0) {
+    if (minutos < 60) return `enviou há ${minutos} ${minutos === 1 ? 'minuto' : 'minutos'}`
+    const horas = Math.floor(minutos / 60)
+    return `enviou há ${horas} ${horas === 1 ? 'hora' : 'horas'}`
+  }
+  if (dias === 1) return 'enviou ontem'
+  const ano = d.getFullYear() === agora.getFullYear() ? '' : ` ${d.getFullYear()}`
+  return `enviou em ${d.getDate()} ${MESES[d.getMonth()]}${ano}`
+}
+
 export function tamanhoBR(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024).toLocaleString('pt-BR')} KB`
@@ -32,6 +49,11 @@ export function tamanhoBR(bytes: number): string {
 export function extensaoDe(nome: string): string {
   const i = nome.lastIndexOf('.')
   return i < 0 ? '' : nome.slice(i + 1).toLowerCase()
+}
+
+export function semExtensao(nome: string): string {
+  const i = nome.lastIndexOf('.')
+  return i <= 0 ? nome : nome.slice(0, i)
 }
 
 /**

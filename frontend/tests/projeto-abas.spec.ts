@@ -89,7 +89,7 @@ for (const [nome, viewport] of [
   test.describe(`abas do projeto no ${nome}`, () => {
     test.use({ viewport })
 
-    test('C6: Visão geral lista só tarefas abertas do projeto e até 5 compromissos dele', async ({ page }) => {
+    test('C6: Visão geral lista só tarefas do projeto, a concluída riscada, e até 5 compromissos dele', async ({ page }) => {
       const dias = Array.from({ length: 7 }, (_, i) => iso(new Date(HOJE.getFullYear(), HOJE.getMonth(), HOJE.getDate() + i)))
       const chamadas = await preparar(page, {
         tarefas: [
@@ -106,7 +106,8 @@ for (const [nome, viewport] of [
       await page.goto('/projetos/p1')
       await expect(page.getByRole('tab', { name: 'Visão geral' })).toHaveAttribute('aria-selected', 'true')
       const tarefas = page.getByRole('region', { name: 'Tarefas' })
-      await expect(tarefas.getByRole('listitem')).toHaveCount(1)
+      await expect(tarefas.getByRole('listitem')).toHaveCount(2)
+      await expect(tarefas.getByText('Já concluída')).toHaveCSS('text-decoration-line', 'line-through')
       await expect(tarefas).toContainText('Escolher piso do banho')
       const comps = page.getByRole('region', { name: 'Próximos compromissos' })
       await expect(comps.getByRole('listitem')).toHaveCount(5)
@@ -126,14 +127,15 @@ for (const [nome, viewport] of [
       })
       await page.goto('/projetos/p1')
       await page.getByRole('checkbox', { name: 'Concluir Escolher piso do banho' }).click()
-      await expect(page.getByRole('region', { name: 'Tarefas' }).getByRole('listitem')).toHaveCount(1)
+      await expect(page.getByRole('checkbox', { name: 'Concluir Escolher piso do banho' })).toBeChecked()
+      await expect(page.getByRole('region', { name: 'Tarefas' }).getByRole('listitem')).toHaveCount(2)
       expect(corpo).toEqual({ concluida: true })
     })
 
     test('C6: vazios e "Nova tarefa" abre o Novo em Tarefa com o projeto', async ({ page }) => {
       await preparar(page)
       await page.goto('/projetos/p1')
-      await expect(page.getByText('Nenhuma tarefa aberta')).toBeVisible()
+      await expect(page.getByText('Nenhuma tarefa neste projeto')).toBeVisible()
       await expect(page.getByText('Nenhum compromisso próximo')).toBeVisible()
       await page.getByRole('button', { name: 'Nova tarefa' }).click()
       const janela = page.getByRole('dialog', { name: 'Novo' })
@@ -159,17 +161,17 @@ for (const [nome, viewport] of [
       })
       await page.goto('/projetos/p1?aba=financeiro')
       await expect(page.getByRole('tab', { name: 'Financeiro' })).toHaveAttribute('aria-selected', 'true')
-      const itens = page.getByRole('region', { name: /Financeiro de/ }).getByRole('listitem')
+      const itens = page.getByRole('region', { name: /Parcelas de/ }).getByRole('listitem')
       await expect(itens).toHaveCount(1)
       await expect(itens.first()).toContainText('Parcela 1 (1/3)')
       await expect(itens.first()).toContainText('Em aberto')
       await expect(itens.first()).toContainText('1.500')
     })
 
-    test('C7: sem contas no mês mostra "Nada neste mês"', async ({ page }) => {
+    test('C7: sem contas no mês mostra "Nenhuma parcela"', async ({ page }) => {
       await preparar(page, { contas: [] })
       await page.goto('/projetos/p1?aba=financeiro')
-      await expect(page.getByText('Nada neste mês')).toBeVisible()
+      await expect(page.getByText(/Nenhuma parcela em /)).toBeVisible()
     })
 
     test('C7: equipe não vê a aba nem chama /api/contas, nem por ?aba=financeiro', async ({ page }) => {
@@ -201,7 +203,7 @@ for (const [nome, viewport] of [
       await expect(tarefas).toContainText('Escolher piso do banho')
       await expect(comps).toContainText('Não foi possível carregar')
       await page.getByRole('tab', { name: 'Financeiro' }).click()
-      const fin = page.getByRole('region', { name: /Financeiro de/ })
+      const fin = page.getByRole('region', { name: /Parcelas de/ })
       await expect(fin).toContainText('Não foi possível carregar')
       await expect(fin.getByRole('button', { name: 'Tentar de novo' })).toBeVisible()
     })

@@ -201,8 +201,10 @@ for (const [nome, viewport] of [
       await expect(page.getByText('Entrega 10 mar')).toBeVisible()
       await expect(page.getByText('120,5 m²')).toBeVisible()
       await expect(page.getByText('Maria Souza').first()).toBeVisible()
+      await page.getByRole('button', { name: 'Editar dados' }).click()
       await expect(page.getByText('maria@x.com')).toBeVisible()
       await expect(page.getByText('11 99999-0000')).toBeVisible()
+      await page.keyboard.press('Escape')
       for (const rotulo of ['Estudo preliminar', 'Anteprojeto', 'Executivo', 'Obra']) {
         await page.getByRole('button', { name: `Avançar para ${rotulo}` }).click()
         await expect(page.getByRole('listitem').filter({ hasText: 'Em andamento' })).toContainText(rotulo)

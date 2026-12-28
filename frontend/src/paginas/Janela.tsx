@@ -5,6 +5,7 @@ const FOCAVEIS =
 
 type Props = {
   titulo: string
+  apoio?: string // linha menor embaixo do título
   aoFechar: () => void
   lateral?: boolean
   base?: boolean // encostada embaixo, como "Mais áreas" no celular
@@ -13,7 +14,7 @@ type Props = {
 
 // Janela única do sistema (Novo e avisos): fecha com Esc, clique fora e "Fechar";
 // o foco entra nela, Tab fica dentro e o foco volta ao botão que abriu.
-export default function Janela({ titulo, aoFechar, lateral, base, children }: Props) {
+export default function Janela({ titulo, apoio, aoFechar, lateral, base, children }: Props) {
   const caixa = useRef<HTMLDivElement>(null)
   const fechar = useRef(aoFechar)
   const apertouNoFundo = useRef(false)
@@ -79,7 +80,10 @@ export default function Janela({ titulo, aoFechar, lateral, base, children }: Pr
         onKeyDown={prender}
       >
         <div className="janela-topo">
-          <h2>{titulo}</h2>
+          <div>
+            <h2>{titulo}</h2>
+            {apoio && <p className="secundario">{apoio}</p>}
+          </div>
           <button type="button" className="janela-fechar" aria-label="Fechar" onClick={aoFechar}>
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
               <path d="M6 6l12 12M18 6L6 18" />

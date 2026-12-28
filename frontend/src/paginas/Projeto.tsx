@@ -56,6 +56,14 @@ function EditarDados({
   return (
     <Janela titulo="Editar dados" aoFechar={aoFechar}>
       <form onSubmit={enviar} noValidate>
+        <dl className="dados">
+          <dt>Cliente</dt>
+          <dd>{projeto.cliente.nome}</dd>
+          <dt>E-mail</dt>
+          <dd>{projeto.cliente.email ?? '—'}</dd>
+          <dt>Telefone</dt>
+          <dd>{projeto.cliente.telefone ?? '—'}</dd>
+        </dl>
         <Campo rotulo="Tipo" list="tipos-editar" value={tipo} onChange={(e) => setTipo(e.target.value)} erro={campos.tipo} />
         <datalist id="tipos-editar">
           {TIPOS_SUGERIDOS.map((t) => (
@@ -151,20 +159,27 @@ export default function Projeto() {
   const c = projeto.cliente
   return (
     <>
-      <p>
-        <Link to="/projetos">Voltar aos projetos</Link>
-      </p>
+      <div className="projeto-topo">
+        <Link className="voltar" to="/projetos">
+          Voltar aos projetos
+        </Link>
+        <span className="projeto-acoes">
+          {proxima && (
+            <button type="button" className="botao-texto" onClick={avancar} disabled={avancando}>
+              Avançar para {ROTULO_ETAPA[proxima]}
+            </button>
+          )}
+          <button type="button" className="botao-texto" onClick={() => setEditando(true)}>
+            Editar dados
+          </button>
+        </span>
+      </div>
       <section className="projeto-cabeca" aria-label="Dados do projeto">
         <Planta projeto={projeto} />
         <div className="projeto-dados">
           <div className="projeto-titulo">
-            <div>
-              <h1>{projeto.nome}</h1>
-              {projeto.tipo && <p className="secundario">{projeto.tipo}</p>}
-            </div>
-            <button type="button" className="botao-claro" onClick={() => setEditando(true)}>
-              Editar dados
-            </button>
+            <h1>{projeto.nome}</h1>
+            {projeto.tipo && <p className="secundario">{projeto.tipo}</p>}
           </div>
           <dl className="projeto-fatos">
             <div>
@@ -213,13 +228,6 @@ export default function Projeto() {
       {erro && (
         <p role="alert" className="erro-form">
           {erro}
-        </p>
-      )}
-      {proxima && (
-        <p>
-          <button type="button" className="botao" onClick={avancar} disabled={avancando}>
-            Avançar para {ROTULO_ETAPA[proxima]}
-          </button>
         </p>
       )}
       {editando && (
