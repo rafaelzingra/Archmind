@@ -62,7 +62,8 @@ public class ProjetoController {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", rs.getObject("id", UUID.class));
         m.put("nome", rs.getString("nome"));
-        m.put("prazo", rs.getObject("prazo", LocalDate.class).toString());
+        LocalDate prazo = rs.getObject("prazo", LocalDate.class);
+        m.put("prazo", prazo == null ? null : prazo.toString());
         m.put("areaM2", rs.getBigDecimal("area_m2"));
         m.put("etapa", rs.getString("etapa"));
         m.put("cliente", cliente);
@@ -141,6 +142,7 @@ public class ProjetoController {
         Map<String, String> erros = Validacao.novo();
         List<String> sets = new ArrayList<>();
         List<Object> args = new ArrayList<>();
+        prazoEArea(corpo, erros, sets, args);
         texto(corpo, "tipo", 60, "O tipo pode ter até 60 caracteres", erros, sets, args);
         texto(corpo, "local", 120, "O local pode ter até 120 caracteres", erros, sets, args);
         texto(corpo, "marcoRotulo", 40, "O rótulo do marco pode ter até 40 caracteres", erros, sets, args);
@@ -182,6 +184,46 @@ public class ProjetoController {
                     args.toArray());
         }
         return buscar(uuid, u.escritorioId());
+    }
+
+    private static void prazoEArea(
+            Map<String, Object> corpo, Map<String, String> erros, List<String> sets, List<Object> args) {
+        if (corpo.containsKey("prazo")) {
+            Object v = corpo.get("prazo");
+            LocalDate dia = null;
+            boolean ok = v == null;
+            if (v instanceof String s) {
+                try {
+                    dia = LocalDate.parse(s.trim());
+                    ok = true;
+                } catch (java.time.format.DateTimeParseException e) {
+                    ok = false;
+                }
+            }
+            if (ok) {
+                sets.add("prazo = ?");
+                args.add(dia);
+            } else {
+                erros.put("prazo", "Informe uma data válida");
+            }
+        }
+        if (corpo.containsKey("areaM2")) {
+            Object v = corpo.get("areaM2");
+            java.math.BigDecimal area = null;
+            boolean ok = v == null;
+            if (v instanceof Number n) {
+                area = new java.math.BigDecimal(n.toString());
+                ok = area.signum() > 0
+                        && area.stripTrailingZeros().scale() <= 2
+                        && area.compareTo(new java.math.BigDecimal("99999999.99")) <= 0;
+            }
+            if (ok) {
+                sets.add("area_m2 = ?");
+                args.add(area);
+            } else {
+                erros.put("areaM2", "Informe uma área maior que zero, com até 2 casas decimais");
+            }
+        }
     }
 
     private static void texto(

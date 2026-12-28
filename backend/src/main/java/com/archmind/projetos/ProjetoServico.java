@@ -45,6 +45,12 @@ public class ProjetoServico {
 
     @Transactional
     public UUID criar(UUID escritorioId, NovoProjeto corpo) {
+        return criar(escritorioId, corpo, false);
+    }
+
+    /** Com {@code opcionais}, prazo e área podem faltar (só o aceite de cotação usa). */
+    @Transactional
+    public UUID criar(UUID escritorioId, NovoProjeto corpo, boolean opcionais) {
         Map<String, String> erros = Validacao.novo();
         String nome = corpo.nome() == null ? "" : corpo.nome().trim();
         if (nome.isEmpty() || nome.length() > 120) {
@@ -52,18 +58,21 @@ public class ProjetoServico {
         }
         LocalDate prazo = null;
         try {
-            prazo = corpo.prazo() == null ? null : LocalDate.parse(corpo.prazo().trim());
+            prazo = corpo.prazo() == null || (opcionais && corpo.prazo().isBlank())
+                    ? null
+                    : LocalDate.parse(corpo.prazo().trim());
         } catch (DateTimeParseException e) {
             // erro abaixo
         }
-        if (prazo == null) {
+        if (prazo == null && !(opcionais && (corpo.prazo() == null || corpo.prazo().isBlank()))) {
             erros.put("prazo", "Informe o prazo");
         }
         BigDecimal area = corpo.areaM2();
-        if (area == null
-                || area.signum() <= 0
+        if ((area == null && !opcionais)
+                || (area != null
+                && (area.signum() <= 0
                 || area.stripTrailingZeros().scale() > 2
-                || area.compareTo(new BigDecimal("99999999.99")) > 0) {
+                        || area.compareTo(new BigDecimal("99999999.99")) > 0))) {
             erros.put("areaM2", "Informe uma área maior que zero, com até 2 casas decimais");
         }
 
