@@ -20,10 +20,10 @@ Sem rota nova. Títulos e nomes de projeto são renderizados como texto. A consu
 
 ## Componentes
 
-- **`dadosTarefas.ts`:** `GRUPOS` vira `Hoje`, `Resto da semana`, `Sem dia`, `Mais adiante`; `grupoDe` ignora `concluida` e põe tarefa com dia anterior a hoje em "Hoje"; `diaDestaque(t)` devolve "Qua, 6 de janeiro" só para tarefa aberta atrasada; `rotuloAbertas` fica; `diasUteis(semana)` devolve segunda a sexta.
+- **`dadosTarefas.ts`:** `GRUPOS` vira `Hoje`, `Resto da semana`, `Sem dia`, `Mais adiante`; `grupoDe` ignora `concluida` e põe tarefa com dia anterior a hoje em "Hoje"; `diaDestaque(t)` devolve "Qua, 6 de janeiro" só para tarefa aberta atrasada; `rotuloAbertas` fica; `diasUteis(semana)` devolve segunda a sexta. `atrasada(t, hoje)` e o tipo `Tarefa` ficam inalterados (usados por `dadosPainel.ts`, `Painel.tsx`, `VisaoGeralProjeto.tsx` e `pendencias.tsx`).
 - **`Tarefas.tsx`:** `Linha` perde "Excluir" e "Atrasada", ganha o título como botão que abre a janela e o dia em destaque; `Acoes` ganha `abrir(t)` e perde `excluir` direto; troca de semana ao lado do título; estado da tarefa aberta e do erro da janela.
-- **`PlannerSemana.tsx`:** cinco colunas de dias úteis mais "Sem dia" numa linha (`grid` de seis); cartão sem "Excluir" e sem "Atrasada", com título que abre a janela; a escolha do dia tem "Segunda" a "Sexta" e "Sem dia", mais o dia atual como primeira opção quando fora desses.
-- **`JanelaTarefa.tsx` (novo, usa `Janela`):** campo título, `<select>` de dia (dias úteis da semana da tarefa mais o dia atual, "Sem dia"), projeto em texto, "Salvar", "Excluir tarefa" (confirmação interna) e "Fechar"; após salvar, `Salvo` da 024.
+- **`PlannerSemana.tsx`:** cinco colunas de dias úteis mais "Sem dia" numa linha (`grid` de seis); cartão sem "Excluir" e sem "Atrasada", com título que abre a janela; a escolha do dia tem "Segunda" a "Sexta" e "Sem dia".
+- **`JanelaTarefa.tsx` (novo, usa `Janela`):** campo título, `<select>` de dia (R5: "Sem dia", hoje, dias úteis da semana corrente e da semana da tarefa, sem repetir), projeto em texto, "Salvar", "Excluir tarefa" (confirmação interna) e "Fechar"; após salvar, `Salvo` da 024. Foco (R6): a `Janela` só devolve o foco se o botão de origem ainda está no documento; quando some (salvou com outro dia, excluiu), `Tarefas.tsx` foca, após o fechamento, o campo "Escreva uma tarefa para hoje" na lista ou o `h1` (com `tabIndex={-1}`) no planner.
 - **`estilo.css`:** planner em seis colunas, destaque do dia atrasado, tarefa riscada; celular em coluna única.
 - **`Novo.tsx`:** sem mudança, só ajustar o teste se ele depender dos grupos antigos.
 

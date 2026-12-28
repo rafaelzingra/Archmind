@@ -11,3 +11,11 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: 6e06645
 3. solutions.md (JanelaTarefa) e spec.md (US3): o select só oferece dias da semana da própria tarefa; atrasada de semana passada não pode ser reagendada para hoje ou esta semana → incluir hoje e os dias úteis da semana corrente; cobrir em C4 ou C5.
 4. solutions.md (dadosTarefas.ts) e tasks.md: não diz que `atrasada(t, hoje)` e o tipo `Tarefa` ficam inalterados (usados por dadosPainel.ts, Painel.tsx, VisaoGeralProjeto.tsx, pendencias.tsx) → declarar e pôr `npm run test` e `tsc` desses consumidores como critério da T002.
 5. tasks.md (T003, T004, T005): C6 (400, 404, 500) só na T005; US1.6 e "Tarefa não encontrada" ao concluir/mover sem task → incluir esses testes nos critérios da T003 e T004; deixar na T005 só os da janela.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+1. Aceito. Spec (US3.4, R6, C5), Solutions (JanelaTarefa) e T005 definem o foco quando o botão sumiu: campo "Escreva uma tarefa para hoje" na lista, `h1` no planner.
+2. Aceito. Frase da US2.4 e opção extra do PlannerSemana removidas.
+3. Aceito. Nova R5: a janela oferece "Sem dia", hoje, semana corrente e semana da tarefa; coberto em C5 e na T005.
+4. Aceito. Solutions declara `atrasada` e `Tarefa` inalterados; T002 exige `tsc -b` e `npm run test` nos consumidores.
+5. Aceito. Testes de 400, 404 e 500 de adicionar, concluir e mover estão em T003 e T004; a T005 ficou só com os da janela.

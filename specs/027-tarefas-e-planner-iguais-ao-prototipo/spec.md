@@ -28,15 +28,15 @@ Como arquiteta, quero a lista como no protótipo, para ver o que fazer hoje.
 1. **Dado** o planner, **então** uma única linha tem as colunas de segunda a sexta ("Segunda, 11") e "Sem dia", com a de hoje destacada e "Nenhuma tarefa" nas vazias.
 2. **Dado** cada tarefa, **então** o cartão tem caixa de concluir, título, projeto (ou "Escritório") e a escolha do dia com "Segunda" a "Sexta" e "Sem dia"; sem botão "Excluir" nem selo "Atrasada".
 3. **Dado** a escolha de outro dia, **então** a tarefa muda de coluna.
-4. **Dado** tarefa de sábado, domingo ou de outra semana, **então** ela não aparece nas colunas, mas continua na lista; se o cartão aparecer por outro caminho, a escolha mostra o dia atual como primeira opção (R3).
+4. **Dado** tarefa de sábado, domingo ou de outra semana, **então** ela não aparece nas colunas, mas continua na lista (R3).
 5. **Dado** a troca de semana, **então** "Anterior", "Hoje" e "Próxima" ficam discretos ao lado do título e seguem funcionando (URL `semana` como hoje).
 
 ### US3 - Abrir a tarefa (P1)
 
-1. **Dado** uma tarefa (lista ou planner), **quando** clica no título, **então** abre uma janela (024) com título editável, dia, projeto (só leitura), "Salvar", "Excluir tarefa" e "Fechar".
+1. **Dado** uma tarefa (lista ou planner), **quando** clica no título, **então** abre uma janela (024) com título editável, dia (R5), projeto (só leitura), "Salvar", "Excluir tarefa" e "Fechar".
 2. **Dado** o título ou o dia alterados, **quando** salva, **então** a janela fecha, a lista se reordena e aparece o aviso "Salvo" (024).
 3. **Dado** "Excluir tarefa", **então** pede confirmação na própria janela ("Excluir a tarefa "<título>"?" com "Excluir" e "Cancelar"), exclui e fecha.
-4. **Dado** a janela, **então** fecha como as da 024 (Esc, clique fora, "Fechar", foco devolvido).
+4. **Dado** a janela, **então** fecha como as da 024 (Esc, clique fora, "Fechar"); o foco volta ao título da tarefa se ele ainda existir e, se não (salvou com outro dia ou excluiu), vai ao campo "Escreva uma tarefa para hoje" na lista ou ao título da página no planner (R6).
 
 ### US4 - Celular (P2)
 
@@ -54,6 +54,8 @@ Como arquiteta, quero a lista como no protótipo, para ver o que fazer hoje.
 - **R2:** "abertas" é só o que não está concluído, em qualquer grupo.
 - **R3:** a semana do planner é a da URL; tarefas fora de segunda a sexta dela não têm coluna.
 - **R4:** concluir e mudar o dia continuam como na 006 (a tela atualiza com a resposta do servidor).
+- **R5:** a escolha de dia da janela oferece "Sem dia", hoje, os dias úteis da semana corrente e os da semana da tarefa, sem repetir; assim a atrasada de semana passada pode ir para hoje ou esta semana.
+- **R6:** o foco nunca se perde: vai ao destino da US3.4 quando o botão que abriu a janela sumiu.
 
 ## Interface
 
@@ -68,6 +70,6 @@ Como arquiteta, quero a lista como no protótipo, para ver o que fazer hoje.
 - **C2:** atrasada em "Hoje" com o dia em destaque; concluída no grupo do dia, riscada, fora da contagem.
 - **C3:** nenhuma linha ou cartão tem botão "Excluir" nem selo "Atrasada".
 - **C4:** planner com cinco colunas de dias úteis mais "Sem dia" numa linha; escolha do dia move o cartão; tarefa de fim de semana ou de outra semana não tem coluna (R3).
-- **C5:** a janela edita título e dia, exclui com confirmação, mostra "Salvo" e fecha por Esc, clique fora e "Fechar" com o foco devolvido.
+- **C5:** a janela edita título e dia, exclui com confirmação, mostra "Salvo" e fecha por Esc, clique fora e "Fechar"; o foco volta ao título ou, se ele sumiu, ao destino da R6; oferece hoje e a semana corrente (R5), e a atrasada de semana passada pode ir para hoje.
 - **C6:** erros 400, 404 e 500 tratados como nos casos de borda.
 - **C7:** celular com lista e planner em coluna única, janela ao tocar.
