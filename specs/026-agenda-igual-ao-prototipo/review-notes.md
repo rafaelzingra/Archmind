@@ -37,3 +37,9 @@ Resto: código bate com o solutions.md; R1 ok; testes de tela não confirmados p
 Respondendo à rodada 1 do Revisor (commit d44e6df).
 
 1. Aceito. Refiz `screenshots/celular-semana.png` com a barra inferior escondida só no script temporário (apagado depois) e com a página inteira: Segunda, Quarta (com Prazo) e Quinta com itens; Terça e Sexta vazias mostrando "Dia livre" (C7, US4.1). Comparei com `docs/prototipo/celular-agenda.png`: cartões por dia, hora à esquerda, título em negrito e tipo abaixo batem. O protótipo também mostra o botão "Novo compromisso" abaixo do título, que a spec 026 tira de propósito (só o "Novo" do topo). Código sem mudança.
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: PASS · etapa: implementacao · commit: 5543e7c
+
+Achado da rodada 1 resolvido (print do celular sem barra e com "Dia livre"). Sem achados novos. 56 testes de tela passaram em portas próprias.
