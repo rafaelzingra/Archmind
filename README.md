@@ -1,45 +1,168 @@
-# Archmind
+# 📐 Archmind
 
-Sistema para um escritório de arquitetura cuidar da gestão e desenvolver projetos em um só lugar, com agentes de IA especializados que trabalham sob a aprovação da arquiteta.
+> O escritório de arquitetura em ordem, com agentes de IA que propõem e uma arquiteta que decide.
 
-## O que faz
+**Archmind** reúne em um só lugar a gestão de um escritório de arquitetura (agenda, cotações, projetos, financeiro e Instagram) e um estúdio de agentes de IA que ajuda a desenvolver os projetos.
 
-| Área | Para quê |
+Hoje essas informações costumam ficar espalhadas, e responder a uma cotação ou cumprir um prazo depende da memória. No Archmind, o que precisa de decisão aparece primeiro.
+
+![Painel do Archmind, com o que precisa de decisão, os compromissos de hoje e os indicadores do escritório](docs/imagens/painel.png)
+
+<sub>As imagens são do protótipo aprovado pela arquiteta, com dados de exemplo. Ele é a referência das telas.</sub>
+
+> [!NOTE]
+> O projeto está em construção. O que já foi entregue e o que vem a seguir estão no [roadmap](docs/visao-do-produto.md#roadmap).
+
+**Ir para:** [O que faz](#-o-que-faz) · [Estúdio de agentes](#-estúdio-de-agentes) · [Rodar no computador](#-rodar-no-computador) · [Arquitetura](#%EF%B8%8F-arquitetura) · [Como é construído](#-como-é-construído) · [Documentos](#-documentos)
+
+## 🎯 O que faz
+
+Estas são as áreas do produto:
+
+- 📊 **Painel:** o que decidir hoje e, depois, os números do escritório
+- 📅 **Agenda:** reuniões, visitas e prazos da semana, com arrastar de um dia para outro
+- ✅ **Tarefas:** a lista de afazeres e o planner da semana
+- 📨 **Cotações:** os pedidos que chegam, o prazo de cada orçamento e o aviso antes de vencer
+- 🏠 **Projetos:** um espaço para cada um, com etapa, prazo e arquivos atualizados em tempo real
+- 🤖 **Estúdio:** os agentes que ajudam a desenvolver o projeto
+- 💰 **Financeiro:** contas a pagar e a receber e emissão de nota fiscal
+- 📱 **Instagram:** estatísticas da conta e roteiros de conteúdo
+
+| Agenda | Cotações |
 |---|---|
-| Painel | Ver o que pede decisão hoje e os indicadores do escritório |
-| Agenda | Reuniões, visitas e prazos, com arrastar entre os dias |
-| Tarefas | Lista de afazeres e planner da semana |
-| Cotações | Receber pedidos, ser avisada e enviar o orçamento no prazo |
-| Projetos | Um espaço para cada projeto, com etapas e arquivos em tempo real |
-| Estúdio | Agentes de arquitetura, design 3D, marcenaria, projeto executivo e revisão |
-| Financeiro | Contas a pagar e a receber e emissão de nota fiscal |
-| Instagram | Estatísticas da conta e roteiros de conteúdo |
+| ![Agenda da semana, com reuniões, visitas e prazos](docs/imagens/agenda.png) | ![Pedidos de cotação e definição do prazo do orçamento](docs/imagens/cotacoes.png) |
+| **Projetos** | **Estúdio** |
+| ![Projetos do escritório, cada um com planta, etapa e prazo](docs/imagens/projetos.png) | ![Trabalhos dos agentes esperando a aprovação da arquiteta](docs/imagens/estudio.png) |
 
-O projeto está no início: a ordem de construção e o que já foi entregue estão no [roadmap](docs/visao-do-produto.md#roadmap).
+O site é pensado também para o celular, para consultar em reunião e em obra.
 
-## Tecnologia
+## 🤖 Estúdio de agentes
 
-React, TypeScript e Vite na tela; Java e Spring Boot no servidor; PostgreSQL; AWS com Terraform. Os motivos estão em [arquitetura](docs/arquitetura.md).
+Cada agente é especialista em uma parte do projeto:
 
-## Rodar no computador
+| Agente | O que entrega |
+|---|---|
+| **Arquitetura** | Programa de necessidades, setorização e alternativas de partido, a partir do briefing |
+| **Design 3D** | Estudos de volume e imagens conceituais, a partir de planta e referências |
+| **Marcenaria** | Lista de peças, ferragens e plano de corte de um móvel |
+| **Projeto executivo** | Lista de pranchas, memorial descritivo e quadros de esquadrias e acabamentos |
+| **Revisão de executivos** | Apontamentos nas pranchas: cota ausente, divergência, item sem especificação |
 
-Precisa de Docker. Para testar o código, também Java 21 e Node.
+```mermaid
+flowchart LR
+    A([Arquiteta<br/>pede]) --> B[Agente<br/>trabalha] --> C[Rascunho] --> D{Arquiteta<br/>confere}
+    D -->|aprova| E([Entra no projeto])
+    D -->|devolve com<br/>comentário| B
+```
 
-1. `cp .env.example .env` (opcional; sem ele valem os padrões)
-2. `docker compose up --build`
-3. Abra http://localhost:5173: deve mostrar "ok"
-4. Testes: `npm --prefix frontend run test` e `cd backend && ./mvnw verify`
+**O agente propõe, a arquiteta decide.** Nada feito por agente é enviado, publicado ou tratado como final sem a aprovação dela. O desenho final continua no programa que ela já usa, e a responsabilidade técnica é sempre dela.
 
-## Branches
+## 🚀 Rodar no computador
+
+Com o Docker aberto, na raiz do repositório:
+
+```bash
+docker compose up --build
+```
+
+O comando sobe o banco, o servidor e a tela. Abra http://localhost:5173: se tudo estiver no ar, aparecem "Servidor: ok" e "Banco: ok".
+
+<details>
+<summary><b>🧪 Rodar os testes</b></summary>
+
+<br/>
+
+Precisa de Java 21, Node 24 e do Docker aberto. Na primeira vez:
+
+```bash
+npm --prefix frontend ci
+npm --prefix frontend exec playwright install chromium
+```
+
+Testes da tela, a partir da raiz:
+
+```bash
+npm --prefix frontend run test
+```
+
+Testes do servidor, dentro de `backend/`:
+
+```bash
+./mvnw verify
+```
+
+No PowerShell ou no Prompt de Comando, use `.\mvnw.cmd verify`.
+
+</details>
+
+<details>
+<summary><b>⚙️ Mudar portas ou senha do banco</b></summary>
+
+<br/>
+
+Os valores padrão já funcionam. Se uma porta estiver ocupada, copie `.env.example` para `.env` e mude o valor lá. O `.env` não vai para o git.
+
+</details>
+
+## 🏗️ Arquitetura
+
+```mermaid
+flowchart LR
+    U([Navegador]) --> F[Tela<br/>React] --> B[Servidor<br/>Spring Boot]
+    B --> D[(PostgreSQL)]
+    B -.-> S[(Arquivos<br/>S3)]
+    B -.-> C[Agentes<br/>API da Claude]
+```
+
+<sub>As linhas tracejadas são partes planejadas, que entram com as features de arquivos e de agentes.</sub>
+
+| Parte | Tecnologia |
+|---|---|
+| Tela | React 19, TypeScript e Vite |
+| Servidor | Java 21, Spring Boot 4 e Spring JDBC |
+| Banco | PostgreSQL, com migrations Flyway |
+| Testes | JUnit, Testcontainers e Playwright |
+| Infraestrutura | AWS sem servidor ligado o tempo todo, com Terraform e GitHub Actions |
+
+Por enquanto, o sistema roda só no computador: a [publicação na AWS](docs/deploy.md) fica para uma etapa posterior.
+
+**Privacidade:** cada escritório só acessa os próprios dados, e só a titular vê financeiro, notas fiscais e Instagram. A regra completa e os motivos de cada escolha estão em [arquitetura](docs/arquitetura.md).
+
+### O que tem em cada pasta
+
+| Pasta | Conteúdo |
+|---|---|
+| [`frontend/`](frontend) | A tela e os testes Playwright |
+| [`backend/`](backend) | O servidor, as migrations e os testes |
+| [`infra/`](infra) | Terraform da AWS |
+| [`specs/`](specs) | Os documentos de cada feature |
+| [`docs/`](docs) | Produto, arquitetura, telas e deploy |
+| [`metodo/`](metodo/README.md) | O método de trabalho, igual em todos os projetos |
+| [`scripts/`](scripts) | Apoio ao deploy |
+
+## 🧭 Como é construído
+
+O código não vem primeiro. Cada feature sai do roadmap, passa por documentos curtos que tiram as dúvidas e só então é implementada, testada e revisada. Agentes de IA escrevem e revisam, nenhum aprova o próprio trabalho, e o que vai para a `main` é decisão do Rafael.
+
+```mermaid
+flowchart LR
+    R([Roadmap]) --> S[Spec e<br/>dúvidas] --> C[Código<br/>e testes] --> V[Revisão] -->|PR| D[develop] -->|PR| M([main])
+```
 
 | Branch | Recebe | Significa |
 |---|---|---|
 | `develop` | PR de cada mudança, testada no computador com Docker | Desenvolvimento |
 | `main` | Somente PR vindo da `develop` | Produção |
 
-## Documentos
+O método vem do [Omphalos](https://github.com/rafaelzingra/omphalos), o repositório modelo de onde este projeto nasceu, e as melhorias de lá chegam por PR. Por isso a pasta `metodo/` não é editada aqui.
 
-- [Visão do produto e roadmap](docs/visao-do-produto.md)
-- [Arquitetura](docs/arquitetura.md)
-- [Regras de tela](docs/regras-de-tela.md)
-- [Como o projeto é tocado](metodo/README.md)
+## 📚 Documentos
+
+| Quero saber | Onde está |
+|---|---|
+| O que o produto é, o roadmap e o status de cada feature | [Visão do produto](docs/visao-do-produto.md) |
+| O que já foi entregue | [Features concluídas](docs/visao-concluidas.md) |
+| Como o sistema é feito e por quê | [Arquitetura](docs/arquitetura.md) e [decisões](docs/adr) |
+| Como as telas devem ser | [Regras de tela](docs/regras-de-tela.md) |
+| Como o sistema é publicado | [Deploy na AWS](docs/deploy.md) |
+| Como o trabalho é feito | [Método](metodo/README.md) |
