@@ -167,3 +167,12 @@ As Features 011 a 016 foram feitas juntas, por pedido do dono em 28/12/2026: os 
 - **Depende de:** 006, 024.
 - **Decisões tomadas:** entrada manual antes da integração. Os dados são guardados de um jeito que a 018 possa preencher sozinha depois. Sem números, a tela explica como começar e não mostra exemplos. A tarefa de gravação cai na próxima sexta-feira.
 - **Interface:** protótipo, tela "Instagram", em `docs/prototipo/fonte/`.
+
+### Feature 030 - Painel igual ao protótipo
+
+- **Problema:** a primeira tela do dia tem outra largura, outros textos e menos informação sobre os projetos.
+- **Resultado esperado:** o painel ocupa a largura do protótipo e mostra "Precisa de você", "Hoje" com hora e local, os quatro indicadores com os textos do protótipo ("A receber em janeiro", "R$ X em atraso" ou "Nada em atraso", "Contando os R$ X em atraso" ou "Se tudo for pago em dia") e os projetos em andamento, cada um em uma linha com etapa, faixa de progresso e próximo marco.
+- **Fora de escopo:** avisos de agentes e indicadores de Instagram.
+- **Depende de:** 009, 025, 026, 028, 029.
+- **Decisões tomadas:** "Precisa de você" e o painel do sino usam a mesma lista e a mesma ordem.
+- **Interface:** protótipo, `painel.png` e `celular-painel.png`.
