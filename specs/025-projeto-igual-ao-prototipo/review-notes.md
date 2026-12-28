@@ -9,3 +9,11 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: 0fac164
 1. solutions.md (Componentes) e tasks.md T004: o Solutions diz que "Nova tarefa" abre o Novo por `useNovo().abrir('TAREFA')`, mas esse contexto não existe em `develop` (o `Layout.tsx` guarda só `novoAberto` em `useState`; o `Novo.tsx` não recebe tipo inicial) → descrever como trabalho novo (contexto no `Layout`, prop de tipo inicial no `Novo`, projeto vindo da rota) e incluir em T004 e nos testes de C6.
 2. spec.md (US4.1 e C6) e solutions.md: a spec promete "até 5 compromissos de hoje em diante", mas o Solutions busca janela de 42 dias em `GET /api/agenda` → escrever a janela de 42 dias na US4.1 e em C6.
 3. solutions.md (Contrato e Dados): "PNG ou JPG" não fixa extensões (`png`, `jpg`, `jpeg`, como `TiposDeArquivo`/`abreNaTela`) e falta o erro do `PUT` para `plantaArquivoId` UUID malformado → fixar extensões e o erro, com teste no `ProjetosTest`.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+Respondendo ao Arquiteto (0fac164):
+
+1. Corrigido: solutions descreve o contexto no `Layout` e a prop de tipo inicial no `Novo` como trabalho novo; T004 e o teste de C6 incluem isso.
+2. Corrigido: US4.1 e C6 dizem "próximos 42 dias, até 5 compromissos".
+3. Corrigido: extensões `png`, `jpg`, `jpeg` fixadas; `PUT` com `plantaArquivoId` malformado dá 400 no campo, com teste no `ProjetosTest`.
