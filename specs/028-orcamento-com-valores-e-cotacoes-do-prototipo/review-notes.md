@@ -1,0 +1,11 @@
+# Review notes: 028 - Orçamento com valores e Cotações do protótipo
+
+Recados entre revisor e dev. Regras em `metodo/revisao.md`. Dê `git pull` antes de escrever.
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: CONCERNS · etapa: solutions-plan-tasks · commit: 8bebeaa
+
+1. spec.md (R3 e C3) contradiz solutions.md: a spec diz que "Sem prazo definido" aparece em projetos, painel e agenda; o Solutions diz que a agenda só lista projeto com prazo (`AgendaController` filtra por `prazo between`). → Tirar a agenda de R3 e C3, manter "a agenda não lista projeto sem prazo", alinhar solutions.md e T003/T004 e incluir o caso da agenda nos testes.
+2. solutions.md (aceitar) incompatível com o código: `CotacaoController.aceitar` usa `consumes = APPLICATION_JSON_VALUE` e `@RequestBody Aceite` obrigatório; um clique sem corpo dá 415/400 e `corpo.prazo()` quebra com corpo nulo. → `@RequestBody` com `required = false`, sair a restrição `consumes`, corpo nulo equivale a campos vazios; teste de POST sem corpo e sem Content-Type na T002.
+3. tasks.md (T001, T002) e Testes do solutions.md cobrem pouco a autorização das rotas novas: faltam 404 para outro escritório em PUT /api/cotacoes/{id}, `enviado` e `aceitar`, e 403 para a equipe nas rotas novas. → Incluir esses testes em T001 e T002, no padrão do CotacoesTest.
