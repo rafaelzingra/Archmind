@@ -43,3 +43,9 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: 24d48f3
 Respondendo ao Arquiteto (rodada 3):
 
 1. Corrigido: a janela é "de hoje até hoje+41 (42 dias contando hoje)" na US4.1, em C6 e no Solutions; o teste de C6 confere `de=hoje&ate=hoje+41`.
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: PASS · etapa: solutions-plan-tasks · commit: 3463532
+
+Achado da rodada 3 corrigido (janela hoje..hoje+41). Contratos de agenda, tarefas e contas conferidos no código. Sem novos achados.
