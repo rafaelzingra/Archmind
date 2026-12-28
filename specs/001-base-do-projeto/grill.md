@@ -33,8 +33,26 @@
 - **B:** compartilhar imagens com o deploy.
 - **Resposta:** Decidido no modo autônomo (2026-12-28), revisar: opção A. Alternativas: B.
 
+### Q5 - O teste Playwright depende do compose?
+
+- **A (recomendada):** não. O `webServer` do Playwright sobe o Vite e o teste intercepta `/api/saude` com `page.route`. Roda no CI com só `npm run test`.
+- **B:** exigir a pilha no ar, e o CI teria de subir o compose.
+- **Resposta:** Decidido no modo autônomo (2026-12-28), revisar: opção A. Alternativas: B.
+
+### Q6 - Qual servidor da tela no Docker?
+
+- **A (recomendada):** só o Vite dev server com proxy de `/api`. O compose é só de desenvolvimento (Q4), então não precisa de nginx.
+- **B:** build estático servido por nginx.
+- **Resposta:** Decidido no modo autônomo (2026-12-28), revisar: opção A. Alternativas: B.
+
+### Q7 - Como o servidor lida com banco lento e como o teste de 503 é feito?
+
+- **A (recomendada):** o compose usa healthcheck no banco com `depends_on: service_healthy` e `restart: on-failure` no servidor. O teste de 503 usa um `DataSource` falho, sem parar container, para ser rápido e estável.
+- **B:** parar o container Testcontainers no teste.
+- **Resposta:** Decidido no modo autônomo (2026-12-28), revisar: opção A. Alternativas: B.
+
 ## Riscos
 
 - **K1:** o CI já espera `backend/mvnw`, `frontend/package-lock.json` e scripts `lint`, `build` e `test`. Se faltar um, o CI quebra. Os nomes ficam fixados no Solutions e conferidos no PR.
-- **K2:** o Playwright só roda no CI em PR para a `main`. O teste de tela precisa passar no computador; o CI o confirma só no lançamento. Aceito.
+- **K2:** o Playwright só roda no CI em PR para a `main` e o CI não sobe a pilha. Tratado: o teste de tela não depende do compose (Q5).
 - **K3:** o Spotless (`formatar` no config) precisa estar no `pom.xml`, senão o comando de formatação falha.

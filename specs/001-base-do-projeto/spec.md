@@ -25,7 +25,7 @@ Como quem desenvolve, quero subir tudo com um comando, para começar a trabalhar
 Como quem desenvolve, quero um teste de exemplo no servidor e outro na tela, para copiar o padrão nas próximas features.
 
 1. **Dado** o Docker ligado, **quando** rodo os testes do servidor, **então** o teste de exemplo sobe um Postgres descartável, aplica as migrations e passa.
-2. **Dado** o projeto no ar, **quando** rodo os testes da tela, **então** o teste de exemplo abre a página e confere o estado "ok".
+2. **Dado** só o Node instalado (sem a pilha no ar), **quando** rodo os testes da tela, **então** o teste de exemplo abre a página, com a resposta do servidor simulada, e confere o estado "ok".
 
 ### US3 - CI verifica cada PR (P1)
 
@@ -38,7 +38,7 @@ Como dono, quero que cada PR seja verificado sozinho, para não aceitar código 
 
 - Banco ainda subindo: o servidor espera o banco ficar pronto em vez de cair.
 - Porta já ocupada no computador: as portas vêm de variáveis com valor padrão, sem editar o compose.
-- Sem Docker ligado: o teste do servidor falha com mensagem que diz isso.
+- Sem Docker ligado: o teste do servidor falha com a mensagem "Docker não está ligado".
 
 ## Regras
 
@@ -58,6 +58,6 @@ Como dono, quero que cada PR seja verificado sozinho, para não aceitar código 
 
 - **C1:** `docker compose up --build` num clone limpo sobe os quatro serviços e a tela mostra "ok" (US1).
 - **C2:** `GET` da saúde retorna 200 com banco ok e 503 com banco parado (US1).
-- **C3:** `./mvnw verify` e `npm run test` passam no computador (US2).
+- **C3:** `./mvnw verify` (com Docker ligado) e `npm run test` (sem a pilha no ar) passam no computador (US2).
 - **C4:** o CI do PR da feature roda backend e frontend e fica verde (US3).
 - **C5:** o `README.md` explica em até 10 linhas como subir e testar.
