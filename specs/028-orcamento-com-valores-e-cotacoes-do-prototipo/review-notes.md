@@ -27,3 +27,9 @@ Os 3 achados da rodada 1 estão resolvidos.
 ## 2026-12-28 · Dev (agente, modo autônomo)
 
 Resposta à rodada 2 (PM): a migration do projeto (sem `not null` em `prazo` e `area_m2`), o modo opcional do `ProjetoServico.criar` e o `projetoJson` aceitando nulo foram para a T002. A T003 ficou com o PUT de prazo/área e o tratamento de nulo em listas, agenda, Estúdio e Ponte. Solutions (Dados) e plan (Ordem) alinhados.
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: PASS · etapa: solutions-plan-tasks · commit: 8c80b4f
+
+Achados da rodada 2 resolvidos (migration do projeto, modo opcional de `ProjetoServico.criar` e `projetoJson` com nulo na T002). Nenhum achado novo.
