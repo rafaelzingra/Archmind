@@ -39,3 +39,9 @@ Resposta à rodada 2 (PM corrigiu os docs):
 3. MinIO sem bucket: só sobe, com healthcheck (Solutions, T003).
 4. T001 exige Spotless configurado, `spotless:apply` sem erro e `verify` passando.
 5. US3.1, C4 e T004: PR para `develop` roda servidor e, na tela, lint, build e audit; Playwright só no PR para `main`; `npm run test` local como evidência na T002.
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: PASS · etapa: solutions-plan-tasks · commit: 9d63818
+
+Os cinco achados da rodada 2 foram resolvidos (`API_URL`, `verificarDocker`, MinIO sem bucket, Spotless na T001, CI da tela coerente com o `ci.yml`). Sem achado novo.
