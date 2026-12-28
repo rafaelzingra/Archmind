@@ -84,6 +84,8 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 017 | Emissão de nota fiscal | ⬜ | Precisa de dados fiscais e do município |
 | 018 | Instagram: conta e estatísticas | ⬜ | Precisa de conta profissional |
 | 019 | Instagram: ideias e roteiros | ⬜ | |
+| 020 | Corrigir cadastros | ⬜ | Ficou fora da 003. Falta o dono aprovar |
+| 021 | Gerir a equipe | ⬜ | Ficou fora da 002. Falta o dono aprovar |
 
 ## Próximas features
 
@@ -156,6 +158,8 @@ Uma linha por feature. O bloco completo é escrito quando ela se aproximar.
 | 015 Agente de projeto executivo | Montar lista de pranchas, memorial descritivo, quadros de esquadrias e de acabamentos | 011, 013 |
 | 016 Agente de design 3D | Gerar estudos de volume e imagens conceituais a partir de planta e referências | 011 |
 | 010 Publicação em produção | Usar o sistema pela internet, com backup diário e alerta de custo | 009 |
+| 020 Corrigir cadastros | Editar e arquivar projetos e clientes, e voltar a etapa de um projeto **(suposição)** | 003 |
+| 021 Gerir a equipe | Tirar o acesso de alguém, trocar o papel e recuperar a senha **(suposição)** | 002 |
 | 017 Emissão de nota fiscal | Emitir a nota de serviço a partir de uma parcela recebida e guardar o PDF e o XML | 008, 010 |
 | 018 Instagram: conta e estatísticas | Conectar a conta e ver alcance, seguidores e desempenho das publicações | 010 |
 | 019 Instagram: ideias e roteiros | Receber sugestões de pauta e roteiros baseados nos números e nos projetos, para aprovar | 011, 018 |
