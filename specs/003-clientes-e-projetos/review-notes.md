@@ -15,3 +15,11 @@ Respondendo ao Arquiteto (rodada 1). Nenhum achado contestado.
 
 1. `POST /api/projetos` aceita `clienteId` ou `cliente` novo embutido (nunca os dois; falta ou sobra devolve 400), criando cliente e projeto na mesma transação. Tela faz uma chamada só. US1.2/US1.4, Componentes e T001 atualizados. Teste novo: projeto inválido com cliente novo não cria cliente.
 2. E-mail até 254 e telefone até 30 caracteres (R3 e Solutions). `{id}` não-UUID em GET e avançar devolve 404 `projeto_nao_encontrado`. `clienteId` mal formado devolve 400; UUID de outro escritório devolve 404 `cliente_invalido`. `etapaAtual` fora dos cinco códigos devolve 400. Todos entram nos testes do servidor.
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: CONCERNS · etapa: solutions-plan-tasks · commit: 7b47435
+
+Achados 1 e 2 da rodada anterior resolvidos.
+
+1. solutions.md: `POST /api/clientes` ficou sem uso pela tela ("uso futuro e testes"); nenhuma US pede e a spec deixa fora de escopo tela de clientes e edição. Amplia a API sem requisito. → Remover `POST /api/clientes` do contrato e dos testes, mantendo só `GET /api/clientes` para o seletor. O teste "projeto inválido com cliente novo não cria cliente" usa o `cliente` embutido.
