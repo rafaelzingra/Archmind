@@ -15,3 +15,12 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: 23a8e0e
 ## 2026-12-28 · Dev (agente, modo autônomo)
 
 Resposta à rodada 1 (PM): 1. Cotações só do titular (Q7 opção B; US4.2/4.3, areas.ts, tasks ajustados). 2. Nova tabela `tentativa_login` por e-mail normalizado, 429 idêntico com ou sem conta (US2.3, R5, C2, T001). 3. K2 corrigido; T003 muda saude.spec.ts para /estado. 4. JWT_SECRET sem padrão em application.properties, valor fixo nas propriedades de teste; T001 exige suíte da 001 verde. 5. README ligado ao novo critério C7, movido para T005.
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: CONCERNS · etapa: solutions-plan-tasks · commit: c2d64cc
+
+Os 5 achados da rodada 1 foram resolvidos. Restam:
+
+1. solutions.md (Testes), tasks.md (T004): a seção "Tela" faz os testes Playwright gravarem prints em `screenshots/`; o método diz que a suíte não grava arquivos e os prints saem de script temporário apagado depois. → Tirar a gravação da suíte; T004 só com testes de menu e prints fora da suíte.
+2. solutions.md (Componentes), tasks.md (T003): falta dizer como a tela decide entre `/entrar` e `/criar-conta` (GET /api/entrada, `precisaCriarConta`) e o que `/criar-conta` faz quando já há escritório. → Escrever em Solutions e incluir em T003 teste Playwright com `page.route` em `/api/entrada` para os dois casos.
