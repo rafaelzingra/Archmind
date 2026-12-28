@@ -56,6 +56,10 @@ public class CotacaoController {
 
     private static final Set<String> CANAIS =
             Set.of("FORMULARIO", "WHATSAPP", "EMAIL", "INSTAGRAM", "TELEFONE", "INDICACAO", "OUTRO");
+    private static final List<String> ETAPAS = List.of("levantamento", "estudo", "anteprojeto", "executivo");
+    private static final List<String> COLUNAS_VALOR =
+            List.of("valor_levantamento", "valor_estudo", "valor_anteprojeto", "valor_executivo");
+    private static final long VALOR_MAXIMO = 9999999999L;
     private static final String NAO_ENCONTRADA = "cotacao_nao_encontrada";
     private static final String SITUACAO_INVALIDA = "situacao_invalida";
     private static final BigDecimal AREA_MAXIMA = new BigDecimal("99999999.99");
@@ -64,7 +68,8 @@ public class CotacaoController {
             """
             select id, titulo, descricao, solicitante_nome, solicitante_email, solicitante_telefone, area_m2,
                    inicio_desejado, contato_preferido, canal, id_externo, situacao, prazo_orcamento,
-                   criado_em, enviado_em, aceito_em, projeto_id
+                   criado_em, enviado_em, aceito_em, projeto_id,
+                   valor_levantamento, valor_estudo, valor_anteprojeto, valor_executivo
             from cotacao
             """;
 
@@ -107,6 +112,18 @@ public class CotacaoController {
         m.put("enviadoEm", instante(rs.getObject("enviado_em", OffsetDateTime.class)));
         m.put("aceitoEm", instante(rs.getObject("aceito_em", OffsetDateTime.class)));
         m.put("projetoId", rs.getObject("projeto_id", UUID.class));
+        Map<String, Object> valores = new LinkedHashMap<>();
+        Long total = null;
+        for (int i = 0; i < ETAPAS.size(); i++) {
+            long v = rs.getLong(COLUNAS_VALOR.get(i));
+            Long valor = rs.wasNull() ? null : v;
+            valores.put(ETAPAS.get(i), valor);
+            if (valor != null) {
+                total = (total == null ? 0 : total) + valor;
+            }
+        }
+        m.put("valores", valores);
+        m.put("totalCentavos", total);
         return m;
     }
 
@@ -264,10 +281,50 @@ public class CotacaoController {
         return buscar(uuid, u.escritorioId());
     }
 
+    @PutMapping(value = "/api/cotacoes/{id}/valores", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public Map<String, Object> valores(
+            @AuthenticationPrincipal UsuarioLogado u, @PathVariable String id, @RequestBody Map<String, Object> corpo) {
+        UUID uuid = idOu404(id);
+        String sit = (String) buscar(uuid, u.escritorioId()).get("situacao");
+        if (!"NOVO".equals(sit) && !"A_ENVIAR".equals(sit)) {
+            throw new ApiException(HttpStatus.CONFLICT, SITUACAO_INVALIDA);
+        }
+        Map<String, String> erros = Validacao.novo();
+        Long[] v = new Long[ETAPAS.size()];
+        for (int i = 0; i < v.length; i++) {
+            Object o = corpo.get(ETAPAS.get(i));
+            if (o == null) {
+                continue;
+            }
+            boolean inteiro = o instanceof Integer || o instanceof Long || o instanceof java.math.BigInteger;
+            if (inteiro && ((Number) o).longValue() >= 0 && ((Number) o).longValue() <= VALOR_MAXIMO
+                    && (!(o instanceof java.math.BigInteger b) || b.bitLength() < 40)) {
+                v[i] = ((Number) o).longValue();
+            } else {
+                erros.put(ETAPAS.get(i), "Informe um valor entre R$ 0,00 e R$ 99.999.999,99");
+            }
+        }
+        Validacao.falharSeHouver(erros);
+        jdbc.update(
+                "update cotacao set valor_levantamento = ?, valor_estudo = ?, valor_anteprojeto = ?,"
+                        + " valor_executivo = ? where id = ? and escritorio_id = ?",
+                v[0],
+                v[1],
+                v[2],
+                v[3],
+                uuid,
+                u.escritorioId());
+        return buscar(uuid, u.escritorioId());
+    }
+
     @PostMapping("/api/cotacoes/{id}/enviado")
     public Map<String, Object> enviado(@AuthenticationPrincipal UsuarioLogado u, @PathVariable String id) {
         UUID uuid = idOu404(id);
-        buscar(uuid, u.escritorioId());
+        Map<String, Object> atual = buscar(uuid, u.escritorioId());
+        if ("A_ENVIAR".equals(atual.get("situacao"))
+                && (atual.get("totalCentavos") == null || (Long) atual.get("totalCentavos") <= 0)) {
+            throw ApiException.invalido(Map.of("valores", "Informe ao menos um valor"));
+        }
         mudar(uuid, u.escritorioId(), "A_ENVIAR", "AGUARDANDO", ", enviado_em = ?", OffsetDateTime.now(clock));
         return buscar(uuid, u.escritorioId());
     }
