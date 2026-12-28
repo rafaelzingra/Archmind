@@ -78,7 +78,7 @@ const PROJETOS = [
 
 const AGENDA = {
   compromissos: [
-    { id: 'm2', titulo: 'Renata Prado', tipo: 'REUNIAO', dia: '2027-01-13', inicio: '14:00', fim: '15:00', projeto: null },
+    { id: 'm2', titulo: 'Renata Prado', tipo: 'REUNIAO', dia: '2027-01-13', inicio: '14:00', fim: '15:00', local: 'Escritório', projeto: { id: 'j2', nome: 'Apartamento 82' } },
     { id: 'm1', titulo: 'Visita ao Café Miúdo', tipo: 'VISITA', dia: '2027-01-13', inicio: '09:00', fim: '10:00', projeto: { id: 'j3', nome: 'Café Miúdo' } },
   ],
   prazos: [{ projetoId: 'j2', projetoNome: 'Apartamento 82', etapa: 'ANTEPROJETO', dia: '2027-01-13' }],
@@ -175,6 +175,8 @@ test.describe('computador', () => {
     expect(textos[0]).toContain('Visita ao Café Miúdo')
     expect(textos[0]).toContain('Café Miúdo')
     expect(textos[1]).toContain('14:00')
+    expect(textos[1]).toContain('Escritório') // local vence o projeto
+    expect(textos[1]).not.toContain('Apartamento 82')
     expect(textos[2]).toContain('Apartamento 82')
     expect(textos[3]).toContain('Lia Fontes')
     await expect(bloco.getByRole('link', { name: /Visita ao Café/ })).toHaveAttribute('href', '/agenda/compromissos/m1')
@@ -190,13 +192,31 @@ test.describe('computador', () => {
     const ind = page.getByRole('region', { name: 'Indicadores' })
     await expect(ind.getByRole('link', { name: 'Projetos ativos: 4' })).toContainText('1 em obra')
     await expect(ind.getByRole('link', { name: 'Orçamentos a enviar: 2' })).toContainText('2 pedidos novos')
-    const receber = ind.getByRole('link', { name: /A receber no mês/ })
+    const receber = ind.getByRole('link', { name: /A receber em janeiro/ })
     await expect(receber).toContainText('R$ 21.400')
     await expect(receber).toContainText('R$ 6.200 em atraso')
     await expect(ind.getByRole('link', { name: /Saldo previsto do mês/ })).toContainText('R$ 20.330')
+    await expect(ind.getByRole('link', { name: /Saldo previsto do mês/ })).toContainText('Contando os R$ 6.200 em atraso')
     await expect(ind.getByRole('link', { name: 'Projetos ativos: 4' })).toHaveAttribute('href', '/projetos')
     await expect(ind.getByRole('link', { name: /Orçamentos a enviar/ })).toHaveAttribute('href', '/cotacoes')
     await expect(receber).toHaveAttribute('href', '/financeiro?mes=2027-01&aba=receber')
+  })
+
+  test('C4: sem atraso os indicadores dizem Nada em atraso e Se tudo for pago em dia', async ({ page }) => {
+    await preparar(page, { contas: CONTAS.filter((c) => c.id !== 'r1' && c.id !== 'p4'), avisos: [] })
+    await page.goto('/painel')
+    const ind = page.getByRole('region', { name: 'Indicadores' })
+    await expect(ind.getByRole('link', { name: /A receber em janeiro/ })).toContainText('Nada em atraso')
+    await expect(ind.getByRole('link', { name: /Saldo previsto do mês/ })).toContainText('Se tudo for pago em dia')
+  })
+
+  test('C4: atraso de outro mês entra em "A receber" e não no Saldo do mês', async ({ page }) => {
+    const antiga = conta('r0', 'RECEBER', 'Antiga', 1000, '2026-12-20')
+    await preparar(page, { contas: [antiga, ...CONTAS.filter((c) => c.id !== 'r1')] })
+    await page.goto('/painel')
+    const ind = page.getByRole('region', { name: 'Indicadores' })
+    await expect(ind.getByRole('link', { name: /A receber em janeiro/ })).toContainText('R$ 1.000 em atraso')
+    await expect(ind.getByRole('link', { name: /Saldo previsto do mês/ })).toContainText('Se tudo for pago em dia')
   })
 
   test('Projetos em andamento: até 5 por prazo, atrasado fora de Obra, Ver todos', async ({ page }) => {

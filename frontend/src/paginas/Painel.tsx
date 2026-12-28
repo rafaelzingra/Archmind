@@ -137,7 +137,7 @@ function Hoje({ fonte, aoTentar }: { fonte: Fonte<Agenda> | undefined; aoTentar:
                 <span className="painel-hora">{c.inicio}</span>
                 <span className="painel-texto">
                   <strong>{c.titulo}</strong>
-                  {c.projeto && <span className="secundario">{c.projeto.nome}</span>}
+                  {(c.local || c.projeto) && <span className="secundario">{c.local || c.projeto?.nome}</span>}
                 </span>
               </Link>
             </li>
@@ -252,9 +252,9 @@ export default function Painel() {
               aoTentar={() => void carregar(['cotacoes'])}
             />
             <Cartao
-              rotulo="A receber no mês"
+              rotulo={`A receber em ${ind.mesAtual ?? ''}`}
               valor={ind.receber && reais(ind.receber.noMes)}
-              sub={ind.receber ? `${reais(ind.receber.emAtraso)} em atraso` : ''}
+              sub={ind.receber ? (ind.receber.emAtraso > 0 ? `${reais(ind.receber.emAtraso)} em atraso` : 'Nada em atraso') : ''}
               para={`/financeiro?mes=${hoje.slice(0, 7)}&aba=receber`}
               fontes={[fontes.contas]}
               aoTentar={() => void carregar(['contas'])}
@@ -262,7 +262,7 @@ export default function Painel() {
             <Cartao
               rotulo="Saldo previsto do mês"
               valor={ind.saldo === undefined ? undefined : reais(ind.saldo)}
-              sub="Pago e em aberto no mês"
+              sub={ind.saldoAtraso ? `Contando os ${reais(ind.saldoAtraso)} em atraso` : 'Se tudo for pago em dia'}
               para={`/financeiro?mes=${hoje.slice(0, 7)}`}
               fontes={[fontes.contas]}
               aoTentar={() => void carregar(['contas'])}
