@@ -2518,47 +2518,64 @@ textarea {
 .ig-par {
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: 24px;
   align-items: flex-start;
+  margin-bottom: 24px;
 }
 .ig-par > .bloco {
-  flex: 1 1 340px;
+  flex: 1 1 380px;
   min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+.ig-par > .ig-conta {
+  flex: 1 1 300px;
+}
+.ig-par h2 {
+  margin: 0;
+  padding: 18px 20px 12px;
+}
+.ig-nada {
+  margin: 0;
+  padding: 0 20px 18px;
 }
 .ig-par > .ig-barras-painel {
   flex: 999 1 440px;
+  padding: 20px 24px 24px;
+}
+.ig-barras-painel h2 {
+  padding: 0;
 }
 .ig-barras {
   list-style: none;
-  margin: 0;
+  margin: 16px 0 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: 24px 180px auto;
-  gap: 6px 20px;
 }
 .ig-barra-item {
-  display: grid;
-  grid-template-rows: subgrid;
-  grid-row: span 3;
-  justify-items: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   text-align: center;
 }
 .ig-barra-valor {
   font-weight: 600;
-  font-size: 0.95rem;
-  align-self: end;
+  font-size: 0.875rem;
+  margin-bottom: 6px;
 }
 .ig-barra-area {
-  width: 100%;
-  height: 100%;
+  box-sizing: border-box;
+  height: 220px;
+  padding: 40px 10px 0;
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
   border-bottom: 1px solid #87948e;
 }
 .ig-barra {
-  display: block;
+  flex: none;
   width: 100%;
   max-width: 56px;
   background: var(--acao);
@@ -2573,9 +2590,9 @@ textarea {
 .ig-conta dl > div {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  padding: 10px 0;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 20px;
   border-top: 1px solid var(--linha);
 }
 .ig-conta dt {
@@ -2588,7 +2605,8 @@ textarea {
   flex-direction: column;
 }
 .ig-conta dd strong {
-  font-size: 1.2rem;
+  font-size: 1.125rem;
+  font-weight: 600;
 }
 .ig-lista {
   list-style: none;
@@ -2598,8 +2616,8 @@ textarea {
 .ig-linha {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 0;
+  gap: 16px;
+  padding: 14px 20px;
   border-top: 1px solid var(--linha);
 }
 .ig-texto {
@@ -2614,14 +2632,28 @@ textarea {
 }
 .ig-roteiro {
   border-top: 1px solid var(--linha);
-  padding: 10px 0;
+  padding: 8px 20px;
 }
-.ig-roteiro .ig-linha {
-  border-top: 0;
-  padding: 0;
+.ig-abrir {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ig-ver {
+  color: var(--acao);
+  font-weight: 600;
 }
 .ig-aberto {
-  padding-top: 12px;
+  padding: 4px 0 14px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -2677,8 +2709,12 @@ textarea {
   .ig-par > .bloco {
     flex: none;
   }
-  .ig-barras {
-    gap: 6px 8px;
+  .ig-barra-area {
+    padding: 40px 4px 0;
+  }
+  .ig-linha .botao-discreto,
+  .ig-aberto .botao-discreto {
+    min-height: 44px;
   }
   .ig-botoes .botao,
   .ig-botoes .botao-claro {

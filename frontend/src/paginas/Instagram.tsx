@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { chamar, MSG_ERRO_GERAL } from "../api";
 import JanelaInstagram, { type Pedido } from "./JanelaInstagram";
+import { dizer } from "./Recado";
 import Salvo from "./Salvo";
 import {
   alturaBarra,
@@ -30,21 +31,19 @@ function Roteiro({
 }) {
   return (
     <li className="ig-roteiro">
-      <div className="ig-linha">
+      <button
+        type="button"
+        className="ig-abrir"
+        aria-expanded={aberto}
+        aria-label={`${aberto ? "Fechar" : "Ver"} ${r.titulo}`}
+        onClick={aoAlternar}
+      >
         <span className="ig-texto">
           <strong>{r.titulo}</strong>
           <span className="secundario">{r.formato}</span>
         </span>
-        <button
-          type="button"
-          className="botao-claro"
-          aria-expanded={aberto}
-          aria-label={`${aberto ? "Fechar" : "Ver"} ${r.titulo}`}
-          onClick={aoAlternar}
-        >
-          {aberto ? "Fechar" : "Ver"}
-        </button>
-      </div>
+        <span className="ig-ver">{aberto ? "Fechar" : "Ver"}</span>
+      </button>
       {aberto && (
         <div className="ig-aberto">
           <ol className="ig-cenas-lista">
@@ -65,7 +64,7 @@ function Roteiro({
             )}
             <button
               type="button"
-              className="botao-claro botao-excluir"
+              className="botao-discreto"
               onClick={aoApagar}
             >
               Apagar roteiro
@@ -116,8 +115,10 @@ export default function Instagram() {
   async function criarTarefa(r: RoteiroIg) {
     setAviso("");
     const resp = await chamar(`/api/instagram/roteiros/${r.id}/tarefa`, "POST");
-    if (resp.status === 200 || resp.status === 201) await carregar();
-    else if (resp.status === 404) await naoEncontrado();
+    if (resp.status === 200 || resp.status === 201) {
+      await carregar();
+      dizer("Tarefa criada para sexta");
+    } else if (resp.status === 404) await naoEncontrado();
     else setAviso(MSG_ERRO_GERAL);
   }
 
@@ -197,10 +198,10 @@ export default function Instagram() {
                   <ul className="ig-barras">
                     {dados.semanas.map((s) => (
                       <li key={s.inicio} className="ig-barra-item">
-                        <span className="ig-barra-valor">
-                          {numeroBR(s.visualizacoes)}
-                        </span>
                         <span className="ig-barra-area">
+                          <span className="ig-barra-valor">
+                            {numeroBR(s.visualizacoes)}
+                          </span>
                           <span
                             className="ig-barra"
                             aria-hidden="true"
@@ -233,17 +234,25 @@ export default function Instagram() {
                     </div>
                     {(
                       [
-                        ["Visualizações", dados.conta.visualizacoes],
-                        ["Interações", dados.conta.interacoes],
-                        ["Visitas ao perfil", dados.conta.visitasPerfil],
+                        ["Visualizações", dados.conta.visualizacoes, "no período"],
+                        [
+                          "Interações",
+                          dados.conta.interacoes,
+                          "curtidas, comentários e salvos",
+                        ],
+                        [
+                          "Visitas ao perfil",
+                          dados.conta.visitasPerfil,
+                          "no período",
+                        ],
                       ] as const
-                    ).map(([nome, v]) => (
+                    ).map(([nome, v, nota]) => (
                       <div key={nome}>
                         <dt>{nome}</dt>
                         <dd>
                           <strong>{numeroBR(v)}</strong>
                           {v !== null && (
-                            <span className="secundario">no período</span>
+                            <span className="secundario">{nota}</span>
                           )}
                         </dd>
                       </div>
@@ -256,7 +265,7 @@ export default function Instagram() {
                 <section className="bloco" aria-label="O que mais funcionou">
                   <h2>O que mais funcionou</h2>
                   {dados.publicacoes.length === 0 ? (
-                    <p className="secundario">Nenhuma publicação ainda</p>
+                    <p className="secundario ig-nada">Nenhuma publicação ainda</p>
                   ) : (
                     <ul className="ig-lista">
                       {dados.publicacoes.map((p) => (
@@ -272,7 +281,7 @@ export default function Instagram() {
                           </strong>
                           <button
                             type="button"
-                            className="botao-claro botao-excluir"
+                            className="botao-discreto"
                             aria-label={`Apagar ${p.titulo}`}
                             onClick={() =>
                               setPedido({ tipo: "apagar-publicacao", item: p })
@@ -289,7 +298,7 @@ export default function Instagram() {
                 <section className="bloco" aria-label="Roteiros">
                   <h2>Roteiros</h2>
                   {dados.roteiros.length === 0 ? (
-                    <p className="secundario">Nenhum roteiro ainda</p>
+                    <p className="secundario ig-nada">Nenhum roteiro ainda</p>
                   ) : (
                     <ul className="ig-lista">
                       {dados.roteiros.map((r) => (
