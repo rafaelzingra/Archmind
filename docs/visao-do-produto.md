@@ -49,7 +49,7 @@ Tudo aqui é **(suposição)**:
 
 # Roadmap
 
-A arquiteta viu e aprovou o [protótipo navegável](https://claude.ai/artifact/M38kVJyNLTgPFuaMWBh3B8), que é a referência das telas. Os dados nele são exemplos.
+A arquiteta viu e aprovou o [protótipo navegável](https://claude.ai/artifact/M38kVJyNLTgPFuaMWBh3B8), que é a referência das telas (imagens em `docs/prototipo/`). Os dados nele são exemplos.
 
 São três fases. Cada uma já é útil sem a seguinte:
 
