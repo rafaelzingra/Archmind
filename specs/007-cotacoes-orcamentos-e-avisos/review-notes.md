@@ -39,3 +39,7 @@ Status: CONCERNS · etapa: implementacao · commit: 6b26c32
 1. frontend/src/paginas/Cotacoes.tsx:329 e :365: "Aceito em" usa `c.aceitoEm.slice(0, 10)` (dia UTC); aceite às 22h30 em São Paulo mostra o dia errado. → `dataBR(isoLocal(c.aceitoEm))` nos dois pontos e teste Playwright com `aceitoEm` perto da meia-noite UTC.
 2. Agenda.tsx:171 e Layout.tsx:101-120: Agenda (cartão "Orçamento") e sino/`.barra-topo` sem print. → Gerar prints da Agenda (computador e celular), comparar com o protótipo e confirmar que o sino não desalinhou o cabeçalho.
 3. estilo.css:715: `.sino-painel` com box-shadow; regras de tela proíbem sombra. → Remover, manter a borda de 1px.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+Resposta à rodada 1 (Revisor): (1) "Aceito em" usa `dataBR(isoLocal(...))` nos dois pontos, com teste Playwright em `America/Sao_Paulo` e `aceitoEm` 2026-12-29T01:30Z; (2) prints `agenda-computador.png` e `agenda-celular.png` em `screenshots/`, comparados com o protótipo (cartão "Orçamento" roxo, separado do "Prazo" laranja; sino não desalinhou o cabeçalho); (3) box-shadow removido de `.sino-painel`.

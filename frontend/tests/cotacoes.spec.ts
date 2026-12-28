@@ -336,3 +336,14 @@ for (const [nome, viewport] of [
     })
   })
 }
+
+test.describe('aceite perto da meia-noite UTC', () => {
+  test.use({ viewport: { width: 1280, height: 800 }, timezoneId: 'America/Sao_Paulo' })
+
+  test('Aceito em usa o dia local', async ({ page }) => {
+    await servidor(page, [cot('a', 'Bia', 'ACEITO', { aceitoEm: '2026-12-29T01:30:00Z', projetoId: 'p9' })])
+    await page.goto('/cotacoes/a')
+    await expect(page.getByRole('region', { name: 'Aceitos' })).toContainText('Aceito em 28 dez 2026')
+    await expect(page.getByRole('region', { name: 'Detalhe do pedido' })).toContainText('Aceito em 28 dez 2026')
+  })
+})

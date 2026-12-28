@@ -10,6 +10,7 @@ import {
   CANAIS,
   chegou,
   GRUPOS,
+  isoLocal,
   INTERVALO_MS,
   MSG_MUDOU,
   ROTULO_CANAL,
@@ -326,7 +327,7 @@ function Detalhe({ c, agir, aoSubstituir }: { c: Cotacao; agir: Agir; aoSubstitu
       )}
       {c.situacao === 'ACEITO' && (
         <p>
-          {c.aceitoEm && `Aceito em ${dataBR(c.aceitoEm.slice(0, 10))}. `}
+          {c.aceitoEm && `Aceito em ${dataBR(isoLocal(c.aceitoEm))}. `}
           {c.projetoId && <Link to={`/projetos/${c.projetoId}`}>Abrir projeto</Link>}
         </p>
       )}
@@ -362,7 +363,7 @@ function linhaDoGrupo(c: Cotacao): string {
   if (c.situacao === 'NOVO') return chegou(c)
   if (c.situacao === 'A_ENVIAR' && c.prazoOrcamento) return `Enviar até ${dataBR(c.prazoOrcamento)}`
   if (c.situacao === 'AGUARDANDO') return semResposta(c)
-  if (c.situacao === 'ACEITO' && c.aceitoEm) return `Aceito em ${dataBR(c.aceitoEm.slice(0, 10))}`
+  if (c.situacao === 'ACEITO' && c.aceitoEm) return `Aceito em ${dataBR(isoLocal(c.aceitoEm))}`
   return ''
 }
 

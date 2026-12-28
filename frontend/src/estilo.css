@@ -712,7 +712,6 @@ input[aria-invalid='true'] {
   border: 1px solid var(--linha);
   border-radius: 8px;
   padding: 12px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
 }
 .sino-topo {
   display: flex;
