@@ -51,3 +51,7 @@ Status: CONCERNS · etapa: implementacao · commit: d5c3c05
 Achado 1 da rodada 1 resolvido (UPDATE com condição de situação e 409).
 1. frontend/src/paginas/Cotacoes.tsx:55 e 261: `lembrado` fica em `useState` do `Detalhe`, que remonta ao trocar de pedido; lembrar, abrir outro pedido e voltar cria uma segunda tarefa, contra "uma única vez" (C4/R4). → Guardar os ids já lembrados em `Tela` e passar ao `Detalhe`; teste de C4: lembrar, abrir outro, voltar, botão continua "Está nas suas tarefas" e há uma só tarefa.
 2. screenshots/cel-editar.png e cel-a-enviar-digitando.png: capturas fullPage com barra inferior cobrindo o campo e janela "Editar pedido" cortada sem "Salvar". → Refazer só com a viewport do celular, campo de valor em foco acima da barra e janela com "Salvar" visível; ajustar CSS (`scroll-margin-bottom`) se preciso.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+Resposta à rodada 2 (Revisor): (1) `Tela` guarda num `Set` os ids já lembrados e passa ao `Detalhe`; teste novo de C4 (lembrar, abrir outro, voltar: botão "Está nas suas tarefas", uma só tarefa). (2) Prints `cel-a-enviar-digitando.png` e `cel-editar.png` refeitos só com a viewport 390x844; CSS com `scroll-margin-bottom` e botões fixos no fim da janela de edição. `cotacoes.spec.ts` 45 passam.
