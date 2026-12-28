@@ -43,7 +43,7 @@ export function reais(centavos: number): string {
   return f.format(centavos / 100).replaceAll(' ', ' ')
 }
 
-const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
+export const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro']
 
 export function mesValido(m: string | null): m is string {
   return m !== null && /^\d{4}-(0[1-9]|1[0-2])$/.test(m)
@@ -99,4 +99,11 @@ export function resumo(contas: Conta[], hoje: string) {
     } else if (c.vencimento <= fim) r.proximas += 1
   }
   return r
+}
+
+// A receber em aberto vencido, de qualquer mês (indicador do Painel).
+export function aReceberEmAtraso(contas: Conta[], hoje: string): number {
+  let t = 0
+  for (const c of contas) if (c.tipo === 'RECEBER' && emAtraso(c, hoje)) t += c.valorCentavos
+  return t
 }
