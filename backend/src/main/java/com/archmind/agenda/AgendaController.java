@@ -147,9 +147,28 @@ public class AgendaController {
                 u.escritorioId(),
                 d,
                 a);
+        List<Map<String, Object>> orcamentos = "TITULAR".equals(u.papel())
+                ? jdbc.query(
+                        """
+                        select id, solicitante_nome, prazo_orcamento from cotacao
+                        where escritorio_id = ? and situacao = 'A_ENVIAR' and prazo_orcamento between ? and ?
+                        order by prazo_orcamento, solicitante_nome
+                        """,
+                        (rs, n) -> {
+                            Map<String, Object> m = new LinkedHashMap<>();
+                            m.put("cotacaoId", rs.getObject("id", UUID.class));
+                            m.put("solicitante", rs.getString("solicitante_nome"));
+                            m.put("dia", rs.getObject("prazo_orcamento", LocalDate.class).toString());
+                            return m;
+                        },
+                        u.escritorioId(),
+                        d,
+                        a)
+                : List.of();
         Map<String, Object> r = new LinkedHashMap<>();
         r.put("compromissos", compromissos);
         r.put("prazos", prazos);
+        r.put("orcamentos", orcamentos);
         return r;
     }
 
