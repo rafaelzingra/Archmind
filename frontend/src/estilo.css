@@ -1156,9 +1156,21 @@ input[type='checkbox'] {
 }
 
 /* Financeiro */
+.mes-cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+}
 .mes-titulo {
   font-size: 1.6rem;
-  margin: 0 0 12px;
+  margin: 0 8px 0 0;
+}
+.mes-cabecalho .botao-discreto {
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 1.2rem;
 }
 .totais {
   display: grid;
@@ -1181,12 +1193,6 @@ input[type='checkbox'] {
   font-size: 1.4rem;
   font-weight: 700;
   overflow-wrap: anywhere;
-}
-.resumo-contas p {
-  margin: 0;
-}
-.resumo-contas p + p {
-  margin-top: 4px;
 }
 .aba-contas {
   margin-bottom: 16px;
@@ -1223,9 +1229,12 @@ input[type='checkbox'] {
 }
 .conta-acoes {
   display: flex;
+  align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
   justify-content: flex-end;
+}
+.conta-acoes .botao-discreto {
+  order: -1;
 }
 @media (max-width: 700px) {
   .totais {
@@ -1239,7 +1248,14 @@ input[type='checkbox'] {
     grid-column: 1 / -1;
   }
   .conta-acoes {
-    justify-content: flex-start;
+    justify-content: space-between;
+  }
+  .conta-acoes .botao-claro {
+    min-height: 44px;
+  }
+  .conta-acoes .botao-discreto {
+    order: 1;
+    min-height: 44px;
   }
   .conta-valor {
     text-align: right;

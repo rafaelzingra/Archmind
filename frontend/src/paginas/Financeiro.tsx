@@ -7,24 +7,18 @@ import {
   emAtraso,
   mesValido,
   reais,
-  resumo,
   somarMeses,
   totaisDoMes,
   tituloMes,
   type Conta,
 } from './dinheiro'
 
-function plural(n: number, um: string, varios: string) {
-  return `${n} ${n === 1 ? um : varios}`
-}
-
 function Linha({ c, hoje, aoAlternar, aoExcluir }: { c: Conta; hoje: string; aoAlternar: (c: Conta) => void; aoExcluir: (c: Conta) => void }) {
   const receber = c.tipo === 'RECEBER'
   const atraso = emAtraso(c, hoje)
   const estado = c.baixada ? (receber ? 'Recebida' : 'Paga') : atraso ? 'Em atraso' : 'Em aberto'
   const detalhe = [
-    c.projeto?.nome,
-    c.projeto ? c.descricao : null,
+    c.projeto?.nome ?? c.descricao,
     c.parcela ? `parcela ${c.parcela.numero} de ${c.parcela.total}` : null,
   ]
     .filter(Boolean)
@@ -42,9 +36,9 @@ function Linha({ c, hoje, aoAlternar, aoExcluir }: { c: Conta; hoje: string; aoA
       <strong className="conta-valor">{reais(c.valorCentavos)}</strong>
       <span className="conta-acoes">
         <button type="button" className="botao-claro" onClick={() => aoAlternar(c)}>
-          {c.baixada ? 'Desfazer baixa' : receber ? 'Registrar recebimento' : 'Registrar pagamento'}
+          {c.baixada ? 'Desfazer baixa' : receber ? 'Registrar recebimento' : 'Marcar como paga'}
         </button>
-        <button type="button" className="botao-claro botao-excluir" onClick={() => aoExcluir(c)} aria-label={`Excluir ${c.descricao}`}>
+        <button type="button" className="botao-discreto" onClick={() => aoExcluir(c)} aria-label={`Excluir ${c.nome}`}>
           Excluir
         </button>
       </span>
@@ -106,7 +100,7 @@ export default function Financeiro() {
   }
 
   async function excluir(c: Conta) {
-    if (!window.confirm(`Excluir a conta "${c.descricao}"?`)) return
+    if (!window.confirm(`Excluir a conta "${c.nome}"?`)) return
     setAviso('')
     const r = await chamar(`/api/contas/${c.id}`, 'DELETE')
     if (r.status === 204) setContas((cs) => cs.filter((x) => x.id !== c.id))
@@ -115,10 +109,8 @@ export default function Financeiro() {
 
   const pronto = !carregando && !falhou
   const t = totaisDoMes(contas, mes)
-  const r = resumo(contas, hoje)
   const tipo = aba === 'pagar' ? 'PAGAR' : 'RECEBER'
   const doMes = contas.filter((c) => c.tipo === tipo && c.vencimento.startsWith(mes))
-  const temResumo = r.vencidasReceber[0] + r.vencidasPagar[0] + r.proximas > 0
 
   return (
     <>
@@ -136,18 +128,20 @@ export default function Financeiro() {
 
       {pronto && (
         <>
-          <div className="navegar-semana">
-            <button type="button" className="botao-claro" onClick={() => irParaMes(somarMeses(mes, -1))}>
-              Mês anterior
+          <div className="mes-cabecalho">
+            <button type="button" className="botao-discreto" aria-label="Mês anterior" onClick={() => irParaMes(somarMeses(mes, -1))}>
+              ‹
             </button>
-            <button type="button" className="botao-claro" onClick={() => irParaMes(hoje.slice(0, 7))}>
-              Hoje
+            <h2 className="mes-titulo">{tituloMes(mes)}</h2>
+            <button type="button" className="botao-discreto" aria-label="Próximo mês" onClick={() => irParaMes(somarMeses(mes, 1))}>
+              ›
             </button>
-            <button type="button" className="botao-claro" onClick={() => irParaMes(somarMeses(mes, 1))}>
-              Próximo mês
-            </button>
+            {mes !== hoje.slice(0, 7) && (
+              <button type="button" className="botao-discreto" onClick={() => irParaMes(hoje.slice(0, 7))}>
+                Hoje
+              </button>
+            )}
           </div>
-          <h2 className="mes-titulo">{tituloMes(mes)}</h2>
 
           <dl className="totais">
             <div>
@@ -171,22 +165,6 @@ export default function Financeiro() {
               <dd>{reais(t.saldo)}</dd>
             </div>
           </dl>
-
-          {temResumo && (
-            <section className="bloco resumo-contas" aria-label="Vencidas e próximos vencimentos">
-              {r.vencidasReceber[0] > 0 && (
-                <p className="vencido">
-                  {plural(r.vencidasReceber[0], 'conta a receber vencida', 'contas a receber vencidas')}: {reais(r.vencidasReceber[1])}
-                </p>
-              )}
-              {r.vencidasPagar[0] > 0 && (
-                <p className="vencido">
-                  {plural(r.vencidasPagar[0], 'conta a pagar vencida', 'contas a pagar vencidas')}: {reais(r.vencidasPagar[1])}
-                </p>
-              )}
-              {r.proximas > 0 && <p>{plural(r.proximas, 'conta vence', 'contas vencem')} nos próximos 7 dias</p>}
-            </section>
-          )}
 
           <div className="alternador aba-contas" role="group" aria-label="Tipo de conta">
             <button type="button" aria-pressed={aba === 'receber'} onClick={() => ir((p) => p.set('aba', 'receber'))}>
