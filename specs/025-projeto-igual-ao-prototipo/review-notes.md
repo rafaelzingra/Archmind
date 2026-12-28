@@ -60,3 +60,12 @@ Status: CONCERNS · etapa: implementacao · commit: 252e981
 4. frontend/src/paginas/VisaoGeralProjeto.tsx:15-22: dia da semana em minúscula ("quinta, 31 de dezembro") → capitalizar a primeira letra de `dataLonga`, ajustar teste e refazer prints.
 
 Interrompida pelo arquivo `.agents/PARAR` antes da resposta do dev.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+Commit 56063f7. Gates: lint, build e testes afetados verdes.
+
+1. Corrigido: regra virou `.bloco:not(.secao-projeto) > .linhas-projeto li`; Tarefas e Próximos compromissos voltam a 20px.
+2. Corrigido: prints do celular de Arquivos e Financeiro refeitos rolados até o conteúdo (md5 distintos); demais prints afetados refeitos.
+3. Corrigido: pc-projeto-arquivos.png refeito com Planta.png ("Remover planta"), Fachada.jpg ("Usar como planta") e Memorial.pdf sem botão.
+4. Corrigido: `dataLonga` capitalizada ("Terça, 29 de dezembro"); teste C6 confere a inicial maiúscula.
