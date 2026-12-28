@@ -227,4 +227,36 @@ class ContasTest extends AcessoBase {
                 .andExpect(jsonPath("$.erro").value("conta_nao_encontrada"));
         mvc.perform(deleteCom("/api/contas/nao-uuid", c)).andExpect(status().isNotFound());
     }
+
+    @Test
+    void contraparteENome() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        Map<String, Object> m = conta("RECEBER", 100, "2027-01-01");
+        m.put("contraparte", "  Maria Souza  ");
+        mvc.perform(postJson("/api/contas", comRepeticao(m, "MENSAL", 2), c))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$[0].contraparte").value("Maria Souza"))
+                .andExpect(jsonPath("$[1].contraparte").value("Maria Souza"))
+                .andExpect(jsonPath("$[1].nome").value("Maria Souza"));
+        Map<String, Object> vazio = conta("PAGAR", 100, "2027-01-02");
+        vazio.put("contraparte", "   ");
+        mvc.perform(postJson("/api/contas", vazio, c))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$[0].contraparte").doesNotExist())
+                .andExpect(jsonPath("$[0].nome").value("Conta"));
+        Map<String, Object> comProjeto = conta("RECEBER", 100, "2027-01-03");
+        comProjeto.put("projetoId", projeto(c, "Casa A"));
+        mvc.perform(postJson("/api/contas", comProjeto, c))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$[0].nome").value("Maria"));
+        m.remove("repeticao");
+        m.put("contraparte", "a".repeat(120));
+        mvc.perform(postJson("/api/contas", m, c)).andExpect(status().isCreated());
+        m.put("contraparte", "a".repeat(121));
+        mvc.perform(postJson("/api/contas", m, c))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.contraparte").value("Informe até 120 caracteres"));
+        Cookie ze = outroEscritorio();
+        mvc.perform(getCom("/api/contas", ze)).andExpect(jsonPath("$.length()").value(0));
+    }
 }

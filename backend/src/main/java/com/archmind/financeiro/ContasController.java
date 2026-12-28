@@ -33,7 +33,7 @@ public class ContasController {
 
     private static final String SELECT =
             """
-            select c.id, c.tipo, c.descricao, c.valor_centavos, c.vencimento, c.baixa_em, c.numero, c.total,
+            select c.id, c.tipo, c.descricao, c.contraparte, c.valor_centavos, c.vencimento, c.baixa_em, c.numero, c.total,
                    p.id as p_id, p.nome as p_nome, cl.nome as cl_nome
             from conta c
             left join projeto p on p.id = c.projeto_id and p.escritorio_id = c.escritorio_id
@@ -53,6 +53,10 @@ public class ContasController {
         m.put("id", rs.getObject("id", UUID.class));
         m.put("tipo", rs.getString("tipo"));
         m.put("descricao", rs.getString("descricao"));
+        String contraparte = rs.getString("contraparte");
+        m.put("contraparte", contraparte);
+        String cliente = rs.getString("cl_nome");
+        m.put("nome", contraparte != null ? contraparte : cliente != null ? cliente : rs.getString("descricao"));
         m.put("valorCentavos", rs.getLong("valor_centavos"));
         m.put("vencimento", rs.getObject("vencimento", LocalDate.class).toString());
         m.put("baixada", rs.getObject("baixa_em") != null);
@@ -121,6 +125,13 @@ public class ContasController {
         String descricao = corpo.get("descricao") instanceof String s ? s.trim() : "";
         if (descricao.isEmpty() || descricao.length() > 200) {
             erros.put("descricao", "Informe a descrição (até 200 caracteres)");
+        }
+        String contraparte = corpo.get("contraparte") instanceof String s ? s.trim() : "";
+        if (contraparte.length() > 120) {
+            erros.put("contraparte", "Informe até 120 caracteres");
+        }
+        if (contraparte.isEmpty()) {
+            contraparte = null;
         }
         long valor = 0;
         Object v = corpo.get("valorCentavos");
@@ -195,7 +206,8 @@ public class ContasController {
             ids.add(id);
             jdbc.update(
                     "insert into conta (id, escritorio_id, projeto_id, serie_id, numero, total, tipo, descricao,"
-                            + " valor_centavos, vencimento, criado_em) values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                            + " contraparte, valor_centavos, vencimento, criado_em)"
+                            + " values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                     id,
                     esc,
                     projetoId,
@@ -204,6 +216,7 @@ public class ContasController {
                     modo == null ? null : quantidade,
                     tipo,
                     descricao,
+                    contraparte,
                     valorConta,
                     vencimento.plusMonths(i),
                     agora);
