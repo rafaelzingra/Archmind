@@ -10,6 +10,9 @@ public interface Armazenamento {
     /** O conteúdo vem de um fornecedor porque o envio assinado lê o fluxo duas vezes (hash e envio). */
     void gravar(String chave, Supplier<InputStream> conteudo, long tamanho, String contentType, String contentDisposition);
 
+    /** Conteúdo do objeto. Quem chama fecha o fluxo. */
+    InputStream ler(String chave);
+
     /** Link de leitura assinado, com o host público; os dois cabeçalhos de resposta entram na assinatura. */
     String linkDeLeitura(String chave, Duration validade, String contentType, String contentDisposition);
 }

@@ -23,3 +23,6 @@ Thumbs.db
 test-results/
 playwright-report/
 *.tsbuildinfo
+
+# Estúdio: pedidos e arquivos dos projetos em uso pelos agentes (dados de cliente)
+estudio/trabalhos/

@@ -14,6 +14,12 @@ const SO_TITULAR: Papel[] = ['TITULAR']
 export const areas: Area[] = [
   { caminho: '/painel', titulo: 'Painel', icone: 'M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z', papeis: TODOS },
   { caminho: '/projetos', titulo: 'Projetos', icone: 'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10', papeis: TODOS },
+  {
+    caminho: '/estudio',
+    titulo: 'Estúdio',
+    icone: 'M12 3l8 5v8l-8 5-8-5V8zM12 12l8-4M12 12L4 8M12 12v9',
+    papeis: TODOS,
+  },
   { caminho: '/agenda', titulo: 'Agenda', icone: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', papeis: TODOS },
   { caminho: '/tarefas', titulo: 'Tarefas', icone: 'M5 12l4 4 10-10M4 20h16', papeis: TODOS },
   {

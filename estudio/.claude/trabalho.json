@@ -1,0 +1,7 @@
+{
+  "claudeMdExcludes": ["**/[Aa]rchmind*/CLAUDE.md"],
+  "permissions": {
+    "allow": ["Edit(./resultado.json)", "WebSearch"],
+    "deny": ["Bash", "PowerShell", "WebFetch", "Edit(./pedido.md)", "Edit(./recebido/**)"]
+  }
+}

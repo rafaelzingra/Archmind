@@ -1,0 +1,366 @@
+package com.archmind.estudio;
+
+import com.archmind.acesso.ApiException;
+import com.archmind.acesso.UsuarioLogado;
+import com.archmind.acesso.Validacao;
+import com.archmind.arquivos.Armazenamento;
+import com.archmind.arquivos.TiposDeArquivo;
+import com.archmind.cotacoes.Hoje;
+import java.time.Clock;
+import java.time.DayOfWeek;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/** Lado da arquiteta: pede, acompanha, confere, aprova e devolve. */
+@RestController
+public class EstudioController {
+
+    public record NovoTrabalho(String agente, String projetoId, String pedido) {}
+
+    public record Devolucao(String comentario) {}
+
+    public record Decisao(Integer achado, String decisao) {}
+
+    static final int TEXTO_MAXIMO = 4000;
+    static final Duration SINAL_VALIDO = Duration.ofSeconds(60);
+    static final String CORRIGIR = "CORRIGIR";
+    static final String NAO_PROCEDE = "NAO_PROCEDE";
+
+    private static final String SELECT =
+            """
+            select t.id, t.agente, t.pedido, t.estado, t.rodada, t.comentario, t.passo, t.erro, t.criado_em,
+                   t.resultado::text as resultado, t.decisoes::text as decisoes, p.id as p_id, p.nome as p_nome
+            from trabalho_agente t join projeto p on p.id = t.projeto_id
+            """;
+
+    private final JdbcTemplate jdbc;
+    private final Clock clock;
+    private final Armazenamento armazenamento;
+    private final JsonMapper json;
+
+    public EstudioController(JdbcTemplate jdbc, Clock clock, Armazenamento armazenamento, JsonMapper json) {
+        this.jdbc = jdbc;
+        this.clock = clock;
+        this.armazenamento = armazenamento;
+        this.json = json;
+    }
+
+    private Map<String, Object> resumo(java.sql.ResultSet rs) throws java.sql.SQLException {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", rs.getObject("id", UUID.class));
+        m.put("agente", rs.getString("agente"));
+        m.put("titulo", rs.getString("pedido"));
+        m.put("estado", rs.getString("estado"));
+        m.put("passo", rs.getString("passo"));
+        m.put("erro", rs.getString("erro"));
+        m.put("temResultado", rs.getString("resultado") != null);
+        m.put("projeto", Map.of("id", rs.getObject("p_id", UUID.class), "nome", rs.getString("p_nome")));
+        return m;
+    }
+
+    private Map<String, Object> completo(java.sql.ResultSet rs) throws java.sql.SQLException {
+        Map<String, Object> m = resumo(rs);
+        m.put("rodada", rs.getInt("rodada"));
+        m.put("comentario", rs.getString("comentario"));
+        String resultado = rs.getString("resultado");
+        m.put("resultado", resultado == null ? null : json.readTree(resultado));
+        m.put("decisoes", json.readTree(rs.getString("decisoes")));
+        return m;
+    }
+
+    private static UUID uuidOu404(String id, String erro) {
+        try {
+            return UUID.fromString(id);
+        } catch (IllegalArgumentException | NullPointerException e) {
+            throw new ApiException(HttpStatus.NOT_FOUND, erro);
+        }
+    }
+
+    private Map<String, Object> buscar(UUID id, UUID escritorio, boolean travar) {
+        return jdbc
+                .query(
+                        SELECT + " where t.id = ? and t.escritorio_id = ?" + (travar ? " for update of t" : ""),
+                        (rs, n) -> completo(rs),
+                        id,
+                        escritorio)
+                .stream()
+                .findFirst()
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "trabalho_nao_encontrado"));
+    }
+
+    /** Trava a linha e confere o estado, para dois cliques seguidos não valerem duas vezes. */
+    private Map<String, Object> exigir(String id, UsuarioLogado u, String estado) {
+        Map<String, Object> t = buscar(uuidOu404(id, "trabalho_nao_encontrado"), u.escritorioId(), true);
+        if (!estado.equals(t.get("estado"))) {
+            throw new ApiException(HttpStatus.CONFLICT, "estado_mudou");
+        }
+        return t;
+    }
+
+    private static String texto(String valor, String campo, String mensagem) {
+        String limpo = valor == null ? "" : valor.trim();
+        if (limpo.isEmpty() || limpo.length() > TEXTO_MAXIMO) {
+            throw ApiException.invalido(Map.of(campo, mensagem));
+        }
+        return limpo;
+    }
+
+    @GetMapping("/api/estudio")
+    public Map<String, Object> listar(@AuthenticationPrincipal UsuarioLogado u) {
+        Map<String, Object> r = new LinkedHashMap<>();
+        r.put(
+                "trabalhos",
+                jdbc.query(
+                        SELECT + " where t.escritorio_id = ? order by t.criado_em desc, t.id",
+                        (rs, n) -> resumo(rs),
+                        u.escritorioId()));
+        r.put("sugestoes", sugestoes(u.escritorioId()));
+        List<OffsetDateTime> sinal =
+                jdbc.query("select visto_em from estudio_sinal", (rs, n) -> rs.getObject(1, OffsetDateTime.class));
+        r.put(
+                "ligado",
+                !sinal.isEmpty() && sinal.get(0).isAfter(OffsetDateTime.now(clock).minus(SINAL_VALIDO)));
+        return r;
+    }
+
+    /** Hora de cada agente: projeto na etapa dele em que ele ainda não trabalhou. O revisor também precisa de PDF. */
+    private Map<String, Object> sugestoes(UUID escritorio) {
+        Map<String, Object> saida = new LinkedHashMap<>();
+        for (Agente a : Agente.values()) {
+            String marcas = String.join(", ", a.etapas().stream().map(e -> "?").toList());
+            List<Object> args = new ArrayList<>(List.of(escritorio));
+            args.addAll(a.etapas());
+            args.add(a.id());
+            String pdf = a == Agente.REVISAO
+                    ? " and exists (select 1 from arquivo q join arquivo_versao v on v.arquivo_id = q.id"
+                            + " where q.projeto_id = p.id and v.extensao = 'pdf')"
+                    : "";
+            jdbc.query(
+                    "select p.id, p.nome, p.etapa from projeto p where p.escritorio_id = ? and p.etapa in (" + marcas
+                            + ") and not exists (select 1 from trabalho_agente t where t.projeto_id = p.id"
+                            + " and t.agente = ?)" + pdf + " order by p.prazo, p.nome limit 1",
+                    rs -> {
+                        saida.put(
+                                a.id(),
+                                Map.of(
+                                        "projetoId", rs.getObject("id", UUID.class),
+                                        "projeto", rs.getString("nome"),
+                                        "etapa", rs.getString("etapa")));
+                    },
+                    args.toArray());
+        }
+        return saida;
+    }
+
+    @GetMapping("/api/estudio/trabalhos/{id}")
+    public Map<String, Object> abrir(@AuthenticationPrincipal UsuarioLogado u, @PathVariable String id) {
+        return buscar(uuidOu404(id, "trabalho_nao_encontrado"), u.escritorioId(), false);
+    }
+
+    @PostMapping(value = "/api/estudio/trabalhos", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<String, Object>> pedir(
+            @AuthenticationPrincipal UsuarioLogado u, @RequestBody NovoTrabalho corpo) {
+        Map<String, String> erros = Validacao.novo();
+        if (Agente.de(corpo.agente()) == null) {
+            erros.put("agente", "Escolha um agente");
+        }
+        String pedido = corpo.pedido() == null ? "" : corpo.pedido().trim();
+        if (pedido.isEmpty() || pedido.length() > TEXTO_MAXIMO) {
+            erros.put("pedido", "Diga o que você precisa (até 4.000 caracteres)");
+        }
+        Validacao.falharSeHouver(erros);
+        UUID projeto = uuidOu404(corpo.projetoId(), "projeto_nao_encontrado");
+        UUID id = UUID.randomUUID();
+        int criados = jdbc.update(
+                """
+                insert into trabalho_agente (id, escritorio_id, projeto_id, agente, pedido, passo, criado_por, criado_em)
+                select ?, p.escritorio_id, p.id, ?, ?, 'Lendo os dados do projeto', ?, ?
+                from projeto p where p.id = ? and p.escritorio_id = ?
+                """,
+                id,
+                corpo.agente(),
+                pedido,
+                u.id(),
+                OffsetDateTime.now(clock),
+                projeto,
+                u.escritorioId());
+        if (criados == 0) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "projeto_nao_encontrado");
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(buscar(id, u.escritorioId(), false));
+    }
+
+    @Transactional
+    @PostMapping(value = "/api/estudio/trabalhos/{id}/decisao", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public Map<String, Object> decidir(
+            @AuthenticationPrincipal UsuarioLogado u, @PathVariable String id, @RequestBody Decisao corpo) {
+        Map<String, Object> t = exigir(id, u, "PRONTO");
+        String d = corpo.decisao();
+        boolean existe = corpo.achado() != null
+                && achados(t).stream().anyMatch(a -> a.get("n").asInt() == corpo.achado());
+        if (!existe || !(d == null || CORRIGIR.equals(d) || NAO_PROCEDE.equals(d))) {
+            throw ApiException.invalido(Map.of("decisao", "Decisão inválida"));
+        }
+        if (d == null) {
+            jdbc.update(
+                    "update trabalho_agente set decisoes = decisoes - ?::text where id = ?",
+                    corpo.achado().toString(),
+                    t.get("id"));
+        } else {
+            jdbc.update(
+                    "update trabalho_agente set decisoes = decisoes || jsonb_build_object(?::text, ?::text) where id = ?",
+                    corpo.achado().toString(),
+                    d,
+                    t.get("id"));
+        }
+        return buscar((UUID) t.get("id"), u.escritorioId(), false);
+    }
+
+    private static List<JsonNode> achados(Map<String, Object> t) {
+        List<JsonNode> lista = new ArrayList<>();
+        if (t.get("resultado") instanceof JsonNode r && r.get("achados") != null) {
+            r.get("achados").forEach(lista::add);
+        }
+        return lista;
+    }
+
+    /** Aprova. Na revisão, exige uma decisão por achado, e o que vai para correção vira tarefa do projeto. */
+    @Transactional
+    @PostMapping("/api/estudio/trabalhos/{id}/aprovar")
+    public Map<String, Object> aprovar(@AuthenticationPrincipal UsuarioLogado u, @PathVariable String id) {
+        Map<String, Object> t = exigir(id, u, "PRONTO");
+        JsonNode decisoes = (JsonNode) t.get("decisoes");
+        List<String> corrigir = new ArrayList<>();
+        for (JsonNode a : achados(t)) {
+            JsonNode d = decisoes.get(a.get("n").asString());
+            if (d == null) {
+                throw new ApiException(HttpStatus.CONFLICT, "faltam_decisoes");
+            }
+            if (CORRIGIR.equals(d.asString())) {
+                corrigir.add(tituloDaTarefa(a.get("titulo").asString()));
+            }
+        }
+        UUID projeto = (UUID) ((Map<?, ?>) t.get("projeto")).get("id");
+        LocalDate dia = proximoDiaUtil(Hoje.de(clock));
+        for (String titulo : corrigir) {
+            jdbc.update(
+                    """
+                    insert into tarefa (id, escritorio_id, projeto_id, titulo, dia, criado_em)
+                    select ?, ?, ?, ?, ?, ?
+                    where not exists (select 1 from tarefa
+                                      where projeto_id = ? and titulo = ? and concluida_em is null)
+                    """,
+                    UUID.randomUUID(),
+                    u.escritorioId(),
+                    projeto,
+                    titulo,
+                    dia,
+                    OffsetDateTime.now(clock),
+                    projeto,
+                    titulo);
+        }
+        jdbc.update("update trabalho_agente set estado = 'APROVADO' where id = ?", t.get("id"));
+        return buscar((UUID) t.get("id"), u.escritorioId(), false);
+    }
+
+    static String tituloDaTarefa(String achado) {
+        String s = "Corrigir: " + achado.substring(0, 1).toLowerCase(java.util.Locale.ROOT) + achado.substring(1);
+        return s.length() <= 200 ? s : s.substring(0, 200);
+    }
+
+    static LocalDate proximoDiaUtil(LocalDate hoje) {
+        LocalDate d = hoje.plusDays(1);
+        while (d.getDayOfWeek() == DayOfWeek.SATURDAY || d.getDayOfWeek() == DayOfWeek.SUNDAY) {
+            d = d.plusDays(1);
+        }
+        return d;
+    }
+
+    @Transactional
+    @PostMapping(value = "/api/estudio/trabalhos/{id}/devolver", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public Map<String, Object> devolver(
+            @AuthenticationPrincipal UsuarioLogado u, @PathVariable String id, @RequestBody Devolucao corpo) {
+        String comentario = texto(corpo.comentario(), "comentario", "Escreva o que o agente deve mudar");
+        Map<String, Object> t = exigir(id, u, "PRONTO");
+        jdbc.update(
+                """
+                update trabalho_agente set estado = 'DEVOLVIDO', comentario = ?, rodada = rodada + 1,
+                       decisoes = '{}'::jsonb, passo = null, vez = null, visto_em = null
+                where id = ?
+                """,
+                comentario,
+                t.get("id"));
+        return buscar((UUID) t.get("id"), u.escritorioId(), false);
+    }
+
+    @Transactional
+    @PostMapping("/api/estudio/trabalhos/{id}/tentar")
+    public Map<String, Object> tentar(@AuthenticationPrincipal UsuarioLogado u, @PathVariable String id) {
+        Map<String, Object> t = exigir(id, u, "FALHOU");
+        jdbc.update(
+                """
+                update trabalho_agente set estado = case when rodada > 1 then 'DEVOLVIDO' else 'ANDANDO' end,
+                       erro = null, passo = 'Lendo os dados do projeto', vez = null, visto_em = null
+                where id = ?
+                """,
+                t.get("id"));
+        return buscar((UUID) t.get("id"), u.escritorioId(), false);
+    }
+
+    /** Prancha que o achado aponta, servida pelo próprio sistema para a tela poder desenhar por cima. */
+    @GetMapping("/api/estudio/trabalhos/{id}/arquivos/{arquivoId}/{numero}")
+    public ResponseEntity<InputStreamResource> arquivo(
+            @AuthenticationPrincipal UsuarioLogado u,
+            @PathVariable String id,
+            @PathVariable String arquivoId,
+            @PathVariable int numero) {
+        UUID trabalho = uuidOu404(id, "trabalho_nao_encontrado");
+        buscar(trabalho, u.escritorioId(), false);
+        return conteudo(jdbc, armazenamento, trabalho, uuidOu404(arquivoId, "arquivo_nao_encontrado"), numero);
+    }
+
+    /** Só entrega arquivo do mesmo projeto do trabalho. */
+    static ResponseEntity<InputStreamResource> conteudo(
+            JdbcTemplate jdbc, Armazenamento armazenamento, UUID trabalho, UUID arquivo, int numero) {
+        String[] v = jdbc
+                .query(
+                        """
+                        select v.chave, v.extensao from trabalho_agente t
+                        join arquivo a on a.projeto_id = t.projeto_id and a.escritorio_id = t.escritorio_id
+                        join arquivo_versao v on v.arquivo_id = a.id
+                        where t.id = ? and a.id = ? and v.numero = ?
+                        """,
+                        (rs, n) -> new String[] {rs.getString("chave"), rs.getString("extensao")},
+                        trabalho,
+                        arquivo,
+                        numero)
+                .stream()
+                .findFirst()
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "arquivo_nao_encontrado"));
+        return ResponseEntity.ok()
+                .header("Content-Type", TiposDeArquivo.contentType(v[1]))
+                .header("X-Content-Type-Options", "nosniff")
+                .header("Cache-Control", "private, max-age=3600")
+                .body(new InputStreamResource(armazenamento.ler(v[0])));
+    }
+}

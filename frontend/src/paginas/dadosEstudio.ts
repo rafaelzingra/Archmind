@@ -1,0 +1,159 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useOutletContext } from 'react-router'
+import { chamar } from '../api'
+import type { Etapa } from './etapas'
+
+export type EstadoTrabalho = 'ANDANDO' | 'PRONTO' | 'APROVADO' | 'DEVOLVIDO' | 'FALHOU'
+export type Trabalho = {
+  id: string
+  agente: string
+  titulo: string
+  estado: EstadoTrabalho
+  passo: string | null
+  erro: string | null
+  temResultado: boolean
+  projeto: { id: string; nome: string }
+}
+export type Sugestao = { projetoId: string; projeto: string; etapa: Etapa }
+export type DadosEstudio = { trabalhos: Trabalho[]; sugestoes: Record<string, Sugestao>; ligado: boolean }
+
+export type Achado = {
+  n: number
+  titulo: string
+  texto: string
+  pagina: number
+  x: number
+  y: number
+  arquivo: { id: string; numero: number; nome: string } | null
+}
+export type Volume = {
+  nome: string
+  x: number
+  y: number
+  z: number
+  largura: number
+  profundidade: number
+  altura: number
+  cor: string
+}
+export type Resultado = {
+  resumo: string
+  observacao?: string
+  secoes?: { titulo: string; texto: string }[]
+  tabelas?: { titulo: string; colunas: string[]; linhas: string[][] }[]
+  desenho?: { svg: string; legenda: string }
+  volumes?: Volume[]
+  achados?: Achado[]
+  perguntas?: string[]
+}
+export type Decisao = 'CORRIGIR' | 'NAO_PROCEDE'
+export type TrabalhoCompleto = Trabalho & {
+  rodada: number
+  comentario: string | null
+  resultado: Resultado | null
+  decisoes: Record<string, Decisao>
+}
+
+// Mesmos ids dos arquivos em estudio/.claude/agents/ e do enum Agente do servidor.
+export const AGENTES = [
+  {
+    id: 'arquitetura',
+    nome: 'Arquitetura',
+    trabalho: 'Agente de arquitetura',
+    faz: 'Monta programa de necessidades, setorização e alternativas de partido.',
+    precisa: 'briefing e dados do terreno',
+    exemplo: 'Ex.: três alternativas de setorização com a sala voltada para o jardim',
+  },
+  {
+    id: 'design-3d',
+    nome: 'Design 3D',
+    trabalho: 'Agente de design 3D',
+    faz: 'Cria estudos de volume e a descrição pronta para gerar imagens conceituais.',
+    precisa: 'planta e referências',
+    exemplo: 'Ex.: volume da sala com pé-direito duplo e luz do fim da tarde',
+  },
+  {
+    id: 'marcenaria',
+    nome: 'Marcenaria',
+    trabalho: 'Agente de marcenaria',
+    faz: 'Lista as peças de cada móvel, com medidas e material, pronta para o corte.',
+    precisa: 'desenho ou descrição com medidas',
+    exemplo: 'Ex.: lista de peças do armário do quarto, em MDF 18 mm',
+  },
+  {
+    id: 'projeto-executivo',
+    nome: 'Projeto executivo',
+    trabalho: 'Agente de projeto executivo',
+    faz: 'Prepara lista de pranchas, memorial e quadros de esquadrias e acabamentos.',
+    precisa: 'anteprojeto aprovado',
+    exemplo: 'Ex.: quadro de esquadrias a partir da planta geral',
+  },
+  {
+    id: 'revisao-de-executivos',
+    nome: 'Revisão de executivos',
+    trabalho: 'Agente de revisão de executivos',
+    faz: 'Confere as pranchas e aponta cota ausente, divergência e item sem especificação.',
+    precisa: 'pranchas em PDF',
+    exemplo: 'Ex.: conferir as pranchas 01 a 09 antes da entrega',
+  },
+]
+
+export function agente(id: string) {
+  return AGENTES.find((a) => a.id === id)
+}
+
+export const ROTULO_ESTADO: Record<EstadoTrabalho, string> = {
+  PRONTO: 'Esperando você',
+  ANDANDO: 'Em andamento',
+  APROVADO: 'Aprovado',
+  DEVOLVIDO: 'Refazendo com seu comentário',
+  FALHOU: 'Não deu certo',
+}
+
+export function abrivel(t: Trabalho): boolean {
+  return t.estado === 'PRONTO' || t.estado === 'APROVADO'
+}
+
+const INTERVALO_MS = 5000
+
+export type Estudio = { dados: DadosEstudio | null; falhou: boolean; atualizar: () => Promise<void> }
+
+/** Uma consulta só para o menu, a tela Estúdio, o Painel e o projeto. Para com a aba escondida. */
+export function useConsultaDoEstudio(ativo: boolean): Estudio {
+  const [dados, setDados] = useState<DadosEstudio | null>(null)
+  const [falhou, setFalhou] = useState(false)
+  const pedido = useRef(0)
+  const aplicado = useRef(0)
+
+  const atualizar = useCallback(async () => {
+    const n = ++pedido.current
+    const r = await chamar('/api/estudio')
+    if (n < aplicado.current) return
+    aplicado.current = n
+    if (r.status === 200 && Array.isArray(r.corpo?.trabalhos)) {
+      setDados(r.corpo)
+      setFalhou(false)
+    } else setFalhou(true)
+  }, [])
+
+  useEffect(() => {
+    if (!ativo) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void atualizar()
+    const consultar = () => {
+      if (!document.hidden) void atualizar()
+    }
+    const timer = window.setInterval(consultar, INTERVALO_MS)
+    document.addEventListener('visibilitychange', consultar)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', consultar)
+    }
+  }, [ativo, atualizar])
+
+  return { dados, falhou, atualizar }
+}
+
+export function useEstudio(): Estudio {
+  return useOutletContext<Estudio>()
+}

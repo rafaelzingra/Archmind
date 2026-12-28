@@ -57,6 +57,9 @@ public class SegurancaConfig {
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/sessao")
                         .permitAll()
+                        // Programa do computador: confere o próprio segredo em PonteController
+                        .requestMatchers("/api/ponte/**")
+                        .permitAll()
                         // Rotas do titular: toda regra nova de papel entra nesta lista
                         .requestMatchers("/api/equipe/**", "/api/cotacoes/**", "/api/contas/**")
                         .hasRole("TITULAR")

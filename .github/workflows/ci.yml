@@ -70,6 +70,8 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci --no-audit
       - run: npm run lint
+      - run: node --test estudio/*.test.mjs
+        working-directory: .
       - run: npm run build
       - run: npm audit --omit=dev --audit-level=high
       # Playwright só no PR que vai para a principal: é a verificação mais lenta.

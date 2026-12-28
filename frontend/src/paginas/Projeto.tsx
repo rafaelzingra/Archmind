@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { chamar, MSG_ERRO_GERAL } from '../api'
+import AbaAgentes from './AbaAgentes'
 import AbaArquivos from './AbaArquivos'
 import { area, dataBR, ETAPAS, proximaEtapa, ROTULO_ETAPA, vencido, type Projeto as ProjetoDados } from './etapas'
 
 export default function Projeto() {
   const { id } = useParams()
   const [busca, setBusca] = useSearchParams()
-  const aba = busca.get('aba') === 'arquivos' ? 'arquivos' : 'resumo'
+  const pedida = busca.get('aba')
+  const aba = pedida === 'arquivos' || pedida === 'agentes' ? pedida : 'resumo'
   const [projeto, setProjeto] = useState<ProjetoDados | null>(null)
   const [carregando, setCarregando] = useState(true)
   const [naoEncontrado, setNaoEncontrado] = useState(false)
@@ -72,6 +74,7 @@ export default function Projeto() {
           [
             ['resumo', 'Resumo'],
             ['arquivos', 'Arquivos'],
+            ['agentes', 'Agentes'],
           ] as const
         ).map(([chave, rotulo]) => (
           <button
@@ -91,6 +94,7 @@ export default function Projeto() {
 
       <div id="painel-projeto" role="tabpanel" aria-labelledby={`aba-${aba}`}>
         {aba === 'arquivos' && <AbaArquivos projetoId={projeto.id} />}
+        {aba === 'agentes' && <AbaAgentes projetoId={projeto.id} />}
         {aba === 'resumo' && (
           <>
             <section className="bloco" aria-labelledby="t-resumo">
