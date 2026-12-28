@@ -194,6 +194,22 @@ for (const [nome, viewport] of [
       expect(largura[0]).toBeLessThanOrEqual(largura[1])
     })
 
+    test('no celular totais e linha ficam em coluna única; no computador, totais lado a lado', async ({ page }) => {
+      await preparar(page, EXEMPLO)
+      await page.goto('/financeiro')
+      await expect(page.getByRole('heading', { name: 'Janeiro de 2027' })).toBeVisible()
+      const totais = page.locator('dl.totais > div')
+      const xs = await totais.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().x)))
+      if (nome === 'celular') {
+        expect(new Set(xs).size).toBe(1)
+        const texto = await linha(page, 'Renata Prado').locator('.conta-texto').boundingBox()
+        const acoes = await linha(page, 'Renata Prado').locator('.conta-acoes').boundingBox()
+        expect(acoes!.y).toBeGreaterThan(texto!.y + texto!.height - 1)
+      } else {
+        expect(new Set(xs).size).toBe(5)
+      }
+    })
+
     test('baixa e desfaz atualizando os totais', async ({ page }) => {
       await preparar(page, EXEMPLO)
       await page.goto('/financeiro')

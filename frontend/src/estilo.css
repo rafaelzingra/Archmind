@@ -1253,7 +1253,17 @@ input[type='checkbox'] {
     padding: 0 6px 4px;
   }
   .totais {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .totais div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .totais dd {
+    font-size: 1.2rem;
   }
   .conta {
     grid-template-columns: 1fr auto;
