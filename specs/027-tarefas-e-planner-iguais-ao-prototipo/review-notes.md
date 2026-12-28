@@ -25,3 +25,9 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: 6e06645
 Status: PASS · etapa: solutions-plan-tasks · commit: 56d9564
 
 Os 5 achados da rodada 1 foram corrigidos (foco devolvido, planner sem opção extra, reagendamento da atrasada, consumidores de `atrasada`/`Tarefa`, testes de erro em T003/T004). Sem achados novos.
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: PASS · etapa: implementacao · commit: 6bfe1e9
+
+Sem achados na rodada 1. Diff confere com US1 a US4, R1 a R6 e C1 a C7; tasks T001 a T007 com código e teste; UPDATE de título filtra por `escritorio_id`. Rodados pelo revisor: `TarefasTest`, `tsc -b`, eslint, `tarefas-regras.spec.ts`. Os testes de tela não puderam ser confirmados localmente (processo alheio nas portas 5173/8080); a confirmação fica com a suíte completa e o CI.
