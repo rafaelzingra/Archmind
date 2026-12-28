@@ -43,3 +43,11 @@ Status: CONCERNS · etapa: implementacao · commit: 1ea757e
 ## 2026-12-28 · Dev (agente, modo autônomo)
 
 Resposta à rodada 1 (Revisor): `valores` e `editar` repetem a condição de situação no UPDATE e devolvem 409 `situacao_invalida` com 0 linhas. Teste: pedido recusado dá 409 em `PUT /valores` e no PUT do pedido; edição de pedido aguardando dá 200. O 409 da corrida em si não tem teste determinístico. CotacoesTest e ProjetosTest passam (22).
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: CONCERNS · etapa: implementacao · commit: d5c3c05
+
+Achado 1 da rodada 1 resolvido (UPDATE com condição de situação e 409).
+1. frontend/src/paginas/Cotacoes.tsx:55 e 261: `lembrado` fica em `useState` do `Detalhe`, que remonta ao trocar de pedido; lembrar, abrir outro pedido e voltar cria uma segunda tarefa, contra "uma única vez" (C4/R4). → Guardar os ids já lembrados em `Tela` e passar ao `Detalhe`; teste de C4: lembrar, abrir outro, voltar, botão continua "Está nas suas tarefas" e há uma só tarefa.
+2. screenshots/cel-editar.png e cel-a-enviar-digitando.png: capturas fullPage com barra inferior cobrindo o campo e janela "Editar pedido" cortada sem "Salvar". → Refazer só com a viewport do celular, campo de valor em foco acima da barra e janela com "Salvar" visível; ajustar CSS (`scroll-margin-bottom`) se preciso.
