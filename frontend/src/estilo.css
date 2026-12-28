@@ -40,6 +40,7 @@ h2 {
 
 /* Telas de entrada, cadastro e convite */
 .cartao-central {
+  width: calc(100% - 32px);
   max-width: 420px;
   margin: 32px auto;
   padding: 24px;
