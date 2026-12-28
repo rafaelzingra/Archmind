@@ -2688,3 +2688,11 @@ textarea {
     width: 100%;
   }
 }
+@media (min-width: 701px) {
+  .conta {
+    grid-template-columns: minmax(0, 1fr) 170px 100px 340px;
+  }
+}
+.conta-acoes .botao-claro {
+  white-space: nowrap;
+}

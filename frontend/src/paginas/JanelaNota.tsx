@@ -18,8 +18,8 @@ type Props = {
   aoFechar: () => void
 }
 
-function Dado({ rotulo, valor }: { rotulo: string; valor: string }) {
-  async function copiar() {
+function Dado({ rotulo, valor, copiar }: { rotulo: string; valor: string; copiar: boolean }) {
+  async function copiarValor() {
     try {
       await navigator.clipboard.writeText(valor)
     } catch {
@@ -33,19 +33,21 @@ function Dado({ rotulo, valor }: { rotulo: string; valor: string }) {
         <dt className="secundario">{rotulo}</dt>
         <dd>{valor}</dd>
       </div>
-      <button type="button" className="botao-claro" aria-label={`Copiar ${rotulo.toLowerCase()}`} onClick={copiar}>
-        Copiar
-      </button>
+      {copiar && (
+        <button type="button" className="botao-claro" aria-label={`Copiar ${rotulo.toLowerCase()}`} onClick={copiarValor}>
+          Copiar
+        </button>
+      )}
     </div>
   )
 }
 
-function Dados({ conta }: { conta: Conta }) {
+function Dados({ conta, copiar }: { conta: Conta; copiar: boolean }) {
   return (
     <dl className="nota-dados">
-      <Dado rotulo="Cliente" valor={conta.nome} />
-      <Dado rotulo="Serviço" valor={textoServico(conta.descricao)} />
-      <Dado rotulo="Valor" valor={reais(conta.valorCentavos)} />
+      <Dado rotulo="Cliente" valor={conta.nome} copiar={copiar} />
+      <Dado rotulo="Serviço" valor={textoServico(conta.descricao)} copiar={copiar} />
+      <Dado rotulo="Valor" valor={reais(conta.valorCentavos)} copiar={copiar} />
     </dl>
   )
 }
@@ -90,7 +92,7 @@ function Emitir({ conta, aoMudou, aoAtualizar }: Omit<Props, 'aoFechar'>) {
           Portal nacional
         </a>
       </p>
-      <Dados conta={conta} />
+      <Dados conta={conta} copiar />
       <form className="janela-form" onSubmit={registrar} noValidate>
         <div className="campo">
           <label htmlFor="nota-numero">Número da nota</label>
@@ -159,7 +161,7 @@ function Ver({ conta, aoMudou, aoAtualizar }: Omit<Props, 'aoFechar'>) {
 
   return (
     <>
-      <Dados conta={conta} />
+      <Dados conta={conta} copiar={false} />
       <dl className="nota-dados">
         <div className="nota-dado">
           <div>

@@ -274,3 +274,58 @@ test.describe('nota fiscal no computador', () => {
     await expect(page.getByRole('alert').filter({ hasText: 'A conta mudou. Atualizamos a lista.' })).toBeVisible()
   })
 })
+
+test.describe('nota fiscal no celular', () => {
+  test.use({ viewport: { width: 390, height: 800 } })
+
+  async function cabe(page: Page, nome: string) {
+    const caixa = await janela(page, nome).boundingBox()
+    expect(caixa!.x).toBeGreaterThanOrEqual(0)
+    expect(caixa!.x + caixa!.width).toBeLessThanOrEqual(390)
+    expect(caixa!.y).toBeGreaterThanOrEqual(0)
+    const largura = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth])
+    expect(largura[0]).toBeLessThanOrEqual(largura[1])
+  }
+
+  async function alcance(botao: ReturnType<Page['getByRole']>) {
+    const c = await botao.boundingBox()
+    expect(c!.height).toBeGreaterThanOrEqual(44)
+    expect(c!.x).toBeGreaterThanOrEqual(0)
+    expect(c!.x + c!.width).toBeLessThanOrEqual(390)
+  }
+
+  test('C6: janela de emitir cabe na tela e Copiar e Registrar nota têm tamanho de toque', async ({ page }) => {
+    await preparar(page)
+    await page.goto('/financeiro')
+    const emitir = linha(page, 'Renata Prado').getByRole('button', { name: 'Emitir nota fiscal' })
+    await alcance(emitir)
+    await emitir.click()
+    await cabe(page, 'Emitir nota fiscal')
+    const j = janela(page, 'Emitir nota fiscal')
+    for (const b of await j.getByRole('button', { name: /^Copiar/ }).all()) await alcance(b.and(page.getByRole('button')))
+    await alcance(j.getByRole('button', { name: 'Registrar nota' }))
+    await j.getByLabel('Número da nota').fill('9')
+    await j.getByRole('button', { name: 'Registrar nota' }).click()
+    await expect(linha(page, 'Renata Prado').getByRole('button', { name: /Nota emitida/ })).toBeVisible()
+  })
+
+  test('C6: janela da nota cabe na tela e Abrir PDF e Desfazer registro têm tamanho de toque', async ({ page }) => {
+    await preparar(page)
+    await page.goto('/financeiro')
+    const nota = linha(page, 'Caio Lins').getByRole('button', { name: /Nota emitida/ })
+    await alcance(nota)
+    await nota.click()
+    await cabe(page, 'Nota fiscal')
+    const j = janela(page, 'Nota fiscal')
+    await alcance(j.getByRole('button', { name: 'Abrir PDF' }))
+    await alcance(j.getByRole('button', { name: 'Desfazer registro' }))
+  })
+
+  test('C6: linhas com nota não estouram a largura', async ({ page }) => {
+    await preparar(page)
+    await page.goto('/financeiro')
+    await expect(linha(page, 'Caio Lins')).toBeVisible()
+    const largura = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth])
+    expect(largura[0]).toBeLessThanOrEqual(largura[1])
+  })
+})
