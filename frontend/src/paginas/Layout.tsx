@@ -3,6 +3,8 @@ import { Navigate, NavLink, Outlet } from 'react-router'
 import { areasDe, type Area } from '../areas'
 import { useSessao } from '../sessao'
 import Sino from './Avisos'
+import { useConsultaDoEstudio } from './dadosEstudio'
+import Recado from './Recado'
 import Verificando from './Verificando'
 
 const CONSULTA = '(min-width: 768px)'
@@ -27,16 +29,24 @@ function Icone({ d }: { d: string }) {
   )
 }
 
-function Item({ area, aoAbrir }: { area: Area; aoAbrir?: () => void }) {
+type Contagem = Record<string, number>
+
+function Item({ area, contagem, aoAbrir }: { area: Area; contagem: Contagem; aoAbrir?: () => void }) {
+  const n = contagem[area.caminho] ?? 0
   return (
     <NavLink to={area.caminho} className="item-menu" onClick={aoAbrir}>
       <Icone d={area.icone} />
       <span>{area.titulo}</span>
+      {n > 0 && (
+        <span className="menu-contagem" aria-label={`${n} esperando você`}>
+          {n}
+        </span>
+      )}
     </NavLink>
   )
 }
 
-function BarraDoCelular({ lista }: { lista: Area[] }) {
+function BarraDoCelular({ lista, contagem }: { lista: Area[]; contagem: Contagem }) {
   const [aberto, setAberto] = useState(false)
   const aoAbrir = () => setAberto(false)
 
@@ -49,13 +59,13 @@ function BarraDoCelular({ lista }: { lista: Area[] }) {
       {aberto && (
         <div className="mais-painel" role="dialog" aria-label="Mais áreas">
           {resto.map((a) => (
-            <Item key={a.caminho} area={a} aoAbrir={aoAbrir} />
+            <Item key={a.caminho} area={a} contagem={contagem} aoAbrir={aoAbrir} />
           ))}
         </div>
       )}
       <nav className="barra-inferior" aria-label="Principal">
         {visiveis.map((a) => (
-          <Item key={a.caminho} area={a} aoAbrir={aoAbrir} />
+          <Item key={a.caminho} area={a} contagem={contagem} aoAbrir={aoAbrir} />
         ))}
         {resto.length > 0 && (
           <button type="button" className="item-menu" aria-expanded={aberto} onClick={() => setAberto(!aberto)}>
@@ -71,6 +81,8 @@ function BarraDoCelular({ lista }: { lista: Area[] }) {
 export default function Layout() {
   const { estado, sair } = useSessao()
   const computador = useComputador()
+  const estudio = useConsultaDoEstudio(estado.fase === 'logado')
+  const contagem = { '/estudio': estudio.dados?.trabalhos.filter((t) => t.estado === 'PRONTO').length ?? 0 }
 
   if (estado.fase === 'carregando') return <Verificando />
   if (estado.fase === 'anonimo') {
@@ -87,7 +99,7 @@ export default function Layout() {
           <p className="marca">Archmind</p>
           <nav aria-label="Principal">
             {lista.map((a) => (
-              <Item key={a.caminho} area={a} />
+              <Item key={a.caminho} area={a} contagem={contagem} />
             ))}
           </nav>
           {!usuario.semLogin && (
@@ -118,10 +130,11 @@ export default function Layout() {
           </div>
         )}
         <main className="conteudo">
-          <Outlet />
+          <Outlet context={estudio} />
         </main>
       </div>
-      {!computador && <BarraDoCelular lista={lista} />}
+      {!computador && <BarraDoCelular lista={lista} contagem={contagem} />}
+      <Recado />
     </div>
   )
 }

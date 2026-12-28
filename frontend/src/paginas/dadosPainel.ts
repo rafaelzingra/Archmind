@@ -1,12 +1,13 @@
 import { diaCurto, emAtraso, MESES, reais, resumo, totaisDoMes, type Conta } from './dinheiro'
 import { atrasada, nomeDoDia, type Tarefa } from './dadosTarefas'
 import { chegou, diasEntre, type Aviso, type Cotacao } from './pedidos'
+import type { Trabalho } from './dadosEstudio'
 import type { Projeto } from './etapas'
 
 export const LIMITE_ITENS = 8
 export const LIMITE_PROJETOS = 5
 
-export type TipoItem = 'ORCAMENTO_ATRASADO' | 'CONTA_VENCIDA' | 'ORCAMENTO_A_VENCER' | 'TAREFA_ATRASADA' | 'NOVA_SOLICITACAO'
+export type TipoItem = 'ORCAMENTO_ATRASADO' | 'CONTA_VENCIDA' | 'ORCAMENTO_A_VENCER' | 'TAREFA_ATRASADA' | 'NOVA_SOLICITACAO' | 'AGENTE_TERMINOU'
 
 export type Item = {
   chave: string
@@ -24,6 +25,7 @@ export type Fontes = {
   contas?: Conta[]
   tarefas?: Tarefa[]
   cotacoes?: Cotacao[]
+  trabalhos?: Trabalho[]
 }
 
 const ORDEM_AVISO: Aviso['tipo'][] = ['ORCAMENTO_ATRASADO', 'ORCAMENTO_A_VENCER', 'NOVA_SOLICITACAO']
@@ -118,6 +120,19 @@ export function itensPrecisaDeVoce(f: Fontes, hoje: string): Item[] {
   }
 
   saida.push(...doAviso.NOVA_SOLICITACAO)
+
+  for (const t of (f.trabalhos ?? []).filter((x) => x.estado === 'PRONTO')) {
+    saida.push({
+      chave: `AGENTE-${t.id}`,
+      tipo: 'AGENTE_TERMINOU',
+      titulo: t.titulo,
+      situacao: 'Agente terminou',
+      urgente: false,
+      detalhe: t.projeto.nome,
+      acao: 'Conferir',
+      link: `/estudio/${t.id}`,
+    })
+  }
   return saida
 }
 
