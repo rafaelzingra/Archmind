@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type DragEvent } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { chamar, MSG_ERRO_GERAL } from '../api'
 import {
   dataValida,
@@ -36,7 +36,6 @@ function porHorario(a: Compromisso, b: Compromisso) {
 
 export default function Agenda() {
   const [params, setParams] = useSearchParams()
-  const navegar = useNavigate()
   const hoje = hojeISO()
   const pedida = params.get('semana')
   const segunda = segundaDe(dataValida(pedida) ? pedida : hoje)
@@ -102,13 +101,6 @@ export default function Agenda() {
     <div className="agenda">
       <div className="titulo-linha">
         <h1>{tituloDaSemana(segunda)}</h1>
-        <button
-          type="button"
-          className="botao"
-          onClick={() => navegar(`/agenda/compromissos/novo?dia=${dias.includes(hoje) ? hoje : segunda}`)}
-        >
-          Novo compromisso
-        </button>
       </div>
 
       <div className="barra-semana">

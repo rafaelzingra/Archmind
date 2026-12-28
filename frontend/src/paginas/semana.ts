@@ -14,6 +14,7 @@ export type Compromisso = {
   dia: string
   inicio: string
   fim: string
+  local?: string | null
   projeto: { id: string; nome: string } | null
 }
 

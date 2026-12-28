@@ -1,11 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { chamar, errosDeCampo, MSG_ERRO_GERAL } from '../api'
 import Campo from './Campo'
 import { dataValida, ROTULO_TIPO, segundaDe, TIPOS, type Compromisso as Dados } from './semana'
 import { hojeISO, type Projeto } from './etapas'
-
-const NOVO = 'novo'
 
 function Voltar({ semana }: { semana?: string }) {
   return (
@@ -17,20 +15,18 @@ function Voltar({ semana }: { semana?: string }) {
 
 export default function Compromisso() {
   const { id } = useParams()
-  const [params] = useSearchParams()
   const navegar = useNavigate()
-  const criando = id === NOVO
-  const diaPedido = params.get('dia')
 
-  const [carregando, setCarregando] = useState(!criando)
+  const [carregando, setCarregando] = useState(true)
   const [naoEncontrado, setNaoEncontrado] = useState(false)
   const [falhou, setFalhou] = useState(false)
   const [projetos, setProjetos] = useState<Projeto[]>([])
   const [titulo, setTitulo] = useState('')
   const [tipo, setTipo] = useState('REUNIAO')
-  const [dia, setDia] = useState(dataValida(diaPedido) ? diaPedido : hojeISO())
+  const [dia, setDia] = useState(hojeISO())
   const [inicio, setInicio] = useState('09:00')
   const [fim, setFim] = useState('10:00')
+  const [local, setLocal] = useState('')
   const [projetoId, setProjetoId] = useState('')
   const [campos, setCampos] = useState<Record<string, string>>({})
   const [erro, setErro] = useState('')
@@ -42,29 +38,28 @@ export default function Compromisso() {
     async function carregar() {
       const [p, c] = await Promise.all([
         chamar('/api/projetos'),
-        criando ? null : chamar(`/api/compromissos/${encodeURIComponent(id ?? '')}`),
+        chamar(`/api/compromissos/${encodeURIComponent(id ?? '')}`),
       ])
       if (!ativo) return
       if (p.status === 200) setProjetos(p.corpo)
-      if (c) {
-        if (c.status === 200) {
-          const d: Dados = c.corpo
-          setTitulo(d.titulo)
-          setTipo(d.tipo)
-          setDia(d.dia)
-          setInicio(d.inicio)
-          setFim(d.fim)
-          setProjetoId(d.projeto?.id ?? '')
-        } else if (c.status === 404) setNaoEncontrado(true)
-        else setFalhou(true)
-      }
+      if (c.status === 200) {
+        const d: Dados = c.corpo
+        setTitulo(d.titulo)
+        setTipo(d.tipo)
+        setDia(d.dia)
+        setInicio(d.inicio)
+        setFim(d.fim)
+        setLocal(d.local ?? '')
+        setProjetoId(d.projeto?.id ?? '')
+      } else if (c.status === 404) setNaoEncontrado(true)
+      else setFalhou(true)
       setCarregando(false)
     }
     carregar()
     return () => {
       ativo = false
     }
-  }, [id, criando])
+  }, [id])
 
   async function enviar(e: FormEvent) {
     e.preventDefault()
@@ -76,14 +71,13 @@ export default function Compromisso() {
       dia: dia || null,
       inicio: inicio || null,
       fim: fim || null,
+      local,
       projetoId: projetoId || null,
     }
     setEnviando(true)
-    const r = criando
-      ? await chamar('/api/compromissos', 'POST', corpo)
-      : await chamar(`/api/compromissos/${encodeURIComponent(id ?? '')}`, 'PUT', corpo)
+    const r = await chamar(`/api/compromissos/${encodeURIComponent(id ?? '')}`, 'PUT', corpo)
     setEnviando(false)
-    if (r.status === 200 || r.status === 201) navegar(`/agenda?semana=${segundaDe(r.corpo.dia)}`)
+    if (r.status === 200) navegar(`/agenda?semana=${segundaDe(r.corpo.dia)}`)
     else if (r.status === 400) setCampos(errosDeCampo(r))
     else if (r.status === 404) setNaoEncontrado(true)
     else setErro(MSG_ERRO_GERAL)
@@ -112,7 +106,7 @@ export default function Compromisso() {
   return (
     <>
       <Voltar semana={dataValida(dia) ? segundaDe(dia) : undefined} />
-      <h1>{criando ? 'Novo compromisso' : 'Compromisso'}</h1>
+      <h1>Compromisso</h1>
       <section className="bloco" aria-label="Dados do compromisso">
         <form onSubmit={enviar} noValidate>
           <Campo rotulo="Título" value={titulo} onChange={(e) => setTitulo(e.target.value)} erro={campos.titulo} />
@@ -132,6 +126,7 @@ export default function Compromisso() {
             <Campo rotulo="Início" type="time" value={inicio} onChange={(e) => setInicio(e.target.value)} erro={campos.inicio} />
             <Campo rotulo="Fim" type="time" value={fim} onChange={(e) => setFim(e.target.value)} erro={campos.fim} />
           </div>
+          <Campo rotulo="Local (opcional)" value={local} onChange={(e) => setLocal(e.target.value)} erro={campos.local} />
           <div className="campo">
             <label htmlFor="comp-projeto">Projeto (opcional)</label>
             <select
@@ -165,27 +160,25 @@ export default function Compromisso() {
         </form>
       </section>
 
-      {!criando && (
-        <section className="bloco" aria-label="Excluir compromisso">
-          {!confirmando ? (
-            <button type="button" className="botao-claro" onClick={() => setConfirmando(true)}>
-              Excluir
-            </button>
-          ) : (
-            <>
-              <p>Excluir este compromisso?</p>
-              <div className="acoes">
-                <button type="button" className="botao" onClick={excluir} disabled={enviando}>
-                  Confirmar exclusão
-                </button>
-                <button type="button" className="botao-claro" onClick={() => setConfirmando(false)}>
-                  Manter
-                </button>
-              </div>
-            </>
-          )}
-        </section>
-      )}
+      <section className="bloco" aria-label="Excluir compromisso">
+        {!confirmando ? (
+          <button type="button" className="botao-claro" onClick={() => setConfirmando(true)}>
+            Excluir
+          </button>
+        ) : (
+          <>
+            <p>Excluir este compromisso?</p>
+            <div className="acoes">
+              <button type="button" className="botao" onClick={excluir} disabled={enviando}>
+                Confirmar exclusão
+              </button>
+              <button type="button" className="botao-claro" onClick={() => setConfirmando(false)}>
+                Manter
+              </button>
+            </div>
+          </>
+        )}
+      </section>
     </>
   )
 }

@@ -19,7 +19,11 @@ async function preparar(page: Page, inicial: T[]) {
   await page.route('**/api/projetos', (route) => route.fulfill({ status: 200, json: [JATOBA] }))
   await page.route('**/api/tarefas', async (route) => {
     const req = route.request()
-    if (req.method() === 'GET') return route.fulfill({ status: 200, json: estado.tarefas })
+    if (req.method() === 'GET') {
+      // o servidor devolve por dia, sem dia por último
+      const ordenadas = [...estado.tarefas].sort((x, y) => (x.dia ?? '9999').localeCompare(y.dia ?? '9999'))
+      return route.fulfill({ status: 200, json: ordenadas })
+    }
     const corpo = req.postDataJSON()
     estado.corposPost.push(corpo)
     if (!String(corpo.titulo).trim()) {
@@ -116,20 +120,26 @@ for (const [nome, viewport] of [
       const estado = await preparar(page, [])
       await page.goto('/tarefas')
       await page.getByRole('button', { name: 'Novo', exact: true }).click()
-      await page.getByLabel('Título').fill('Pedir orçamento')
-      await page.getByLabel('Projeto (opcional)').selectOption('p1')
-      await page.getByRole('button', { name: 'Criar tarefa' }).click()
+      const janela = page.getByRole('dialog', { name: 'Novo' })
+      await expect(janela.getByLabel('O que é')).toHaveValue('TAREFA')
+      await expect(janela.getByLabel('Dia')).toHaveValue('2027-01-13')
+      await janela.getByLabel('Título').fill('Pedir orçamento')
+      await janela.getByLabel('Dia').fill('')
+      await janela.getByLabel('Projeto').selectOption('p1')
+      await janela.getByRole('button', { name: 'Salvar' }).click()
       await expect(page.getByRole('region', { name: 'Sem dia' })).toContainText('Pedir orçamento')
       await expect(page.getByRole('region', { name: 'Sem dia' })).toContainText('Casa Jatobá')
       expect(estado.corposPost[0]).toMatchObject({ projetoId: 'p1', dia: null })
     })
 
-    test('formulário Novo mostra erro de título', async ({ page }) => {
-      await preparar(page, [])
+    test('formulário Novo mostra erro de título e a tela não tem outro botão Novo', async ({ page }) => {
+      const estado = await preparar(page, [])
       await page.goto('/tarefas')
+      await expect(page.getByRole('button', { name: 'Novo', exact: true })).toHaveCount(1)
       await page.getByRole('button', { name: 'Novo', exact: true }).click()
-      await page.getByRole('button', { name: 'Criar tarefa' }).click()
-      await expect(page.getByText('Informe o título da tarefa')).toBeVisible()
+      await page.getByRole('dialog', { name: 'Novo' }).getByRole('button', { name: 'Salvar' }).click()
+      await expect(page.getByRole('dialog', { name: 'Novo' }).getByText('Informe o título da tarefa')).toBeVisible()
+      expect(estado.corposPost).toHaveLength(0)
     })
 
     test('conclui e reabre', async ({ page }) => {
@@ -247,9 +257,10 @@ test.describe('tarefas: criação com dia, ordem e planner', () => {
     const estado = await preparar(page, [])
     await page.goto('/tarefas')
     await page.getByRole('button', { name: 'Novo', exact: true }).click()
-    await page.getByLabel('Título').fill('Devolver chaves')
-    await page.getByLabel('Dia (opcional)').fill('2027-01-05')
-    await page.getByRole('button', { name: 'Criar tarefa' }).click()
+    const janela = page.getByRole('dialog', { name: 'Novo' })
+    await janela.getByLabel('Título').fill('Devolver chaves')
+    await janela.getByLabel('Dia').fill('2027-01-05')
+    await janela.getByRole('button', { name: 'Salvar' }).click()
     await expect(page.getByRole('region', { name: 'Atrasadas' })).toContainText('Devolver chaves')
     expect(estado.corposPost[0]).toMatchObject({ dia: '2027-01-05', projetoId: null })
   })
@@ -258,9 +269,10 @@ test.describe('tarefas: criação com dia, ordem e planner', () => {
     await preparar(page, [tarefa('x', 'Depois', '2027-01-15'), tarefa('y', 'Sem dia', null)])
     await page.goto('/tarefas')
     await page.getByRole('button', { name: 'Novo', exact: true }).click()
-    await page.getByLabel('Título').fill('Antes')
-    await page.getByLabel('Dia (opcional)').fill('2027-01-14')
-    await page.getByRole('button', { name: 'Criar tarefa' }).click()
+    const janela = page.getByRole('dialog', { name: 'Novo' })
+    await janela.getByLabel('Título').fill('Antes')
+    await janela.getByLabel('Dia').fill('2027-01-14')
+    await janela.getByRole('button', { name: 'Salvar' }).click()
     await expect(page.getByRole('region', { name: 'Resto da semana' }).getByRole('listitem')).toHaveCount(2)
     await expect(page.getByRole('region', { name: 'Resto da semana' }).locator('strong')).toHaveText(['Antes', 'Depois'])
     // mover também reordena: "Depois" passa para antes de "Antes"

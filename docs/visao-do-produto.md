@@ -89,7 +89,7 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 021 | Gerir a equipe | ⬜ | Só faz sentido se houver equipe. O login está desligado (023) |
 | 022 | Pedidos do formulário do Google | ⬜ | Precisa do link do formulário e de acesso às respostas |
 | 023 | Uso local sem login | ✅ Concluída | PR #30. Pedido direto do dono |
-| 024 | Navegação e botão Novo do protótipo | ⬜ | |
+| 024 | Navegação e botão Novo do protótipo | ✅ Concluída | PR #34. |
 | 025 | Projeto igual ao protótipo | ⬜ | A aba "Agentes" é das Features 011 a 016 |
 | 026 | Agenda igual ao protótipo | ⬜ | |
 | 027 | Tarefas e planner iguais ao protótipo | ⬜ | |
@@ -115,15 +115,6 @@ Pedido do dono em 28/12/2026: o sistema funciona igual ao protótipo, "sem tirar
 - **Dados existentes** continuam funcionando. Campo novo é opcional para registro antigo.
 - **Estúdio:** a tela, o item de menu com contador, a aba "Agentes" do projeto e os avisos de agentes já estão na `develop` (Features 011 a 016). Mantenha tudo isso ao refazer menu, projeto e painel. A única mudança permitida é a posição no menu.
 - **Reaproveitar:** `Janela.tsx` (janela com Esc, clique fora e foco) e `Recado.tsx` (aviso curto no rodapé) já existem. Não crie outros.
-
-### Feature 024 - Navegação e botão Novo do protótipo
-
-- **Problema:** o menu, a barra do topo e a criação de itens são diferentes do que ela aprovou, e cada tela cria do seu jeito.
-- **Resultado esperado:** o menu segue a ordem Painel, Agenda, Tarefas, Cotações, Projetos, Estúdio (quando existir), Financeiro e Instagram, com o contador de Cotações (pedidos novos mais orçamentos a enviar). A barra do topo mostra o nome da área, o botão "Novo" e o sino com a contagem. "Novo" abre em qualquer tela o mesmo formulário, com "O que é": tarefa, compromisso, pedido de cotação ou conta, já na opção da tela atual e com o projeto preenchido quando ela está em um. Depois de salvar, ela vai para a tela do item e vê "Salvo". O sino abre a lateral de avisos com título, quando, detalhe e o botão de cada pendência, igual à lista "Precisa de você". No celular, a barra inferior tem Painel, Agenda, Projetos, Estúdio (quando existir) e Mais, com Tarefas, Cotações, Financeiro e Instagram dentro de Mais.
-- **Fora de escopo:** mudar o conteúdo das telas; tela Estúdio.
-- **Depende de:** 009, 023.
-- **Decisões tomadas:** "Notas fiscais" sai do menu, porque a nota nasce da conta recebida. "Equipe" só aparece com o login ligado. As janelas fecham com Esc, com clique fora e com "Fechar", e o foco volta para onde estava. O compromisso criado por "Novo" dura uma hora, como no protótipo. Os dados que o formulário curto não pede são completados no item. O local do compromisso é gravado já aqui.
-- **Interface:** protótipo, `novo.png`, menu e topo de todas as imagens, e `celular-*`.
 
 ### Feature 025 - Projeto igual ao protótipo
 

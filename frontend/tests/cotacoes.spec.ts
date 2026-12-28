@@ -55,6 +55,7 @@ type Estado = {
   chamadas: string[]
   proximo: number | null // status forçado na próxima ação
   consultas: number
+  consultasAvisos: number
 }
 
 async function servidor(page: Page, lista: Cot[] = [], usuario = TITULAR): Promise<Estado> {
@@ -65,9 +66,16 @@ async function servidor(page: Page, lista: Cot[] = [], usuario = TITULAR): Promi
     chamadas: [],
     proximo: null,
     consultas: 0,
+    consultasAvisos: 0,
   }
   await page.route('**/api/sessao', (route) => route.fulfill({ status: 200, json: e.usuario }))
-  await page.route('**/api/avisos', (route) => route.fulfill({ status: 200, json: e.avisos }))
+  await page.route('**/api/avisos', (route) => {
+    e.consultasAvisos++
+    return route.fulfill({ status: 200, json: e.avisos })
+  })
+  await page.route('**/api/tarefas', (route) => route.fulfill({ status: 200, json: [] }))
+  await page.route('**/api/contas', (route) => route.fulfill({ status: 200, json: [] }))
+  await page.route('**/api/projetos', (route) => route.fulfill({ status: 200, json: [] }))
   await page.route('**/api/projetos/p9', (route) =>
     route.fulfill({
       status: 200,
@@ -104,7 +112,7 @@ async function servidor(page: Page, lista: Cot[] = [], usuario = TITULAR): Promi
     const nova = cot('novo1', corpo.solicitante.nome, 'NOVO', {
       titulo: corpo.titulo,
       canal: corpo.canal,
-      areaM2: corpo.areaM2,
+      areaM2: corpo.areaM2 ?? null,
     })
     e.lista.unshift(nova)
     return route.fulfill({ status: 201, json: nova })
@@ -198,25 +206,23 @@ for (const [nome, viewport] of [
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
     })
 
-    test('novo pedido: erro de campo, duplicado e sucesso', async ({ page }) => {
+    test('Novo pedido: só o nome, com título e canal padrão, e a tela não tem outro botão Novo', async ({ page }) => {
       const e = await servidor(page)
       await page.goto('/cotacoes')
-      await page.getByRole('button', { name: 'Novo' }).click()
-      await page.getByRole('button', { name: 'Registrar pedido' }).click()
-      await expect(page.getByText('Informe o nome de quem pediu')).toBeVisible()
-      await expect(page.getByText('Escolha o canal do pedido')).toBeVisible()
-      await page.getByLabel('Nome de quem pediu').fill('Marina')
-      await page.getByLabel('Título do pedido').fill('Cobertura')
-      await page.getByLabel('Canal').selectOption('EMAIL')
-      await page.getByLabel('Identificador externo (opcional)').fill('dup')
-      await page.getByRole('button', { name: 'Registrar pedido' }).click()
-      await expect(page.getByText('Esse pedido já foi registrado')).toBeVisible()
-      await page.getByLabel('Identificador externo (opcional)').fill('')
-      await page.getByLabel('Área em m² (opcional)').fill('140,5')
-      await page.getByRole('button', { name: 'Registrar pedido' }).click()
+      await expect(page.getByRole('button', { name: 'Novo', exact: true })).toHaveCount(1)
+      await page.getByRole('button', { name: 'Novo', exact: true }).click()
+      const janela = page.getByRole('dialog', { name: 'Novo' })
+      await expect(janela.getByLabel('O que é')).toHaveValue('PEDIDO')
+      await janela.getByRole('button', { name: 'Salvar' }).click()
+      await expect(janela.getByText('Informe o nome de quem pediu')).toBeVisible()
+      expect(e.chamadas.filter((c) => c.startsWith('POST'))).toHaveLength(0)
+      await janela.getByLabel('Nome de quem pediu').fill('Marina')
+      await janela.getByRole('button', { name: 'Salvar' }).click()
       await expect(page).toHaveURL(/\/cotacoes\/novo1$/)
       await expect(page.getByRole('region', { name: 'Pedidos novos' })).toContainText('Marina')
-      expect(e.chamadas.at(-1)).toContain('"areaM2":140.5')
+      expect(e.chamadas.at(-1)).toBe(
+        'POST criar {"solicitante":{"nome":"Marina"},"titulo":"Pedido registrado à mão","descricao":"Complete os dados do pedido quando falar com a pessoa.","canal":"OUTRO"}',
+      )
     })
 
     test('prazo, enviado e aceite abrem o projeto', async ({ page }) => {
@@ -288,13 +294,6 @@ for (const [nome, viewport] of [
           quando: '2020-01-01',
         },
         {
-          tipo: 'ORCAMENTO_A_VENCER',
-          cotacaoId: 'a',
-          solicitante: 'Ana',
-          dia: '2099-01-10',
-          quando: '2099-01-10',
-        },
-        {
           tipo: 'NOVA_SOLICITACAO',
           cotacaoId: 'b',
           solicitante: 'Ze',
@@ -303,28 +302,30 @@ for (const [nome, viewport] of [
         },
       ]
       await page.goto('/projetos')
-      await expect(page.getByRole('button', { name: 'Avisos, 3 novos' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Avisos, 2 novos' })).toBeVisible()
       await page.getByRole('button', { name: /Avisos/ }).click()
       const painel = page.getByRole('dialog', { name: 'Avisos' })
       await expect(painel).toContainText('Orçamento de Lia atrasado')
-      await expect(painel).toContainText('Enviar orçamento de Ana até 10 jan 2099')
-      await painel.getByRole('link', { name: 'Nova solicitação: Ze' }).click()
+      await expect(painel).toContainText('Ze pediu uma cotação')
+      await painel.getByRole('link', { name: 'Ver pedido' }).click()
       await expect(page).toHaveURL(/\/cotacoes\/b$/)
       await expect(painel).toHaveCount(0)
     })
 
-    test('painel sem avisos', async ({ page }) => {
+    test('lateral sem pendências diz Nada pede decisão agora', async ({ page }) => {
       await servidor(page)
       await page.goto('/projetos')
+      await expect(page.getByRole('button', { name: 'Avisos', exact: true })).toBeVisible()
       await page.getByRole('button', { name: 'Avisos' }).click()
-      await expect(page.getByText('Nenhum aviso')).toBeVisible()
+      await expect(page.getByText('Nada pede decisão agora')).toBeVisible()
     })
 
-    test('equipe não vê Cotações nem sino', async ({ page }) => {
-      await servidor(page, [], EQUIPE)
+    test('equipe não vê Cotações e não chama avisos', async ({ page }) => {
+      const e = await servidor(page, [], EQUIPE)
       await page.goto('/projetos')
-      await expect(page.getByRole('button', { name: /Avisos/ })).toHaveCount(0)
+      await expect(page.getByRole('button', { name: 'Avisos' })).toBeVisible()
       await expect(page.getByRole('link', { name: 'Cotações' })).toHaveCount(0)
+      expect(e.consultasAvisos).toBe(0)
       for (const url of ['/cotacoes', '/cotacoes/a']) {
         await page.goto(url)
         await expect(
