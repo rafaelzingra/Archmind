@@ -239,3 +239,74 @@ for (const [nome, viewport] of [
     })
   })
 }
+
+test.describe('tarefas: criação com dia, ordem e planner', () => {
+  test.use({ viewport: { width: 1280, height: 800 } })
+
+  test('Novo com dia anterior vai para Atrasadas e envia o dia', async ({ page }) => {
+    const estado = await preparar(page, [])
+    await page.goto('/tarefas')
+    await page.getByRole('button', { name: 'Novo', exact: true }).click()
+    await page.getByLabel('Título').fill('Devolver chaves')
+    await page.getByLabel('Dia (opcional)').fill('2027-01-05')
+    await page.getByRole('button', { name: 'Criar tarefa' }).click()
+    await expect(page.getByRole('region', { name: 'Atrasadas' })).toContainText('Devolver chaves')
+    expect(estado.corposPost[0]).toMatchObject({ dia: '2027-01-05', projetoId: null })
+  })
+
+  test('tarefa criada com dia anterior entra na ordem do servidor', async ({ page }) => {
+    await preparar(page, [tarefa('x', 'Depois', '2027-01-15'), tarefa('y', 'Sem dia', null)])
+    await page.goto('/tarefas')
+    await page.getByRole('button', { name: 'Novo', exact: true }).click()
+    await page.getByLabel('Título').fill('Antes')
+    await page.getByLabel('Dia (opcional)').fill('2027-01-14')
+    await page.getByRole('button', { name: 'Criar tarefa' }).click()
+    await expect(page.getByRole('region', { name: 'Resto da semana' }).getByRole('listitem')).toHaveCount(2)
+    await expect(page.getByRole('region', { name: 'Resto da semana' }).locator('strong')).toHaveText(['Antes', 'Depois'])
+    // mover também reordena: "Depois" passa para antes de "Antes"
+    await page.getByRole('button', { name: 'Planner da semana' }).click()
+    await page.getByLabel('Dia de Depois').selectOption('2027-01-13')
+    await page.getByRole('button', { name: 'Lista' }).click()
+    await expect(page.getByRole('region', { name: 'Hoje' })).toContainText('Depois')
+  })
+
+  test('conclui e reabre pelo planner', async ({ page }) => {
+    await preparar(page, [tarefa('b', 'Escolher piso', '2027-01-13')])
+    await page.goto('/tarefas?visao=planner')
+    await page.getByLabel('Concluir Escolher piso').click()
+    await expect(page.getByRole('heading', { name: '0 tarefas abertas' })).toBeVisible()
+    await expect(page.locator('.cartao-tarefa strong.riscado')).toHaveText('Escolher piso')
+    await page.getByLabel('Concluir Escolher piso').click()
+    await expect(page.getByRole('heading', { name: '1 tarefa aberta' })).toBeVisible()
+    await expect(page.locator('.riscado')).toHaveCount(0)
+  })
+
+  test('cancelar a confirmação mantém a tarefa', async ({ page }) => {
+    const estado = await preparar(page, [tarefa('b', 'Escolher piso', '2027-01-13')])
+    page.once('dialog', (d) => d.dismiss())
+    await page.goto('/tarefas')
+    await page.getByRole('button', { name: 'Excluir Escolher piso' }).click()
+    await expect(page.getByText('Escolher piso')).toBeVisible()
+    expect(estado.tarefas).toHaveLength(1)
+  })
+
+  test('Adicionar fica desabilitado durante o envio', async ({ page }) => {
+    await preparar(page, [])
+    let liberar: () => void = () => {}
+    const segura = new Promise<void>((r) => (liberar = r))
+    await page.route('**/api/tarefas', async (route) => {
+      if (route.request().method() === 'POST') {
+        await segura
+        return route.fulfill({ status: 201, json: tarefa('z', 'Uma', '2027-01-13') })
+      }
+      return route.fallback()
+    })
+    await page.goto('/tarefas')
+    await page.getByLabel('Nova tarefa para hoje').fill('Uma')
+    await page.getByRole('button', { name: 'Adicionar' }).click()
+    await expect(page.getByRole('button', { name: 'Adicionar' })).toBeDisabled()
+    liberar()
+    await expect(page.getByRole('region', { name: 'Hoje' })).toContainText('Uma')
+    await expect(page.getByRole('button', { name: 'Adicionar' })).toBeEnabled()
+  })
+})

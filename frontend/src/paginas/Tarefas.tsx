@@ -8,6 +8,7 @@ import {
   atrasada,
   GRUPOS,
   grupoDe,
+  ordenar,
   rotuloAbertas,
   segundaDe,
   semanaValida,
@@ -126,6 +127,7 @@ export default function Tarefas() {
   const [titulo, setTitulo] = useState('')
   const [erroTitulo, setErroTitulo] = useState('')
   const [erroRapido, setErroRapido] = useState('')
+  const [adicionando, setAdicionando] = useState(false)
 
   const carregar = useCallback(async () => {
     const r = await chamar('/api/tarefas')
@@ -166,9 +168,11 @@ export default function Tarefas() {
     e.preventDefault()
     setErroTitulo('')
     setErroRapido('')
+    setAdicionando(true)
     const r = await chamar('/api/tarefas', 'POST', { titulo, dia: hojeISO() })
+    setAdicionando(false)
     if (r.status === 201) {
-      setTarefas((ts) => [...ts, r.corpo])
+      setTarefas((ts) => ordenar([...ts, r.corpo]))
       setTitulo('')
     } else if (r.status === 400) setErroTitulo(errosDeCampo(r).titulo ?? 'Informe o título da tarefa (até 200 caracteres)')
     else setErroRapido(MSG_ERRO_GERAL)
@@ -184,7 +188,7 @@ export default function Tarefas() {
   async function alterar(t: Tarefa, corpo: Record<string, unknown>) {
     setAviso('')
     const r = await chamar(`/api/tarefas/${t.id}`, 'PATCH', corpo)
-    if (r.status === 200) setTarefas((ts) => ts.map((x) => (x.id === t.id ? r.corpo : x)))
+    if (r.status === 200) setTarefas((ts) => ordenar(ts.map((x) => (x.id === t.id ? r.corpo : x))))
     else await aposFalha(r.status)
   }
 
@@ -238,7 +242,7 @@ export default function Tarefas() {
               />
               {erroTitulo && <p className="erro-campo">{erroTitulo}</p>}
             </div>
-            <button type="submit" className="botao-claro">
+            <button type="submit" className="botao-claro" disabled={adicionando}>
               Adicionar
             </button>
             {!formAberto && (
@@ -258,7 +262,7 @@ export default function Tarefas() {
               projetos={projetos}
               aoCancelar={() => setFormAberto(false)}
               aoCriar={(t) => {
-                setTarefas((ts) => [...ts, t])
+                setTarefas((ts) => ordenar([...ts, t]))
                 setFormAberto(false)
               }}
             />

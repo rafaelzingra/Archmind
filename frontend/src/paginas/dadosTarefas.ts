@@ -64,3 +64,8 @@ export function atrasada(t: Tarefa, hoje = hojeISO()): boolean {
 export function rotuloAbertas(n: number): string {
   return n === 1 ? '1 tarefa aberta' : `${n} tarefas abertas`
 }
+
+// Mesma ordem do servidor: dia ascendente, sem dia por último; empates mantêm a posição atual.
+export function ordenar(ts: Tarefa[]): Tarefa[] {
+  return [...ts].sort((a, b) => (a.dia ?? '9999-99-99').localeCompare(b.dia ?? '9999-99-99'))
+}
