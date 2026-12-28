@@ -7,6 +7,7 @@ import Convite from './paginas/Convite'
 import Entrar from './paginas/Entrar'
 import Estado from './paginas/Estado'
 import Layout from './paginas/Layout'
+import Projeto from './paginas/Projeto'
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
             {areas.map((a) => (
               <Route key={a.caminho} path={a.caminho} element={<Area area={a} />} />
             ))}
+            <Route path="/projetos/:id" element={<Projeto />} />
             <Route path="*" element={<Navigate to="/projetos" replace />} />
           </Route>
         </Routes>

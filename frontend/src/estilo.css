@@ -290,3 +290,113 @@ input[aria-invalid='true'] {
 .link-convite p {
   margin: 0;
 }
+
+/* Projetos */
+.titulo-linha {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.titulo-linha h1 {
+  margin: 0;
+}
+.linha-campos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.novo-cliente {
+  border: 1px solid var(--linha);
+  border-radius: 6px;
+  margin: 0 0 16px;
+  padding: 12px 12px 0;
+}
+.novo-cliente legend {
+  padding: 0 6px;
+  color: var(--texto-2);
+  font-size: 0.9rem;
+}
+.acoes {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.cartoes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.cartao-projeto {
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+}
+.cartao-link {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  color: inherit;
+  text-decoration: none;
+  min-height: 44px;
+}
+.cartao-nome {
+  overflow-wrap: anywhere;
+}
+.cartao-dados {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin-top: 4px;
+}
+.vencido {
+  color: var(--alerta);
+  font-weight: 600;
+}
+.etapas {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.etapas li {
+  font-size: 0.85rem;
+  border: 1px solid var(--linha);
+  border-radius: 6px;
+  padding: 4px 10px;
+  color: var(--texto-2);
+}
+.etapas li.etapa-atual {
+  border-color: #e08a3c;
+  border-width: 2px;
+  color: var(--texto);
+  font-weight: 600;
+}
+.dados {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0 0 16px;
+}
+.dados dt {
+  color: var(--texto-2);
+}
+.dados dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.conteudo a {
+  color: var(--acao);
+}
+.conteudo a.cartao-link {
+  color: inherit;
+}

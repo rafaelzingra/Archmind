@@ -67,7 +67,7 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 |---|---|---|---|
 | 001 | Base do projeto | ✅ Concluída | PR #4. |
 | 002 | Acesso ao escritório | ✅ Concluída | PR #11. |
-| 003 | Clientes e projetos | ⬜ | |
+| 003 | Clientes e projetos | ✅ Concluída | PR #13. |
 | 004 | Arquivos do projeto em tempo real | ⬜ | |
 | 005 | Agenda de reuniões e prazos | ⬜ | |
 | 006 | Tarefas e planner | ⬜ | |
@@ -88,15 +88,6 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 ## Próximas features
 
 A ordem dos blocos é a ordem do roadmap. Os campos estão explicados em `metodo/fluxo.md`. O cabeçalho segue sempre o formato "Feature", número de três dígitos, hífen e nome: o modo autônomo lê a fila daqui. Em "Depende de", cite as features pelo número.
-
-### Feature 003 - Clientes e projetos
-
-- **Problema:** cada projeto vive espalhado em pastas e conversas.
-- **Resultado esperado:** ela cadastra cliente e projeto, vê todos em uma lista e abre cada um separadamente, com etapa atual, prazo, área e dados do cliente. Ela avança a etapa.
-- **Fora de escopo:** arquivos; financeiro do projeto; agentes.
-- **Depende de:** 002.
-- **Decisões tomadas:** cada projeto é armazenado separadamente. Etapas: Briefing, Estudo preliminar, Anteprojeto, Executivo e Obra (suposição).
-- **Interface:** protótipo, telas "Projetos" e "Projeto".
 
 ### Feature 004 - Arquivos do projeto em tempo real
 
