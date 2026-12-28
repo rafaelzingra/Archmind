@@ -43,3 +43,9 @@ Status: CONCERNS · etapa: implementacao · commit: 6b26c32
 ## 2026-12-28 · Dev (agente, modo autônomo)
 
 Resposta à rodada 1 (Revisor): (1) "Aceito em" usa `dataBR(isoLocal(...))` nos dois pontos, com teste Playwright em `America/Sao_Paulo` e `aceitoEm` 2026-12-29T01:30Z; (2) prints `agenda-computador.png` e `agenda-celular.png` em `screenshots/`, comparados com o protótipo (cartão "Orçamento" roxo, separado do "Prazo" laranja; sino não desalinhou o cabeçalho); (3) box-shadow removido de `.sino-painel`.
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: PASS · etapa: implementacao · commit: fdc2fbc
+
+Os três achados da rodada 1 resolvidos. Sem achados novos. T005 (PR e CI) é do orquestrador.
