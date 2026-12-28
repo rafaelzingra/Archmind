@@ -305,15 +305,19 @@ public class CotacaoController {
             }
         }
         Validacao.falharSeHouver(erros);
-        jdbc.update(
+        int n = jdbc.update(
                 "update cotacao set valor_levantamento = ?, valor_estudo = ?, valor_anteprojeto = ?,"
-                        + " valor_executivo = ? where id = ? and escritorio_id = ?",
+                        + " valor_executivo = ? where id = ? and escritorio_id = ?"
+                        + " and situacao in ('NOVO', 'A_ENVIAR')",
                 v[0],
                 v[1],
                 v[2],
                 v[3],
                 uuid,
                 u.escritorioId());
+        if (n == 0) {
+            throw new ApiException(HttpStatus.CONFLICT, SITUACAO_INVALIDA);
+        }
         return buscar(uuid, u.escritorioId());
     }
 
@@ -396,7 +400,13 @@ public class CotacaoController {
         }
         args.add(uuid);
         args.add(u.escritorioId());
-        jdbc.update("update cotacao set " + String.join(", ", sets) + " where id = ? and escritorio_id = ?", args.toArray());
+        int n = jdbc.update(
+                "update cotacao set " + String.join(", ", sets) + " where id = ? and escritorio_id = ?"
+                        + " and situacao in ('NOVO', 'A_ENVIAR', 'AGUARDANDO')",
+                args.toArray());
+        if (n == 0) {
+            throw new ApiException(HttpStatus.CONFLICT, SITUACAO_INVALIDA);
+        }
         return buscar(uuid, u.escritorioId());
     }
 

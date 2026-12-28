@@ -97,6 +97,15 @@ class CotacoesTest extends AcessoBase {
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.erro").value("situacao_invalida"));
         valores(c, "00000000-0000-0000-0000-000000000000", "{}").andExpect(status().isNotFound());
+        String r = criar(c, corpo("Rita", "Recusada"));
+        acao(c, r, "recusar", 200);
+        valores(c, r, "{\"estudo\":1}")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.erro").value("situacao_invalida"));
+        edit(c, r, "{\"titulo\":\"x\"}")
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.erro").value("situacao_invalida"));
+        edit(c, id, "{\"titulo\":\"Ainda aguardando\"}").andExpect(status().isOk());
     }
 
     @Test
