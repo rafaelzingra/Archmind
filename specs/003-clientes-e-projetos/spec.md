@@ -17,9 +17,9 @@ Cada projeto vive espalhado em pastas e conversas. Esta feature cria o cadastro 
 Como arquiteta, quero cadastrar um projeto e o cliente dele, para ter tudo num lugar só.
 
 1. **Dado** que estou em "Projetos", **quando** clico em "Novo projeto" e informo nome, prazo, área (m²) e o cliente, **então** o projeto é criado na etapa Briefing e abre a página dele.
-2. **Dado** o formulário, **quando** escolho "Novo cliente" e informo nome (obrigatório), e-mail e telefone (opcionais), **então** o cliente é criado junto e fica na lista para os próximos projetos.
+2. **Dado** o formulário, **quando** escolho "Novo cliente" e informo nome (obrigatório), e-mail e telefone (opcionais), **então** cliente e projeto são criados juntos, de uma vez só, e o cliente fica na lista para os próximos projetos.
 3. **Dado** que já há clientes, **quando** abro o formulário, **então** posso escolher um deles em vez de criar outro.
-4. **Dado** nome vazio, prazo ausente, área zero ou negativa, ou cliente não escolhido, **quando** envio, **então** vejo o erro ao lado do campo e nada é salvo.
+4. **Dado** nome vazio, prazo ausente, área zero ou negativa, ou cliente não escolhido, **quando** envio, **então** vejo o erro ao lado do campo e nada é salvo, nem o cliente novo.
 
 ### US2 - Ver todos os projetos (P1)
 
@@ -54,7 +54,7 @@ Como usuária, quero avançar a etapa do projeto, para refletir onde ele está.
 
 - **R1:** todo cliente e projeto pertence ao escritório da sessão; o escritório nunca vem de campo da tela, e o cliente de um projeto tem de ser do mesmo escritório (`docs/arquitetura.md`).
 - **R2:** a etapa só muda para a seguinte da ordem, nunca por valor livre enviado pela tela.
-- **R3:** nome do projeto e do cliente até 120 caracteres; área em m², maior que zero, até 2 casas; prazo é uma data.
+- **R3:** nome do projeto e do cliente até 120 caracteres, e-mail até 254, telefone até 30; área em m², maior que zero, até 2 casas; prazo é uma data.
 - **R4:** `docs/visao-do-produto.md` e `metodo/` não mudam nesta feature.
 
 ## Interface
