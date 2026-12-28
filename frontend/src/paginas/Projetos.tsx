@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { chamar, errosDeCampo, MSG_ERRO_GERAL } from '../api'
 import Campo from './Campo'
+import { numeroBR } from '../numero'
 import { area, dataBR, ROTULO_ETAPA, vencido, type Cliente, type Projeto } from './etapas'
 
 const NOVO = 'novo'
@@ -23,11 +24,10 @@ function NovoProjeto({ clientes, aoCancelar }: { clientes: Cliente[]; aoCancelar
     e.preventDefault()
     setCampos({})
     setErro('')
-    const areaNum = areaTxt.trim() === '' ? null : Number(areaTxt.trim().replace(',', '.'))
     const corpo: Record<string, unknown> = {
       nome,
       prazo: prazo || null,
-      areaM2: areaNum !== null && Number.isFinite(areaNum) ? areaNum : null,
+      areaM2: numeroBR(areaTxt),
     }
     if (escolha === NOVO) corpo.cliente = { nome: cNome, email: cEmail, telefone: cTelefone }
     else if (escolha) corpo.clienteId = escolha
