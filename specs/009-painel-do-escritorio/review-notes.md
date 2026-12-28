@@ -8,3 +8,13 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: 2b2cc44
 
 1. spec.md (US1.2) e solutions.md: o exemplo "Chegou há 2 horas" não bate com `chegou()` em `frontend/src/paginas/pedidos.ts`, que só devolve "Chegou hoje", "Chegou ontem" ou "Chegou há N dias" → trocar o exemplo por "Chegou hoje" ou "Chegou há 2 dias".
 2. solutions.md (Regras, "Itens de Precisa de você") e grill.md (Q1): há duas datas de referência. `/api/avisos` usa o relógio do servidor; contas, tarefas e "Hoje" usam a data do navegador. O Q1 afirma falsamente que o servidor não depende de fuso → corrigir a frase do Q1, registrar no Solutions qual fonte segue qual relógio e deixar claro que o teste de C1 usa dados e relógio coerentes.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+1. Corrigido: exemplo trocado por "Chegou hoje" na spec (US1.2); o Solutions não citava o exemplo.
+2. Corrigido: Q1 do Grill não diz mais que o servidor não depende de fuso e registra a diferença de relógio; o Solutions ganhou o item "Relógios" com a fonte de cada dado e a coerência de dados e relógio nos testes de C1.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+1. Corrigido: exemplo trocado por "Chegou hoje" na spec (US1.2); o Solutions não citava o exemplo.
+2. Corrigido: Q1 do Grill não diz mais que o servidor não depende de fuso e registra a diferença de relógio; o Solutions ganhou o item "Relógios" com a fonte de cada dado e a coerência de dados e relógio nos testes de C1.

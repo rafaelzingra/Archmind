@@ -17,7 +17,7 @@ Hoje, para saber o que fazer primeiro, é preciso abrir Cotações, Financeiro, 
 Como titular, quero ver primeiro o que depende de mim, para começar pelo que importa.
 
 1. **Dado** o painel aberto, **quando** carrega, **então** o bloco "Precisa de você" lista, nesta ordem: orçamentos atrasados, contas vencidas (a receber e a pagar), orçamentos a vencer (hoje ou amanhã), tarefas atrasadas e pedidos novos de cotação.
-2. **Dado** um item, **quando** o leio, **então** vejo título, situação em destaque ("Venceu em 10 jan", "Vence amanhã", "Chegou há 2 horas") e uma ação que leva à origem: orçamento e pedido a `/cotacoes/:id`, conta a `/financeiro?mes=AAAA-MM&aba=receber|pagar` do vencimento, tarefa a `/tarefas`.
+2. **Dado** um item, **quando** o leio, **então** vejo título, situação em destaque ("Venceu em 10 jan", "Vence amanhã", "Chegou hoje") e uma ação que leva à origem: orçamento e pedido a `/cotacoes/:id`, conta a `/financeiro?mes=AAAA-MM&aba=receber|pagar` do vencimento, tarefa a `/tarefas`.
 3. **Dado** mais de 8 itens, **quando** vejo o bloco, **então** aparecem os 8 primeiros e "Ver mais N" mostra os demais.
 4. **Dado** nada pendente, **então** vejo "Nada pede decisão agora".
 

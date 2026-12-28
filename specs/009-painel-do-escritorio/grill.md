@@ -11,7 +11,7 @@
 
 ### Q1 - De onde vêm os dados do painel?
 
-- **A (recomendada):** do navegador, chamando as APIs que já existem, e somando com as funções das telas de origem. Cumpre "só mostra dados que já existem", não cria rota nem segunda regra de soma, e o servidor segue sem depender de fuso.
+- **A (recomendada):** do navegador, chamando as APIs que já existem, e somando com as funções das telas de origem. Cumpre "só mostra dados que já existem", não cria rota nem segunda regra de soma, e as contas, tarefas e a agenda de hoje seguem a data do navegador. Os avisos de cotação seguem o relógio do servidor (America/Sao_Paulo, 007); pode haver diferença por pouco tempo perto da meia-noite, aceita.
 - **B:** endpoint `GET /api/painel` agregado no servidor.
 - **Resposta:** Decidido no modo autônomo (2026-12-28), revisar: opção A. Alternativas: B (fuso fixo e regra duplicada; ganha em número de chamadas, que é pequeno aqui).
 
