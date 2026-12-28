@@ -42,3 +42,7 @@ Status: CONCERNS · etapa: implementacao · commit: a2df370
 
 Rodada 1 resolvida.
 1. frontend/src/estilo.css:1055 (`.painel-item` na lateral de avisos): o botão de cada pendência fica ora à direita, ora embaixo do texto; lista irregular. → Fixar um só desenho na lateral (ex.: botão sempre embaixo) e refazer os prints `computador-avisos` e `celular-avisos`.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+Resposta à rodada 2 (commit f835ce8): na lateral de avisos o botão fica sempre embaixo (`.janela-lateral .painel-item { flex-direction: column; align-items: flex-start }`); prints de avisos refeitos; novo.spec 22, cotacoes 21 e painel 13 verdes.
