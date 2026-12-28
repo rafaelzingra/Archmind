@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router'
 import { chamar, errosDeCampo, MSG_ERRO_GERAL } from '../api'
 import { hojeISO } from './etapas'
-import Campo from './Campo'
 import PlannerSemana from './PlannerSemana'
 import {
   atrasada,
@@ -14,8 +13,6 @@ import {
   semanaValida,
   type Tarefa,
 } from './dadosTarefas'
-
-type Projeto = { id: string; nome: string }
 
 export type Acoes = {
   alternar: (t: Tarefa) => void
@@ -41,77 +38,6 @@ export function Linha({ t, acoes }: { t: Tarefa; acoes: Acoes }) {
   )
 }
 
-function NovaTarefa({
-  projetos,
-  aoCriar,
-  aoCancelar,
-}: {
-  projetos: Projeto[]
-  aoCriar: (t: Tarefa) => void
-  aoCancelar: () => void
-}) {
-  const [titulo, setTitulo] = useState('')
-  const [projetoId, setProjetoId] = useState('')
-  const [dia, setDia] = useState('')
-  const [campos, setCampos] = useState<Record<string, string>>({})
-  const [erro, setErro] = useState('')
-  const [enviando, setEnviando] = useState(false)
-
-  async function enviar(e: FormEvent) {
-    e.preventDefault()
-    setCampos({})
-    setErro('')
-    setEnviando(true)
-    const r = await chamar('/api/tarefas', 'POST', {
-      titulo,
-      projetoId: projetoId || null,
-      dia: dia || null,
-    })
-    setEnviando(false)
-    if (r.status === 201) aoCriar(r.corpo)
-    else if (r.status === 400) setCampos(errosDeCampo(r))
-    else if (r.status === 404) setCampos({ projetoId: 'Escolha um projeto válido' })
-    else setErro(MSG_ERRO_GERAL)
-  }
-
-  return (
-    <section className="bloco" aria-labelledby="t-nova">
-      <h2 id="t-nova">Nova tarefa</h2>
-      <form onSubmit={enviar} noValidate>
-        <Campo rotulo="Título" value={titulo} onChange={(e) => setTitulo(e.target.value)} erro={campos.titulo} />
-        <div className="linha-campos">
-          <div className="campo">
-            <label htmlFor="nova-projeto">Projeto (opcional)</label>
-            <select id="nova-projeto" value={projetoId} onChange={(e) => setProjetoId(e.target.value)}>
-              <option value="">Escritório (sem projeto)</option>
-              {projetos.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.nome}
-                </option>
-              ))}
-            </select>
-            {campos.projetoId && <p className="erro-campo">{campos.projetoId}</p>}
-          </div>
-          <Campo rotulo="Dia (opcional)" type="date" value={dia} onChange={(e) => setDia(e.target.value)} erro={campos.dia} />
-        </div>
-        {erro && (
-          <p role="alert" className="erro-form">
-            {erro}
-          </p>
-        )}
-        <div className="acoes">
-          <button type="submit" className="botao" disabled={enviando}>
-            Criar tarefa
-          </button>
-          <button type="button" className="botao-claro" onClick={aoCancelar}>
-            Cancelar
-          </button>
-        </div>
-      </form>
-    </section>
-  )
-}
-
 export default function Tarefas() {
   const [params, setParams] = useSearchParams()
   const visao = params.get('visao') === 'planner' ? 'planner' : 'lista'
@@ -119,11 +45,9 @@ export default function Tarefas() {
   const semana = semanaValida(semanaParam) ? segundaDe(semanaParam) : segundaDe(hojeISO())
 
   const [tarefas, setTarefas] = useState<Tarefa[]>([])
-  const [projetos, setProjetos] = useState<Projeto[]>([])
   const [carregando, setCarregando] = useState(true)
   const [falhou, setFalhou] = useState(false)
   const [aviso, setAviso] = useState('')
-  const [formAberto, setFormAberto] = useState(false)
   const [titulo, setTitulo] = useState('')
   const [erroTitulo, setErroTitulo] = useState('')
   const [erroRapido, setErroRapido] = useState('')
@@ -142,12 +66,6 @@ export default function Tarefas() {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     carregar()
   }, [carregar])
-
-  async function abrirForm() {
-    setFormAberto(true)
-    const r = await chamar('/api/projetos')
-    if (r.status === 200) setProjetos(r.corpo)
-  }
 
   function trocarVisao(v: 'lista' | 'planner') {
     const p = new URLSearchParams(params)
@@ -245,27 +163,11 @@ export default function Tarefas() {
             <button type="submit" className="botao-claro" disabled={adicionando}>
               Adicionar
             </button>
-            {!formAberto && (
-              <button type="button" className="botao" onClick={abrirForm}>
-                Novo
-              </button>
-            )}
           </form>
           {erroRapido && (
             <p role="alert" className="erro-form">
               {erroRapido}
             </p>
-          )}
-
-          {formAberto && (
-            <NovaTarefa
-              projetos={projetos}
-              aoCancelar={() => setFormAberto(false)}
-              aoCriar={(t) => {
-                setTarefas((ts) => ordenar([...ts, t]))
-                setFormAberto(false)
-              }}
-            />
           )}
 
           {visao === 'lista' && tarefas.length === 0 && <p className="secundario">Nenhuma tarefa ainda</p>}

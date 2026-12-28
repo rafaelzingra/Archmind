@@ -4,10 +4,9 @@ import { chamar, errosDeCampo, MSG_ERRO_GERAL, type Resposta } from '../api'
 import { areas, podeAbrir } from '../areas'
 import { numeroBR } from '../numero'
 import { useSessao } from '../sessao'
-import { EVENTO_AVISOS } from './Avisos'
+import { EVENTO_AVISOS } from './pendencias'
 import Campo from './Campo'
 import {
-  CANAIS,
   chegou,
   GRUPOS,
   isoLocal,
@@ -24,145 +23,6 @@ import { area as areaTxt, dataBR } from './etapas'
 
 function avisarSino() {
   window.dispatchEvent(new Event(EVENTO_AVISOS))
-}
-
-function NovoPedido({ aoCriar, aoCancelar }: { aoCriar: (c: Cotacao) => void; aoCancelar: () => void }) {
-  const [v, setV] = useState({
-    nome: '',
-    email: '',
-    telefone: '',
-    titulo: '',
-    descricao: '',
-    area: '',
-    inicio: '',
-    contato: '',
-    canal: '',
-    idExterno: '',
-  })
-  const [campos, setCampos] = useState<Record<string, string>>({})
-  const [erro, setErro] = useState('')
-  const [enviando, setEnviando] = useState(false)
-  const muda = (k: keyof typeof v) => (e: { target: { value: string } }) => setV({ ...v, [k]: e.target.value })
-
-  async function enviar(e: FormEvent) {
-    e.preventDefault()
-    setCampos({})
-    setErro('')
-    const area = v.area.trim() ? numeroBR(v.area) : null
-    if (v.area.trim() && area === null) {
-      setCampos({
-        areaM2: 'Informe uma área maior que zero, com até 2 casas decimais',
-      })
-      return
-    }
-    const corpo = {
-      solicitante: { nome: v.nome, email: v.email, telefone: v.telefone },
-      titulo: v.titulo,
-      descricao: v.descricao,
-      areaM2: area,
-      inicioDesejado: v.inicio,
-      contatoPreferido: v.contato,
-      canal: v.canal || null,
-      idExterno: v.idExterno,
-    }
-    setEnviando(true)
-    const r = await chamar('/api/cotacoes', 'POST', corpo)
-    setEnviando(false)
-    if (r.status === 201) aoCriar(r.corpo)
-    else if (r.status === 400) setCampos(errosDeCampo(r))
-    else if (r.status === 409) setCampos({ idExterno: 'Esse pedido já foi registrado' })
-    else setErro(MSG_ERRO_GERAL)
-  }
-
-  return (
-    <section className="bloco" aria-labelledby="t-novo-pedido">
-      <h2 id="t-novo-pedido">Novo pedido</h2>
-      <form onSubmit={enviar} noValidate>
-        <Campo rotulo="Nome de quem pediu" value={v.nome} onChange={muda('nome')} erro={campos.solicitanteNome} />
-        <div className="linha-campos">
-          <Campo
-            rotulo="E-mail (opcional)"
-            type="email"
-            value={v.email}
-            onChange={muda('email')}
-            erro={campos.solicitanteEmail}
-          />
-          <Campo
-            rotulo="Telefone (opcional)"
-            type="tel"
-            value={v.telefone}
-            onChange={muda('telefone')}
-            erro={campos.solicitanteTelefone}
-          />
-        </div>
-        <Campo rotulo="Título do pedido" value={v.titulo} onChange={muda('titulo')} erro={campos.titulo} />
-        <div className="campo">
-          <label htmlFor="pedido-descricao">Descrição (opcional)</label>
-          <textarea id="pedido-descricao" rows={3} value={v.descricao} onChange={muda('descricao')} />
-          {campos.descricao && <p className="erro-campo">{campos.descricao}</p>}
-        </div>
-        <div className="linha-campos">
-          <Campo
-            rotulo="Área em m² (opcional)"
-            inputMode="decimal"
-            value={v.area}
-            onChange={muda('area')}
-            erro={campos.areaM2}
-          />
-          <Campo
-            rotulo="Início desejado (opcional)"
-            value={v.inicio}
-            onChange={muda('inicio')}
-            erro={campos.inicioDesejado}
-          />
-        </div>
-        <div className="linha-campos">
-          <Campo
-            rotulo="Contato preferido (opcional)"
-            value={v.contato}
-            onChange={muda('contato')}
-            erro={campos.contatoPreferido}
-          />
-          <div className="campo">
-            <label htmlFor="pedido-canal">Canal</label>
-            <select
-              id="pedido-canal"
-              value={v.canal}
-              onChange={muda('canal')}
-              aria-invalid={campos.canal ? true : undefined}
-            >
-              <option value="">Escolha o canal</option>
-              {CANAIS.map((c) => (
-                <option key={c} value={c}>
-                  {ROTULO_CANAL[c]}
-                </option>
-              ))}
-            </select>
-            {campos.canal && <p className="erro-campo">{campos.canal}</p>}
-          </div>
-        </div>
-        <Campo
-          rotulo="Identificador externo (opcional)"
-          value={v.idExterno}
-          onChange={muda('idExterno')}
-          erro={campos.idExterno}
-        />
-        {erro && (
-          <p role="alert" className="erro-form">
-            {erro}
-          </p>
-        )}
-        <div className="acoes">
-          <button type="submit" className="botao" disabled={enviando}>
-            Registrar pedido
-          </button>
-          <button type="button" className="botao-claro" onClick={aoCancelar}>
-            Cancelar
-          </button>
-        </div>
-      </form>
-    </section>
-  )
 }
 
 type Agir = (url: string, metodo: string, corpo?: unknown) => Promise<Resposta>
@@ -369,11 +229,9 @@ function linhaDoGrupo(c: Cotacao): string {
 
 function Tela() {
   const { id } = useParams()
-  const navegar = useNavigate()
   const [lista, setLista] = useState<Cotacao[]>([])
   const [carregando, setCarregando] = useState(true)
   const [falhou, setFalhou] = useState(false)
-  const [formAberto, setFormAberto] = useState(false)
   const [aviso, setAviso] = useState('')
   const [recusadosAbertos, setRecusadosAbertos] = useState(false)
   const sequencia = useRef(0)
@@ -426,31 +284,15 @@ function Tela() {
   const selecionada = lista.find((c) => c.id === id)
   const porSituacao = (s: Situacao) => lista.filter((c) => c.situacao === s)
 
-  function criado(c: Cotacao) {
-    sequencia.current++
-    setLista((l) => [c, ...l])
-    setFormAberto(false)
-    setAviso('Pedido registrado')
-    avisarSino()
-    navegar(`/cotacoes/${c.id}`)
-  }
-
   return (
     <div className="cotacoes">
       <div className="titulo-linha">
         <h1>Cotações e orçamentos</h1>
-        {!formAberto && !carregando && !falhou && (
-          <button type="button" className="botao" onClick={() => setFormAberto(true)}>
-            Novo
-          </button>
-        )}
       </div>
 
       {carregando && <p role="status">Carregando...</p>}
       {falhou && <p role="alert">{MSG_ERRO_GERAL}</p>}
       {aviso && <p role="status">{aviso}</p>}
-
-      {formAberto && <NovoPedido aoCriar={criado} aoCancelar={() => setFormAberto(false)} />}
 
       {!carregando && !falhou && lista.length === 0 && <p className="secundario">Nenhum pedido ainda</p>}
 

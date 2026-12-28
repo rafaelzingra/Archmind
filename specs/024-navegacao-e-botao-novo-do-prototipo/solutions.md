@@ -31,6 +31,7 @@ Sem rota nova. O limite de dados continua no servidor, pela sessão. Equipe: `/a
   - `paginas/pendencias.tsx`: `PendenciasProvider` e `usePendencias()` (itens, contador de Cotações, `recarregar`), com o carregamento do `Avisos.tsx` atual (15 s, `visibilitychange`, `EVENTO_AVISOS`, ignora resposta antiga).
   - `paginas/Salvo.tsx` (aviso "Salvo") e `paginas/Avisos.tsx` (vira a lateral, com as `Linha`s de `Painel.tsx` extraídas para um componente comum).
   - `Layout.tsx`: menu com contador, barra do topo (área, Novo, sino), barra inferior do celular com "Mais".
+  - `LinhaPendencia.tsx`: a linha de pendência extraída de `Painel.tsx`, usada pelo painel e pela lateral. No celular, "Sair" (só com login) fica dentro de "Mais", já que o topo não tem mais o botão; o contador de Cotações também aparece em "Mais". `Compromisso.tsx` ganha o campo "Local" na edição (o `PUT` sem `local` mantém o atual).
   - `Tarefas.tsx`, `Cotacoes.tsx`, `Financeiro.tsx`, `Agenda.tsx`: removem botão e formulário de criação (R7); `NovaConta.tsx` e `NovoPedido` saem.
   - `Compromisso.tsx` só edita: sai o modo de criação (`criando`) e o botão "Novo compromisso" da `Agenda.tsx`. A rota `/agenda/compromissos/novo` não é mais tratada: `novo` vira um `:id` inexistente e mostra "não encontrado". O teste de `agenda.spec.ts` (linha 235, `?dia=2027-03-09`) passa a criar o compromisso pelo "Novo" da Agenda.
 

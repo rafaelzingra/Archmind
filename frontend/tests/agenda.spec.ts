@@ -125,12 +125,13 @@ for (const [nome, viewport] of [
   test.describe(`semana da agenda no ${nome}`, () => {
     test.use({ viewport })
 
-    test('semana vazia mostra Nada marcado e o botão', async ({ page }) => {
+    test('semana vazia mostra Nada marcado e não tem botão próprio de criar', async ({ page }) => {
       await servidor(page)
       await page.goto(`/agenda?semana=${SEMANA}`)
       await expect(page.getByRole('heading', { name: '8 a 14 de março' })).toBeVisible()
       await expect(page.getByText('Nada marcado')).toBeVisible()
-      await expect(page.getByRole('button', { name: 'Novo compromisso' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Novo compromisso' })).toHaveCount(0)
+      await expect(page.getByRole('button', { name: 'Novo', exact: true })).toBeVisible()
       await expect(page.getByRole('region', { name: /^(Segunda|Domingo)/ })).toHaveCount(2)
     })
 
@@ -206,40 +207,50 @@ test.describe('dia de hoje', () => {
 test.describe('criar, editar e excluir', () => {
   test.use({ viewport: { width: 390, height: 800 } })
 
-  test('cria com projeto e aparece na semana do dia escolhido', async ({ page }) => {
+  test('cria pelo Novo, com projeto e local, e aparece na semana do dia escolhido', async ({ page }) => {
     const s = await servidor(page)
     await page.goto(`/agenda?semana=${SEMANA}`)
-    await page.getByRole('button', { name: 'Novo compromisso' }).click()
-    await page.getByLabel('Título').fill('Reunião com cliente')
-    await page.getByLabel('Tipo').selectOption('VISITA')
-    await page.getByLabel('Dia').fill('2027-03-24')
-    await page.getByLabel('Início').fill('14:00')
-    await page.getByLabel('Fim').fill('15:30')
-    await page.getByLabel('Projeto (opcional)').selectOption('p1')
-    await page.getByRole('button', { name: 'Salvar' }).click()
+    await page.getByRole('button', { name: 'Novo', exact: true }).click()
+    const janela = page.getByRole('dialog', { name: 'Novo' })
+    await expect(janela.getByLabel('O que é')).toHaveValue('COMPROMISSO')
+    await janela.getByLabel('Com quem ou sobre o quê').fill('Reunião com cliente')
+    await janela.getByLabel('Tipo').selectOption('VISITA')
+    await janela.getByLabel('Dia').fill('2027-03-24')
+    await janela.getByLabel('Hora').fill('14:00')
+    await janela.getByLabel('Local (opcional)').fill('Rua das Flores, 10')
+    await janela.getByLabel('Projeto').selectOption('p1')
+    await janela.getByRole('button', { name: 'Salvar' }).click()
     await expect(page).toHaveURL(/semana=2027-03-22/)
     await expect(page.getByText('Reunião com cliente')).toBeVisible()
-    await expect(page.getByText('14:00 às 15:30 · Visita · Casa Alfa')).toBeVisible()
+    await expect(page.getByText('14:00 às 15:00 · Visita · Casa Alfa')).toBeVisible()
+    await expect(page.getByRole('status').filter({ hasText: 'Salvo' })).toBeVisible()
     expect(s.gravados[0]).toEqual({
       titulo: 'Reunião com cliente',
       tipo: 'VISITA',
       dia: '2027-03-24',
       inicio: '14:00',
-      fim: '15:30',
+      fim: '15:00',
       projetoId: 'p1',
+      local: 'Rua das Flores, 10',
     })
   })
 
-  test('sem projeto manda projetoId nulo e erro de campo aparece', async ({ page }) => {
+  test('Novo sem projeto manda projetoId nulo, erro de campo aparece e a rota antiga não cria', async ({ page }) => {
     const s = await servidor(page)
-    await page.goto(`/agenda/compromissos/novo?dia=2027-03-09`)
-    await expect(page.getByLabel('Dia')).toHaveValue('2027-03-09')
-    await page.getByRole('button', { name: 'Salvar' }).click()
-    await expect(page.getByText('Informe o título (até 120 caracteres)')).toBeVisible()
-    await page.getByLabel('Título').fill('Visita')
-    await page.getByRole('button', { name: 'Salvar' }).click()
+    await page.goto('/agenda/compromissos/novo?dia=2027-03-09')
+    await expect(page.getByRole('heading', { name: 'Compromisso não encontrado' })).toBeVisible()
+    await page.goto(`/agenda?semana=${SEMANA}`)
+    await page.getByRole('button', { name: 'Novo', exact: true }).click()
+    const janela = page.getByRole('dialog', { name: 'Novo' })
+    await janela.getByRole('button', { name: 'Salvar' }).click()
+    await expect(janela.getByText('Informe com quem ou sobre o quê (até 120 caracteres)')).toBeVisible()
+    expect(s.gravados).toHaveLength(0)
+    await janela.getByLabel('Com quem ou sobre o quê').fill('Visita')
+    await janela.getByLabel('Dia').fill('2027-03-09')
+    await janela.getByRole('button', { name: 'Salvar' }).click()
     await expect(page).toHaveURL(/\/agenda\?semana=2027-03-08/)
-    expect((s.gravados[1] as { projetoId: unknown }).projetoId).toBeNull()
+    expect((s.gravados[0] as { projetoId: unknown }).projetoId).toBeNull()
+    expect((s.gravados[0] as { local?: unknown }).local).toBeUndefined()
   })
 
   test('edita mudando o dia pelo campo de data, horário se mantém', async ({ page }) => {
