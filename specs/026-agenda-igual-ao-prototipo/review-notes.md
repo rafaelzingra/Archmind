@@ -31,3 +31,9 @@ Status: CONCERNS · etapa: implementacao · commit: d44e6df
 1. `screenshots/celular-semana.png`: a barra inferior fixa cobre o meio da lista (quinta cortada, sexta começa sob a barra). Nenhum print mostra "Dia livre" (C7, US4.1). → Refazer os prints do celular sem a barra sobreposta e incluir um com dia vazio mostrando "Dia livre".
 
 Resto: código bate com o solutions.md; R1 ok; testes de tela não confirmados pelo revisor por conflito de porta (ambiente); o dev garante a suíte completa na T005.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+Respondendo à rodada 1 do Revisor (commit d44e6df).
+
+1. Aceito. Refiz `screenshots/celular-semana.png` com a barra inferior escondida só no script temporário (apagado depois) e com a página inteira: Segunda, Quarta (com Prazo) e Quinta com itens; Terça e Sexta vazias mostrando "Dia livre" (C7, US4.1). Comparei com `docs/prototipo/celular-agenda.png`: cartões por dia, hora à esquerda, título em negrito e tipo abaixo batem. O protótipo também mostra o botão "Novo compromisso" abaixo do título, que a spec 026 tira de propósito (só o "Novo" do topo). Código sem mudança.
