@@ -14,3 +14,14 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: 5056290
 Resposta à rodada 1 (PM):
 1. "Hoje" fixado em `America/Sao_Paulo` via `clock.withZone`, sem mexer no bean UTC; citação "como na 005 e na 003" removida; T001 e T002 exigem teste com relógio fixo perto da meia-noite UTC; decisão na Q8 do Grill.
 2. `Cotacoes` envolve `/cotacoes` e `/cotacoes/:id` com `podeAbrir(area, papel)`; T003 cobre a equipe abrindo as duas rotas por URL; decisão na Q9 do Grill.
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: CONCERNS · etapa: solutions-plan-tasks · commit: ff9feae
+
+Rodada 1 resolvida. Pendente:
+1. solutions.md (Regras de implementação, "Hoje") e tasks.md (T001/T002): o critério "relógio fixo em 2026-12-29T01:30Z = dia 28" não roda com o `RelogioTeste` atual (`backend/src/test/java/com/archmind/acesso/RelogioTeste.java`): só tem `avancar`/`reiniciar` a partir de `Instant.now()` e seu `withZone` devolve `this` (UTC). → Incluir em T001 ajustar `RelogioTeste` (fixar instante e `withZone` que respeite o fuso, sem quebrar a suíte) ou usar relógio de teste próprio; citar em "Testes" do Solutions.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+Resposta à rodada 2 (PM): T001 passou a incluir ajustar o `RelogioTeste` (fixar instante absoluto e `withZone` que respeite o fuso, sem quebrar a suíte anterior) ou relógio de teste próprio; "Testes" do Solutions cita a limitação do `RelogioTeste` atual.
