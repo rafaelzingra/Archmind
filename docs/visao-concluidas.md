@@ -91,3 +91,12 @@ Registro histórico, não reescrito. Quando uma feature vira ✅ em `docs/visao-
 - **Depende de:** 002.
 - **Decisões tomadas:** desligar sem descartar. `LOGIN_LIGADO=true` religa e mantém os dados.
 - **Interface:** sem protótipo.
+
+### Feature 024 - Navegação e botão Novo do protótipo
+
+- **Problema:** o menu, a barra do topo e a criação de itens são diferentes do que ela aprovou, e cada tela cria do seu jeito.
+- **Resultado esperado:** o menu segue a ordem Painel, Agenda, Tarefas, Cotações, Projetos, Estúdio (quando existir), Financeiro e Instagram, com o contador de Cotações (pedidos novos mais orçamentos a enviar). A barra do topo mostra o nome da área, o botão "Novo" e o sino com a contagem. "Novo" abre em qualquer tela o mesmo formulário, com "O que é": tarefa, compromisso, pedido de cotação ou conta, já na opção da tela atual e com o projeto preenchido quando ela está em um. Depois de salvar, ela vai para a tela do item e vê "Salvo". O sino abre a lateral de avisos com título, quando, detalhe e o botão de cada pendência, igual à lista "Precisa de você". No celular, a barra inferior tem Painel, Agenda, Projetos, Estúdio (quando existir) e Mais, com Tarefas, Cotações, Financeiro e Instagram dentro de Mais.
+- **Fora de escopo:** mudar o conteúdo das telas; tela Estúdio.
+- **Depende de:** 009, 023.
+- **Decisões tomadas:** "Notas fiscais" sai do menu, porque a nota nasce da conta recebida. "Equipe" só aparece com o login ligado. As janelas fecham com Esc, com clique fora e com "Fechar", e o foco volta para onde estava. O compromisso criado por "Novo" dura uma hora, como no protótipo. Os dados que o formulário curto não pede são completados no item. O local do compromisso é gravado já aqui.
+- **Interface:** protótipo, `novo.png`, menu e topo de todas as imagens, e `celular-*`.
