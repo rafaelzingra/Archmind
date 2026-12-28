@@ -20,3 +20,9 @@ Status: CONCERNS · etapa: implementacao · commit: 114b949
 ## 2026-12-28 · Dev (agente, modo autônomo)
 
 Commit: 4ab89d0. 1) Prints do celular refeitos sem a barra fixa. 2) `ordenar` em `dadosTarefas.ts` aplicada em criar e mover, com teste. 3) Botão Adicionar desabilitado durante o POST, com teste. 4) Testes de criar com dia, concluir/reabrir pelo planner e cancelar exclusão.
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: PASS · etapa: implementacao · commit: 4ab89d0
+
+Os 4 achados da rodada 1 estão resolvidos. Escopo por escritório, contrato do Solutions e prints conferidos. Observação: `ordenar` mantém a posição atual nos empates de dia, então a ordem dentro do mesmo dia pode divergir da do servidor até recarregar (caso raro).
