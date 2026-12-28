@@ -2312,3 +2312,190 @@ textarea {
   padding: 12px 0;
   background: var(--superficie);
 }
+
+/* Instagram (032) */
+.ig-sub {
+  margin: 0;
+}
+.ig-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.ig-comecar p {
+  margin: 0 0 8px;
+}
+.ig-par {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+}
+.ig-par > .bloco {
+  flex: 1 1 340px;
+  min-width: 0;
+}
+.ig-par > .ig-barras-painel {
+  flex: 999 1 440px;
+}
+.ig-barras {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: 24px 180px auto;
+  gap: 6px 20px;
+}
+.ig-barra-item {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  justify-items: center;
+  text-align: center;
+}
+.ig-barra-valor {
+  font-weight: 600;
+  font-size: 0.95rem;
+  align-self: end;
+}
+.ig-barra-area {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  border-bottom: 1px solid #87948e;
+}
+.ig-barra {
+  display: block;
+  width: 100%;
+  max-width: 56px;
+  background: var(--acao);
+  border-radius: 4px 4px 0 0;
+}
+.ig-barra-rotulo {
+  font-size: 0.85rem;
+}
+.ig-conta dl {
+  margin: 0;
+}
+.ig-conta dl > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--linha);
+}
+.ig-conta dt {
+  margin: 0;
+}
+.ig-conta dd {
+  margin: 0;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+}
+.ig-conta dd strong {
+  font-size: 1.2rem;
+}
+.ig-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ig-linha {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--linha);
+}
+.ig-texto {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: anywhere;
+}
+.ig-num {
+  flex: none;
+}
+.ig-roteiro {
+  border-top: 1px solid var(--linha);
+  padding: 10px 0;
+}
+.ig-roteiro .ig-linha {
+  border-top: 0;
+  padding: 0;
+}
+.ig-aberto {
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ig-cenas-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ig-cenas-lista li {
+  display: flex;
+  gap: 14px;
+}
+.ig-quando {
+  flex: none;
+  width: 70px;
+  color: var(--texto-2);
+}
+.ig-tarefa-ok {
+  color: var(--acao);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.ig-cenas {
+  border: 1px solid var(--linha);
+  border-radius: 6px;
+  margin: 0;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ig-cenas legend {
+  font-weight: 600;
+  padding: 0 4px;
+}
+.ig-cena-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--linha);
+}
+@media (max-width: 767px) {
+  .ig-par {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ig-par > .bloco {
+    flex: none;
+  }
+  .ig-barras {
+    gap: 6px 8px;
+  }
+  .ig-botoes .botao,
+  .ig-botoes .botao-claro {
+    flex: 1 1 100%;
+  }
+  .ig-barra-rotulo {
+    font-size: 0.75rem;
+  }
+}

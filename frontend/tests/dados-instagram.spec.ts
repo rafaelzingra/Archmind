@@ -9,7 +9,7 @@ import {
   rotuloSemana,
   textoDiferenca,
   type SemanaIg,
-} from '../src/paginas/instagram'
+} from '../src/paginas/dadosInstagram'
 
 test('rótulo da semana, no mesmo mês e virando o mês', () => {
   expect(rotuloSemana('2026-12-14', '2026-12-20')).toBe('14 a 20 dez')

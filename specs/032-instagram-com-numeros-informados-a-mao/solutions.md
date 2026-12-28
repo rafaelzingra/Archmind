@@ -36,7 +36,7 @@ Rotas só para o titular: `/api/instagram/**` entra em `.hasRole("TITULAR")` na 
 
 ## Componentes
 
-- **`instagram.ts` (novo, regras puras):** rótulo da semana ("14 a 20 dez", "28 dez a 3 jan"), altura da barra, texto da diferença de seguidores, rótulo do formato e da data da publicação.
+- **`dadosInstagram.ts` (não `instagram.ts`, que colide com `Instagram.tsx` em sistemas de arquivos sem distinção de maiúsculas) (novo, regras puras):** rótulo da semana ("14 a 20 dez", "28 dez a 3 jan"), altura da barra, texto da diferença de seguidores, rótulo do formato e da data da publicação.
 - **`Instagram.tsx` (novo):** tela com cabeçalho, barras, painel Conta, "O que mais funcionou", "Roteiros" com cenas abertas na tela, estado vazio explicativo e os três botões de informar; substitui o espaço reservado da rota `/instagram`.
 - **`JanelaInstagram.tsx` (novo, usa `Janela`):** três formulários curtos (semana, publicação, roteiro com cenas repetíveis); "Salvo" da 024; confirmação de apagar.
 - **`estilo.css`:** barras, painéis e celular em coluna única.
@@ -48,5 +48,5 @@ Rotas só para o titular: `/api/instagram/**` entra em `.hasRole("TITULAR")` na 
 ## Testes
 
 - **Backend (`InstagramTest`):** `GET` vazio e com dados (soma, diferença de seguidores, top três, ordem); `PUT` semana (feliz, upsert, fora das quatro, segunda inválida, negativo, acima do limite, todos nulos); publicação (feliz, formato, data futura); roteiro (feliz, 0 e 13 cenas); `tarefa` (cria uma vez, repete sem duplicar, sexta caindo na seguinte, apagar a tarefa solta o vínculo); apagar roteiro mantém a tarefa; 403 para a equipe em todas as rotas (inclusive `POST .../tarefa`) e 404 para outro escritório em todas as rotas com id; virada de dia perto da meia-noite (23:30 em São Paulo já é o dia seguinte em UTC) para a semana atual e a próxima sexta.
-- **Unidade (Playwright, sem navegador):** `instagram.ts`.
+- **Unidade (Playwright, sem navegador):** `dadosInstagram.ts` (não `instagram.ts`, que colide com `Instagram.tsx` em sistemas de arquivos sem distinção de maiúsculas).
 - **Tela (Playwright, `page.route`, relógio fixo):** C1 a C7 no computador e no celular; prints em `screenshots/` por script temporário apagado depois, comparados com o protótipo.
