@@ -20,7 +20,7 @@
 
 - **A (recomendada):** sobe pelo servidor (multipart), que confere sessão, projeto e limite e grava no armazenamento. Desce por link temporário de 5 minutos, gerado pelo servidor depois da conferência (regra da arquitetura).
 - **B:** a tela sobe direto ao armazenamento com link temporário de envio.
-- **Resposta:** Decidido no modo autônomo (2026-12-28), revisar: opção A. Alternativas: B (menos carga no servidor, mas o limite e o tipo ficam sem conferência; vale reavaliar se os arquivos crescerem além de 50 MB).
+- **Resposta:** Decidido no modo autônomo (2026-12-28), revisar: opção A. Alternativas: B (link de envio de 5 min com confirmação que confere tamanho, extensão e registro). Ressalva do Arquiteto: na Lambda com Function URL (ADR-002) o corpo aceita cerca de 6 MB, então o envio pelo servidor com 50 MB só vale no computador. Escolhida a opção (b) da revisão: a 010 decide entre baixar o limite e passar o envio para a opção B; esta feature não promete que o código não muda.
 
 ### Q3 - O que identifica "o mesmo arquivo" para criar versão?
 

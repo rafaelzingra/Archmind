@@ -25,7 +25,7 @@ Todas exigem sessão (401 sem ela), sem restrição de papel. Erros no formato d
 | Método e caminho | Corpo e resposta |
 |---|---|
 | `GET /api/projetos/{id}/arquivos` | 200 `[Arquivo]` ordenado por nome (sem maiúsculas) |
-| `POST /api/projetos/{id}/arquivos` | `multipart/form-data`, campo `arquivo` (um por chamada; a tela envia um após o outro) → 201 `Arquivo`. 400 `arquivo_vazio`; 413 `arquivo_grande` (> 50 MB); 400 `nome_invalido` (vazio, > 200, com `/` ou `\`) |
+| `POST /api/projetos/{id}/arquivos` | `multipart/form-data`, campo `arquivo` (um por chamada; a tela envia um após o outro) → 201 `Arquivo`. 400 `arquivo_vazio`; 413 `arquivo_grande` (> 50 MB); 400 `nome_invalido` (vazio, > 200, com `/`, `\` ou caractere de controle: CR, LF, NUL e demais abaixo de 0x20, ou 0x7F) |
 | `GET /api/projetos/{id}/arquivos/{arquivoId}/versoes/{numero}/link` | 200 `{url,expiraEm,abreNaTela}`; 404 se a versão não existir |
 
 `Arquivo` = `{id,nome,versaoAtual,versoes:[Versao]}`. `Versao` = `{numero,tamanho,enviadoPor:{id,nome},criadoEm,abreNaTela}`, da mais nova para a mais antiga. `abreNaTela` é verdadeiro só para `pdf`, `png`, `jpg`, `jpeg`.
@@ -33,6 +33,8 @@ Todas exigem sessão (401 sem ela), sem restrição de papel. Erros no formato d
 ## Regras de implementação
 
 - **Envio:** valida projeto do escritório, tamanho (`spring.servlet.multipart.max-file-size` e `max-request-size` em 50 MB; o estouro vira 413 com o formato da 002) e nome. Grava o objeto com a chave nova e depois o registro, numa transação: acha ou cria o `arquivo` por `(projeto_id, lower(nome))` com `insert ... on conflict do nothing`, e cria a versão `max(numero)+1`. Em conflito do índice `(arquivo_id, numero)`, repete até 3 vezes.
+- **Gravação:** o `PutObject` grava `Content-Type` e `Content-Disposition` fixos pela extensão (mesmos valores do link), para que a R4 não dependa só de o armazenamento honrar os cabeçalhos de resposta do link.
+- **Limite e Lambda:** 50 MB vale no computador. O envio pelo servidor não passa de cerca de 6 MB na Lambda (ADR-002); a 010 decide entre baixar o limite e trocar o envio por link temporário de upload com confirmação. Não se promete que o código não muda.
 - **Link:** confere o escritório e o projeto, depois assina um GET de 5 minutos com o host de `S3_PUBLIC_URL`. `abreNaTela`: `Content-Disposition: inline` e `Content-Type` fixo pela extensão (`application/pdf`, `image/png`, `image/jpeg`); os demais, `attachment; filename*=UTF-8''<nome original>` e `application/octet-stream`. Os dois valores entram na assinatura (`response-content-*`).
 - `S3_PUBLIC_URL` só aparece no link; endereço e chave de armazenamento nunca vão ao banco nem à tela.
 - **Extensão:** minúscula, depois do último ponto; sem ponto, vazia (baixa).
@@ -45,5 +47,5 @@ Todas exigem sessão (401 sem ela), sem restrição de papel. Erros no formato d
 
 ## Testes
 
-- **Servidor (JUnit + Testcontainers, na base da 003):** envio cria v1 e reenvio v2 com maior número como atual (C1); nome com caixa diferente é o mesmo arquivo; 0 bytes e > 50 MB; nome inválido; `abreNaTela` só nas quatro extensões e `.svg` não abre; link com `Content-Disposition` correto; 401 sem sessão e dois escritórios (o outro não lista, não pede link, 404) (C3); envios simultâneos do mesmo nome dão versões distintas. Armazenamento falso na maioria; um teste de integração com contêiner `chrislusf/seaweedfs:4.00` grava, assina e baixa o link (C2).
+- **Servidor (JUnit + Testcontainers, na base da 003):** envio cria v1 e reenvio v2 com maior número como atual (C1); nome com caixa diferente é o mesmo arquivo; 0 bytes e > 50 MB; nome inválido, incluindo CR, LF e NUL; `abreNaTela` só nas quatro extensões e `.svg` não abre; link com `X-Amz-Expires=300` e endpoint do link exigindo sessão do escritório dono; 401 sem sessão e dois escritórios (o outro não lista, não pede link, 404) (C3); envios simultâneos do mesmo nome dão versões distintas. Armazenamento falso na maioria; um teste de integração com contêiner `chrislusf/seaweedfs:4.00` grava, assina e baixa o link, e confere `Content-Type` e `Content-Disposition` devolvidos para um PDF (inline) e um SVG (attachment, octet-stream) (C2).
 - **Tela (Playwright, `page.route`):** vazio, lista com versões, envio com erro por arquivo, abrir PDF e imagem, só baixar para DWG, e a lista mudando sozinha quando a resposta do `page.route` muda (C4, simulado com relógio da página), nos tamanhos de computador e celular. Os prints de `screenshots/` saem de script temporário, apagado depois.

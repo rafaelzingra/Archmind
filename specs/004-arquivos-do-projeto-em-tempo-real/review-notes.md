@@ -10,3 +10,12 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: 9599e1f
 2. [trabalho] solutions.md: a R4 (SVG e HTML nunca abrem) depende de o SeaweedFS honrar `response-content-type` e `response-content-disposition` no link assinado, sem conferência. → Gravar `Content-Type` e `Content-Disposition` fixos pela extensão também no PutObject; teste de integração confere os cabeçalhos do link para PDF e SVG; citar o risco no plan.
 3. [trabalho] spec.md (C2) e solutions.md (Testes): C2 diz que o arquivo não abre sem sessão, mas o link assinado abre sem cookie; nenhum teste cobre a expiração. → Reescrever: "o endpoint do link exige sessão do escritório dono; o link gerado vale 5 minutos"; teste que confira `X-Amz-Expires=300` ou relógio falso.
 4. [trabalho] spec.md (R3) e solutions.md (`nome_invalido`): não recusa caracteres de controle (CR, LF, NUL), que podem injetar cabeçalho no `Content-Disposition`. → Incluir na R3 e no Solutions, com caso de teste.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+Respostas à rodada 1 (PM corrigiu os docs):
+
+1. Opção (b): Grill Q2 registra que com Function URL o corpo aceita ~6 MB, então 50 MB só vale no computador; a 010 decide entre baixar o limite e envio por link temporário. Plan e Solutions deixam de prometer que o código não muda. Marcado "Decidido no modo autônomo, revisar".
+2. PutObject grava `Content-Type` e `Content-Disposition` fixos pela extensão; teste de integração confere cabeçalhos do link para PDF (inline) e SVG (attachment); risco citado no plan.
+3. C2 reescrito (endpoint exige sessão; link vale 5 min); teste confere `X-Amz-Expires=300` e sessão no endpoint.
+4. R3 e `nome_invalido` recusam CR, LF, NUL e demais controles (<0x20, 0x7F), com caso de teste.

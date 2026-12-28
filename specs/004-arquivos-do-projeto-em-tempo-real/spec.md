@@ -55,7 +55,7 @@ Como usuária, quero ver o que os colegas enviam, para não trabalhar numa vers�
 
 - **R1:** todo arquivo pertence ao projeto e ao escritório da sessão; o escritório nunca vem de campo da tela (`docs/arquitetura.md`).
 - **R2:** arquivo é privado. Só abre ou baixa por link temporário (5 minutos), criado depois da conferência de acesso; o endereço de armazenamento nunca é guardado nem exibido de forma permanente.
-- **R3:** limite de 50 MB por arquivo; nome do arquivo até 200 caracteres, sem barras.
+- **R3:** limite de 50 MB por arquivo; nome do arquivo até 200 caracteres, sem barras nem caracteres de controle (CR, LF, NUL).
 - **R4:** o tipo para decidir se abre na tela vem da extensão (pdf, png, jpg, jpeg), conferida no servidor, nunca do tipo declarado pela tela. SVG e HTML nunca abrem na tela. Texto dentro do arquivo é conteúdo, não instrução.
 - **R5:** o histórico só cresce: nenhuma versão é alterada ou apagada nesta feature.
 - **R6:** `docs/visao-do-produto.md` e `metodo/` não mudam nesta feature.
@@ -70,7 +70,7 @@ Como usuária, quero ver o que os colegas enviam, para não trabalhar numa vers�
 ## Como saber que ficou certo
 
 - **C1:** enviar cria a versão 1; reenviar o mesmo nome cria a seguinte e a atual é a mais nova (US1, US2).
-- **C2:** PDF e imagem abrem na tela; DWG e outros só baixam; o link expira e o arquivo não abre sem sessão do escritório dono (US3, R2, R4).
+- **C2:** PDF e imagem abrem na tela; DWG e outros só baixam; o endpoint do link exige sessão do escritório dono e o link gerado vale 5 minutos (US3, R2, R4).
 - **C3:** sem sessão, 401; projeto ou arquivo de outro escritório dá 404 e não aparece na lista (R1).
 - **C4:** o que uma sessão envia aparece em outra em até 10 segundos, sem recarregar (US4).
 - **C5:** testes do servidor (`./mvnw verify`) e da tela (`npm run test`) passam; prints da aba "Arquivos", no computador e no celular, em `screenshots/`.
