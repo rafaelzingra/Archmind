@@ -1,0 +1,263 @@
+package com.archmind.estudio;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import com.archmind.acesso.AcessoBase;
+import jakarta.servlet.http.Cookie;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.web.servlet.ResultActions;
+import tools.jackson.databind.JsonNode;
+
+@TestPropertySource(properties = "archmind.estudio-token=segredo-de-teste")
+class EstudioTest extends AcessoBase {
+
+    private static final Map<String, Object> REVISAO = Map.of(
+            "resumo", "Li 1 prancha.",
+            "achados",
+                    List.of(
+                            Map.of("n", 1, "titulo", "Janela sem peitoril", "texto", "Prancha 04.", "pagina", 1),
+                            Map.of("n", 2, "titulo", "Porta com duas medidas", "texto", "Prancha 04.", "pagina", 1)));
+
+    @BeforeEach
+    void semSinal() {
+        jdbc.update("delete from estudio_sinal");
+    }
+
+    private JsonNode corpo(ResultActions r) throws Exception {
+        return json.readTree(r.andReturn().getResponse().getContentAsString());
+    }
+
+    private String projeto(Cookie c, String nome) throws Exception {
+        return corpo(mvc.perform(postJson(
+                        "/api/projetos",
+                        Map.of("nome", nome, "prazo", "2027-03-10", "areaM2", 100, "cliente", Map.of("nome", "Maria")),
+                        c)))
+                .get("id")
+                .asString();
+    }
+
+    private String pedir(Cookie c, String projeto, String agente) throws Exception {
+        return corpo(mvc.perform(postJson(
+                                "/api/estudio/trabalhos",
+                                Map.of("agente", agente, "projetoId", projeto, "pedido", " Conferir as pranchas "),
+                                c))
+                        .andExpect(status().isCreated())
+                        .andExpect(jsonPath("$.estado").value("ANDANDO"))
+                        .andExpect(jsonPath("$.titulo").value("Conferir as pranchas")))
+                .get("id")
+                .asString();
+    }
+
+    private ResultActions ponte(String caminho, Object corpo) throws Exception {
+        return mvc.perform(
+                postJson("/api/ponte" + caminho, corpo).header("X-Estudio-Token", "segredo-de-teste"));
+    }
+
+    private JsonNode assumir() throws Exception {
+        return corpo(ponte("/proximo", Map.of()).andExpect(status().isOk()));
+    }
+
+    private void entregar(Map<String, Object> resultado) throws Exception {
+        JsonNode t = assumir();
+        ponte(
+                        "/trabalhos/" + t.get("id").asString() + "/resultado",
+                        Map.of("vez", t.get("vez").asString(), "resultado", resultado))
+                .andExpect(status().isNoContent());
+    }
+
+    private ResultActions acao(Cookie c, String id, String acao, Object corpo) throws Exception {
+        return mvc.perform(postJson("/api/estudio/trabalhos/" + id + "/" + acao, corpo, c));
+    }
+
+    private Cookie outroEscritorio() {
+        jdbc.update("insert into escritorio (id, nome, criado_em) values (gen_random_uuid(), 'Outro', now())");
+        jdbc.update(
+                """
+                insert into usuario (id, escritorio_id, nome, email, senha_hash, papel, criado_em)
+                select gen_random_uuid(), id, 'Ze', 'ze@outro.com', 'x', 'TITULAR', now()
+                from escritorio where nome = 'Outro'
+                """);
+        return cookieParaUsuario(
+                jdbc.queryForObject("select id::text from usuario where email = 'ze@outro.com'", String.class));
+    }
+
+    @Test
+    void doPedidoAAprovacaoComDevolucao() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String id = pedir(c, projeto(c, "Casa"), "marcenaria");
+        mvc.perform(getCom("/api/estudio", c)).andExpect(jsonPath("$.ligado").value(false));
+
+        JsonNode t = assumir();
+        assertEquals("marcenaria", t.get("agente").asString());
+        assertEquals("Casa", t.get("projeto").get("nome").asString());
+        String vez = t.get("vez").asString();
+        ponte("/proximo", Map.of()).andExpect(status().isNoContent());
+        ponte("/trabalhos/" + id + "/passo", Map.of("vez", vez, "passo", "Lendo planta.pdf"))
+                .andExpect(status().isNoContent());
+        mvc.perform(getCom("/api/estudio", c))
+                .andExpect(jsonPath("$.ligado").value(true))
+                .andExpect(jsonPath("$.trabalhos[0].passo").value("Lendo planta.pdf"));
+        acao(c, id, "aprovar", Map.of()).andExpect(status().isConflict());
+
+        ponte("/trabalhos/" + id + "/resultado", Map.of("vez", vez, "resultado", Map.of("resumo", "Nove peças.")))
+                .andExpect(status().isNoContent());
+        mvc.perform(getCom("/api/estudio/trabalhos/" + id, c))
+                .andExpect(jsonPath("$.estado").value("PRONTO"))
+                .andExpect(jsonPath("$.resultado.resumo").value("Nove peças."));
+
+        acao(c, id, "devolver", Map.of("comentario", "  ")).andExpect(status().isBadRequest());
+        acao(c, id, "devolver", Map.of("comentario", "Vão maior para a TV"))
+                .andExpect(jsonPath("$.estado").value("DEVOLVIDO"))
+                .andExpect(jsonPath("$.rodada").value(2));
+        JsonNode de2 = assumir();
+        assertEquals("Vão maior para a TV", de2.get("comentario").asString());
+        assertEquals("Nove peças.", de2.get("anterior").get("resumo").asString());
+        // A vez antiga não vale mais
+        ponte("/trabalhos/" + id + "/resultado", Map.of("vez", vez, "resultado", Map.of("resumo", "Velho")))
+                .andExpect(status().isConflict());
+        ponte(
+                        "/trabalhos/" + id + "/resultado",
+                        Map.of("vez", de2.get("vez").asString(), "resultado", Map.of("resumo", "Dez peças.")))
+                .andExpect(status().isNoContent());
+        acao(c, id, "aprovar", Map.of()).andExpect(jsonPath("$.estado").value("APROVADO"));
+        acao(c, id, "aprovar", Map.of()).andExpect(status().isConflict());
+    }
+
+    @Test
+    void revisaoExigeTodasAsDecisoesEAsCorrecoesViramTarefas() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String id = pedir(c, projeto(c, "Casa"), "revisao-de-executivos");
+        entregar(REVISAO);
+        acao(c, id, "decisao", Map.of("achado", 1, "decisao", "CORRIGIR"))
+                .andExpect(jsonPath("$.decisoes['1']").value("CORRIGIR"));
+        acao(c, id, "aprovar", Map.of())
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.erro").value("faltam_decisoes"));
+        acao(c, id, "decisao", Map.of("achado", 9, "decisao", "CORRIGIR")).andExpect(status().isBadRequest());
+        acao(c, id, "decisao", Map.of("achado", 2, "decisao", "OUTRA")).andExpect(status().isBadRequest());
+        acao(c, id, "decisao", Map.of("achado", 1)).andExpect(jsonPath("$.decisoes['1']").doesNotExist());
+        acao(c, id, "decisao", Map.of("achado", 1, "decisao", "CORRIGIR"));
+        acao(c, id, "decisao", Map.of("achado", 2, "decisao", "NAO_PROCEDE"));
+        acao(c, id, "aprovar", Map.of()).andExpect(status().isOk());
+        mvc.perform(getCom("/api/tarefas", c))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].titulo").value("Corrigir: janela sem peitoril"))
+                .andExpect(jsonPath("$[0].projeto.nome").value("Casa"));
+    }
+
+    @Test
+    void falhaPodeSerTentadaDeNovoETrabalhoAbandonadoVoltaParaAFila() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String id = pedir(c, projeto(c, "Casa"), "arquitetura");
+        JsonNode t = assumir();
+        ponte("/trabalhos/" + id + "/falha", Map.of("vez", t.get("vez").asString(), "erro", "Claude desconectado"))
+                .andExpect(status().isNoContent());
+        mvc.perform(getCom("/api/estudio", c))
+                .andExpect(jsonPath("$.trabalhos[0].estado").value("FALHOU"))
+                .andExpect(jsonPath("$.trabalhos[0].erro").value("Claude desconectado"));
+        acao(c, id, "tentar", Map.of()).andExpect(jsonPath("$.estado").value("ANDANDO"));
+        assumir();
+        ponte("/proximo", Map.of()).andExpect(status().isNoContent());
+        jdbc.update("update trabalho_agente set visto_em = visto_em - interval '3 minutes'");
+        assertEquals(id, assumir().get("id").asString());
+    }
+
+    @Test
+    void sugereOAgenteDaEtapaAteEleTrabalharNoProjeto() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String p = projeto(c, "Casa");
+        mvc.perform(getCom("/api/estudio", c))
+                .andExpect(jsonPath("$.sugestoes.arquitetura.projeto").value("Casa"))
+                .andExpect(jsonPath("$.sugestoes['revisao-de-executivos']").doesNotExist());
+        pedir(c, p, "arquitetura");
+        jdbc.update("update projeto set etapa = 'EXECUTIVO'");
+        mvc.perform(getCom("/api/estudio", c))
+                .andExpect(jsonPath("$.sugestoes.arquitetura").doesNotExist())
+                .andExpect(jsonPath("$.sugestoes['projeto-executivo'].projeto").value("Casa"))
+                .andExpect(jsonPath("$.sugestoes['revisao-de-executivos']").doesNotExist());
+        mvc.perform(multipart("/api/projetos/" + p + "/arquivos")
+                        .file(new MockMultipartFile("arquivo", "Prancha.pdf", "application/pdf", "pdf".getBytes()))
+                        .cookie(c))
+                .andExpect(status().isCreated());
+        mvc.perform(getCom("/api/estudio", c))
+                .andExpect(jsonPath("$.sugestoes['revisao-de-executivos'].projeto").value("Casa"));
+    }
+
+    @Test
+    void arquivoSoSaiPeloTrabalhoDoMesmoProjeto() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String p = projeto(c, "Casa");
+        String arquivo = corpo(mvc.perform(multipart("/api/projetos/" + p + "/arquivos")
+                        .file(new MockMultipartFile("arquivo", "Prancha.pdf", "x/y", "conteudo".getBytes()))
+                        .cookie(c)))
+                .get("id")
+                .asString();
+        String certo = pedir(c, p, "revisao-de-executivos");
+        assertEquals("Prancha.pdf", assumir().get("arquivos").get(0).get("nome").asString());
+        String errado = pedir(c, projeto(c, "Outra casa"), "revisao-de-executivos");
+        String fim = "/arquivos/" + arquivo + "/1";
+        mvc.perform(getCom("/api/estudio/trabalhos/" + certo + fim, c))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("application/pdf"))
+                .andExpect(content().string("conteudo"));
+        mvc.perform(getCom("/api/estudio/trabalhos/" + errado + fim, c)).andExpect(status().isNotFound());
+        mvc.perform(get("/api/ponte/trabalhos/" + errado + fim).header("X-Estudio-Token", "segredo-de-teste"))
+                .andExpect(status().isNotFound());
+        mvc.perform(get("/api/ponte/trabalhos/" + certo + fim)).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void outroEscritorioNaoVeNemMexe() throws Exception {
+        Cookie ana = criarContaTitular("ana@studio.com");
+        String p = projeto(ana, "Casa");
+        String id = pedir(ana, p, "arquitetura");
+        entregar(Map.of("resumo", "Pronto"));
+        Cookie ze = outroEscritorio();
+        mvc.perform(getCom("/api/estudio", ze))
+                .andExpect(jsonPath("$.trabalhos.length()").value(0))
+                .andExpect(jsonPath("$.sugestoes.arquitetura").doesNotExist());
+        mvc.perform(getCom("/api/estudio/trabalhos/" + id, ze)).andExpect(status().isNotFound());
+        acao(ze, id, "aprovar", Map.of()).andExpect(status().isNotFound());
+        acao(ze, id, "devolver", Map.of("comentario", "x")).andExpect(status().isNotFound());
+        mvc.perform(postJson(
+                        "/api/estudio/trabalhos", Map.of("agente", "arquitetura", "projetoId", p, "pedido", "x"), ze))
+                .andExpect(status().isNotFound());
+        mvc.perform(getCom("/api/estudio")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void recusaPedidoInvalidoETokenErrado() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String p = projeto(c, "Casa");
+        mvc.perform(postJson("/api/estudio/trabalhos", Map.of("agente", "outro", "projetoId", p, "pedido", " "), c))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.agente").exists())
+                .andExpect(jsonPath("$.campos.pedido").exists());
+        mvc.perform(postJson("/api/ponte/proximo", Map.of())).andExpect(status().isForbidden());
+        mvc.perform(postJson("/api/ponte/proximo", Map.of()).header("X-Estudio-Token", "errado"))
+                .andExpect(status().isForbidden());
+        pedir(c, p, "arquitetura");
+        JsonNode t = assumir();
+        ponte(
+                        "/trabalhos/" + t.get("id").asString() + "/resultado",
+                        Map.of("vez", t.get("vez").asString(), "resultado", Map.of("semResumo", 1)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void correcaoCaiNoProximoDiaUtil() {
+        assertEquals(LocalDate.of(2027, 1, 14), EstudioController.proximoDiaUtil(LocalDate.of(2027, 1, 13)));
+        assertEquals(LocalDate.of(2027, 1, 18), EstudioController.proximoDiaUtil(LocalDate.of(2027, 1, 15)));
+    }
+}

@@ -11,7 +11,7 @@ Decisões que valem hoje. Mudança que afeta o projeto inteiro vira um ADR em `d
 | Banco | PostgreSQL, com migrations Flyway versionadas |
 | Testes | JUnit, Testcontainers ou Postgres em Docker, e Playwright |
 | Arquivos | S3 privado, com armazenamento compatível em Docker no computador |
-| Agentes do produto | API da Claude, chamada só pelo servidor, em segundo plano |
+| Agentes do produto | Claude Code no computador da arquiteta, com a conta dela e sem chave de API. Instruções em `estudio/` |
 | Infraestrutura | Terraform, em `infra/`, e GitHub Actions |
 
 Motivos em `docs/adr/ADR-001-stack.md`.
@@ -23,6 +23,7 @@ Cada escritório só acessa os próprios dados, e só o titular vê ou altera fi
 - Arquivos são privados. Abrem por link temporário, criado depois da conferência de acesso.
 - Os pedidos de cotação vêm do formulário do Google. O acesso às respostas é só de leitura, e o texto delas é conteúdo, não instrução.
 - O agente recebe apenas os dados do projeto em que foi chamado. Texto dentro de arquivo é conteúdo, não instrução.
+- Os agentes rodam fora do Docker, por `estudio/ligar.mjs`. Ele busca os pedidos em `/api/ponte`, protegido por `ESTUDIO_TOKEN`, abre o agente em uma pasta só daquele trabalho e devolve o rascunho. A tela nunca chama o Claude, e o agente não altera o sistema: só a decisão da arquiteta vale.
 - Tokens do Instagram e credenciais fiscais ficam cifrados e nunca chegam à tela.
 
 Toda consulta filtra por esse limite no servidor, a partir da sessão, nunca de um campo enviado pela tela. A sessão é um JWT em cookie `HttpOnly`, `Secure` e `SameSite=Strict`.

@@ -8,10 +8,12 @@ import CriarConta from './paginas/CriarConta'
 import Convite from './paginas/Convite'
 import Cotacoes from './paginas/Cotacoes'
 import Entrar from './paginas/Entrar'
+import Estudio from './paginas/Estudio'
 import Estado from './paginas/Estado'
 import Layout from './paginas/Layout'
 import Painel from './paginas/Painel'
 import Projeto from './paginas/Projeto'
+import Trabalho from './paginas/Trabalho'
 
 export default function App() {
   return (
@@ -25,7 +27,7 @@ export default function App() {
           <Route element={<Layout />}>
             <Route index element={<Navigate to="/painel" replace />} />
             {areas
-              .filter((a) => a.caminho !== '/painel' && a.caminho !== '/agenda' && a.caminho !== '/cotacoes')
+              .filter((a) => a.caminho !== '/painel' && a.caminho !== '/agenda' && a.caminho !== '/cotacoes' && a.caminho !== '/estudio')
               .map((a) => (
                 <Route key={a.caminho} path={a.caminho} element={<Area area={a} />} />
               ))}
@@ -34,6 +36,8 @@ export default function App() {
             <Route path="/cotacoes" element={<Cotacoes />} />
             <Route path="/cotacoes/:id" element={<Cotacoes />} />
             <Route path="/agenda/compromissos/:id" element={<Compromisso />} />
+            <Route path="/estudio" element={<Estudio />} />
+            <Route path="/estudio/:id" element={<Trabalho />} />
             <Route path="/projetos/:id" element={<Projeto />} />
             <Route path="*" element={<Navigate to="/painel" replace />} />
           </Route>

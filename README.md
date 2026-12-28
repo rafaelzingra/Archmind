@@ -42,7 +42,7 @@ Cada agente é especialista em uma parte do projeto:
 | Agente | O que entrega |
 |---|---|
 | **Arquitetura** | Programa de necessidades, setorização e alternativas de partido, a partir do briefing |
-| **Design 3D** | Estudos de volume e imagens conceituais, a partir de planta e referências |
+| **Design 3D** | Estudos de volume e a descrição pronta para gerar imagens conceituais, a partir de planta e referências |
 | **Marcenaria** | Lista de peças, ferragens e plano de corte de um móvel |
 | **Projeto executivo** | Lista de pranchas, memorial descritivo e quadros de esquadrias e acabamentos |
 | **Revisão de executivos** | Apontamentos nas pranchas: cota ausente, divergência, item sem especificação |
@@ -56,6 +56,8 @@ flowchart LR
 
 **O agente propõe, a arquiteta decide.** Nada feito por agente é enviado, publicado ou tratado como final sem a aprovação dela. O desenho final continua no programa que ela já usa, e a responsabilidade técnica é sempre dela.
 
+Os agentes são do Claude, como os que desenvolvem este sistema, e usam a conta do Claude do computador, sem chave de API. As instruções ficam em [`estudio/`](estudio). Para mudar o jeito de um agente, abra o Claude nessa pasta e peça em português simples: ele anota a preferência e passa a segui-la.
+
 ## 🚀 Rodar no computador
 
 Com o Docker aberto, na raiz do repositório:
@@ -67,6 +69,14 @@ docker compose up --build
 O comando sobe o banco, o servidor e a tela, que fica em http://localhost:5173. Para conferir se está tudo no ar, abra http://localhost:5173/estado: devem aparecer "Servidor: ok" e "Banco: ok".
 
 O sistema abre direto, sem conta nem senha, e só atende neste computador: outro aparelho da mesma rede não consegue abrir.
+
+Para usar os agentes do Estúdio, instale o Node 24 e o [Claude Code](https://code.claude.com/docs), entre na sua conta e deixe este comando rodando em outra janela:
+
+```bash
+node estudio/ligar.mjs
+```
+
+No Windows, abrir o arquivo `Archmind.cmd` faz tudo isso de uma vez: sobe o sistema, abre a tela e liga os agentes.
 
 Os dados ficam guardados mesmo depois de `docker compose down`. Só `docker compose down -v` apaga tudo.
 
@@ -122,11 +132,9 @@ O login está desligado porque só a arquiteta usa o sistema. Para voltar a ter 
 flowchart LR
     U([Navegador]) --> F[Tela<br/>React] --> B[Servidor<br/>Spring Boot]
     B --> D[(PostgreSQL)]
-    B -.-> S[(Arquivos<br/>S3)]
-    B -.-> C[Agentes<br/>API da Claude]
+    B --> S[(Arquivos<br/>S3)]
+    L[Agentes<br/>Claude no computador] -->|busca pedidos e<br/>devolve rascunhos| B
 ```
-
-<sub>As linhas tracejadas são partes planejadas, que entram com as features de arquivos e de agentes.</sub>
 
 | Parte | Tecnologia |
 |---|---|
@@ -146,6 +154,7 @@ Por enquanto, o sistema roda só no computador: a [publicação na AWS](docs/dep
 |---|---|
 | [`frontend/`](frontend) | A tela e os testes Playwright |
 | [`backend/`](backend) | O servidor, as migrations e os testes |
+| [`estudio/`](estudio) | Os agentes da arquiteta e o programa que os liga à tela |
 | [`infra/`](infra) | Terraform da AWS |
 | [`specs/`](specs) | Os documentos de cada feature |
 | [`docs/`](docs) | Produto, arquitetura, telas e deploy |

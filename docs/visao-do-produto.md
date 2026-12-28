@@ -75,12 +75,12 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 007 | Cotações, orçamentos e avisos | ✅ Concluída | PR #22. |
 | 008 | Contas a pagar e a receber | ✅ Concluída | PR #23. |
 | 009 | Painel do escritório | ✅ Concluída | PR #25. |
-| 011 | Base dos agentes | ⬜ | Precisa de limite de gasto com IA |
-| 012 | Agente revisor de executivos | ⬜ | Precisa de pranchas de exemplo |
-| 013 | Agente de arquitetura | ⬜ | |
-| 014 | Agente de marcenaria | ⬜ | |
-| 015 | Agente de projeto executivo | ⬜ | |
-| 016 | Agente de design 3D | ⬜ | |
+| 011 | Base dos agentes | 🚧 Em andamento | Pronta, com Claude simulado. Falta o primeiro uso com o Claude real |
+| 012 | Agente revisor de executivos | 🚧 Em andamento | Junto com a 011. Falta testar com pranchas reais |
+| 013 | Agente de arquitetura | 🚧 Em andamento | Junto com a 011 |
+| 014 | Agente de marcenaria | 🚧 Em andamento | Junto com a 011 |
+| 015 | Agente de projeto executivo | 🚧 Em andamento | Junto com a 011 |
+| 016 | Agente de design 3D | 🚧 Em andamento | Junto com a 011 |
 | 010 | Publicação em produção | ⬜ | Adiada pelo dono. Precisa de aprovação do custo |
 | 017 | Emissão de nota fiscal | ⬜ | Precisa de dados fiscais e do município |
 | 018 | Instagram: conta e estatísticas | ⬜ | Precisa de conta profissional |
@@ -113,7 +113,8 @@ Pedido do dono em 28/12/2026: o sistema funciona igual ao protótipo, "sem tirar
 - **O que o protótipo mostra e não entra:** "Júlia, da equipe, está neste projeto agora", porque não há equipe, e o aviso "Protótipo com dados de exemplo".
 - **Mensagens:** toda ação que grava mostra o aviso curto no rodapé, com o texto do protótipo.
 - **Dados existentes** continuam funcionando. Campo novo é opcional para registro antigo.
-- **Estúdio:** a tela, o item de menu com contador, a aba "Agentes" do projeto e os avisos de agentes são das Features 011 a 016, feitas em separado. Não criar, não remover e não esperar por elas.
+- **Estúdio:** a tela, o item de menu com contador, a aba "Agentes" do projeto e os avisos de agentes já estão na `develop` (Features 011 a 016). Mantenha tudo isso ao refazer menu, projeto e painel. A única mudança permitida é a posição no menu.
+- **Reaproveitar:** `Janela.tsx` (janela com Esc, clique fora e foco) e `Recado.tsx` (aviso curto no rodapé) já existem. Não crie outros.
 
 ### Feature 024 - Navegação e botão Novo do protótipo
 
@@ -211,12 +212,12 @@ Uma linha por feature. O bloco completo é escrito quando ela se aproximar.
 
 | Feature | Resultado esperado | Depende de |
 |---|---|---|
-| 011 Base dos agentes | Pedir um trabalho a um agente dentro do projeto, acompanhar, aprovar ou devolver com comentário, com histórico e limite de gasto | 004 |
+| 011 Base dos agentes | Pedir um trabalho a um agente dentro do projeto, acompanhar, aprovar ou devolver com comentário, com histórico. Usa a conta do Claude do computador, sem chave de API nem cobrança à parte | 004 |
 | 012 Agente revisor de executivos | Enviar pranchas em PDF e receber apontamentos localizados: cota ausente, divergência entre pranchas, item sem especificação | 011 |
 | 013 Agente de arquitetura | Transformar o briefing em programa de necessidades, setorização e alternativas de partido | 011 |
 | 014 Agente de marcenaria | Gerar, de um móvel descrito ou desenhado, a lista de peças, ferragens e plano de corte para conferência | 011 |
 | 015 Agente de projeto executivo | Montar lista de pranchas, memorial descritivo, quadros de esquadrias e de acabamentos | 011, 013 |
-| 016 Agente de design 3D | Gerar estudos de volume e imagens conceituais a partir de planta e referências | 011 |
+| 016 Agente de design 3D | Gerar estudos de volume e a descrição pronta para gerar imagens conceituais, a partir de planta e referências | 011 |
 | 010 Publicação em produção | Usar o sistema pela internet, com backup diário e alerta de custo | 009 |
 | 022 Pedidos do formulário do Google | O pedido feito no formulário que o escritório já usa aparece sozinho em Cotações, sem duplicar | 007 |
 | 020 Corrigir cadastros | Editar e arquivar projetos e clientes, e voltar a etapa de um projeto **(suposição)** | 003 |
@@ -225,7 +226,7 @@ Uma linha por feature. O bloco completo é escrito quando ela se aproximar.
 | 018 Instagram: conta e estatísticas | Conectar a conta e ver alcance, seguidores e desempenho das publicações | 010 |
 | 019 Instagram: ideias e roteiros | Receber sugestões de pauta e roteiros baseados nos números e nos projetos, para aprovar | 011, 018 |
 
-O revisor de executivos vem antes dos outros agentes porque trabalha sobre pranchas que já existem, é fácil de conferir e mostra cedo se a IA ajuda de verdade.
+As Features 011 a 016 foram feitas juntas, por pedido do dono em 28/12/2026: os cinco agentes, a tela Estúdio, a aba "Agentes" do projeto e os avisos. O agente de conteúdo do Instagram fica para a 019.
 
 ## Limites externos conhecidos
 

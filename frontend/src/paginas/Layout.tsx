@@ -4,8 +4,10 @@ import type { Usuario } from '../api'
 import { areaDoCaminho, areasDe, type Area } from '../areas'
 import { useSessao } from '../sessao'
 import Sino from './Avisos'
+import { useConsultaDoEstudio } from './dadosEstudio'
 import Novo from './Novo'
 import { PendenciasProvider, usePendencias } from './pendencias'
+import Recado from './Recado'
 import Salvo from './Salvo'
 import Verificando from './Verificando'
 
@@ -30,15 +32,16 @@ function Icone({ d }: { d: string }) {
   )
 }
 
-function Item({ area, aoAbrir }: { area: Area; aoAbrir?: () => void }) {
-  const { contadorCotacoes } = usePendencias()
-  const contador = area.caminho === '/cotacoes' && contadorCotacoes ? contadorCotacoes : 0
+type Contagem = Record<string, number>
+
+function Item({ area, contagem, aoAbrir }: { area: Area; contagem: Contagem; aoAbrir?: () => void }) {
+  const contador = contagem[area.caminho] ?? 0
   return (
     <NavLink to={area.caminho} className="item-menu" onClick={aoAbrir}>
       <Icone d={area.icone} />
       <span>{area.titulo}</span>
       {contador > 0 && (
-        <span className="item-contador" aria-label={`${contador} pendentes`}>
+        <span className="item-contador" aria-label={area.caminho === '/estudio' ? `${contador} esperando você` : `${contador} pendentes`}>
           {contador}
         </span>
       )}
@@ -46,15 +49,14 @@ function Item({ area, aoAbrir }: { area: Area; aoAbrir?: () => void }) {
   )
 }
 
-function BarraDoCelular({ lista, usuario, sair }: { lista: Area[]; usuario: Usuario; sair: () => void }) {
+function BarraDoCelular({ lista, contagem, usuario, sair }: { lista: Area[]; contagem: Contagem; usuario: Usuario; sair: () => void }) {
   const [aberto, setAberto] = useState(false)
   const { pathname } = useLocation()
-  const { contadorCotacoes } = usePendencias()
   const aoAbrir = () => setAberto(false)
 
   const visiveis = lista.filter((a) => a.celular === 'barra')
   const resto = lista.filter((a) => a.celular === 'mais')
-  const contadorMais = resto.some((a) => a.caminho === '/cotacoes') && contadorCotacoes ? contadorCotacoes : 0
+  const contadorMais = resto.reduce((soma, a) => soma + (contagem[a.caminho] ?? 0), 0)
   const noResto = resto.some((a) => areaDoCaminho(pathname)?.caminho === a.caminho)
 
   return (
@@ -62,7 +64,7 @@ function BarraDoCelular({ lista, usuario, sair }: { lista: Area[]; usuario: Usua
       {aberto && (
         <div className="mais-painel" role="dialog" aria-label="Mais áreas">
           {resto.map((a) => (
-            <Item key={a.caminho} area={a} aoAbrir={aoAbrir} />
+            <Item key={a.caminho} area={a} contagem={contagem} aoAbrir={aoAbrir} />
           ))}
           {!usuario.semLogin && (
             <button type="button" className="item-menu" onClick={sair}>
@@ -73,7 +75,7 @@ function BarraDoCelular({ lista, usuario, sair }: { lista: Area[]; usuario: Usua
       )}
       <nav className="barra-inferior" aria-label="Principal">
         {visiveis.map((a) => (
-          <Item key={a.caminho} area={a} aoAbrir={aoAbrir} />
+          <Item key={a.caminho} area={a} contagem={contagem} aoAbrir={aoAbrir} />
         ))}
         <button
           type="button"
@@ -95,9 +97,14 @@ function Casca({ usuario }: { usuario: Usuario }) {
   const computador = useComputador()
   const { pathname } = useLocation()
   const navegar = useNavigate()
-  const { recarregar } = usePendencias()
+  const { recarregar, contadorCotacoes } = usePendencias()
   const [novoAberto, setNovoAberto] = useState(false)
   const [versao, setVersao] = useState(0)
+  const estudio = useConsultaDoEstudio(true)
+  const contagem: Contagem = {
+    '/cotacoes': contadorCotacoes ?? 0,
+    '/estudio': estudio.dados?.trabalhos.filter((t) => t.estado === 'PRONTO').length ?? 0,
+  }
   const lista = areasDe(usuario)
   const area = areaDoCaminho(pathname)
 
@@ -116,7 +123,7 @@ function Casca({ usuario }: { usuario: Usuario }) {
           <p className="marca">Archmind</p>
           <nav aria-label="Principal">
             {lista.map((a) => (
-              <Item key={a.caminho} area={a} />
+              <Item key={a.caminho} area={a} contagem={contagem} />
             ))}
           </nav>
           {!usuario.semLogin && (
@@ -144,12 +151,13 @@ function Casca({ usuario }: { usuario: Usuario }) {
           </div>
         </div>
         <main className="conteudo">
-          <Outlet key={versao} />
+          <Outlet key={versao} context={estudio} />
         </main>
       </div>
-      {!computador && <BarraDoCelular lista={lista} usuario={usuario} sair={sair} />}
+      {!computador && <BarraDoCelular lista={lista} contagem={contagem} usuario={usuario} sair={sair} />}
       {novoAberto && <Novo aoFechar={() => setNovoAberto(false)} aoSalvar={salvou} />}
       <Salvo chave={versao} />
+      <Recado />
     </div>
   )
 }

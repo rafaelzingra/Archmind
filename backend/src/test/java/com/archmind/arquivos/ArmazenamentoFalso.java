@@ -28,6 +28,11 @@ public class ArmazenamentoFalso implements Armazenamento {
     }
 
     @Override
+    public InputStream ler(String chave) {
+        return new java.io.ByteArrayInputStream(objetos.get(chave));
+    }
+
+    @Override
     public String linkDeLeitura(String chave, Duration validade, String contentType, String contentDisposition) {
         links.add(new Link(chave, validade, contentType, contentDisposition));
         return "http://armazenamento.falso/" + chave + "?X-Amz-Expires=" + validade.toSeconds();

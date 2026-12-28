@@ -38,6 +38,13 @@ export const areas: Area[] = [
     celular: 'barra',
   },
   {
+    caminho: '/estudio',
+    titulo: 'Estúdio',
+    icone: 'M12 3l8 5v8l-8 5-8-5V8zM12 12l8-4M12 12L4 8M12 12v9',
+    papeis: TODOS,
+    celular: 'mais',
+  },
+  {
     caminho: '/financeiro',
     titulo: 'Financeiro',
     icone: 'M3 6h18v12H3zM3 10h18M7 15h4',

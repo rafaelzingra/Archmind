@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { chamar } from '../api'
 import { useSessao } from '../sessao'
+import { useEstudio } from './dadosEstudio'
 import { reais, type Conta } from './dinheiro'
 import { dataBR, hojeISO, ROTULO_ETAPA, vencido, type Projeto } from './etapas'
 import { cortar, indicadores, itensPrecisaDeVoce, LIMITE_ITENS, projetosEmAndamento, tituloDoDia } from './dadosPainel'
@@ -85,6 +86,7 @@ function Falha({ aoTentar, texto = 'Não foi possível carregar' }: { aoTentar: 
 
 function PrecisaDeVoce({ titular, fontes, aoTentar }: { titular: boolean; fontes: Fontes; aoTentar: (n: Nome[]) => void }) {
   const [tudo, setTudo] = useState(false)
+  const { dados: estudio } = useEstudio()
   const nomes: Nome[] = titular ? ['avisos', 'contas', 'tarefas'] : ['tarefas']
   const estados = nomes.map((n) => fontes[n]?.estado ?? 'carregando')
   const falhas = nomes.filter((n) => fontes[n]?.estado === 'erro')
@@ -96,6 +98,7 @@ function PrecisaDeVoce({ titular, fontes, aoTentar }: { titular: boolean; fontes
       contas: usar(fontes.contas),
       tarefas: usar(fontes.tarefas),
       cotacoes: usar(fontes.cotacoes),
+      trabalhos: estudio?.trabalhos,
     },
     hoje,
   )
