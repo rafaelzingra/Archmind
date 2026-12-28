@@ -30,6 +30,7 @@ Toda consulta filtra por esse limite no servidor, a partir da sessão, nunca de 
 ## Branches e ambientes
 
 - Todo desenvolvimento entra por PR na `develop` e é testado no computador, com Docker, antes do merge.
+- O modo autônomo faz o merge na `develop` do PR dele que estiver pronto, por decisão do dono em 28/12/2026 (`metodo/modo-autonomo.md`).
 - A `main` só recebe merge vindo da `develop`. É o lançamento para produção.
 - O fluxo completo está em `metodo/fluxo.md`, com as branches definidas no `metodo.config.json`.
 

@@ -143,14 +143,30 @@ A ordem dos blocos é a ordem do roadmap. Os campos estão explicados em `metodo
 - **Decisões tomadas:** aviso ao receber solicitação e quando precisa enviar o orçamento. Os pedidos chegam hoje por um formulário do Google. O Archmind busca as respostas de tempos em tempos, o que funciona sem publicar o sistema na internet (suposição). Avisos no sistema e por e-mail, com registro manual do que chegar por outros canais (suposição).
 - **Interface:** protótipo, tela "Cotações" e painel de avisos.
 
+### Feature 008 - Contas a pagar e a receber
+
+- **Problema:** não dá para saber com segurança o que venceu, o que falta receber de cada projeto e como o mês vai fechar.
+- **Resultado esperado:** ela registra contas a pagar e parcelas a receber, com ou sem projeto, dá baixa e desfaz a baixa. Vê o que venceu, o que vence nos próximos dias e o saldo previsto do mês.
+- **Fora de escopo:** nota fiscal (017); conexão com banco, boleto ou Pix; cobrança automática do cliente; contabilidade.
+- **Depende de:** 003.
+- **Decisões tomadas:** só o titular vê e altera o financeiro, também na API. Valores em reais, guardados em centavos. Conta que se repete todo mês e parcelas são criadas de uma vez (suposição).
+- **Interface:** protótipo, tela "Financeiro", sem a parte de nota fiscal.
+
+### Feature 009 - Painel do escritório
+
+- **Problema:** ela precisa abrir várias telas para saber o que fazer primeiro.
+- **Resultado esperado:** ao entrar, ela vê em uma tela o que pede decisão, a agenda do dia e os indicadores de projetos, cotações e caixa. Cada item leva à tela de origem.
+- **Fora de escopo:** indicadores de Instagram e de agentes; painel configurável; exportar relatório.
+- **Depende de:** 005, 006, 007, 008.
+- **Decisões tomadas:** o painel só mostra dados que já existem nas outras telas. A equipe não vê os indicadores de caixa.
+- **Interface:** protótipo, tela "Painel", sem os blocos de Instagram e de agentes.
+
 ## Depois
 
 Uma linha por feature. O bloco completo é escrito quando ela se aproximar.
 
 | Feature | Resultado esperado | Depende de |
 |---|---|---|
-| 008 Contas a pagar e a receber | Registrar contas e parcelas por projeto, dar baixa e ver o que venceu e o saldo previsto do mês | 003 |
-| 009 Painel do escritório | Ver em uma tela o que pede decisão, a agenda do dia e os indicadores de projetos, cotações e caixa | 005, 006, 007, 008 |
 | 011 Base dos agentes | Pedir um trabalho a um agente dentro do projeto, acompanhar, aprovar ou devolver com comentário, com histórico e limite de gasto | 004 |
 | 012 Agente revisor de executivos | Enviar pranchas em PDF e receber apontamentos localizados: cota ausente, divergência entre pranchas, item sem especificação | 011 |
 | 013 Agente de arquitetura | Transformar o briefing em programa de necessidades, setorização e alternativas de partido | 011 |
