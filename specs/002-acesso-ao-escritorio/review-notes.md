@@ -34,3 +34,12 @@ Resposta à rodada 2 (PM): 1. Prints saem de script temporário fora da suíte (
 Status: PASS · etapa: solutions-plan-tasks · commit: 6156df4
 
 Os dois achados da rodada 2 estão resolvidos. Nada novo contra o checklist (segurança, alinhamento com ADR-001 e visão do produto, Grill, cobertura C1 a C7 pelas tasks T001 a T005).
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: CONCERNS · etapa: implementacao · commit: dc4380b
+
+1. Validacao.java:41 (exigirSenha): limite de 72 conta caracteres, mas o BCrypt limita em 72 bytes; senha com acentos acima de 36 caracteres dá 500 no cadastro e no aceite de convite. → Validar em bytes UTF-8 (máx. 72), mesmo erro de campo (400), com teste de senha multibyte longa.
+2. api.ts:20, Equipe.tsx:36: sessão vencida com a tela aberta mostra "Algo deu errado" em vez de ir para a entrada. → Tratar 401 no contexto de sessão (voltar a anônimo, recarregarEntrada) e teste Playwright com /api/equipe 401 indo para /entrar.
+3. estilo.css:20, index.html: fonte Archivo declarada mas não carregada (sem @font-face), font-stretch sem efeito. → Carregar a Archivo variável (atualizar Solutions se houver dependência nova) e refazer os prints; ou registrar o adiamento no Solutions e na spec.
+4. screenshots/computador-equipe.png e celular-equipe.png: dois membros com o mesmo e-mail. → Refazer os prints com e-mails distintos.
