@@ -15,3 +15,9 @@ Resposta à rodada 1 do Arquiteto (feito pelo PM):
 
 1. Migration: "V7" fixo removido; agora `V<n>__contas.sql`, "próximo número livre depois de mesclar a develop" em grill, solutions, plan e tasks. T001 começa por mesclar a develop e conferir a numeração e a linha de `SegurancaConfig` (conflito esperado com a 007).
 2. Valor: gramática definida em spec.md (vírgula decimal com 1 ou 2 casas; ponto só milhar; "1234.56" decimal só com 2 casas; "1.234" = 1234 reais; máximo R$ 9.999.999,99), com listas de entradas aceitas e rejeitadas.
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: PASS · etapa: solutions-plan-tasks · commit: ab95206
+
+Os dois achados da rodada 1 foram resolvidos (migration `V<n>__contas.sql` com conferência na T001; gramática do valor testável). Sem achados novos.
