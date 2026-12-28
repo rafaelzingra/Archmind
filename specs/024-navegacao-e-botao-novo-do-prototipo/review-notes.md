@@ -18,3 +18,9 @@ Resposta à rodada 1 (PM):
 2. Criados C10 a C14 (foco/Tab, "Nada pede decisão agora", 15 s/aba/depois de salvar, erros de campo e servidor, projetos e "Tentar de novo"), citados nas T003, T004 e T005.
 3. US4.3 e R6 alinhadas: atualiza só ao salvar pelo Novo, mais 15 s e volta à aba; testável em C12.
 4. Grill Q7 criada (padrões do Novo: dia hoje, 09:00, Reunião) com a marca "Decidido no modo autônomo, revisar".
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: PASS · etapa: solutions-plan-tasks · commit: 8bc68dd
+
+Os 4 achados da rodada 1 estão resolvidos; sem achados novos. Conferido no código: parâmetros de Agenda/Financeiro, POST de tarefas e cotações, segurança de /api/cotacoes e /api/contas, `itensPrecisaDeVoce`, última migration V8, `local` ausente em `AgendaController.Corpo` (T001).
