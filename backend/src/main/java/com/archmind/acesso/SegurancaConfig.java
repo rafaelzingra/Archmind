@@ -50,7 +50,7 @@ public class SegurancaConfig {
                         .requestMatchers(HttpMethod.POST, "/api/sessao")
                         .permitAll()
                         // Rotas do titular: toda regra nova de papel entra nesta lista
-                        .requestMatchers("/api/equipe/**", "/api/cotacoes/**")
+                        .requestMatchers("/api/equipe/**", "/api/cotacoes/**", "/api/contas/**")
                         .hasRole("TITULAR")
                         .anyRequest()
                         .authenticated())
