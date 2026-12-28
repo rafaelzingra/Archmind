@@ -360,6 +360,37 @@ for (const [nome, viewport] of [
       })
     })
 
+    test('C3: projeto sem prazo e sem área na lista e na tela, e Editar dados define os dois', async ({ page }) => {
+      await comSessao(page)
+      let atual = projeto('p1', 'Casa', null as unknown as string, 'BRIEFING', MARIA, { areaM2: null })
+      let corpo: Record<string, unknown> | null = null
+      await page.route('**/api/projetos', (route) => route.fulfill({ status: 200, json: [atual] }))
+      await page.route('**/api/projetos/p1', (route) => {
+        if (route.request().method() === 'PUT') {
+          corpo = route.request().postDataJSON()
+          atual = projeto('p1', 'Casa', '2099-03-10', 'BRIEFING', MARIA, { areaM2: 80.5 })
+        }
+        return route.fulfill({ status: 200, json: atual })
+      })
+      await page.goto('/projetos')
+      const item = page.getByRole('listitem').filter({ hasText: 'Casa' })
+      await expect(item).toContainText('Sem prazo definido')
+      await expect(item).toContainText('Área a definir')
+      await expect(item).not.toContainText('vencido')
+      await page.goto('/projetos/p1')
+      const cab = page.getByRole('region', { name: 'Dados do projeto' })
+      await expect(cab).toContainText('Sem prazo definido')
+      await expect(cab).toContainText('Área a definir')
+      await page.getByRole('button', { name: 'Editar dados' }).click()
+      await page.getByLabel('Prazo').fill('2099-03-10')
+      await page.getByLabel('Área (m²)').fill('80,5')
+      await page.getByRole('button', { name: 'Salvar' }).click()
+      await expect(page.getByRole('dialog')).toHaveCount(0)
+      expect(corpo).toMatchObject({ prazo: '2099-03-10', areaM2: 80.5 })
+      await expect(cab).toContainText('Entrega 10 mar')
+      await expect(cab).toContainText('80,5 m²')
+    })
+
     test('C4: Editar dados altera, limpa e mostra erro no campo', async ({ page }) => {
       await comSessao(page)
       let atual = projeto('p1', 'Casa', '2099-01-29', 'BRIEFING', MARIA, { tipo: 'Residência', local: 'Centro' })
@@ -389,7 +420,7 @@ for (const [nome, viewport] of [
       await page.getByRole('button', { name: 'Salvar' }).click()
       await expect(page.getByText('O tipo pode ter até 60 caracteres')).toBeVisible()
       await page.getByRole('button', { name: 'Salvar' }).click()
-      expect(corpo).toEqual({ tipo: '', local: '', marcoRotulo: '' })
+      expect(corpo).toEqual({ tipo: '', local: '', marcoRotulo: '', prazo: '2099-01-29', areaM2: 120.5 })
       await expect(page.getByRole('dialog')).toHaveCount(0)
       const cab = page.getByRole('region', { name: 'Dados do projeto' })
       await expect(cab).not.toContainText('Centro')

@@ -4,7 +4,7 @@ import { chamar } from '../api'
 import { useSessao } from '../sessao'
 import { useEstudio } from './dadosEstudio'
 import { reais, type Conta } from './dinheiro'
-import { dataBR, hojeISO, ROTULO_ETAPA, vencido, type Projeto } from './etapas'
+import { dataBR, hojeISO, ROTULO_ETAPA, SEM_PRAZO, vencido, type Projeto } from './etapas'
 import { cortar, indicadores, itensPrecisaDeVoce, LIMITE_ITENS, projetosEmAndamento, tituloDoDia } from './dadosPainel'
 import LinhaPendencia from './LinhaPendencia'
 import type { Aviso, Cotacao } from './pedidos'
@@ -308,7 +308,7 @@ export default function Painel() {
                   <span className="cartao-dados">
                     <span className="etiqueta">{ROTULO_ETAPA[p.etapa]}</span>
                     <span className={vencido(p) ? 'vencido' : undefined}>
-                      Prazo {dataBR(p.prazo)}
+                      {p.prazo === null ? SEM_PRAZO : `Prazo ${dataBR(p.prazo)}`}
                       {vencido(p) && ' · atrasado'}
                     </span>
                   </span>

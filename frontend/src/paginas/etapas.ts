@@ -21,8 +21,8 @@ export type Cliente = { id: string; nome: string; email: string | null; telefone
 export type Projeto = {
   id: string
   nome: string
-  prazo: string
-  areaM2: number
+  prazo: string | null
+  areaM2: number | null
   etapa: Etapa
   cliente: Cliente
   tipo: string | null
@@ -60,11 +60,19 @@ export function hojeISO(): string {
 }
 
 export function vencido(p: Projeto): boolean {
-  return p.etapa !== 'OBRA' && p.prazo < hojeISO()
+  return p.prazo !== null && p.etapa !== 'OBRA' && p.prazo < hojeISO()
 }
 
-export function area(m2: number): string {
+export function area(m2: number | null): string {
+  if (m2 === null) return 'Área a definir'
   return `${m2.toLocaleString('pt-BR', { maximumFractionDigits: 2 })} m²`
 }
 
 export const TIPOS_SUGERIDOS = ['Residência', 'Comercial', 'Interiores', 'Reforma']
+
+export const SEM_PRAZO = 'Sem prazo definido'
+
+// "Entrega 29 jan" ou "Sem prazo definido"
+export function marcoTexto(p: Projeto): string {
+  return p.prazo === null ? SEM_PRAZO : `${p.marcoRotulo} ${diaMes(p.prazo)}`
+}
