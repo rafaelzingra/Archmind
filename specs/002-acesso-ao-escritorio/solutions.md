@@ -9,7 +9,8 @@ Spring Security no servidor, com sessão em JWT num cookie, e React Router na te
 Migration `V2__acesso.sql`:
 
 - `escritorio(id uuid pk, nome, criado_em)`
-- `usuario(id uuid pk, escritorio_id fk, nome, email, senha_hash, papel, falhas_login int default 0, bloqueado_ate timestamptz, criado_em)`. `papel` com check em `TITULAR` ou `EQUIPE`. Índice único em `lower(email)` (um escritório por conta).
+- `usuario(id uuid pk, escritorio_id fk, nome, email, senha_hash, papel, criado_em)`. `papel` com check em `TITULAR` ou `EQUIPE`. Índice único em `lower(email)` (um escritório por conta).
+- `tentativa_login(email_normalizado pk, falhas int, bloqueado_ate timestamptz)`: contagem por e-mail, exista conta ou não.
 - `convite(id uuid pk, escritorio_id fk, email, papel, token_hash unique, expira_em, usado_em, revogado_em, criado_por fk usuario, criado_em)`.
 
 Convite pendente é o que não tem `usado_em` nem `revogado_em` e não venceu.
@@ -35,10 +36,10 @@ Erros em JSON `{"erro":"<codigo>"}`. Campos inválidos: 400 com `{"erro":"invali
 
 ## Segurança
 
-- **Sessão:** JWT assinado (HS256, segredo `JWT_SECRET`, mínimo 32 caracteres; o servidor não sobe sem ele fora do perfil de teste), claim `sub` = id do usuário, validade de 8 horas. Cookie `HttpOnly`, `SameSite=Strict`, `Secure` (desligável só por `COOKIE_SECURE=false`), `Path=/`. SameSite estrito cobre CSRF; as rotas de escrita só aceitam JSON.
+- **Sessão:** JWT assinado (HS256, segredo `JWT_SECRET`, mínimo 32 caracteres; sem valor padrão em `application.properties`, então o servidor não sobe sem ele; as propriedades de teste definem um valor fixo e a suíte da 001 continua verde), claim `sub` = id do usuário, validade de 8 horas. Cookie `HttpOnly`, `SameSite=Strict`, `Secure` (desligável só por `COOKIE_SECURE=false`), `Path=/`. SameSite estrito cobre CSRF; as rotas de escrita só aceitam JSON.
 - **Filtro de sessão:** a cada chamada lê o id do JWT e carrega usuário, papel e `escritorio_id` do banco. Papel e escritório nunca vêm do token nem do corpo (R1, R2). Usuário inexistente = 401.
-- **Papel:** `/api/equipe/**` exige `TITULAR` (regra central na configuração de segurança, não espalhada nos controllers). Regra nova de rota do titular entra nessa mesma lista. Todas as demais rotas, exceto as públicas da tabela e `/api/saude`, exigem sessão.
-- **Senha:** BCrypt (custo 10), mínimo 10 caracteres. Falha de login retorna a mesma resposta para e-mail inexistente e senha errada; para e-mail inexistente roda um hash falso para igualar o tempo. Após 5 falhas, `bloqueado_ate = agora + 15 min`; sucesso zera `falhas_login`.
+- **Papel:** `/api/equipe/**` exige `TITULAR` (regra central na configuração de segurança, não espalhada nos controllers). Regra nova de rota do titular (inclusive as de cotação, quando existirem) entra nessa mesma lista. Todas as demais rotas, exceto as públicas da tabela e `/api/saude`, exigem sessão.
+- **Senha:** BCrypt (custo 10), mínimo 10 caracteres. Falha de login retorna a mesma resposta para e-mail inexistente e senha errada; para e-mail inexistente roda um hash falso para igualar o tempo. As falhas são contadas em `tentativa_login` pelo e-mail normalizado, exista conta ou não; na 5ª, `bloqueado_ate = agora + 15 min`, e o 429 é idêntico nos dois casos. Sucesso apaga a linha.
 - **Convite:** token de 32 bytes aleatórios (`SecureRandom`, base64 url). O banco guarda o SHA-256. O aceite roda em transação que marca `usado_em` com `update ... where usado_em is null` e confere 1 linha afetada, evitando uso duplo. Convite inexistente, vencido, usado e revogado devolvem o mesmo 404.
 - **Criação da conta:** o cadastro roda em transação e falha com 409 se já existir qualquer escritório; a corrida entre dois cadastros é resolvida por trava (`lock table escritorio`) na transação.
 - Logs não registram senha, token nem cookie.
@@ -47,11 +48,11 @@ Erros em JSON `{"erro":"<codigo>"}`. Campos inválidos: 400 com `{"erro":"invali
 
 - **backend/**: pacotes `com.archmind.acesso` (config de segurança, filtro, serviço de sessão), `.conta`, `.equipe`. Dependências novas: `spring-boot-starter-security` e `jjwt`. Spring JDBC (`JdbcTemplate`), sem JPA. Variáveis novas: `JWT_SECRET`, `COOKIE_SECURE`, `CONVITE_DIAS` (padrão 7).
 - **frontend/**: `react-router`. Rotas: `/entrar`, `/criar-conta`, `/convite/:token`, `/estado` (página da 001), e as áreas dentro de um `Layout` protegido: `/projetos`, `/agenda`, `/tarefas`, `/cotacoes`, `/financeiro`, `/notas-fiscais`, `/instagram`, `/equipe`. `/` vai para `/projetos`. Um contexto de sessão chama `GET /api/sessao` ao abrir ("Verificando...").
-- **Mapa de áreas** em um único arquivo (`areas.ts`: caminho, título, ícone, papéis permitidos), usado pelo menu, pela barra do celular e pela proteção de rota. Menu lateral no computador, barra inferior no celular com "Mais" para o que não cabe. Rota sem permissão mostra "Você não tem acesso a esta área". Área sem tela mostra título e "Em breve".
+- **Mapa de áreas** em um único arquivo (`areas.ts`: caminho, título, ícone, papéis permitidos; Projetos, Agenda e Tarefas para os dois papéis, as demais só `TITULAR`), usado pelo menu, pela barra do celular e pela proteção de rota. Menu lateral no computador, barra inferior no celular com "Mais" para o que não cabe. Rota sem permissão mostra "Você não tem acesso a esta área". Área sem tela mostra título e "Em breve".
 - **Tela "Equipe"**: formulário de convite, link com botão "Copiar", listas de membros e convites com "Revogar".
 - `.env.example` ganha `JWT_SECRET` (valor de desenvolvimento) e `COOKIE_SECURE=false`; o compose repassa ao `backend`.
 
 ## Testes
 
-- **Servidor (JUnit + Testcontainers, na base da 001):** criação da conta única (C1); login certo, errado, bloqueio na 5ª falha e desbloqueio com o relógio avançado (C2); 401 sem sessão; convite completo, token usado, vencido, revogado, e-mail já existente, outro escritório (C3); equipe recebe 403 em `/api/equipe/**` e papel vem do banco, não do token (C4); `/api/saude` continua 200 sem sessão. O relógio é injetado (`Clock`).
+- **Servidor (JUnit + Testcontainers, na base da 001):** criação da conta única (C1); login certo, errado, bloqueio na 5ª falha e desbloqueio com o relógio avançado, com 429 igual para e-mail sem conta (C2); 401 sem sessão; convite completo, token usado, vencido, revogado, e-mail já existente, outro escritório (C3); equipe recebe 403 em `/api/equipe/**` e papel vem do banco, não do token (C4); `/api/saude` continua 200 sem sessão. O relógio é injetado (`Clock`).
 - **Tela (Playwright, sem compose, `page.route`):** menu do titular e da equipe, acesso negado por endereço, erro de login, aceite de convite, nos tamanhos de computador e celular (C4, C5). Os prints vão para `screenshots/`.

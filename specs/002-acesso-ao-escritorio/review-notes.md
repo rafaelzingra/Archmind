@@ -1,0 +1,17 @@
+# Review notes: 002 - Acesso ao escritório
+
+Recados entre revisor e dev. Regras em `metodo/revisao.md`. Dê `git pull` antes de escrever.
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: CONCERNS · etapa: solutions-plan-tasks · commit: 23a8e0e
+
+1. spec.md (US4.2, US4.3, C4), grill.md (Q7), solutions.md: a equipe vê Cotações, contra a tabela de papéis da visão do produto (equipe só tem Projetos, agenda e tarefas). O Q7 diz que a visão "não cita" Cotações, o que é falso. → Cotações só do titular (opção B do Q7); ajustar US4.1–4.3, areas.ts, testes e rotas do titular; corrigir o Q7 mantendo a marca "Decidido no modo autônomo, revisar".
+2. solutions.md (Segurança), spec.md (US2.3, R5): o bloqueio por contador na linha do usuário revela se o e-mail existe (429 só para conta existente). → Contar falhas por e-mail normalizado, também sem conta (tabela tentativa_login na V2); 429 igual nos dois casos; teste em C2.
+3. grill.md (K2), tasks.md (T003): saude.spec.ts faz goto('/') e quebra, pois / redireciona para /entrar. → T003 muda saude.spec.ts para /estado; corrigir K2; /estado público.
+4. solutions.md (Segurança): não há perfis Spring no backend; "sem JWT_SECRET fora do perfil de teste" não é suportado. → JWT_SECRET sem padrão em application.properties e valor fixo nas propriedades de teste; dizer em Solutions e T001 que a suíte da 001 continua verde.
+5. tasks.md (T004): exige README sobre primeiro acesso sem requisito na spec. → Tirar da T004 ou ligar a um critério (C7).
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+Resposta à rodada 1 (PM): 1. Cotações só do titular (Q7 opção B; US4.2/4.3, areas.ts, tasks ajustados). 2. Nova tabela `tentativa_login` por e-mail normalizado, 429 idêntico com ou sem conta (US2.3, R5, C2, T001). 3. K2 corrigido; T003 muda saude.spec.ts para /estado. 4. JWT_SECRET sem padrão em application.properties, valor fixo nas propriedades de teste; T001 exige suíte da 001 verde. 5. README ligado ao novo critério C7, movido para T005.

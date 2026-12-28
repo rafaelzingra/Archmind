@@ -25,7 +25,7 @@ Como pessoa da equipe, quero entrar com e-mail e senha e sair, para acessar só 
 
 1. **Dado** uma conta, **quando** informo e-mail e senha corretos, **então** entro e vejo o menu do meu papel.
 2. **Dado** e-mail ou senha errados, **quando** tento entrar, **então** vejo "E-mail ou senha incorretos", sem dizer qual dos dois.
-3. **Dado** 5 erros seguidos na mesma conta, **quando** tento de novo, **então** a entrada fica bloqueada por 15 minutos com a mensagem "Muitas tentativas. Tente de novo em alguns minutos".
+3. **Dado** 5 erros seguidos na mesma conta, **quando** tento de novo, **então** a entrada fica bloqueada por 15 minutos, com a mesma resposta para e-mail com ou sem conta, e a mensagem "Muitas tentativas. Tente de novo em alguns minutos".
 4. **Dado** que estou dentro, **quando** clico em "Sair", **então** a sessão acaba e volto para a entrada.
 5. **Dado** que não entrei, **quando** abro qualquer endereço do sistema, **então** vou para a entrada.
 
@@ -45,8 +45,8 @@ Como titular, quero convidar uma pessoa e definir o papel dela, para que só que
 Como usuária, quero um menu com as áreas que posso abrir, para não ver o que não é meu.
 
 1. **Dado** que sou titular, **quando** entro, **então** o menu mostra Projetos, Agenda, Tarefas, Cotações, Financeiro, Notas fiscais, Instagram e Equipe.
-2. **Dado** que sou da equipe, **quando** entro, **então** o menu mostra só Projetos, Agenda, Tarefas e Cotações.
-3. **Dado** que sou da equipe, **quando** digito o endereço de Financeiro, Notas fiscais, Instagram ou Equipe, **então** vejo "Você não tem acesso a esta área".
+2. **Dado** que sou da equipe, **quando** entro, **então** o menu mostra só Projetos, Agenda e Tarefas.
+3. **Dado** que sou da equipe, **quando** digito o endereço de Cotações, Financeiro, Notas fiscais, Instagram ou Equipe, **então** vejo "Você não tem acesso a esta área".
 4. **Dado** uma área ainda não construída, **quando** a abro, **então** vejo o título e "Em breve".
 5. **Dado** o celular, **quando** abro o sistema, **então** o menu vira uma barra fixa na parte de baixo, e as áreas que não cabem ficam em "Mais".
 
@@ -63,7 +63,7 @@ Como usuária, quero um menu com as áreas que posso abrir, para não ver o que 
 - **R2:** o escritório de cada consulta vem da sessão, nunca de um campo enviado pela tela.
 - **R3:** senha com no mínimo 10 caracteres, nunca guardada nem devolvida em texto.
 - **R4:** o link do convite só aparece uma vez, na criação; o servidor guarda só um resumo dele.
-- **R5:** a mensagem de erro de entrada e de convite não revela se um e-mail existe.
+- **R5:** a mensagem de erro de entrada, o bloqueio e a de convite não revelam se um e-mail existe.
 - **R6:** `docs/visao-do-produto.md` e `metodo/` não mudam nesta feature.
 
 ## Interface
@@ -81,3 +81,4 @@ Como usuária, quero um menu com as áreas que posso abrir, para não ver o que 
 - **C4:** equipe recebe 403 em qualquer chamada exclusiva do titular, mesmo com a tela adulterada (R1, US4).
 - **C5:** testes do servidor (`./mvnw verify`) e da tela (`npm run test`) passam; prints do menu do titular e da equipe, no computador e no celular, em `screenshots/` (US4).
 - **C6:** o CI do PR fica verde.
+- **C7:** o `README.md` explica o primeiro acesso (criar conta e convidar) em até 3 linhas (US1, US3).

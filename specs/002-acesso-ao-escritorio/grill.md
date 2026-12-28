@@ -48,12 +48,12 @@
 
 ### Q7 - Quais áreas são só do titular?
 
-- **A (recomendada):** Financeiro, Notas fiscais, Instagram (`docs/arquitetura.md` e visão do produto) e Equipe. Projetos, Agenda, Tarefas e Cotações são dos dois papéis.
-- **B:** Cotações também só do titular.
-- **Resposta:** Decidido no modo autônomo (2026-12-28), revisar: opção A. Alternativas: B (a visão diz que a equipe vê projetos, agenda e tarefas; Cotações não é citada, então fica aberta como suposição).
+- **A:** Financeiro, Notas fiscais, Instagram e Equipe; Cotações aberta aos dois papéis.
+- **B (recomendada):** além dessas, Cotações também só do titular. A tabela de papéis da visão do produto dá à equipe apenas projetos, agenda e tarefas.
+- **Resposta:** Decidido no modo autônomo (2026-12-28), revisar: opção B. Alternativas: A (abriria Cotações à equipe, contra a tabela de papéis).
 
 ## Riscos
 
 - **K1:** cookie `Secure` em `http://localhost`: Chrome, Edge e Firefox aceitam em localhost; Safari não. Tratado: `Secure` é ligado por padrão e `COOKIE_SECURE=false` fica no `.env.example` para desenvolvimento.
-- **K2:** o teste Playwright da 001 depende da página de estado. Tratado: ela continua em `/estado`, sem login.
+- **K2:** `saude.spec.ts` da 001 faz `goto('/')`, que agora redireciona para `/entrar`. Tratado: a T003 muda o teste para `/estado`, que é pública.
 - **K3:** mexer no `SaudeController` quebraria R3 da 001. Tratado: `/api/saude` continua público.
