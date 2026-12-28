@@ -51,6 +51,12 @@
 - **B:** parar o container Testcontainers no teste.
 - **Resposta:** Decidido no modo autônomo (2026-12-28), revisar: opção A. Alternativas: B.
 
+### Q8 - Destino do proxy do Vite, MinIO e CI da tela
+
+- **A (recomendada):** variável `API_URL` com padrão `http://localhost:<SERVER_PORT>`, definida no compose como `http://backend:<porta>`; MinIO só sobe com healthcheck, sem bucket; no PR para `develop` o CI roda lint, build e audit da tela, e o Playwright roda no PR para `main` (evidência local antes).
+- **B:** proxy fixo em `localhost`, bucket criado por init container, Playwright em todo PR.
+- **Resposta:** Decidido no modo autônomo (2026-12-28), revisar: opção A. Alternativas: B.
+
 ## Riscos
 
 - **K1:** o CI já espera `backend/mvnw`, `frontend/package-lock.json` e scripts `lint`, `build` e `test`. Se faltar um, o CI quebra. Os nomes ficam fixados no Solutions e conferidos no PR.

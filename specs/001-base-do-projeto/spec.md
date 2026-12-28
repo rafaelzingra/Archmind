@@ -31,7 +31,7 @@ Como quem desenvolve, quero um teste de exemplo no servidor e outro na tela, par
 
 Como dono, quero que cada PR seja verificado sozinho, para não aceitar código quebrado.
 
-1. **Dado** um PR com código novo, **quando** o CI roda, **então** servidor e tela são verificados e o check "CI results" fica verde.
+1. **Dado** um PR com código novo, **quando** o CI roda, **então** o servidor é verificado e a tela passa por lint, build e audit (o Playwright roda só no PR para a `main`), e o check "CI results" fica verde.
 2. **Dado** um PR só de documentos, **quando** o CI roda, **então** servidor e tela são pulados e o check fica verde.
 
 ### Casos de borda
@@ -59,5 +59,5 @@ Como dono, quero que cada PR seja verificado sozinho, para não aceitar código 
 - **C1:** `docker compose up --build` num clone limpo sobe os quatro serviços e a tela mostra "ok" (US1).
 - **C2:** `GET` da saúde retorna 200 com banco ok e 503 com banco parado (US1).
 - **C3:** `./mvnw verify` (com Docker ligado) e `npm run test` (sem a pilha no ar) passam no computador (US2).
-- **C4:** o CI do PR da feature roda backend e frontend e fica verde (US3).
+- **C4:** o CI do PR da feature roda o servidor e, na tela, lint, build e audit, e fica verde. O Playwright roda no CI só no PR para a `main`; antes disso a evidência é `npm run test` local (US3).
 - **C5:** o `README.md` explica em até 10 linhas como subir e testar.

@@ -21,12 +21,12 @@ Sem dado de escritório nesta feature. O endpoint de saúde não devolve versão
 ## Componentes
 
 - **backend/**: Spring Boot (Java 21, Maven com `mvnw`), Spring JDBC, Flyway, Actuator desligado; `SaudeController` consulta o banco por `JdbcTemplate`. Spotless configurado. `Dockerfile` multi-stage. A porta (`SERVER_PORT`) e a conexão com o banco (`DB_URL`, `DB_USER`, `DB_PASSWORD`) vêm de variáveis com padrão local.
-- **frontend/**: React, TypeScript e Vite. Scripts `lint`, `build`, `test` (Playwright) e `dev`. Página `App` chama `/api/saude` e mostra o estado. O Vite faz proxy de `/api` para o servidor em desenvolvimento. `Dockerfile` roda só o Vite dev server (sem nginx). O Playwright usa `webServer` para subir o Vite e `page.route` para simular `/api/saude`.
-- **docker-compose.yml**: `db` (Postgres), `storage` (MinIO, bucket local), `backend`, `frontend`; healthcheck no banco e `depends_on` com `service_healthy`. Portas por variáveis.
+- **frontend/**: React, TypeScript e Vite. Scripts `lint`, `build`, `test` (Playwright) e `dev`. Página `App` chama `/api/saude` e mostra o estado. O Vite faz proxy de `/api` para `API_URL` (padrão `http://localhost:<SERVER_PORT>`; o compose define `http://backend:<porta>`, pois `localhost` dentro do container não alcança o servidor). `Dockerfile` roda só o Vite dev server (sem nginx). O Playwright usa `webServer` para subir o Vite e `page.route` para simular `/api/saude`.
+- **docker-compose.yml**: `db` (Postgres), `storage` (MinIO, só sobe, com healthcheck; sem bucket nem uso nesta feature), `backend`, `frontend`; healthcheck no banco e `depends_on` com `service_healthy`. Portas por variáveis.
 - **.env.example** e **README.md** com o passo a passo (C5). `.gitignore` cobre `.env`, `target/`, `node_modules/`.
 
 ## Testes
 
-- **Servidor (JUnit + Testcontainers):** teste de integração sobe Postgres, aplica Flyway e chama `/api/saude` esperando 200; o teste de 503 usa um `DataSource` falho (sem parar container) no `SaudeController`. Uma classe base dos testes verifica `DockerClientFactory.instance().isDockerAvailable()` e, se falso, lança erro com "Docker não está ligado" (borda sem Docker). Espera do banco: healthcheck e `depends_on: service_healthy` no compose, mais `restart: on-failure` no servidor.
+- **Servidor (JUnit + Testcontainers):** teste de integração sobe Postgres, aplica Flyway e chama `/api/saude` esperando 200; o teste de 503 usa um `DataSource` falho (sem parar container) no `SaudeController`. A decisão fica num método `verificarDocker(boolean disponivel)` da classe base dos testes, que lança erro com "Docker não está ligado" se `false`; a classe base o chama com `DockerClientFactory.instance().isDockerAvailable()`. Um teste unitário injeta `false` e afirma a mensagem (borda sem Docker). Espera do banco: healthcheck e `depends_on: service_healthy` no compose, mais `restart: on-failure` no servidor.
 - **Tela (Playwright):** `webServer` sobe o Vite, `page.route` responde `/api/saude` com 200 e depois com 503, e o teste confere "ok" e "servidor indisponível". Não usa o compose.
 - **CI:** sem mudança no workflow; o PR confirma que ele passa com as pastas novas.

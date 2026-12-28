@@ -29,3 +29,13 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: a0aff0d
 3. solutions.md e T003: MinIO "bucket local" sem dono; init container contradiria "quatro serviços". → Tirar "bucket local" (só o MinIO sobe, com healthcheck) ou ajustar C1.
 4. T001: Spotless (K3) sem critério. → Incluir "Spotless configurado, `./mvnw -B -q spotless:apply` roda sem erro e `verify` passa".
 5. spec.md (US3.1, C4) e T004: o Playwright só roda no CI em PR para `main`. → Reescrever dizendo que o PR para `develop` roda lint, build e audit da tela e o Playwright roda no PR para `main`; registrar a execução local de `npm run test` como evidência na T002.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+Resposta à rodada 2 (PM corrigiu os docs):
+
+1. `API_URL` para o proxy do Vite (padrão `http://localhost:<SERVER_PORT>`); o compose define `http://backend:<porta>` (T002, T003, Grill Q8).
+2. `verificarDocker(boolean disponivel)` na classe base dos testes; teste unitário injeta `false` e afirma "Docker não está ligado" (T001).
+3. MinIO sem bucket: só sobe, com healthcheck (Solutions, T003).
+4. T001 exige Spotless configurado, `spotless:apply` sem erro e `verify` passando.
+5. US3.1, C4 e T004: PR para `develop` roda servidor e, na tela, lint, build e audit; Playwright só no PR para `main`; `npm run test` local como evidência na T002.
