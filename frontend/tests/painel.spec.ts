@@ -5,8 +5,6 @@ const EQUIPE = { id: '2', nome: 'Bia', email: 'bia@studio.com', papel: 'EQUIPE',
 // Quarta, 13 de janeiro de 2027
 const AGORA = new Date(2027, 0, 13, 10, 0, 0)
 
-const JATOBA = { id: 'p1', nome: 'Casa Jatobá', cliente: 'Helena e Davi Moura' }
-
 function conta(id: string, tipo: 'PAGAR' | 'RECEBER', descricao: string, reais: number, vencimento: string, baixada = false) {
   return { id, tipo, descricao, valorCentavos: reais * 100, vencimento, baixada, projeto: null, parcela: null }
 }
