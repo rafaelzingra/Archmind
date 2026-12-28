@@ -10,7 +10,7 @@ Hoje essas informações costumam ficar espalhadas, e responder a uma cotação 
 
 <sub>As imagens são do protótipo aprovado pela arquiteta, com dados de exemplo. Ele é a referência das telas.</sub>
 
-> 🚧 **Em construção.** O que já foi entregue e o que vem a seguir estão no [roadmap](docs/visao-do-produto.md#roadmap). As áreas ainda não entregues aparecem no sistema como "Em breve".
+> 🚧 **Em construção.** O que já foi entregue e o que vem a seguir estão no [roadmap](docs/visao-do-produto.md#roadmap). No sistema, uma área que ainda não ficou pronta não está no menu ou mostra "Em breve".
 
 **Ir para:** [O que faz](#-o-que-faz) · [Estúdio de agentes](#-estúdio-de-agentes) · [Rodar no computador](#-rodar-no-computador) · [Arquitetura](#%EF%B8%8F-arquitetura) · [Como é construído](#-como-é-construído) · [Documentos](#-documentos)
 
