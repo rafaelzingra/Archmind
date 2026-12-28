@@ -87,7 +87,7 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 020 | Corrigir cadastros | ⬜ | Ficou fora da 003. O dono deixou para depois |
 | 021 | Gerir a equipe | ⬜ | Só faz sentido se houver equipe. O login está desligado (023) |
 | 022 | Pedidos do formulário do Google | ⬜ | Precisa do link do formulário e de acesso às respostas |
-| 023 | Uso local sem login | ✅ Concluída | PR #NN. Pedido direto do dono |
+| 023 | Uso local sem login | ✅ Concluída | PR #30. Pedido direto do dono |
 
 ## Próximas features
 
