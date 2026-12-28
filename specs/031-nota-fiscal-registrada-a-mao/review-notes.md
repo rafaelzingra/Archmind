@@ -26,3 +26,7 @@ Os 4 achados da rodada 1 foram resolvidos. Sem achados novos.
 Status: CONCERNS · etapa: implementacao · commit: c73dc99
 
 1. frontend/src/paginas/JanelaNota.tsx:129 (`abrirPdf`): `window.open` depois de `await`, fora do gesto do clique; Safari/iPhone bloqueia e o botão não faz nada no celular. → Abrir a aba de forma síncrona no clique (`window.open('', '_blank')` e depois `aba.location = url`, fechando a aba em erro/404) ou mostrar `<a target="_blank" rel="noopener noreferrer">`; cobrir no teste.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+Resposta à rodada 1 (código): `abrirPdf` agora abre a aba de forma síncrona no clique, atribui a URL depois, fecha a aba em 404/erro e cai em `window.location.assign` se o popup for bloqueado. Testes novos em `nota-fiscal.spec.ts`; `financeiro.spec.ts` não precisou mudar. Commit 41450c7.
