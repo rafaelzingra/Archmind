@@ -149,3 +149,12 @@ As Features 011 a 016 foram feitas juntas, por pedido do dono em 28/12/2026: os 
 - **Depende de:** 007, 024, 025.
 - **Decisões tomadas:** os valores são guardados enquanto ela preenche e ficam em centavos. "Cliente aceitou" cria o projeto com um clique, como no protótipo: nome de quem pediu, tipo e área do pedido, e prazo "Sem prazo definido" até ela informar. Por isso o prazo e a área do projeto passam a ser opcionais. O lembrete vira tarefa para o dia seguinte. O prazo do orçamento é uma data livre com o próximo dia útil sugerido. Recusar continua, como ação discreta. O pedido criado em "Novo" só tem o nome, então os dados do pedido (assunto, mensagem, área, início, contato, canal, e-mail e telefone) podem ser editados no próprio pedido, por um "Editar" discreto. Enquanto ela não preenche, o que falta aparece como "A definir".
 - **Interface:** protótipo, `cotacoes.png`.
+
+### Feature 029 - Financeiro igual ao protótipo
+
+- **Problema:** a tela tem blocos e botões que ela não viu, e a conta não diz com clareza de quem é.
+- **Resultado esperado:** a tela abre no mês atual, com o mês no título, os cinco totais, o seletor "A receber" e "A pagar" e a lista. Cada linha mostra de quem ou para quem, do que se trata com projeto e parcela, vencimento, situação, valor e uma ação: "Registrar recebimento" ou "Marcar como paga". Depois da baixa, ela pode desfazer.
+- **Fora de escopo:** nota fiscal (031); cobrança e pagamento pelo sistema.
+- **Depende de:** 008, 024.
+- **Decisões tomadas:** a conta ganha o campo de quem ou para quem. Conta antiga usa o cliente do projeto ou a descrição. O resumo de vencidas sai da tela, porque os atrasos já aparecem no painel e nos avisos, mas a conta vencida em outro mês continua alcançável pelo aviso. Parcelar e repetir continuam no formulário. A troca de mês fica discreta ao lado do título.
+- **Interface:** protótipo, `financeiro.png`.

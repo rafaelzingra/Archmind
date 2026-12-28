@@ -92,6 +92,8 @@ async function servidor(page: Page, usuario = TITULAR): Promise<Estado> {
           id: 'k1',
           tipo: corpo.tipo,
           descricao: corpo.descricao,
+          contraparte: corpo.contraparte || null,
+          nome: corpo.contraparte || corpo.descricao,
           valorCentavos: corpo.valorCentavos,
           vencimento: corpo.vencimento,
           baixada: false,
@@ -200,13 +202,35 @@ test.describe('Novo e avisos no computador', () => {
 
     await novo(page).click()
     await janela(page).getByLabel('O que é').selectOption('CONTA')
-    await janela(page).getByLabel('De quem ou para quem').fill('Marcenaria')
+    await janela(page).getByLabel('Para quem').fill('Marcenaria')
+    await janela(page).getByLabel('Do que se trata').fill('Armários da cozinha')
     await janela(page).getByLabel('Tipo', { exact: true }).selectOption('PAGAR')
     await janela(page).getByLabel('Valor em reais').fill('1.234,56')
     await janela(page).getByLabel('Vence em').fill('2027-02-10')
     await janela(page).getByRole('button', { name: 'Salvar' }).click()
     await expect(page).toHaveURL(/\/financeiro\?mes=2027-02&aba=pagar$/)
-    expect(e.posts.contas[0]).toMatchObject({ tipo: 'PAGAR', descricao: 'Marcenaria', valorCentavos: 123456, vencimento: '2027-02-10' })
+    expect(e.posts.contas[0]).toMatchObject({ tipo: 'PAGAR', contraparte: 'Marcenaria', descricao: 'Armários da cozinha', valorCentavos: 123456, vencimento: '2027-02-10' })
+  })
+
+  test('C5: conta pede De quem ou Para quem, bloqueia vazio e acima de 120 e envia contraparte', async ({ page }) => {
+    const e = await servidor(page)
+    await page.goto('/financeiro')
+    await novo(page).click()
+    await janela(page).getByLabel('O que é').selectOption('CONTA')
+    await janela(page).getByLabel('Tipo', { exact: true }).selectOption('RECEBER')
+    await expect(janela(page).getByLabel('De quem')).toBeVisible()
+    await janela(page).getByLabel('Do que se trata').fill('Entrada')
+    await janela(page).getByLabel('Valor em reais').fill('100')
+    await janela(page).getByRole('button', { name: 'Salvar' }).click()
+    await expect(janela(page).getByText('Informe de quem (até 120 caracteres)')).toBeVisible()
+    await janela(page).getByLabel('De quem').fill('a'.repeat(121))
+    await janela(page).getByRole('button', { name: 'Salvar' }).click()
+    await expect(janela(page).getByText('Informe até 120 caracteres')).toBeVisible()
+    expect(e.posts.contas ?? []).toHaveLength(0)
+    await janela(page).getByLabel('De quem').fill('  Renata Prado ')
+    await janela(page).getByRole('button', { name: 'Salvar' }).click()
+    await expect(page).toHaveURL(/\/financeiro/)
+    expect(e.posts.contas[0]).toMatchObject({ tipo: 'RECEBER', contraparte: 'Renata Prado', descricao: 'Entrada' })
   })
 
   test('C5: Esc, clique fora e Fechar fecham o Novo e devolvem o foco ao botão', async ({ page }) => {

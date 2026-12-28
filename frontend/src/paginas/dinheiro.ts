@@ -2,6 +2,8 @@ export type Conta = {
   id: string
   tipo: 'PAGAR' | 'RECEBER'
   descricao: string
+  contraparte: string | null
+  nome: string
   valorCentavos: number
   vencimento: string
   baixada: boolean

@@ -149,7 +149,13 @@ export default function Novo({
 
         {tipo === 'CONTA' && (
           <>
-            <Campo rotulo="De quem ou para quem" value={v.descricao} onChange={muda('descricao')} erro={campos.descricao} />
+            <Campo
+              rotulo={v.tipoConta === 'RECEBER' ? 'De quem' : 'Para quem'}
+              value={v.contraparte}
+              onChange={muda('contraparte')}
+              erro={campos.contraparte}
+            />
+            <Campo rotulo="Do que se trata" value={v.descricao} onChange={muda('descricao')} erro={campos.descricao} />
             <div className="linha-campos">
               <div className="campo">
                 <label htmlFor="novo-tipo-conta">Tipo</label>
