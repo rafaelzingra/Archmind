@@ -138,11 +138,19 @@ function Ver({ conta, aoMudou, aoAtualizar }: Omit<Props, 'aoFechar'>) {
 
   async function abrirPdf() {
     setGeral('')
+    // a aba abre no clique (Safari bloqueia window.open depois de um await) e recebe o link depois
+    const aba = window.open('', '_blank')
+    if (aba) aba.opener = null
     setOcupado(true)
     const r = await chamar(`/api/contas/${conta.id}/nota/pdf/link`)
     setOcupado(false)
-    if (r.status === 200 && r.corpo?.url) window.open(r.corpo.url, '_blank', 'noopener')
-    else if (r.status === 404) await aoMudou()
+    if (r.status === 200 && r.corpo?.url) {
+      if (aba) aba.location.href = r.corpo.url
+      else window.location.assign(r.corpo.url)
+      return
+    }
+    aba?.close()
+    if (r.status === 404) await aoMudou()
     else setGeral(MSG_ERRO_GERAL)
   }
 

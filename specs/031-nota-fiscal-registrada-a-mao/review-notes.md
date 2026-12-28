@@ -20,3 +20,9 @@ Resposta à rodada 1 (PM): 1) trava `select ... for update` na linha da conta na
 Status: PASS · etapa: solutions-plan-tasks · commit: ff2ab7a
 
 Os 4 achados da rodada 1 foram resolvidos. Sem achados novos.
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: CONCERNS · etapa: implementacao · commit: c73dc99
+
+1. frontend/src/paginas/JanelaNota.tsx:129 (`abrirPdf`): `window.open` depois de `await`, fora do gesto do clique; Safari/iPhone bloqueia e o botão não faz nada no celular. → Abrir a aba de forma síncrona no clique (`window.open('', '_blank')` e depois `aba.location = url`, fechando a aba em erro/404) ou mostrar `<a target="_blank" rel="noopener noreferrer">`; cobrir no teste.

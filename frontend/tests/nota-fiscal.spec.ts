@@ -165,14 +165,44 @@ test.describe('nota fiscal no computador', () => {
     await linha(page, 'Renata Prado').getByRole('button', { name: /Nota emitida/ }).click()
     const ver = janela(page, 'Nota fiscal')
     await page.evaluate(() => {
-      ;(window as unknown as { abertas: unknown[] }).abertas = []
+      const w = window as unknown as { abertas: unknown[][]; destinos: string[]; fechadas: number }
+      w.abertas = []
+      w.destinos = []
+      w.fechadas = 0
       window.open = (...a: unknown[]) => {
-        ;(window as unknown as { abertas: unknown[] }).abertas.push(a)
-        return null
+        w.abertas.push(a)
+        return {
+          opener: 1,
+          location: {
+            set href(v: string) {
+              w.destinos.push(v)
+            },
+          },
+          close() {
+            w.fechadas++
+          },
+        } as unknown as Window
       }
     })
     await ver.getByRole('button', { name: 'Abrir PDF' }).click()
-    await expect.poll(() => page.evaluate(() => (window as unknown as { abertas: unknown[][] }).abertas[0])).toEqual(['/nota-falsa.pdf', '_blank', 'noopener'])
+    await expect.poll(() => page.evaluate(() => (window as unknown as { destinos: string[] }).destinos[0])).toBe('/nota-falsa.pdf')
+    expect(await page.evaluate(() => (window as unknown as { abertas: unknown[][] }).abertas[0])).toEqual(['', '_blank'])
+    expect(await page.evaluate(() => (window as unknown as { fechadas: number }).fechadas)).toBe(0)
+  })
+
+  test('Abrir PDF: se o link falha, a aba aberta no clique é fechada e a tela avisa', async ({ page }) => {
+    await preparar(page)
+    await page.route('**/api/contas/*/nota/pdf/link', (route) => route.fulfill({ status: 500, json: { erro: 'x' } }))
+    await page.goto('/financeiro')
+    await linha(page, 'Caio Lins').getByRole('button', { name: /Nota emitida/ }).click()
+    await page.evaluate(() => {
+      const w = window as unknown as { fechadas: number }
+      w.fechadas = 0
+      window.open = () => ({ opener: 1, close: () => w.fechadas++ }) as unknown as Window
+    })
+    await janela(page, 'Nota fiscal').getByRole('button', { name: 'Abrir PDF' }).click()
+    await expect(janela(page, 'Nota fiscal').getByRole('alert')).toHaveText('Algo deu errado. Tente de novo')
+    expect(await page.evaluate(() => (window as unknown as { fechadas: number }).fechadas)).toBe(1)
   })
 
   test('C2: a janela da nota mostra dados, número e data; sem PDF não há "Abrir PDF"', async ({ page }) => {
