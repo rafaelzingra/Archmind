@@ -44,7 +44,7 @@ Como arquiteta, quero ver tarefas, compromissos e parcelas dentro do projeto.
 1. **Dado** a "Visão geral", **então** lista as tarefas abertas do projeto (marcar a caixa conclui ali mesmo) e os próximos compromissos (de hoje até 42 dias adiante, no máximo 5), com dia, hora e local.
 2. **Dado** "Nova tarefa", **quando** clica, **então** abre o "Novo" já em Tarefa e com o projeto escolhido.
 3. **Dado** a aba "Financeiro" (só titular), **então** mostra as parcelas e contas do projeto com vencimento no mês atual, com descrição, vencimento, situação e valor; sem nenhuma, "Nada neste mês".
-4. **Dado** a equipe, **então** não vê a aba "Financeiro" e a tela não chama `/api/contas`.
+4. **Dado** a equipe, **então** não vê a aba "Financeiro" e a tela não chama `/api/contas`; com `?aba=financeiro` na URL, abre a Visão geral.
 5. **Dado** "Abrir" em um arquivo, **então** a janela mostra nome, versão, prévia quando o formato permite (PDF, PNG, JPG) e "Baixar"; nos demais formatos só nome, versão e "Baixar".
 6. **Dado** `?aba=resumo`, link antigo, **então** abre a Visão geral.
 
@@ -78,7 +78,7 @@ Como arquiteta, quero ver tarefas, compromissos e parcelas dentro do projeto.
 - **C4:** "Editar dados" altera e limpa tipo, local e rótulo; validações de tamanho aparecem no campo.
 - **C5:** "Usar como planta" só aparece para PNG e JPG; a planta aparece no cabeçalho e no cartão; "Remover planta" volta ao desenho; arquivo de outro projeto ou de formato inválido dá erro na API.
 - **C6:** a Visão geral lista só tarefas abertas e, dos próximos 42 dias, até 5 compromissos daquele projeto; marcar conclui; "Nova tarefa" abre o Novo com projeto.
-- **C7:** a aba Financeiro lista só as contas do projeto no mês atual, e a equipe não vê a aba nem chama `/api/contas`.
+- **C7:** a aba Financeiro lista só as contas do projeto no mês atual, e a equipe não vê a aba nem chama `/api/contas`, nem abrindo `?aba=financeiro` pela URL (cai na Visão geral).
 - **C8:** "Abrir" mostra nome, versão, prévia (PDF e imagem) e "Baixar"; formato sem prévia mostra só "Baixar".
 - **C9:** falha em tarefas, compromissos ou parcelas mostra a mensagem na seção e "Tentar de novo", sem derrubar a tela.
 - **C10:** outro escritório não vê nem altera planta ou dados do projeto; os testes de 003 e 004 continuam passando.

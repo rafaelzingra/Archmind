@@ -24,3 +24,10 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: 94dd2db
 
 1. solutions.md (Contrato, `PUT /api/projetos/{id}`): "ausente mantém" vs `null` remove a planta não é distinguível com `record` e Jackson → ler o corpo como `Map`/`JsonNode` (padrão de `ContasController.criar`); incluir em T001 e no `ProjetosTest` os casos "ausente mantém" e "`null` remove".
 2. spec.md (US4.4 e C7) e solutions.md (Componentes): falta regra para a equipe abrir `?aba=financeiro` pela URL → cai na Visão geral e não chama `/api/contas`; cobrir em C7 e no teste Playwright da equipe.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+Respondendo ao Arquiteto (94dd2db):
+
+1. Corrigido: o `PUT` lê o corpo como `Map`; T001 e o Solutions pedem os testes "ausente mantém" e "`null` remove".
+2. Corrigido: equipe com `?aba=financeiro` cai na Visão geral sem chamar `/api/contas`, na US4.4, em C7 e no Solutions; o teste Playwright da equipe cobre C7.

@@ -13,7 +13,7 @@ Servidor: quatro colunas novas em `projeto` e um `PUT` para editar os dados e a 
 
 `POST /api/projetos` aceita `tipo`, `local` e `marcoRotulo` opcionais. Sem `marcoRotulo`, grava "Entrega".
 
-`PUT /api/projetos/{id}` (novo, JSON): `{tipo?, local?, marcoRotulo?, plantaArquivoId?}` e muda só o que vier.
+`PUT /api/projetos/{id}` (novo, JSON): `{tipo?, local?, marcoRotulo?, plantaArquivoId?}` e muda só o que vier. O corpo é lido como `Map` (como em `ContasController.criar`), pois com `record` ausente e `null` não se distinguem.
 
 - `tipo` e `local`: texto vazio limpa; ausente mantém.
 - `marcoRotulo`: vazio volta a "Entrega".
@@ -44,7 +44,7 @@ Todas as consultas continuam filtradas pelo escritório da sessão. O arquivo da
 - **frontend:**
   - `etapas.ts`: tipo `Projeto` com os campos novos e `situacaoEtapa(etapa, atual)` ("Concluída", "Em andamento", "A fazer").
   - `Projetos.tsx`: cartões; formulário "Novo projeto" com os campos novos. `Planta.tsx`: imagem pelo link temporário, com o desenho simples (SVG) como padrão e em falha.
-  - `Projeto.tsx`: cabeçalho, faixa de etapas, "Editar dados" (em `Janela.tsx`), abas com `?aba=arquivos|agentes|financeiro`, `resumo` aceito como Visão geral.
+  - `Projeto.tsx`: cabeçalho, faixa de etapas, "Editar dados" (em `Janela.tsx`), abas com `?aba=arquivos|agentes|financeiro`, `resumo` aceito como Visão geral; para a equipe, `?aba=financeiro` cai na Visão geral e `/api/contas` não é chamada.
   - `VisaoGeralProjeto.tsx` (tarefas e compromissos, cada seção com seu carregamento, erro e "Tentar de novo") e `FinanceiroProjeto.tsx` (contas do mês).
   - `AbaArquivos.tsx`: "Usar como planta" e "Remover planta"; a janela de "Abrir" mostra nome, versão, prévia e "Baixar".
   - "Nova tarefa" é trabalho novo: hoje o `Layout` só guarda `novoAberto` em `useState` e o `Novo` não recebe tipo. Criar um contexto no `Layout` (`useNovo().abrir(tipo)`) e uma prop de tipo inicial no `Novo`; o projeto continua vindo da rota (024).
