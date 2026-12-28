@@ -27,8 +27,14 @@ Precisa de Docker. Para testar o código, também Java 21 e Node.
 
 1. `cp .env.example .env` (opcional; sem ele valem os padrões)
 2. `docker compose up --build`
-3. Abra http://localhost:5173: deve mostrar "ok"
+3. Abra http://localhost:5173/estado: deve mostrar "ok"
 4. Testes: `npm --prefix frontend run test` e `cd backend && ./mvnw verify`
+
+### Primeiro acesso
+
+Com o banco vazio, abra http://localhost:5173: a tela pede o cadastro do escritório (nome, seu nome, e-mail e senha) e você entra como titular.
+Depois, em "Equipe", informe o e-mail e o papel da pessoa, copie o link do convite e envie a ela; o cadastro inicial não abre de novo.
+A pessoa abre o link, informa nome e senha e entra com o papel do convite.
 
 ## Branches
 

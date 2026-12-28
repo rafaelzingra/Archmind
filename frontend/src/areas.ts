@@ -1,0 +1,56 @@
+import type { Papel } from './api'
+
+export type Area = {
+  caminho: string
+  titulo: string
+  icone: string
+  papeis: Papel[]
+}
+
+const TODOS: Papel[] = ['TITULAR', 'EQUIPE']
+const SO_TITULAR: Papel[] = ['TITULAR']
+
+// Única fonte das áreas: usada pelo menu, pela barra do celular e pela proteção de rota.
+export const areas: Area[] = [
+  { caminho: '/projetos', titulo: 'Projetos', icone: 'M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10', papeis: TODOS },
+  { caminho: '/agenda', titulo: 'Agenda', icone: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4', papeis: TODOS },
+  { caminho: '/tarefas', titulo: 'Tarefas', icone: 'M5 12l4 4 10-10M4 20h16', papeis: TODOS },
+  {
+    caminho: '/cotacoes',
+    titulo: 'Cotações',
+    icone: 'M4 4h12l4 4v12H4zM8 12h8M8 16h8',
+    papeis: SO_TITULAR,
+  },
+  {
+    caminho: '/financeiro',
+    titulo: 'Financeiro',
+    icone: 'M3 6h18v12H3zM3 10h18M7 15h4',
+    papeis: SO_TITULAR,
+  },
+  {
+    caminho: '/notas-fiscais',
+    titulo: 'Notas fiscais',
+    icone: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6',
+    papeis: SO_TITULAR,
+  },
+  {
+    caminho: '/instagram',
+    titulo: 'Instagram',
+    icone: 'M4 4h16v16H4zM12 8a4 4 0 100 8 4 4 0 000-8M17 7h.01',
+    papeis: SO_TITULAR,
+  },
+  {
+    caminho: '/equipe',
+    titulo: 'Equipe',
+    icone: 'M9 11a3 3 0 100-6 3 3 0 000 6M3 20c0-3 3-5 6-5s6 2 6 5M17 11a3 3 0 100-6M18 15c2 .5 3 2.5 3 5',
+    papeis: SO_TITULAR,
+  },
+]
+
+export function areasDoPapel(papel: Papel): Area[] {
+  return areas.filter((a) => a.papeis.includes(papel))
+}
+
+export function podeAbrir(area: Area, papel: Papel): boolean {
+  return area.papeis.includes(papel)
+}
