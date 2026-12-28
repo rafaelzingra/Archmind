@@ -41,7 +41,7 @@ function Tarefas({ projeto }: { projeto: Projeto }) {
     setCarga({ fase: 'carregando' })
     const r = await chamar('/api/tarefas')
     if (r.status === 200 && Array.isArray(r.corpo)) {
-      const doProjeto = (r.corpo as Tarefa[]).filter((t) => !t.concluida && t.projeto?.id === projeto.id)
+      const doProjeto = (r.corpo as Tarefa[]).filter((t) => t.projeto?.id === projeto.id)
       setCarga({ fase: 'ok', dados: doProjeto })
     } else setCarga({ fase: 'erro' })
   }, [projeto.id])
@@ -51,11 +51,11 @@ function Tarefas({ projeto }: { projeto: Projeto }) {
     void carregar()
   }, [carregar])
 
-  async function concluir(t: Tarefa) {
+  async function alternar(t: Tarefa) {
     setAviso('')
-    const r = await chamar(`/api/tarefas/${encodeURIComponent(t.id)}`, 'PATCH', { concluida: true })
+    const r = await chamar(`/api/tarefas/${encodeURIComponent(t.id)}`, 'PATCH', { concluida: !t.concluida })
     if (r.status === 200)
-      setCarga((c) => (c.fase === 'ok' ? { fase: 'ok', dados: c.dados.filter((x) => x.id !== t.id) } : c))
+      setCarga((c) => (c.fase === 'ok' ? { fase: 'ok', dados: c.dados.map((x) => (x.id === t.id ? { ...x, concluida: !t.concluida } : x)) } : c))
     else setAviso(MSG_ERRO_GERAL)
   }
 
@@ -63,9 +63,6 @@ function Tarefas({ projeto }: { projeto: Projeto }) {
     <section className="bloco secao-projeto" aria-labelledby="t-tarefas">
       <div className="secao-topo">
         <h2 id="t-tarefas">Tarefas</h2>
-        <button type="button" className="botao-claro" onClick={() => abrir('TAREFA')}>
-          Nova tarefa
-        </button>
       </div>
       {carga.fase === 'carregando' && <p role="status">Carregando...</p>}
       {carga.fase === 'erro' && <Falha aoTentar={carregar} />}
@@ -74,14 +71,21 @@ function Tarefas({ projeto }: { projeto: Projeto }) {
           {aviso}
         </p>
       )}
-      {carga.fase === 'ok' && carga.dados.length === 0 && <p className="secundario">Nenhuma tarefa aberta</p>}
+      {carga.fase === 'ok' && carga.dados.length === 0 && (
+        <div className="linha-vazia">
+          <span className="secundario">Nenhuma tarefa neste projeto</span>
+          <button type="button" className="botao-claro" onClick={() => abrir('TAREFA')}>
+            Nova tarefa
+          </button>
+        </div>
+      )}
       {carga.fase === 'ok' && carga.dados.length > 0 && (
         <ul className="linhas-projeto">
           {carga.dados.map((t) => (
             <li key={t.id}>
               <label className="linha-tarefa">
-                <input type="checkbox" checked={false} onChange={() => concluir(t)} aria-label={`Concluir ${t.titulo}`} />
-                <span>{t.titulo}</span>
+                <input type="checkbox" checked={t.concluida} onChange={() => alternar(t)} aria-label={`Concluir ${t.titulo}`} />
+                <span className={t.concluida ? 'riscada' : undefined}>{t.titulo}</span>
               </label>
             </li>
           ))}
@@ -138,22 +142,9 @@ function Compromissos({ projeto }: { projeto: Projeto }) {
 
 export default function VisaoGeralProjeto({ projeto }: { projeto: Projeto }) {
   return (
-    <>
-      <div className="visao-geral">
-        <Tarefas projeto={projeto} />
-        <Compromissos projeto={projeto} />
-      </div>
-      <section className="bloco" aria-labelledby="t-cliente">
-        <h2 id="t-cliente">Cliente</h2>
-        <dl className="dados">
-          <dt>Nome</dt>
-          <dd>{projeto.cliente.nome}</dd>
-          <dt>E-mail</dt>
-          <dd>{projeto.cliente.email ?? '—'}</dd>
-          <dt>Telefone</dt>
-          <dd>{projeto.cliente.telefone ?? '—'}</dd>
-        </dl>
-      </section>
-    </>
+    <div className="visao-geral">
+      <Tarefas projeto={projeto} />
+      <Compromissos projeto={projeto} />
+    </div>
   )
 }

@@ -8,6 +8,7 @@ export default function FinanceiroProjeto({ projeto }: { projeto: Projeto }) {
   const [falhou, setFalhou] = useState(false)
   const hoje = hojeISO()
   const mes = hoje.slice(0, 7)
+  const nomeMes = tituloMes(mes).split(' ')[0].toLowerCase()
 
   const carregar = useCallback(async () => {
     setFalhou(false)
@@ -26,8 +27,10 @@ export default function FinanceiroProjeto({ projeto }: { projeto: Projeto }) {
     .sort((a, b) => a.vencimento.localeCompare(b.vencimento))
 
   return (
-    <section className="bloco" aria-labelledby="t-fin-projeto">
-      <h2 id="t-fin-projeto">Financeiro de {tituloMes(mes)}</h2>
+    <section className="bloco secao-projeto" aria-labelledby="t-fin-projeto">
+      <div className="secao-topo">
+        <h2 id="t-fin-projeto">Parcelas de {nomeMes}</h2>
+      </div>
       {contas === null && !falhou && <p role="status">Carregando...</p>}
       {falhou && (
         <div className="secao-falha">
@@ -39,7 +42,7 @@ export default function FinanceiroProjeto({ projeto }: { projeto: Projeto }) {
           </button>
         </div>
       )}
-      {contas !== null && doMes.length === 0 && <p className="secundario">Nada neste mês</p>}
+      {contas !== null && doMes.length === 0 && <p className="secundario">Nenhuma parcela em {nomeMes}</p>}
       {doMes.length > 0 && (
         <ul className="linhas-projeto">
           {doMes.map((c) => {
@@ -53,9 +56,11 @@ export default function FinanceiroProjeto({ projeto }: { projeto: Projeto }) {
                     {c.descricao}
                     {c.parcela && ` (${c.parcela.numero}/${c.parcela.total})`}
                   </strong>
-                  <span className="secundario">Vence {diaCurto(c.vencimento)}</span>
+                  <span className="secundario">
+                    Vence {diaCurto(c.vencimento)} ·{' '}
+                    <strong className={atraso ? 'vencido' : c.baixada ? 'conta-ok' : undefined}>{estado}</strong>
+                  </span>
                 </span>
-                <span className={atraso ? 'vencido' : 'secundario'}>{estado}</span>
                 <strong>{reais(c.valorCentavos)}</strong>
               </li>
             )

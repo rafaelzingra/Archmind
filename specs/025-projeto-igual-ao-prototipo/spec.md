@@ -41,11 +41,11 @@ Como arquiteta, quero escolher a planta entre os arquivos do projeto, para a lis
 
 Como arquiteta, quero ver tarefas, compromissos e parcelas dentro do projeto.
 
-1. **Dado** a "Visão geral", **então** lista as tarefas abertas do projeto (marcar a caixa conclui ali mesmo) e os próximos compromissos (de hoje até hoje+41, 42 dias contando hoje, no máximo 5), com dia, hora e local.
-2. **Dado** "Nova tarefa", **quando** clica, **então** abre o "Novo" já em Tarefa e com o projeto escolhido.
-3. **Dado** a aba "Financeiro" (só titular), **então** mostra as parcelas e contas do projeto com vencimento no mês atual, com descrição, vencimento, situação e valor; sem nenhuma, "Nada neste mês".
+1. **Dado** a "Visão geral", **então** lista as tarefas do projeto (marcar a caixa conclui ali mesmo e risca o título; desmarcar reabre) e os próximos compromissos (de hoje até hoje+41, 42 dias contando hoje, no máximo 5), com dia, hora e local.
+2. **Dado** projeto sem tarefas, **quando** clica em "Nova tarefa", **então** abre o "Novo" já em Tarefa e com o projeto escolhido.
+3. **Dado** a aba "Financeiro" (só titular), **então** mostra as parcelas e contas do projeto com vencimento no mês atual, com descrição, vencimento, situação e valor; sem nenhuma, "Nenhuma parcela em [mês]".
 4. **Dado** a equipe, **então** não vê a aba "Financeiro" e a tela não chama `/api/contas`; com `?aba=financeiro` na URL, abre a Visão geral.
-5. **Dado** "Abrir" em um arquivo, **então** a janela mostra nome, versão, prévia quando o formato permite (PDF, PNG, JPG) e "Baixar"; nos demais formatos só nome, versão e "Baixar".
+5. **Dado** "Abrir" em um arquivo, **então** a janela mostra nome, versão, prévia quando o formato permite (PDF, PNG, JPG) e "Baixar"; nos demais formatos, o aviso de que abre no programa de desenho e "Baixar". "Usar como planta" e as versões anteriores ficam nessa janela.
 6. **Dado** `?aba=resumo`, link antigo, **então** abre a Visão geral.
 
 ### Casos de borda
@@ -67,7 +67,7 @@ Como arquiteta, quero ver tarefas, compromissos e parcelas dentro do projeto.
 
 - **Referência:** protótipo, `projetos.png`, `projeto-resumo.png`, `projeto-arquivos.png`, `celular-projetos.png`, `celular-projeto.png` (em `docs/prototipo/`).
 - **Ações principais:** abrir projeto, Editar dados, Usar como planta, Remover planta, Avançar etapa, Nova tarefa, concluir tarefa, Abrir e Baixar arquivo.
-- **Vazio, carregando e erro:** "Carregando...", "Nenhuma tarefa aberta", "Nenhum compromisso próximo", "Nada neste mês", e os erros dos casos de borda.
+- **Vazio, carregando e erro:** "Carregando...", "Nenhuma tarefa neste projeto", "Nenhum compromisso próximo", "Nenhuma parcela em [mês]", e os erros dos casos de borda.
 - **No celular:** cartões em uma coluna; no projeto a planta fica acima dos dados, a faixa de etapas rola na horizontal e as abas cabem em linha rolável.
 
 ## Como saber que ficou certo
@@ -77,9 +77,9 @@ Como arquiteta, quero ver tarefas, compromissos e parcelas dentro do projeto.
 - **C3:** o cabeçalho mostra os dados da US2.1 e a faixa marca Concluída, Em andamento e A fazer conforme a etapa (as cinco etapas testadas).
 - **C4:** "Editar dados" altera e limpa tipo, local e rótulo; validações de tamanho aparecem no campo.
 - **C5:** "Usar como planta" só aparece para PNG e JPG; a planta aparece no cabeçalho e no cartão; "Remover planta" volta ao desenho; arquivo de outro projeto ou de formato inválido dá erro na API.
-- **C6:** a Visão geral lista só tarefas abertas e, de hoje até hoje+41 (42 dias contando hoje), até 5 compromissos daquele projeto; marcar conclui; "Nova tarefa" abre o Novo com projeto.
+- **C6:** a Visão geral lista as tarefas do projeto (concluída fica riscada) e, de hoje até hoje+41 (42 dias contando hoje), até 5 compromissos daquele projeto; marcar conclui; sem tarefas, "Nova tarefa" abre o Novo com projeto.
 - **C7:** a aba Financeiro lista só as contas do projeto no mês atual, e a equipe não vê a aba nem chama `/api/contas`, nem abrindo `?aba=financeiro` pela URL (cai na Visão geral).
-- **C8:** "Abrir" mostra nome, versão, prévia (PDF e imagem) e "Baixar"; formato sem prévia mostra só "Baixar".
+- **C8:** "Abrir" mostra nome, versão, prévia (PDF e imagem) e "Baixar"; formato sem prévia mostra o aviso e "Baixar".
 - **C9:** falha em tarefas, compromissos ou parcelas mostra a mensagem na seção e "Tentar de novo", sem derrubar a tela.
 - **C10:** outro escritório não vê nem altera planta ou dados do projeto; os testes de 003 e 004 continuam passando.
 - **C11:** no celular, lista e projeto cabem na tela sem rolagem lateral da página.
