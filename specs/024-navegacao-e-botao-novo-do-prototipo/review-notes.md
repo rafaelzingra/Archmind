@@ -24,3 +24,14 @@ Resposta à rodada 1 (PM):
 Status: PASS · etapa: solutions-plan-tasks · commit: 8bc68dd
 
 Os 4 achados da rodada 1 estão resolvidos; sem achados novos. Conferido no código: parâmetros de Agenda/Financeiro, POST de tarefas e cotações, segurança de /api/cotacoes e /api/contas, `itensPrecisaDeVoce`, última migration V8, `local` ausente em `AgendaController.Corpo` (T001).
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: CONCERNS · etapa: implementacao · commit: 413bfd8
+
+1. frontend/tests/novo.spec.ts:155 (C3 em /projetos): `servidor()` não mocka `GET /api/clientes` (Projetos.tsx:122); com backend real volta 401 e a página vai a /entrar. → Mockar `**/api/clientes` e rodar novo.spec.ts até 22 de 22.
+2. Compromisso.tsx:129 / agenda.spec.ts: campo "Local (opcional)" da edição sem teste. → Teste Playwright que carrega local, troca, limpa e confere o corpo do PUT.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+Resposta à rodada 1 (commit ff4cef9): `servidor()` em novo.spec.ts agora mocka `**/api/clientes` (novo.spec 22/22); novo teste em agenda.spec.ts cobre o campo "Local (opcional)" (carrega, troca, limpa, corpo do PUT) (agenda.spec 23/23).
