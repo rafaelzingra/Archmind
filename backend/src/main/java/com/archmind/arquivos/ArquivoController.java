@@ -3,7 +3,7 @@ package com.archmind.arquivos;
 import com.archmind.acesso.ApiException;
 import com.archmind.acesso.UsuarioLogado;
 import java.io.IOException;
-import java.io.InputStream;
+import java.io.UncheckedIOException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.OffsetDateTime;
@@ -170,16 +170,18 @@ public class ArquivoController {
         String extensao = TiposDeArquivo.extensao(nome);
         UUID versaoId = UUID.randomUUID();
         String chave = u.escritorioId() + "/" + projeto + "/" + versaoId;
-        try (InputStream in = arquivo.getInputStream()) {
-            armazenamento.gravar(
+        armazenamento.gravar(
                     chave,
-                    in,
+                    () -> {
+                        try {
+                            return arquivo.getInputStream();
+                        } catch (IOException e) {
+                            throw new UncheckedIOException(e);
+                        }
+                    },
                     arquivo.getSize(),
                     TiposDeArquivo.contentType(extensao),
                     TiposDeArquivo.contentDisposition(extensao, nome));
-        } catch (IOException e) {
-            throw new IllegalStateException(e);
-        }
 
         UUID arquivoId = null;
         for (int tentativa = 1; arquivoId == null; tentativa++) {

@@ -71,7 +71,7 @@ class ArmazenamentoS3Test extends BaseDeTesteComDocker {
         String chave = "esc/proj/" + java.util.UUID.randomUUID();
         s3.gravar(
                 chave,
-                new ByteArrayInputStream(dados),
+                () -> new ByteArrayInputStream(dados),
                 dados.length,
                 TiposDeArquivo.contentType(ext),
                 TiposDeArquivo.contentDisposition(ext, nome));
@@ -85,6 +85,7 @@ class ArmazenamentoS3Test extends BaseDeTesteComDocker {
         assertEquals(200, r.statusCode());
         assertEquals(new String(dados), new String(r.body()));
         assertEquals(esperadoTipo, r.headers().getOrDefault("content-type", ""));
+        assertEquals(null, r.headers().get("content-encoding"));
         assertEquals(esperadoDisp, r.headers().getOrDefault("content-disposition", ""));
     }
 
@@ -99,7 +100,7 @@ class ArmazenamentoS3Test extends BaseDeTesteComDocker {
     void linkSemAssinaturaValidaNaoBaixa() throws Exception {
         s3.garantirBucket();
         String chave = "esc/proj/" + java.util.UUID.randomUUID();
-        s3.gravar(chave, new ByteArrayInputStream(new byte[] {1}), 1, "application/pdf", "inline");
+        s3.gravar(chave, () -> new ByteArrayInputStream(new byte[] {1}), 1, "application/pdf", "inline");
         String link = s3.linkDeLeitura(chave, Duration.ofMinutes(5), "application/pdf", "inline");
         assertEquals(403, baixar(link.replace("X-Amz-Signature=", "X-Amz-Signature=0")).statusCode());
         assertEquals(403, baixar(link.substring(0, link.indexOf('?'))).statusCode());

@@ -4,6 +4,7 @@ import jakarta.annotation.PostConstruct;
 import java.io.InputStream;
 import java.net.URI;
 import java.time.Duration;
+import java.util.function.Supplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -46,7 +47,10 @@ public class ArmazenamentoS3 implements Armazenamento {
             @Value("${archmind.s3.region}") String regiao,
             @Value("${archmind.s3.criar-bucket-na-subida:true}") boolean criarNaSubida) {
         var credenciais = StaticCredentialsProvider.create(AwsBasicCredentials.create(chave, segredo));
-        var config = S3Configuration.builder().pathStyleAccessEnabled(true).build();
+        var config = S3Configuration.builder()
+                .pathStyleAccessEnabled(true)
+                .chunkedEncodingEnabled(false)
+                .build();
         this.cliente = S3Client.builder()
                 .endpointOverride(URI.create(endpoint))
                 .credentialsProvider(credenciais)
@@ -90,7 +94,7 @@ public class ArmazenamentoS3 implements Armazenamento {
 
     @Override
     public void gravar(
-            String chave, InputStream conteudo, long tamanho, String contentType, String contentDisposition) {
+            String chave, Supplier<InputStream> conteudo, long tamanho, String contentType, String contentDisposition) {
         garantirBucket();
         cliente.putObject(
                 PutObjectRequest.builder()
@@ -99,7 +103,7 @@ public class ArmazenamentoS3 implements Armazenamento {
                         .contentType(contentType)
                         .contentDisposition(contentDisposition)
                         .build(),
-                RequestBody.fromInputStream(conteudo, tamanho));
+                RequestBody.fromContentProvider(conteudo::get, tamanho, contentType));
     }
 
     @Override

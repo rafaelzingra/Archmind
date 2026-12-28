@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Supplier;
 
 public class ArmazenamentoFalso implements Armazenamento {
 
@@ -17,9 +18,9 @@ public class ArmazenamentoFalso implements Armazenamento {
     public final List<Link> links = new CopyOnWriteArrayList<>();
 
     @Override
-    public void gravar(String chave, InputStream conteudo, long tamanho, String contentType, String contentDisposition) {
+    public void gravar(String chave, Supplier<InputStream> conteudo, long tamanho, String contentType, String contentDisposition) {
         try {
-            objetos.put(chave, conteudo.readAllBytes());
+            objetos.put(chave, conteudo.get().readAllBytes());
         } catch (IOException e) {
             throw new IllegalStateException(e);
         }

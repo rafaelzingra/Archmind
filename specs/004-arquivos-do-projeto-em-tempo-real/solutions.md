@@ -7,7 +7,7 @@ Mesmo desenho das anteriores: Spring JDBC, sessão por cookie, escritório sempr
 ## Armazenamento no `docker-compose.yml`
 
 - Serviço `storage`: `chrislusf/seaweedfs:4.00`, comando `server -s3 -dir=/data` com `-s3.config` apontando para um JSON de desenvolvimento versionado em `storage/s3.json` (chave e segredo de desenvolvimento), volume nomeado, porta `8333` publicada. O bucket `archmind-arquivos` é criado pelo servidor na subida se não existir.
-- `backend` ganha `S3_ENDPOINT` (`http://storage:8333`), `S3_PUBLIC_URL` (`http://localhost:8333`), `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_REGION` (`us-east-1`), com padrões de desenvolvimento, e `depends_on: storage`. Acesso por path-style. O cliente S3 usa `requestChecksumCalculation` e `responseChecksumValidation` em `WHEN_REQUIRED`: com o padrão do SDK (soma de verificação em trailer, `aws-chunked`) o SeaweedFS 4.00 grava a moldura do envio dentro do objeto.
+- `backend` ganha `S3_ENDPOINT` (`http://storage:8333`), `S3_PUBLIC_URL` (`http://localhost:8333`), `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`, `S3_REGION` (`us-east-1`), com padrões de desenvolvimento, e `depends_on: storage`. Acesso por path-style. O cliente S3 usa `requestChecksumCalculation` e `responseChecksumValidation` em `WHEN_REQUIRED`: com o padrão do SDK (soma de verificação em trailer, `aws-chunked`) o SeaweedFS 4.00 grava a moldura do envio dentro do objeto. Pelo mesmo motivo o envio usa `chunkedEncodingEnabled(false)` e o conteúdo entra como fornecedor de fluxo (relido para o hash), senão o objeto ganha `Content-Encoding: aws-chunked`.
 - Se o `storage` não subir com esse comando, ajustar os argumentos mantendo a imagem e a versão; trocar de imagem exige novo Grill.
 
 ## Dados
