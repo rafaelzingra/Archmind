@@ -18,3 +18,8 @@ Thumbs.db
 
 # Modo autônomo dos agentes (estado, logs e relatórios locais)
 .agents/
+
+# Saídas de teste e build da tela
+test-results/
+playwright-report/
+*.tsbuildinfo
