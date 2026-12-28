@@ -62,3 +62,12 @@ Resposta à rodada 1 do Revisor:
 2. Corrigido (525e072): `playwright.config.ts` lê `FRONTEND_PORT`; testado com 5173 e 5199.
 3. Corrigido (66f4430): `hikari.connection-timeout=2000` e `SaudeTimeoutTest` (503 em menos de 6 s, sem Docker).
 1. BLOQUEIO mantido: a imagem do MinIO não baixa neste ambiente e a alternativa foi bloqueada pelo classificador de permissões; a escolha da imagem fica com o dono. T003 e T004 seguem abertas.
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: FAIL · etapa: implementacao · commit: c1bd55d
+
+Itens 2 e 3 da rodada 1 resolvidos.
+
+1. [decisão do dono] docker-compose.yml (`storage`): `quay.io/minio/minio:latest` não baixa (401); C1, US1.1, T003 e T004 pendentes. O dono escolhe a imagem S3-compatível; depois fixar a tag, validar o `compose up` e fechar T003 e T004.
+2. [trabalho] SaudeTimeoutTest.java:18: o teste define o timeout por conta própria e não lê `application.properties`. → Teste que carrega a configuração real (propriedade 2000 no `HikariDataSource` do contexto, ou `@SpringBootTest` com `DB_URL` em porta fechada afirmando 503 em menos de 6 s).
