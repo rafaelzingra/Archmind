@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router'
+import { Link, useParams, useSearchParams } from 'react-router'
 import { chamar, MSG_ERRO_GERAL } from '../api'
+import AbaArquivos from './AbaArquivos'
 import { area, dataBR, ETAPAS, proximaEtapa, ROTULO_ETAPA, vencido, type Projeto as ProjetoDados } from './etapas'
 
 export default function Projeto() {
   const { id } = useParams()
+  const [busca, setBusca] = useSearchParams()
+  const aba = busca.get('aba') === 'arquivos' ? 'arquivos' : 'resumo'
   const [projeto, setProjeto] = useState<ProjetoDados | null>(null)
   const [carregando, setCarregando] = useState(true)
   const [naoEncontrado, setNaoEncontrado] = useState(false)
@@ -64,54 +67,87 @@ export default function Projeto() {
       </p>
       <h1>{projeto.nome}</h1>
 
-      <section className="bloco" aria-labelledby="t-resumo">
-        <h2 id="t-resumo">Resumo</h2>
-        <ol className="etapas" aria-label="Etapas">
-          {ETAPAS.map((e) => (
-            <li key={e} className={e === projeto.etapa ? 'etapa-atual' : undefined} aria-current={e === projeto.etapa ? 'step' : undefined}>
-              {ROTULO_ETAPA[e]}
-            </li>
-          ))}
-        </ol>
-        <dl className="dados">
-          <dt>Etapa atual</dt>
-          <dd>{ROTULO_ETAPA[projeto.etapa]}</dd>
-          <dt>Prazo</dt>
-          <dd className={vencido(projeto) ? 'vencido' : undefined}>
-            {dataBR(projeto.prazo)}
-            {vencido(projeto) && ' (vencido)'}
-          </dd>
-          <dt>Área</dt>
-          <dd>{area(projeto.areaM2)}</dd>
-        </dl>
-        {aviso && (
-          <p role="alert" className="erro-form">
-            {aviso}
-          </p>
-        )}
-        {erro && (
-          <p role="alert" className="erro-form">
-            {erro}
-          </p>
-        )}
-        {proxima && (
-          <button type="button" className="botao" onClick={avancar} disabled={avancando}>
-            Avançar para {ROTULO_ETAPA[proxima]}
+      <div className="abas" role="tablist" aria-label="Seções do projeto">
+        {(
+          [
+            ['resumo', 'Resumo'],
+            ['arquivos', 'Arquivos'],
+          ] as const
+        ).map(([chave, rotulo]) => (
+          <button
+            key={chave}
+            type="button"
+            role="tab"
+            id={`aba-${chave}`}
+            aria-selected={aba === chave}
+            aria-controls="painel-projeto"
+            className={aba === chave ? 'aba aba-ativa' : 'aba'}
+            onClick={() => setBusca(chave === 'resumo' ? {} : { aba: chave }, { replace: true })}
+          >
+            {rotulo}
           </button>
-        )}
-      </section>
+        ))}
+      </div>
 
-      <section className="bloco" aria-labelledby="t-cliente">
-        <h2 id="t-cliente">Cliente</h2>
-        <dl className="dados">
-          <dt>Nome</dt>
-          <dd>{c.nome}</dd>
-          <dt>E-mail</dt>
-          <dd>{c.email ?? '—'}</dd>
-          <dt>Telefone</dt>
-          <dd>{c.telefone ?? '—'}</dd>
-        </dl>
-      </section>
+      <div id="painel-projeto" role="tabpanel" aria-labelledby={`aba-${aba}`}>
+        {aba === 'arquivos' && <AbaArquivos projetoId={projeto.id} />}
+        {aba === 'resumo' && (
+          <>
+            <section className="bloco" aria-labelledby="t-resumo">
+              <h2 id="t-resumo">Resumo</h2>
+              <ol className="etapas" aria-label="Etapas">
+                {ETAPAS.map((e) => (
+                  <li
+                    key={e}
+                    className={e === projeto.etapa ? 'etapa-atual' : undefined}
+                    aria-current={e === projeto.etapa ? 'step' : undefined}
+                  >
+                    {ROTULO_ETAPA[e]}
+                  </li>
+                ))}
+              </ol>
+              <dl className="dados">
+                <dt>Etapa atual</dt>
+                <dd>{ROTULO_ETAPA[projeto.etapa]}</dd>
+                <dt>Prazo</dt>
+                <dd className={vencido(projeto) ? 'vencido' : undefined}>
+                  {dataBR(projeto.prazo)}
+                  {vencido(projeto) && ' (vencido)'}
+                </dd>
+                <dt>Área</dt>
+                <dd>{area(projeto.areaM2)}</dd>
+              </dl>
+              {aviso && (
+                <p role="alert" className="erro-form">
+                  {aviso}
+                </p>
+              )}
+              {erro && (
+                <p role="alert" className="erro-form">
+                  {erro}
+                </p>
+              )}
+              {proxima && (
+                <button type="button" className="botao" onClick={avancar} disabled={avancando}>
+                  Avançar para {ROTULO_ETAPA[proxima]}
+                </button>
+              )}
+            </section>
+
+            <section className="bloco" aria-labelledby="t-cliente">
+              <h2 id="t-cliente">Cliente</h2>
+              <dl className="dados">
+                <dt>Nome</dt>
+                <dd>{c.nome}</dd>
+                <dt>E-mail</dt>
+                <dd>{c.email ?? '—'}</dd>
+                <dt>Telefone</dt>
+                <dd>{c.telefone ?? '—'}</dd>
+              </dl>
+            </section>
+          </>
+        )}
+      </div>
     </>
   )
 }

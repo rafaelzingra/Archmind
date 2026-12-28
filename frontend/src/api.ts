@@ -49,3 +49,22 @@ export async function chamar(url: string, metodo = 'GET', corpo?: unknown): Prom
 export function errosDeCampo(r: Resposta): Record<string, string> {
   return r.status === 400 && r.corpo?.campos ? r.corpo.campos : {}
 }
+
+export async function enviarArquivo(url: string, arquivo: File): Promise<Resposta> {
+  try {
+    const dados = new FormData()
+    dados.append('arquivo', arquivo, arquivo.name)
+    const r = await fetch(url, { method: 'POST', body: dados })
+    const texto = await r.text()
+    let json: unknown = null
+    try {
+      json = texto ? JSON.parse(texto) : null
+    } catch {
+      json = null
+    }
+    if (r.status === 401) aoExpirar?.()
+    return { status: r.status, corpo: json }
+  } catch {
+    return { status: 0, corpo: null }
+  }
+}
