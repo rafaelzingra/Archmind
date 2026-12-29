@@ -81,7 +81,7 @@ async function servidor(page: Page, compromissos: Comp[] = [], prazos: unknown[]
     if (e.patch === '404') return route.fulfill({ status: 404, json: { erro: 'compromisso_nao_encontrado' } })
     const id = route.request().url().split('/').slice(-2)[0]
     const c = e.compromissos.find((x) => x.id === id)!
-    c.dia = route.request().postDataJSON().dia
+    Object.assign(c, route.request().postDataJSON())
     return route.fulfill({ status: 200, json: c })
   })
   await page.route(/\/api\/compromissos\/[^/]+$/, (route) => {
@@ -360,6 +360,40 @@ test.describe('arrastar no computador', () => {
     await expect(quinta).toContainText('10:00 às 11:00')
     await expect(page.getByRole('region', { name: 'Terça, 9' })).not.toContainText('Reunião')
     expect(s.compromissos[0].dia).toBe('2027-03-11')
+  })
+
+  test('muda o horário no mesmo dia, com prévia, e o horário junto com o dia', async ({ page }) => {
+    const s = await servidor(page, [comp('a', 'Reunião', '2027-03-09', '10:00', '11:00')])
+    await page.goto(`/agenda?semana=${SEMANA}`)
+    const bloco = page.getByRole('button', { name: /Reunião/ })
+    const terca = page.getByRole('region', { name: 'Terça, 9' })
+    const pegar = async () => {
+      const b = (await bloco.boundingBox())!
+      const ponto = { x: b.x + 30, y: b.y + 20 }
+      await page.mouse.move(ponto.x, ponto.y)
+      await page.mouse.down()
+      return ponto
+    }
+
+    let p = await pegar()
+    await page.mouse.move(p.x, p.y + 50, { steps: 4 })
+    await page.mouse.move(p.x, p.y + 137, { steps: 4 })
+    await expect(page.locator('.previa-horario')).toHaveText('12:15 às 13:15')
+    await page.mouse.up()
+    await expect(terca).toContainText('12:15 às 13:15')
+    await expect(page.locator('.previa-horario')).toHaveCount(0)
+    await expect(page.getByRole('status').filter({ hasText: 'Reunião agora é às 12:15' })).toBeVisible()
+    expect(s.compromissos[0]).toMatchObject({ dia: '2027-03-09', inicio: '12:15', fim: '13:15' })
+
+    const quinta = page.getByRole('region', { name: 'Quinta, 11' })
+    p = await pegar()
+    const x = (await quinta.boundingBox())!.x + 40
+    await page.mouse.move(x, p.y, { steps: 4 })
+    await page.mouse.move(x, p.y - 60, { steps: 4 })
+    await page.mouse.up()
+    await expect(quinta).toContainText('11:15 às 12:15')
+    await expect(page.getByRole('status').filter({ hasText: 'Reunião agora é quinta, às 11:15' })).toBeVisible()
+    expect(s.compromissos[0]).toMatchObject({ dia: '2027-03-11', inicio: '11:15', fim: '12:15' })
   })
 
   test('falha ao soltar devolve o cartão ao dia de origem', async ({ page }) => {

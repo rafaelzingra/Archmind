@@ -100,6 +100,7 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 032 | Instagram com números informados à mão | ✅ Concluída | PR #53. |
 | 033 | Conferência final com o protótipo | ✅ Concluída | PR #61. |
 | 034 | Agentes dentro do Docker | ⬜ | Débito, adiado pelo dono em 28/12/2026. Até lá, os agentes ligam pelo `Archmind.cmd` |
+| 035 | Arrastar o horário na Agenda | ✅ Concluída | Pedido direto do dono em 29/12/2026 |
 
 ## Próximas features
 

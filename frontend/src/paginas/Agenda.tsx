@@ -5,7 +5,9 @@ import { chamar, MSG_ERRO_GERAL } from '../api'
 import {
   dataValida,
   diasVisiveis,
+  horarioSolto,
   horasDaGrade,
+  naGrade,
   nomeDoDia,
   posicionar,
   rotuloDiaMinusculo,
@@ -24,6 +26,9 @@ import { useComputador } from './useComputador'
 import { dizer } from './Recado'
 import JanelaCompromisso from './JanelaCompromisso'
 
+type Horario = { inicio: string; fim: string }
+// Onde o compromisso cairia se fosse solto agora. Sem horário: só o dia muda.
+type Alvo = { dia: string; horario: Horario | null }
 
 function porHorario(a: Compromisso, b: Compromisso) {
   return a.inicio.localeCompare(b.inicio) || a.titulo.localeCompare(b.titulo)
@@ -43,10 +48,12 @@ export default function Agenda() {
   const [carregando, setCarregando] = useState(true)
   const [falhou, setFalhou] = useState(false)
   const [erroMover, setErroMover] = useState('')
-  const [sobre, setSobre] = useState('')
+  const [alvo, setAlvo] = useState<Alvo | null>(null)
   const [aberto, setAberto] = useState<string | null>(null)
 
   const semanaAtual = useRef(segunda)
+  // Compromisso sendo arrastado e a distância do topo dele até o ponto onde foi pego
+  const arrastado = useRef<{ compromisso: Compromisso; pega: number } | null>(null)
 
   const carregar = useCallback(async () => {
     setCarregando(true)
@@ -75,20 +82,42 @@ export default function Agenda() {
     setParams({ semana: s })
   }
 
-  function soltar(e: DragEvent, dia: string) {
-    e.preventDefault()
-    setSobre('')
-    const c = compromissos.find((x) => x.id === e.dataTransfer.getData('text/plain'))
-    if (c) mover(c, dia)
+  // Sobre as horas, o horário acompanha o ponteiro; sobre o nome do dia, só o dia muda.
+  function alvoDe(e: DragEvent<HTMLElement>, dia: string): Alvo {
+    const corpo = e.currentTarget.querySelector('.dia-corpo')
+    if (!arrastado.current || !corpo) return { dia, horario: null }
+    const { compromisso, pega } = arrastado.current
+    const y = e.clientY - corpo.getBoundingClientRect().top
+    return { dia, horario: y < 0 ? null : horarioSolto(compromisso, y - pega, horas) }
   }
 
-  async function mover(c: Compromisso, dia: string) {
-    if (c.dia === dia) return
+  function passar(e: DragEvent<HTMLElement>, dia: string) {
+    e.preventDefault()
+    const novo = alvoDe(e, dia)
+    setAlvo((a) => (a?.dia === novo.dia && a.horario?.inicio === novo.horario?.inicio ? a : novo))
+  }
+
+  function sair(e: DragEvent<HTMLElement>) {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setAlvo(null)
+  }
+
+  function soltar(e: DragEvent<HTMLElement>, dia: string) {
+    e.preventDefault()
+    const { horario } = alvoDe(e, dia)
+    const c = arrastado.current?.compromisso
+    arrastado.current = null
+    setAlvo(null)
+    if (c) mover(c, dia, horario)
+  }
+
+  async function mover(c: Compromisso, dia: string, horario: Horario | null = null) {
+    const mudouHora = horario !== null && horario.inicio !== c.inicio
+    if (c.dia === dia && !mudouHora) return
     setErroMover('')
-    const r = await chamar(`/api/compromissos/${c.id}/dia`, 'PATCH', { dia })
+    const r = await chamar(`/api/compromissos/${c.id}/dia`, 'PATCH', mudouHora ? { dia, ...horario } : { dia })
     if (r.status === 200) {
       setCompromissos((lista) => lista.map((x) => (x.id === c.id ? r.corpo : x)))
-      dizer(`${c.titulo} agora é ${rotuloDiaMinusculo(dia)}`)
+      dizer(`${c.titulo} agora é ${[c.dia !== dia && rotuloDiaMinusculo(dia), mudouHora && `às ${horario.inicio}`].filter(Boolean).join(', ')}`)
     } else if (r.status === 404) {
       setErroMover('Compromisso não encontrado')
       carregar()
@@ -115,7 +144,7 @@ export default function Agenda() {
             Próxima
           </button>
         </div>
-        {computador && <span className="secundario dica-arrastar">Arraste um compromisso para mudar o dia</span>}
+        {computador && <span className="secundario dica-arrastar">Arraste um compromisso para mudar o dia ou o horário</span>}
         <button type="button" className="botao-claro" onClick={() => abrirNovo('COMPROMISSO')}>
           Novo compromisso
         </button>
@@ -142,15 +171,16 @@ export default function Agenda() {
           {dias.map((dia) => {
             const itens = compromissos.filter((c) => c.dia === dia).sort(porHorario)
             const prazosDoDia = prazos.filter((p) => p.dia === dia)
+            const previa = alvo?.dia === dia && alvo.horario ? naGrade(alvo.horario, horas[0]) : null
             const orcamentosDoDia = orcamentos.filter((o) => o.dia === dia)
             return (
               <section
                 key={dia}
-                className={`dia${dia === hoje ? ' dia-hoje' : ''}${sobre === dia ? ' dia-sobre' : ''}`}
+                className={`dia${dia === hoje ? ' dia-hoje' : ''}${alvo?.dia === dia ? ' dia-sobre' : ''}`}
                 aria-label={nomeDoDia(dia)}
                 data-dia={dia}
-                onDragOver={computador ? (e) => (e.preventDefault(), setSobre(dia)) : undefined}
-                onDragLeave={computador ? () => setSobre('') : undefined}
+                onDragOver={computador ? (e) => passar(e, dia) : undefined}
+                onDragLeave={computador ? sair : undefined}
                 onDrop={computador ? (e) => soltar(e, dia) : undefined}
               >
                 <div className="dia-topo">
@@ -197,6 +227,11 @@ export default function Agenda() {
                         onDragStart={(e) => {
                           e.dataTransfer.setData('text/plain', c.id)
                           e.dataTransfer.effectAllowed = 'move'
+                          arrastado.current = { compromisso: c, pega: e.clientY - e.currentTarget.getBoundingClientRect().top }
+                        }}
+                        onDragEnd={() => {
+                          arrastado.current = null
+                          setAlvo(null)
                         }}
                       >
                         {computador ? (
@@ -216,6 +251,11 @@ export default function Agenda() {
                       </button>
                     )
                   })}
+                  {previa && (
+                    <div className="previa-horario" style={{ top: previa.topo + 1, height: previa.altura - 3 }}>
+                      {alvo!.horario!.inicio} às {alvo!.horario!.fim}
+                    </div>
+                  )}
                   {!computador && !carregando && itens.length + prazosDoDia.length + orcamentosDoDia.length === 0 && (
                     <p className="dia-livre secundario">Dia livre</p>
                   )}

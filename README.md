@@ -19,7 +19,7 @@ Hoje essas informações costumam ficar espalhadas, e responder a uma cotação 
 Estas são as áreas do produto:
 
 - 📊 **Painel:** o que decidir hoje e, depois, os números do escritório
-- 📅 **Agenda:** reuniões, visitas e prazos da semana, com arrastar de um dia para outro
+- 📅 **Agenda:** reuniões, visitas e prazos da semana, com arrastar para mudar o dia e o horário
 - ✅ **Tarefas:** a lista de afazeres e o planner da semana
 - 📨 **Cotações:** os pedidos que chegam, o prazo de cada orçamento e o aviso antes de vencer
 - 🏠 **Projetos:** um espaço para cada um, com etapa, prazo e arquivos atualizados em tempo real
