@@ -23,3 +23,13 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: 0981c00
 Status: PASS · etapa: solutions-plan-tasks · commit: 61fc5a9
 
 Rodada 2: os 4 achados da rodada 1 estão resolvidos. Sem achado novo.
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: CONCERNS · etapa: implementacao · commit: 510c87a
+
+1. screenshots/pc-instagram.png e cel-instagram.png saíram em branco → refazer depois de esperar o conteúdo e conferir com o protótipo.
+2. conferencia.spec.ts:194-204: só a Tarefa é salva; faltam Compromisso, Pedido de cotação e Conta (Salvo e destino) e "projeto aberto = projeto preenchido".
+3. conferencia.spec.ts: sem teste para a pendência "Conferir" (Painel), o arrastar de compromisso (Agenda) e envio/download reais (Projetos) → cobrir ou registrar como limitação (R3).
+4. screenshots de Cotações (pc e cel) não mostram nenhum recado novo → refazer com o recado visível e comparar com o protótipo.
+5. T006 pendente (suíte completa, Docker, PR): fica para os passos 7b, 7c e 8 do orquestrador.
