@@ -248,6 +248,8 @@ export default function Trabalho() {
   const [ampliado, setAmpliado] = useState(false)
   const [comentario, setComentario] = useState('')
   const [ocupado, setOcupado] = useState(false)
+  // Sem escolha dela, o próximo agente começa, a não ser que já tenha sido chamado
+  const [escolha, setEscolha] = useState<boolean | null>(null)
 
   const carregar = useCallback(async () => {
     const r = await chamar(`/api/estudio/trabalhos/${encodeURIComponent(id ?? '')}`)
@@ -262,7 +264,7 @@ export default function Trabalho() {
     void carregar()
   }, [carregar])
 
-  async function agir(acao: string, corpo?: unknown): Promise<TrabalhoCompleto | null> {
+  async function agir(acao: string, corpo?: unknown): Promise<(TrabalhoCompleto & { comecou?: string | null }) | null> {
     setOcupado(true)
     const r = await chamar(`/api/estudio/trabalhos/${id}/${acao}`, 'POST', corpo)
     setOcupado(false)
@@ -282,6 +284,13 @@ export default function Trabalho() {
       dizer('Devolvido ao agente')
       navegar('/estudio')
     }
+  }
+
+  async function aprovar(seguir: boolean) {
+    const feito = await agir('aprovar', { seguir, comentario })
+    if (!feito) return
+    const seguinte = feito.comecou && agente(feito.comecou)
+    dizer(seguinte ? `Trabalho aprovado. ${seguinte.nome} é o próximo e já recebeu o pedido` : 'Trabalho aprovado')
   }
 
   async function concluirRevisao() {
@@ -307,6 +316,8 @@ export default function Trabalho() {
 
   const r = t.estado === 'PRONTO' || t.estado === 'APROVADO' ? t.resultado : null
   const achados = r?.achados ?? []
+  const seguinte = t.proximo && agente(t.proximo.agente)
+  const seguir = !!t.proximo && (escolha ?? !t.proximo.jaPedido)
   const visual = r?.desenho || r?.volumes?.length
   return (
     <div className="estudio">
@@ -373,15 +384,21 @@ export default function Trabalho() {
                     placeholder="Ex.: deixe o vão do meio mais alto para a TV"
                   />
                 </label>
+                {seguinte && (
+                  <label className="aprovar-seguir">
+                    <input type="checkbox" checked={seguir} onChange={(e) => setEscolha(e.target.checked)} />
+                    <span>
+                      Ao aprovar, começar {seguinte.nome} com esta entrega
+                      <span className="secundario">
+                        {t.proximo?.jaPedido
+                          ? 'Você já chamou este agente depois deste trabalho. Marque para ele fazer outro.'
+                          : 'O comentário acima, se houver, vai junto.'}
+                      </span>
+                    </span>
+                  </label>
+                )}
                 <div className="acoes">
-                  <button
-                    type="button"
-                    className="botao"
-                    disabled={ocupado}
-                    onClick={async () => {
-                      if (await agir('aprovar')) dizer('Trabalho aprovado')
-                    }}
-                  >
+                  <button type="button" className="botao" disabled={ocupado} onClick={() => void aprovar(seguir)}>
                     Aprovar
                   </button>
                   <button type="button" className="botao-claro" disabled={ocupado} onClick={() => void devolver(comentario)}>

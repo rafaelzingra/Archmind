@@ -1,8 +1,10 @@
 package com.archmind.estudio;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -132,6 +134,73 @@ class EstudioTest extends AcessoBase {
                 .andExpect(status().isNoContent());
         acao(c, id, "aprovar", Map.of()).andExpect(jsonPath("$.estado").value("APROVADO"));
         acao(c, id, "aprovar", Map.of()).andExpect(status().isConflict());
+    }
+
+    @Test
+    void aprovarChamaOProximoAgenteAteOExecutivo() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String id = pedir(c, projeto(c, "Casa"), "arquitetura");
+        entregar(Map.of("resumo", "Três alternativas."));
+        mvc.perform(getCom("/api/estudio/trabalhos/" + id, c))
+                .andExpect(jsonPath("$.proximo.agente").value("design-3d"))
+                .andExpect(jsonPath("$.proximo.jaPedido").value(false));
+        acao(c, id, "aprovar", Map.of("seguir", true, "comentario", " Use a alternativa B "))
+                .andExpect(jsonPath("$.comecou").value("design-3d"))
+                .andExpect(jsonPath("$.proximo").doesNotExist());
+        acao(c, id, "aprovar", Map.of()).andExpect(status().isConflict());
+
+        JsonNode volume = assumir();
+        assertEquals("design-3d", volume.get("agente").asString());
+        assertEquals("Casa", volume.get("projeto").get("nome").asString());
+        String pedido = volume.get("pedido").asString();
+        assertTrue(pedido.contains("\"Conferir as pranchas\""), pedido);
+        assertTrue(pedido.endsWith("Comentário dela ao aprovar: Use a alternativa B"), pedido);
+        mvc.perform(getCom("/api/estudio", c))
+                .andExpect(jsonPath("$.trabalhos[?(@.agente == 'design-3d')].titulo")
+                        .value("Estudo de volume e direção visual a partir da arquitetura aprovada"));
+        String id3d = volume.get("id").asString();
+        ponte(
+                        "/trabalhos/" + id3d + "/resultado",
+                        Map.of("vez", volume.get("vez").asString(), "resultado", Map.of("resumo", "Volume.")))
+                .andExpect(status().isNoContent());
+        // Sem corpo, vale o padrão
+        mvc.perform(post("/api/estudio/trabalhos/" + id3d + "/aprovar").cookie(c))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.comecou").value("projeto-executivo"));
+
+        JsonNode executivo = assumir();
+        assertEquals("projeto-executivo", executivo.get("agente").asString());
+        String idExecutivo = executivo.get("id").asString();
+        ponte(
+                        "/trabalhos/" + idExecutivo + "/resultado",
+                        Map.of("vez", executivo.get("vez").asString(), "resultado", Map.of("resumo", "Pranchas.")))
+                .andExpect(status().isNoContent());
+        acao(c, idExecutivo, "aprovar", Map.of("seguir", true)).andExpect(jsonPath("$.comecou").isEmpty());
+        mvc.perform(getCom("/api/estudio", c)).andExpect(jsonPath("$.trabalhos.length()").value(3));
+    }
+
+    @Test
+    void naoRepeteOProximoQueElaJaChamouNemComecaSeElaNaoQuiser() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String casa = projeto(c, "Casa");
+        String id = pedir(c, casa, "arquitetura");
+        entregar(Map.of("resumo", "Pronto"));
+        jdbc.update("update trabalho_agente set criado_em = criado_em - interval '1 minute'");
+        pedir(c, casa, "design-3d");
+        mvc.perform(getCom("/api/estudio/trabalhos/" + id, c))
+                .andExpect(jsonPath("$.proximo.jaPedido").value(true));
+        acao(c, id, "aprovar", Map.of())
+                .andExpect(jsonPath("$.estado").value("APROVADO"))
+                .andExpect(jsonPath("$.comecou").isEmpty());
+        entregar(Map.of("resumo", "Volume"));
+
+        // Outro projeto: o pedido da Casa não conta, e ela pode aprovar sem seguir
+        String outro = pedir(c, projeto(c, "Loja"), "arquitetura");
+        entregar(Map.of("resumo", "Pronto"));
+        mvc.perform(getCom("/api/estudio/trabalhos/" + outro, c))
+                .andExpect(jsonPath("$.proximo.jaPedido").value(false));
+        acao(c, outro, "aprovar", Map.of("seguir", false)).andExpect(jsonPath("$.comecou").isEmpty());
+        mvc.perform(getCom("/api/estudio", c)).andExpect(jsonPath("$.trabalhos.length()").value(3));
     }
 
     @Test

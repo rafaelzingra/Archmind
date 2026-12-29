@@ -104,7 +104,7 @@ public class PonteController {
         jdbc.update("update trabalho_agente set vez = ?, visto_em = ? where id = ?", vez, agora, id);
         Map<String, Object> t = jdbc.queryForObject(
                 """
-                select t.agente, t.pedido, t.rodada, t.comentario, t.resultado::text as resultado,
+                select t.agente, t.pedido, t.instrucoes, t.rodada, t.comentario, t.resultado::text as resultado,
                        p.nome, p.etapa, p.area_m2, p.prazo
                 from trabalho_agente t join projeto p on p.id = t.projeto_id where t.id = ?
                 """,
@@ -114,7 +114,9 @@ public class PonteController {
                     m.put("vez", vez);
                     m.put("agente", rs.getString("agente"));
                     m.put("agenteNome", Agente.de(rs.getString("agente")).nome());
-                    m.put("pedido", rs.getString("pedido"));
+                    String instrucoes = rs.getString("instrucoes");
+                    String pedido = rs.getString("pedido");
+                    m.put("pedido", instrucoes == null ? pedido : pedido + "\n\n" + instrucoes);
                     m.put("rodada", rs.getInt("rodada"));
                     m.put("comentario", rs.getString("comentario"));
                     String anterior = rs.getString("resultado");
