@@ -1,0 +1,12 @@
+# Review notes: 033 - Conferência final com o protótipo
+
+Recados entre revisor e dev. Regras em `metodo/revisao.md`. Dê `git pull` antes de escrever.
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: CONCERNS · etapa: solutions-plan-tasks · commit: 0981c00
+
+1. solutions.md (seção "Teste"): diz que `conferencia.spec.ts` "semeia os dados de exemplo pela API", mas os testes de `frontend/tests/` simulam `/api/*` com `page.route` (ex.: `painel.spec.ts` linhas 103-115) → usar o padrão do repo: fixtures de `page.route` com datas calculadas a partir de hoje; citar o helper reaproveitado ou dizer que será criado.
+2. solutions.md (tabela "Lista de conferência") e spec.md (US1.1, C1): spec pede uma linha por tela/janela/ação, tabela agrupa. Faltam: janela "Avisos" (drawer, "Nenhum aviso novo"), envio de arquivo ("Arquivo de exemplo enviado"), "Recebimento registrado", "Conta marcada como paga", "Download iniciado (simulação)" → expandir a tabela por ação ou dar critério objetivo (todo `diga(...)` e toda janela `d.*` de `comportamento.js`); incluir os itens; "(simulação)" do download em "Diferenças já conhecidas".
+3. solutions.md (item 3 de "Como a conferência é feita"): "Backend só muda se um texto..." contradiz R2 da spec → tirar a frase ou limitar a texto de mensagem sem mudar contrato nem regra, listando testes de backend que devem continuar verdes.
+4. tasks.md (T001 a T005, T006): linhas ainda não conferidas ficam em `test.fixme` ou grupo separado, ligadas a cada task de tela; diferença aceita vira linha com a expectativa do sistema; T006 menciona `maxFailures` ou roda com `CI=1`.
