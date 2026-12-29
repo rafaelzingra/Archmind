@@ -85,17 +85,19 @@ function Detalhe({
   const [campos, setCampos] = useState<Record<string, string>>({})
   const [erro, setErro] = useState('')
   const [ocupado, setOcupado] = useState(false)
+  const salvando = useRef<Promise<unknown> | null>(null)
 
   async function rodar(
     url: string,
     metodo: string,
     corpo?: unknown,
     geral = false,
+    travar = true, // o salvamento ao sair do campo não trava os botões: o clique que tirou o foco se perderia
   ): Promise<Resposta | null> {
     setErro('')
-    setOcupado(true)
+    if (travar) setOcupado(true)
     const r = await agir(url, metodo, corpo)
-    setOcupado(false)
+    if (travar) setOcupado(false)
     if (r.status === 400) {
       const e = errosDeCampo(r)
       if (geral) setErro(Object.values(e).join('. ') || MSG_ERRO_GERAL)
@@ -124,7 +126,7 @@ function Detalhe({
     const v = lerValores()
     if (!v) return false
     if (soSeMudou && ETAPAS_VALOR.every((e) => v[e] === (c.valores?.[e] ?? null))) return null
-    const r = await rodar(`/api/cotacoes/${c.id}/valores`, 'PUT', v)
+    const r = await rodar(`/api/cotacoes/${c.id}/valores`, 'PUT', v, false, !soSeMudou)
     if (!r) return false
     aoSubstituir(r.corpo)
     return r.corpo
@@ -133,7 +135,9 @@ function Detalhe({
   async function aoSair(e: EtapaValor) {
     const n = centavos(textos[e])
     if (n !== null && textos[e].trim() !== '') setTextos((t) => ({ ...t, [e]: textoDoValor(n) }))
-    const salvou = await guardarValores(true)
+    const salvamento = guardarValores(true)
+    salvando.current = salvamento
+    const salvou = await salvamento
     if (salvou) setSalvos((s) => s + 1)
   }
 
@@ -150,6 +154,9 @@ function Detalhe({
 
   async function enviado() {
     setCampos({})
+    setOcupado(true)
+    await salvando.current // o do campo termina antes, para não chegar depois do envio
+    setOcupado(false)
     if (!(await guardarValores())) return
     const r = await rodar(`/api/cotacoes/${c.id}/enviado`, 'POST', undefined, true)
     if (r) {
