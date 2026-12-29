@@ -145,6 +145,32 @@ public class PonteController {
                                 "numero", rs.getInt("numero"),
                                 "tamanho", rs.getLong("tamanho")),
                         id));
+        // Todo agente recebe o que os outros já entregaram no projeto, em qualquer etapa
+        t.put(
+                "entregas",
+                jdbc.query(
+                        """
+                        select o.agente, o.pedido, o.estado, o.rodada, o.comentario, o.criado_em,
+                               o.resultado::text as resultado, o.decisoes::text as decisoes
+                        from trabalho_agente t
+                        join trabalho_agente o on o.projeto_id = t.projeto_id and o.escritorio_id = t.escritorio_id
+                        where t.id = ? and o.id <> t.id and o.resultado is not null
+                        order by o.criado_em, o.id
+                        """,
+                        (rs, n) -> {
+                            Map<String, Object> m = new LinkedHashMap<>();
+                            m.put("agente", rs.getString("agente"));
+                            m.put("agenteNome", Agente.de(rs.getString("agente")).nome());
+                            m.put("pedido", rs.getString("pedido"));
+                            m.put("estado", rs.getString("estado"));
+                            m.put("rodada", rs.getInt("rodada"));
+                            m.put("comentario", rs.getString("comentario"));
+                            m.put("criadoEm", rs.getObject("criado_em", OffsetDateTime.class).toString());
+                            m.put("resultado", json.readTree(rs.getString("resultado")));
+                            m.put("decisoes", json.readTree(rs.getString("decisoes")));
+                            return m;
+                        },
+                        id));
         return ResponseEntity.ok(t);
     }
 

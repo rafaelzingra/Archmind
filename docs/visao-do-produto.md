@@ -78,7 +78,7 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 011 | Base dos agentes | ✅ Concluída | PR #32. Testada com o Claude real em 28/12/2026 |
 | 012 | Agente revisor de executivos | ✅ Concluída | PR #32. |
 | 013 | Agente de arquitetura | ✅ Concluída | PR #32. |
-| 014 | Agente de marcenaria | ✅ Concluída | PR #32. |
+| 014 | Agente de marcenaria | ♻️ Substituída | PR #32. Passou a fazer parte do agente de design 3D (036) |
 | 015 | Agente de projeto executivo | ✅ Concluída | PR #32. |
 | 016 | Agente de design 3D | ✅ Concluída | PR #32. |
 | 010 | Publicação em produção | ⬜ | Adiada pelo dono. Precisa de aprovação do custo |
@@ -100,7 +100,8 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 032 | Instagram com números informados à mão | ✅ Concluída | PR #53. |
 | 033 | Conferência final com o protótipo | ✅ Concluída | PR #61. |
 | 034 | Agentes dentro do Docker | ⬜ | Débito, adiado pelo dono em 28/12/2026. Até lá, os agentes ligam pelo `Archmind.cmd` |
-| 035 | Arrastar o horário na Agenda | ✅ Concluída | Pedido direto do dono em 29/12/2026 |
+| 035 | Arrastar o horário na Agenda | ✅ Concluída | PR #66. Pedido direto do dono |
+| 036 | Agentes com acesso a todas as entregas | ✅ Concluída | Pedido direto do dono |
 
 ## Próximas features
 
