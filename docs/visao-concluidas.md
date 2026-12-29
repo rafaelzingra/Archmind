@@ -185,3 +185,12 @@ As Features 011 a 016 foram feitas juntas, por pedido do dono em 28/12/2026: os 
 - **Depende de:** 004, 029.
 - **Decisões tomadas:** a janela diz com clareza que a emissão é feita fora do Archmind, para ela não achar que a nota já saiu. Um registro errado pode ser desfeito. Com nota registrada, a baixa não pode ser desfeita, como no protótipo.
 - **Interface:** protótipo, tela "Financeiro", botão "Emitir nota fiscal" e janela da nota, em `docs/prototipo/fonte/`.
+
+### Feature 033 - Conferência final com o protótipo
+
+- **Problema:** cada tela foi feita em separado, e pequenas diferenças passam.
+- **Resultado esperado:** todas as telas, janelas e ações do protótipo foram percorridas no sistema, no computador e no celular, com dados equivalentes aos do exemplo. Cada diferença foi corrigida ou está listada no PR com o motivo.
+- **Fora de escopo:** função que não está no protótipo; telas do Estúdio.
+- **Depende de:** 024, 025, 026, 027, 028, 029, 030, 031, 032.
+- **Decisões tomadas:** a lista de conferência sai de `docs/prototipo/fonte/comportamento.js`, ação por ação. Os dados de exemplo ficam só nos testes.
+- **Interface:** protótipo, todas as telas menos "Estúdio".

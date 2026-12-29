@@ -98,7 +98,7 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 030 | Painel igual ao protótipo | ✅ Concluída | PR #54. |
 | 031 | Nota fiscal registrada à mão | ✅ Concluída | PR #57. |
 | 032 | Instagram com números informados à mão | ✅ Concluída | PR #53. |
-| 033 | Conferência final com o protótipo | ⬜ | |
+| 033 | Conferência final com o protótipo | ✅ Concluída | PR #61. |
 | 034 | Agentes dentro do Docker | ⬜ | Débito, adiado pelo dono em 28/12/2026. Até lá, os agentes ligam pelo `Archmind.cmd` |
 
 ## Próximas features
@@ -116,15 +116,6 @@ Pedido do dono em 28/12/2026: o sistema funciona igual ao protótipo, "sem tirar
 - **Dados existentes** continuam funcionando. Campo novo é opcional para registro antigo.
 - **Estúdio:** a tela, o item de menu com contador, a aba "Agentes" do projeto e os avisos de agentes já estão na `develop` (Features 011 a 016). Mantenha tudo isso ao refazer menu, projeto e painel. A única mudança permitida é a posição no menu.
 - **Reaproveitar:** `Janela.tsx` (janela com Esc, clique fora e foco) e `Recado.tsx` (aviso curto no rodapé) já existem. Não crie outros.
-
-### Feature 033 - Conferência final com o protótipo
-
-- **Problema:** cada tela foi feita em separado, e pequenas diferenças passam.
-- **Resultado esperado:** todas as telas, janelas e ações do protótipo foram percorridas no sistema, no computador e no celular, com dados equivalentes aos do exemplo. Cada diferença foi corrigida ou está listada no PR com o motivo.
-- **Fora de escopo:** função que não está no protótipo; telas do Estúdio.
-- **Depende de:** 024, 025, 026, 027, 028, 029, 030, 031, 032.
-- **Decisões tomadas:** a lista de conferência sai de `docs/prototipo/fonte/comportamento.js`, ação por ação. Os dados de exemplo ficam só nos testes.
-- **Interface:** protótipo, todas as telas menos "Estúdio".
 
 ## Depois
 
