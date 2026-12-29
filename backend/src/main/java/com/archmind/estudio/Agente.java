@@ -5,8 +5,7 @@ import java.util.List;
 /** Agentes da tela Estúdio. O arquivo de cada um, com as instruções, fica em estudio/.claude/agents/. */
 public enum Agente {
     ARQUITETURA("arquitetura", "Agente de arquitetura", List.of("BRIEFING", "ESTUDO_PRELIMINAR")),
-    DESIGN_3D("design-3d", "Agente de design 3D", List.of("ESTUDO_PRELIMINAR", "ANTEPROJETO")),
-    MARCENARIA("marcenaria", "Agente de marcenaria", List.of("ANTEPROJETO", "EXECUTIVO")),
+    DESIGN_3D("design-3d", "Agente de design 3D", List.of("ESTUDO_PRELIMINAR", "ANTEPROJETO", "EXECUTIVO")),
     PROJETO_EXECUTIVO("projeto-executivo", "Agente de projeto executivo", List.of("EXECUTIVO")),
     REVISAO("revisao-de-executivos", "Agente de revisão de executivos", List.of("EXECUTIVO"));
 

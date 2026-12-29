@@ -42,8 +42,7 @@ Cada agente é especialista em uma parte do projeto:
 | Agente | O que entrega |
 |---|---|
 | **Arquitetura** | Programa de necessidades, setorização e alternativas de partido, a partir do briefing |
-| **Design 3D** | Estudos de volume e a descrição pronta para gerar imagens conceituais, a partir de planta e referências |
-| **Marcenaria** | Lista de peças, ferragens e plano de corte de um móvel |
+| **Design 3D** | Estudos de volume, a descrição pronta para gerar imagens conceituais e a marcenaria: lista de peças, ferragens e plano de corte de um móvel |
 | **Projeto executivo** | Lista de pranchas, memorial descritivo e quadros de esquadrias e acabamentos |
 | **Revisão de executivos** | Apontamentos nas pranchas: cota ausente, divergência, item sem especificação |
 
@@ -53,6 +52,8 @@ flowchart LR
     D -->|aprova| E([Entra no projeto])
     D -->|devolve com<br/>comentário| B
 ```
+
+Todo agente recebe os arquivos do projeto e o que os outros agentes já entregaram nele, em qualquer etapa.
 
 **O agente propõe, a arquiteta decide.** Nada feito por agente é enviado, publicado ou tratado como final sem a aprovação dela. O desenho final continua no programa que ela já usa, e a responsabilidade técnica é sempre dela.
 

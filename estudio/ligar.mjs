@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { dirname, join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { montarPedido, nomeSeguro, passoDoEvento, vincularArquivos, verificar } from './trabalho.mjs'
+import { montarPedido, nomeSeguro, passoDoEvento, prepararEntregas, vincularArquivos, verificar } from './trabalho.mjs'
 
 const aqui = dirname(fileURLToPath(import.meta.url))
 const windows = process.platform === 'win32'
@@ -56,7 +56,7 @@ function encerrar(pid) {
   }
 }
 
-/** Roda o agente na pasta do trabalho: ele só enxerga o pedido e os arquivos deste projeto. */
+/** Roda o agente na pasta do trabalho: ele só enxerga o pedido, os arquivos e as entregas deste projeto. */
 function rodarAgente(agente, pasta, mensagem, aoAndar) {
   // Nenhum argumento tem espaço: no Windows o "claude" pode ser um .cmd e precisa passar pelo shell.
   const args = [
@@ -148,7 +148,10 @@ async function trabalhar(t) {
       writeFileSync(join(pasta, 'recebido', nome), Buffer.from(await r.arrayBuffer()))
       arquivos.push({ ...a, local: nome })
     }
-    writeFileSync(join(pasta, 'pedido.md'), montarPedido(t, arquivos))
+    const entregas = prepararEntregas(t.entregas ?? [])
+    mkdirSync(join(pasta, 'entregas'))
+    for (const a of entregas.flatMap((e) => e.arquivos)) writeFileSync(join(pasta, 'entregas', a.nome), a.conteudo)
+    writeFileSync(join(pasta, 'pedido.md'), montarPedido(t, arquivos, entregas))
 
     let mensagem = 'Leia o pedido.md desta pasta e faça o trabalho. Entregue só o arquivo resultado.json.'
     let saida

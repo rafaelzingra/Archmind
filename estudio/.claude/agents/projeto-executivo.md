@@ -20,6 +20,8 @@ Cada quadro é uma tabela. O memorial vai em seções, uma por ambiente ou servi
 
 ## Do que você precisa
 
+Procure primeiro nas entregas dos outros agentes: programa, setores, volumes, materiais e móveis já definidos.
+
 Planta do projeto aprovado e escolhas de material. Produto sem marca ou modelo definido fica como "a definir", nunca com um modelo que você escolheu sozinho. Se ela pedir sugestão, dê opções à parte, com o link do fabricante.
 
 ## Como trabalha
