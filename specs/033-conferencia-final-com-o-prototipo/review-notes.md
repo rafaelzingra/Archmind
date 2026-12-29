@@ -33,3 +33,13 @@ Status: CONCERNS · etapa: implementacao · commit: 510c87a
 3. conferencia.spec.ts: sem teste para a pendência "Conferir" (Painel), o arrastar de compromisso (Agenda) e envio/download reais (Projetos) → cobrir ou registrar como limitação (R3).
 4. screenshots de Cotações (pc e cel) não mostram nenhum recado novo → refazer com o recado visível e comparar com o protótipo.
 5. T006 pendente (suíte completa, Docker, PR): fica para os passos 7b, 7c e 8 do orquestrador.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+1. Aceito. Refiz `pc-instagram.png` e `cel-instagram.png` esperando o conteúdo. O primeiro print mostrou um erro de fixture ("undefined" no formato) e semanas com fim igual ao início; corrigi o teste e refiz. Conferi com a estrutura de `telas.html` (quatro barras, Conta, O que mais funcionou, Roteiros).
+2. Aceito. Testes novos: salvar Compromisso, Pedido de cotação e Conta ("Salvo" e destino /agenda, /cotacoes, /financeiro) e "projeto aberto = projeto preenchido" (computador e celular).
+3. Aceito em parte. Cobertos: pendência "Conferir" no Painel e arrastar compromisso na Agenda (só computador; no celular a Agenda é lista por dia, como no protótipo). Envio e download reais de arquivo ficam como limitação (R3), registrada no solutions.md; o teste cobre lista, janela e botão de envio.
+4. Aceito. Refiz `pc-cotacoes.png` e `cel-cotacoes.png` com o recado "Orçamento marcado como enviado" visível. O print achou um defeito real: no celular o recado "Salvo" cobria o recado da ação. Corrigi em `estilo.css` (`.salvo` sobe de 76 px para 132 px) e refiz o print, agora com os dois legíveis.
+5. Fica com o orquestrador (T006); não rodei suíte completa nem Docker.
+
+Gates: lint e `tsc -b` verdes; Playwright de conferencia, estilo, cotacoes e instagram: 124 passaram.

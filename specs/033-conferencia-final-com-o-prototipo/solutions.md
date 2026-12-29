@@ -62,3 +62,5 @@ Diferenças que ficam (tela, protótipo, sistema, motivo):
 | Financeiro | "Nota fiscal emitida (simulação)" | "Emitir nota fiscal" abre a janela de registro à mão, com "Nota registrada" | feature 031 (já aceita acima) |
 
 Achado fora de escopo (não corrigido, é regra de tela de feature concluída): em Cotações, ao digitar o último valor e clicar direto em "Marcar como enviado", o campo salva ao sair e o botão fica desabilitado durante o salvamento, o que pode perder o primeiro clique. O teste de conferência sai do campo antes de clicar.
+
+Limitações registradas (R3): o envio de arquivo e o download são reais e não têm linha igual ao protótipo ("Arquivo de exemplo enviado", "Download iniciado (simulação)"); o teste confere a lista, a janela do arquivo (PDF abre, outro formato oferece "Baixar") e o botão de envio, sem enviar arquivo. Corrigido na conferência: o recado "Salvo" ficava por cima do recado da ação no celular; agora fica acima dele.

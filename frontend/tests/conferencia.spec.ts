@@ -207,6 +207,49 @@ for (const [nome, viewport] of [
         await expect(page).toHaveURL(/\/tarefas/)
         await expect(page.getByRole('status').filter({ hasText: 'Salvo' })).toBeVisible()
       })
+
+      test('Compromisso, Pedido de cotação e Conta: "Salvo" e destino de cada tipo', async ({ page }) => {
+        const criados: string[] = []
+        await preparar(page, async (p) => {
+          for (const [rota, dados] of [['compromissos', { id: 'n1', titulo: 'X', tipo: 'REUNIAO', dia: '2027-01-13', inicio: '10:00', fim: '11:00', local: null, projeto: null }], ['cotacoes', { ...COTACOES[1], id: 'n2' }], ['contas', [{ ...CONTAS[1], id: 'n3' }]]] as const) {
+            await p.route(`**/api/${rota}`, (r) => {
+              if (r.request().method() !== 'POST') return r.fallback()
+              criados.push(rota)
+              return r.fulfill({ status: 201, json: dados })
+            })
+          }
+        })
+        const salvar = async (tipo: string, preencher: (j: ReturnType<Page['getByRole']>) => Promise<void>) => {
+          await page.goto('/painel')
+          await page.getByRole('button', { name: 'Novo', exact: true }).click()
+          const j = page.getByRole('dialog', { name: 'Novo' })
+          await j.getByLabel('O que é').selectOption({ label: tipo })
+          await preencher(j)
+          await j.getByRole('button', { name: 'Salvar' }).click()
+          await expect(page.getByRole('status').filter({ hasText: 'Salvo' })).toBeVisible()
+        }
+        await salvar('Compromisso', (j) => j.getByLabel('Com quem ou sobre o quê').fill('Reunião'))
+        await expect(page).toHaveURL(/\/agenda/)
+        await salvar('Pedido de cotação', (j) => j.getByLabel('Nome de quem pediu').fill('Marina'))
+        await expect(page).toHaveURL(/\/cotacoes/)
+        await salvar('Conta a pagar ou receber', async (j) => {
+          await j.getByLabel('Para quem').fill('Fornecedor')
+          await j.getByLabel('Do que se trata').fill('Plotagem')
+          await j.getByLabel('Valor em reais').fill('100')
+          await j.getByLabel('Vence em').fill('2027-01-20')
+        })
+        await expect(page).toHaveURL(/\/financeiro/)
+        expect(criados).toEqual(['compromissos', 'cotacoes', 'contas'])
+      })
+
+      test('aberto dentro de um projeto, vem com o projeto preenchido', async ({ page }) => {
+        await preparar(page, async (p) => {
+          await p.route('**/api/projetos/j1', (r) => r.fulfill({ status: 200, json: { ...PROJETOS[0], tipo: null, local: null, planta: null } }))
+        })
+        await page.goto('/projetos/j1')
+        await page.getByRole('button', { name: 'Novo', exact: true }).click()
+        await expect(page.getByRole('dialog', { name: 'Novo' }).getByLabel('Projeto').locator('option:checked')).toHaveText('Casa Jatobá')
+      })
     })
 
     test.describe('Painel', () => {
@@ -232,6 +275,19 @@ for (const [nome, viewport] of [
         })
         await page.goto('/painel')
         await expect(page.getByText('Nada esperando decisão. Bom momento para olhar os projetos.')).toBeVisible()
+      })
+
+      test('pendência "Conferir" quando o agente terminou um trabalho', async ({ page }) => {
+        await preparar(page, async (p) => {
+          await p.route('**/api/estudio', (r) =>
+            r.fulfill({ status: 200, json: { ligado: true, sugestoes: {}, trabalhos: [{ id: 'w1', agente: 'revisao-de-executivos', titulo: 'Revisar as pranchas 01 a 09', estado: 'PRONTO', passo: null, erro: null, temResultado: true, projeto: { id: 'j1', nome: 'Casa Jatobá' } }] } }),
+          )
+        })
+        await page.goto('/painel')
+        const pend = page.getByRole('region', { name: 'Precisa de você' })
+        await expect(pend).toContainText('Revisar as pranchas 01 a 09')
+        await expect(pend).toContainText('Agente terminou')
+        await expect(pend.getByRole('link', { name: 'Conferir' })).toBeVisible()
       })
     })
 
@@ -276,6 +332,15 @@ for (const [nome, viewport] of [
         await expect(j).toContainText('09:00 às 10:30')
         await expect(j.getByRole('link', { name: 'Abrir Café Miúdo' })).toHaveAttribute('href', '/projetos/j3')
         await j.getByLabel('Mudar para outro dia').selectOption('2027-01-14')
+        await expect(page.getByRole('status').filter({ hasText: 'Visita ao Café Miúdo agora é quinta' })).toBeVisible()
+        expect(patches).toHaveLength(1)
+      })
+
+      test('arrastar um compromisso para outro dia (só computador)', async ({ page }) => {
+        test.skip(celular, 'no celular a Agenda é lista por dia e o dia muda pelo seletor da janela')
+        const patches = await agenda(page, [comp('m1', 'Visita ao Café Miúdo', 'VISITA', '2027-01-13', '09:00', '10:30', CAFE)])
+        await page.goto('/agenda')
+        await page.getByRole('button', { name: /Visita ao Café/ }).dragTo(page.getByRole('region', { name: 'Quinta, 14' }), { targetPosition: { x: 40, y: 40 } })
         await expect(page.getByRole('status').filter({ hasText: 'Visita ao Café Miúdo agora é quinta' })).toBeVisible()
         expect(patches).toHaveLength(1)
       })
@@ -516,7 +581,7 @@ for (const [nome, viewport] of [
       })
     })
     test.describe('Instagram', () => {
-      const semana = (inicio: string, v: number, s: number, i: number, vp: number) => ({ inicio, fim: inicio, visualizacoes: v, seguidores: s, interacoes: i, visitasPerfil: vp })
+      const semana = (inicio: string, v: number, s: number, i: number, vp: number) => ({ inicio, fim: ({ '2026-12-21': '2026-12-27', '2026-12-28': '2027-01-03', '2027-01-04': '2027-01-10', '2027-01-11': '2027-01-17' } as Record<string, string>)[inicio], visualizacoes: v, seguidores: s, interacoes: i, visitasPerfil: vp })
       async function instagram(page: Page) {
         const roteiro = { id: 'r1', titulo: 'Antes e depois do Café Miúdo', formato: 'Vídeo de 30 segundos', tarefaId: null as string | null, cenas: [{ quando: '0 a 3 s', texto: 'Porta fechada do imóvel vazio.' }, { quando: '3 a 12 s', texto: 'Três cortes da obra.' }] }
         await preparar(page, async (p) => {
@@ -526,7 +591,7 @@ for (const [nome, viewport] of [
               json: {
                 semanas: [semana('2026-12-21', 2710, 3100, 200, 100), semana('2026-12-28', 2980, 3132, 230, 150), semana('2027-01-04', 3140, 3180, 250, 160), semana('2027-01-11', 3650, 3216, 266, 202)],
                 conta: { seguidores: 3216, seguidoresDiferenca: 84, visualizacoes: 12480, interacoes: 946, visitasPerfil: 612 },
-                publicacoes: [{ id: 'p1', titulo: 'Antes e depois da cozinha', formato: 'Vídeo', publicadaEm: '2027-01-06', visualizacoes: 2120 }],
+                publicacoes: [{ id: 'p1', titulo: 'Antes e depois da cozinha', formato: 'VIDEO', publicadaEm: '2027-01-06', visualizacoes: 2120 }],
                 roteiros: [roteiro],
                 vazio: false,
               },
