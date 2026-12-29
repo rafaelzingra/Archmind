@@ -22,7 +22,7 @@ Depois de aprovar uma entrega, a arquiteta precisa voltar ao Estúdio, escolher 
 
 - `GET /api/estudio/trabalhos/{id}` traz `proximo: { agente, jaPedido }` enquanto o trabalho espera a conferência e tem um próximo.
 - `POST /api/estudio/trabalhos/{id}/aprovar` aceita `{ seguir, comentario }`, os dois opcionais. Sem `seguir`, vale o padrão da R4. A resposta traz `comecou`, com o agente chamado ou nulo.
-- A sequência fica em `Agente.proximo()`. Não há mudança no banco.
+- A sequência fica em `Agente.proximo()`. A coluna `instrucoes` guarda o que o sistema diz ao agente (entrega de base e comentário), para o título na tela ficar curto.
 
 ## Telas
 

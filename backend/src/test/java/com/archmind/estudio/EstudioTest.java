@@ -155,6 +155,9 @@ class EstudioTest extends AcessoBase {
         String pedido = volume.get("pedido").asString();
         assertTrue(pedido.contains("\"Conferir as pranchas\""), pedido);
         assertTrue(pedido.endsWith("Comentário dela ao aprovar: Use a alternativa B"), pedido);
+        mvc.perform(getCom("/api/estudio", c))
+                .andExpect(jsonPath("$.trabalhos[?(@.agente == 'design-3d')].titulo")
+                        .value("Estudo de volume e direção visual a partir da arquitetura aprovada"));
         String id3d = volume.get("id").asString();
         ponte(
                         "/trabalhos/" + id3d + "/resultado",

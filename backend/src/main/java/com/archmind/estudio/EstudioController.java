@@ -199,17 +199,18 @@ public class EstudioController {
     }
 
     /** Põe o trabalho na fila do agente. Devolve falso quando o projeto não é deste escritório. */
-    private boolean criar(UUID id, UsuarioLogado u, UUID projeto, String agente, String pedido) {
+    private boolean criar(UUID id, UsuarioLogado u, UUID projeto, String agente, String pedido, String instrucoes) {
         return jdbc.update(
                         """
                         insert into trabalho_agente
-                               (id, escritorio_id, projeto_id, agente, pedido, passo, criado_por, criado_em)
-                        select ?, p.escritorio_id, p.id, ?, ?, 'Lendo os dados do projeto', ?, ?
+                               (id, escritorio_id, projeto_id, agente, pedido, instrucoes, passo, criado_por, criado_em)
+                        select ?, p.escritorio_id, p.id, ?, ?, ?, 'Lendo os dados do projeto', ?, ?
                         from projeto p where p.id = ? and p.escritorio_id = ?
                         """,
                         id,
                         agente,
                         pedido,
+                        instrucoes,
                         u.id(),
                         OffsetDateTime.now(clock),
                         projeto,
@@ -231,7 +232,7 @@ public class EstudioController {
         Validacao.falharSeHouver(erros);
         UUID projeto = uuidOu404(corpo.projetoId(), "projeto_nao_encontrado");
         UUID id = UUID.randomUUID();
-        if (!criar(id, u, projeto, corpo.agente(), pedido)) {
+        if (!criar(id, u, projeto, corpo.agente(), pedido, null)) {
             throw new ApiException(HttpStatus.NOT_FOUND, "projeto_nao_encontrado");
         }
         return ResponseEntity.status(HttpStatus.CREATED).body(buscar(id, u.escritorioId(), false));
@@ -318,23 +319,23 @@ public class EstudioController {
         Boolean seguir = corpo == null ? null : corpo.seguir();
         boolean comecou = proximo != null && (seguir == null ? !jaPedido(t, proximo) : seguir);
         if (comecou) {
-            criar(UUID.randomUUID(), u, projeto, proximo.id(), pedidoSeguinte(proximo, t, comentario));
+            criar(UUID.randomUUID(), u, projeto, proximo.id(), proximo.pedidoAutomatico(), instrucoes(t, comentario));
         }
         Map<String, Object> aprovado = buscar((UUID) t.get("id"), u.escritorioId(), false);
         aprovado.put("comecou", comecou ? proximo.id() : null);
         return aprovado;
     }
 
-    /** A primeira linha é o título na tela. O resto diz ao agente em qual entrega se basear. */
-    static String pedidoSeguinte(Agente proximo, Map<String, Object> aprovado, String comentario) {
+    /** Diz ao próximo agente em qual entrega se basear. */
+    static String instrucoes(Map<String, Object> aprovado, String comentario) {
         String titulo = ((String) aprovado.get("titulo")).lines().findFirst().orElse("");
         if (titulo.length() > TITULO_NO_PEDIDO) {
             titulo = titulo.substring(0, TITULO_NO_PEDIDO);
         }
-        String pedido = proximo.pedidoAutomatico() + "\n\nBaseie-se na entrega que ela aprovou, do "
+        String base = "Baseie-se na entrega que ela aprovou, do "
                 + Agente.de((String) aprovado.get("agente")).nome().replace("Agente", "agente")
                 + ": \"" + titulo + "\". Se a entrega tiver alternativas e ela não disser qual, siga a recomendada.";
-        return comentario.isEmpty() ? pedido : pedido + "\n\nComentário dela ao aprovar: " + comentario;
+        return comentario.isEmpty() ? base : base + "\n\nComentário dela ao aprovar: " + comentario;
     }
 
     static String tituloDaTarefa(String achado) {
