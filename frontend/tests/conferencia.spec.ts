@@ -235,7 +235,6 @@ for (const [nome, viewport] of [
       })
     })
 
-    // Linhas ainda não conferidas. Cada task troca o fixme por teste ativo.
     test.describe('Agenda', () => {
       const comp = (id: string, titulo: string, tipo: string, dia: string, inicio: string, fim: string, projeto: unknown = null) => ({ id, titulo, tipo, dia, inicio, fim, local: 'No local', projeto })
       const CAFE = { id: 'j3', nome: 'Café Miúdo' }
@@ -517,7 +516,61 @@ for (const [nome, viewport] of [
       })
     })
     test.describe('Instagram', () => {
-      test.fixme('linhas do Instagram (T005)', async () => {})
+      const semana = (inicio: string, v: number, s: number, i: number, vp: number) => ({ inicio, fim: inicio, visualizacoes: v, seguidores: s, interacoes: i, visitasPerfil: vp })
+      async function instagram(page: Page) {
+        const roteiro = { id: 'r1', titulo: 'Antes e depois do Café Miúdo', formato: 'Vídeo de 30 segundos', tarefaId: null as string | null, cenas: [{ quando: '0 a 3 s', texto: 'Porta fechada do imóvel vazio.' }, { quando: '3 a 12 s', texto: 'Três cortes da obra.' }] }
+        await preparar(page, async (p) => {
+          await p.route('**/api/instagram', (r) =>
+            r.fulfill({
+              status: 200,
+              json: {
+                semanas: [semana('2026-12-21', 2710, 3100, 200, 100), semana('2026-12-28', 2980, 3132, 230, 150), semana('2027-01-04', 3140, 3180, 250, 160), semana('2027-01-11', 3650, 3216, 266, 202)],
+                conta: { seguidores: 3216, seguidoresDiferenca: 84, visualizacoes: 12480, interacoes: 946, visitasPerfil: 612 },
+                publicacoes: [{ id: 'p1', titulo: 'Antes e depois da cozinha', formato: 'Vídeo', publicadaEm: '2027-01-06', visualizacoes: 2120 }],
+                roteiros: [roteiro],
+                vazio: false,
+              },
+            }),
+          )
+          await p.route('**/api/instagram/roteiros/*/tarefa', (r) => {
+            roteiro.tarefaId = 't1'
+            return r.fulfill({ status: 201, json: { roteiro, tarefa: { id: 't1', titulo: `Gravar: ${roteiro.titulo}`, dia: '2027-01-15' } } })
+          })
+        })
+      }
+
+      test('quatro barras, Conta, O que mais funcionou e roteiro com cenas e tarefa para sexta', async ({ page }) => {
+        await instagram(page)
+        await page.goto('/instagram')
+        const barras = page.getByRole('region', { name: 'Visualizações por semana' })
+        for (const v of ['2.710', '2.980', '3.140', '3.650']) await expect(barras).toContainText(v)
+        const conta = page.getByRole('region', { name: 'Conta' })
+        for (const k of ['Seguidores', 'Visualizações', 'Interações', 'Visitas ao perfil']) await expect(conta).toContainText(k)
+        await expect(conta).toContainText('3.216')
+        await expect(conta).toContainText('84 a mais')
+        await expect(conta).toContainText('curtidas, comentários e salvos')
+        await expect(page.getByRole('region', { name: 'O que mais funcionou' })).toContainText('Antes e depois da cozinha')
+        await page.getByRole('button', { name: 'Ver Antes e depois do Café Miúdo' }).click()
+        await expect(page.getByText('Porta fechada do imóvel vazio.')).toBeVisible()
+        await expect(page.getByText('0 a 3 s')).toBeVisible()
+        await page.getByRole('button', { name: 'Criar tarefa de gravação' }).click()
+        await expect(page.getByRole('status').filter({ hasText: 'Tarefa criada para sexta' })).toBeVisible()
+        await expect(page.getByText('Está nas suas tarefas')).toBeVisible()
+        await page.getByRole('button', { name: 'Fechar Antes e depois do Café Miúdo' }).click()
+        await expect(page.getByText('Porta fechada do imóvel vazio.')).toHaveCount(0)
+        const largura = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth])
+        expect(largura[0]).toBeLessThanOrEqual(largura[1])
+      })
+
+      test('sem dados: Nenhuma publicação ainda', async ({ page }) => {
+        await preparar(page, async (p) => {
+          await p.route('**/api/instagram', (r) =>
+            r.fulfill({ status: 200, json: { semanas: [semana('2027-01-11', 0, 0, 0, 0)].map((s) => ({ ...s, visualizacoes: null, seguidores: null, interacoes: null, visitasPerfil: null })), conta: { seguidores: null, seguidoresDiferenca: null, visualizacoes: null, interacoes: null, visitasPerfil: null }, publicacoes: [], roteiros: [], vazio: false } }),
+          )
+        })
+        await page.goto('/instagram')
+        await expect(page.getByText('Nenhuma publicação ainda')).toBeVisible()
+      })
     })
   })
 }

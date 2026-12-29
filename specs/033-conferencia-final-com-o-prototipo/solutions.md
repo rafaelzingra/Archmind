@@ -55,6 +55,7 @@ Diferenças que ficam (tela, protótipo, sistema, motivo):
 | Agenda | sem navegação de semana | "Anterior", "Hoje", "Próxima" | semana real em vez de fixa |
 | Tarefas | três grupos | grupo extra "Mais adiante" | tarefa fora da semana não existe no protótipo |
 | Mensagem "Salvo" | mensagens específicas por ação | "Salvo" e recados já existentes nas demais ações | decisão das features 024 a 029 |
+| Cotações | prazo escolhido num seletor com duas datas | campo de data | calendário real (feature 027) |
 | Cotações | detalhe sempre com todos os valores | "Ver por etapa" em cotação enviada ou aceita | decisão da feature 027 |
 | Projeto | download e envio simulados ("Download iniciado (simulação)", "Arquivo de exemplo enviado") | arquivo real, com versões | feature 004 (já aceita acima) |
 | Projeto | aba Financeiro com contas do projeto | "Parcelas de <mês>", com "(3/5)" | decisão da feature 029 |
