@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import test from 'node:test'
-import { montarPedido, nomeSeguro, passoDoEvento, verificar, vincularArquivos } from './trabalho.mjs'
+import { montarPedido, nomeSeguro, passoDoEvento, prepararEntregas, verificar, vincularArquivos } from './trabalho.mjs'
 
 const raiz = new URL('..', import.meta.url)
 const ler = (caminho) => readFileSync(new URL(caminho, raiz), 'utf8')
@@ -22,10 +22,26 @@ test('o pedido traz o comentário e a entrega anterior só na devolução', () =
   assert.match(devolvido, /Rodada 2[\s\S]*Vão maior[\s\S]*"resumo": "Antes"/)
 })
 
+test('as entregas dos outros agentes viram arquivos e entram no pedido', () => {
+  const base = { agente: 'arquitetura', agenteNome: 'Agente de arquitetura', pedido: 'Setorizar\na casa', criadoEm: '2026-12-29T10:00Z', decisoes: {} }
+  const entregas = prepararEntregas([
+    { ...base, estado: 'APROVADO', resultado: { resumo: 'Três setores', desenho: { svg: '<svg/>', legenda: 'esquema' } } },
+    { ...base, agente: 'revisao-de-executivos', estado: 'DEVOLVIDO', comentario: 'Ver níveis', decisoes: { 1: 'CORRIGIR' }, resultado: { resumo: 'x', achados: [{ n: 1 }, { n: 2 }] } },
+  ])
+  assert.deepEqual(entregas[0].arquivos.map((a) => a.nome), ['01-arquitetura.json', '01-arquitetura.svg'])
+  assert.equal(entregas[0].arquivos[1].conteudo, '<svg/>')
+  assert.deepEqual(JSON.parse(entregas[0].arquivos[0].conteudo).desenho, { arquivo: '01-arquitetura.svg', legenda: 'esquema' })
+  assert.deepEqual(JSON.parse(entregas[1].arquivos[0].conteudo).achados.map((a) => a.decisaoDela), ['CORRIGIR', null])
+  const pedido = montarPedido({ pedido: 'Volume', projeto: { nome: 'Casa', etapa: 'ANTEPROJETO' }, rodada: 1 }, [], entregas)
+  assert.match(pedido, /01-arquitetura\.json e 01-arquitetura\.svg: Agente de arquitetura, pedida em 2026-12-29, aprovada por ela\. Pedido: Setorizar a casa/)
+  assert.match(pedido, /devolvida, sendo refeita\. Ela pediu: Ver níveis/)
+})
+
 test('o passo da tela sai do que o agente está fazendo', () => {
   const uso = (name, file_path) => ({ type: 'assistant', message: { content: [{ type: 'tool_use', name, input: { file_path } }] } })
   assert.equal(passoDoEvento(uso('Read', 'C:\\x\\recebido\\planta.pdf')), 'Lendo planta.pdf')
   assert.equal(passoDoEvento(uso('Write', '/x/resultado.json')), 'Preparando a entrega')
+  assert.equal(passoDoEvento(uso('Read', '/x/entregas/01-arquitetura.json')), 'Lendo o que os outros agentes fizeram')
   assert.equal(passoDoEvento(uso('Read', '/x/pedido.md')), null)
   assert.equal(passoDoEvento({ type: 'system' }), null)
 })

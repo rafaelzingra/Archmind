@@ -194,3 +194,12 @@ As Features 011 a 016 foram feitas juntas, por pedido do dono em 28/12/2026: os 
 - **Depende de:** 024, 025, 026, 027, 028, 029, 030, 031, 032.
 - **Decisões tomadas:** a lista de conferência sai de `docs/prototipo/fonte/comportamento.js`, ação por ação. Os dados de exemplo ficam só nos testes.
 - **Interface:** protótipo, todas as telas menos "Estúdio".
+
+### Feature 036 - Agentes com acesso a todas as entregas
+
+- **Problema:** o agente de arquitetura fez o projeto e, ao pedir o 3D dele, o agente de design 3D não tinha acesso à entrega e não soube o que fazer.
+- **Resultado esperado:** cada agente recebe, junto com os arquivos do projeto, tudo o que os agentes já entregaram nele, em qualquer etapa, com a situação de cada entrega (aprovada, não conferida ou devolvida). O agente de design 3D faz também a marcenaria.
+- **Fora de escopo:** entregas de outros projetos; guardar as entregas na aba "Arquivos".
+- **Depende de:** 011, 014, 016.
+- **Decisões tomadas:** entrega ainda não aprovada também é compartilhada, e o agente avisa quando se apoia nela. Os trabalhos antigos de marcenaria passam a aparecer como do agente de design 3D.
+- **Interface:** a tela Estúdio passa de cinco para quatro agentes, sem outra mudança.

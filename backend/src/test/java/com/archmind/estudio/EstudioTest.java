@@ -97,11 +97,11 @@ class EstudioTest extends AcessoBase {
     @Test
     void doPedidoAAprovacaoComDevolucao() throws Exception {
         Cookie c = criarContaTitular("ana@studio.com");
-        String id = pedir(c, projeto(c, "Casa"), "marcenaria");
+        String id = pedir(c, projeto(c, "Casa"), "design-3d");
         mvc.perform(getCom("/api/estudio", c)).andExpect(jsonPath("$.ligado").value(false));
 
         JsonNode t = assumir();
-        assertEquals("marcenaria", t.get("agente").asString());
+        assertEquals("design-3d", t.get("agente").asString());
         assertEquals("Casa", t.get("projeto").get("nome").asString());
         String vez = t.get("vez").asString();
         ponte("/proximo", Map.of()).andExpect(status().isNoContent());
@@ -281,6 +281,36 @@ class EstudioTest extends AcessoBase {
         mvc.perform(get("/api/ponte/trabalhos/" + errado + fim).header("X-Estudio-Token", "segredo-de-teste"))
                 .andExpect(status().isNotFound());
         mvc.perform(get("/api/ponte/trabalhos/" + certo + fim)).andExpect(status().isForbidden());
+    }
+
+    @Test
+    void agenteRecebeAsEntregasDosOutrosNoMesmoProjeto() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String casa = projeto(c, "Casa");
+        String setores = pedir(c, casa, "arquitetura");
+        entregar(Map.of("resumo", "Três setores.", "desenho", Map.of("svg", "<svg/>", "legenda", "esquema")));
+        pedir(c, projeto(c, "Outra casa"), "arquitetura");
+        entregar(Map.of("resumo", "De outro projeto."));
+
+        String volume = pedir(c, casa, "design-3d");
+        JsonNode t = assumir();
+        assertEquals(volume, t.get("id").asString());
+        assertEquals(1, t.get("entregas").size());
+        JsonNode e = t.get("entregas").get(0);
+        assertEquals("arquitetura", e.get("agente").asString());
+        assertEquals("PRONTO", e.get("estado").asString());
+        assertEquals("<svg/>", e.get("resultado").get("desenho").get("svg").asString());
+        ponte(
+                        "/trabalhos/" + volume + "/resultado",
+                        Map.of("vez", t.get("vez").asString(), "resultado", Map.of("resumo", "Volume.")))
+                .andExpect(status().isNoContent());
+
+        // Na devolução, recebe as entregas dos outros, e a própria vem só como anterior
+        acao(c, setores, "devolver", Map.of("comentario", "Sala para o jardim")).andExpect(status().isOk());
+        JsonNode refeito = assumir();
+        assertEquals(setores, refeito.get("id").asString());
+        assertEquals(1, refeito.get("entregas").size());
+        assertEquals("design-3d", refeito.get("entregas").get(0).get("agente").asString());
     }
 
     @Test

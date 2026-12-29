@@ -12,7 +12,30 @@ export function nomeSeguro(nome, usados) {
   return final
 }
 
-export function montarPedido(t, arquivos) {
+const SITUACAO = { APROVADO: 'aprovada por ela', PRONTO: 'ainda não conferida por ela' }
+
+/** Entregas dos outros trabalhos do projeto, como arquivos da pasta entregas/, com o desenho também em SVG. */
+export function prepararEntregas(entregas) {
+  return entregas.map((e, i) => {
+    const base = `${String(i + 1).padStart(2, '0')}-${e.agente}`
+    const { desenho, achados, ...resto } = e.resultado
+    const resultado = { ...resto }
+    if (desenho) resultado.desenho = { arquivo: `${base}.svg`, legenda: desenho.legenda }
+    if (achados) resultado.achados = achados.map((a) => ({ ...a, decisaoDela: e.decisoes?.[a.n] ?? null }))
+    const arquivos = [{ nome: `${base}.json`, conteudo: JSON.stringify(resultado, null, 1) }]
+    if (desenho) arquivos.push({ nome: `${base}.svg`, conteudo: desenho.svg })
+    const situacao = SITUACAO[e.estado] ?? `devolvida, sendo refeita. Ela pediu: ${umaLinha(e.comentario)}`
+    const linha = `- ${arquivos.map((a) => a.nome).join(' e ')}: ${e.agenteNome}, pedida em ${e.criadoEm.slice(0, 10)}, ${situacao}. Pedido: ${umaLinha(e.pedido)}`
+    return { arquivos, linha }
+  })
+}
+
+const umaLinha = (s) => {
+  const limpo = String(s ?? '').replace(/\s+/g, ' ').trim()
+  return limpo.length > 300 ? `${limpo.slice(0, 300)}...` : limpo
+}
+
+export function montarPedido(t, arquivos, entregas = []) {
   const linhas = [
     '# Pedido da arquiteta',
     '',
@@ -28,6 +51,10 @@ export function montarPedido(t, arquivos) {
     '## Arquivos em recebido/',
     '',
     ...(arquivos.length > 0 ? arquivos.map((a) => `- ${a.local} (versão ${a.numero})`) : ['Nenhum arquivo no projeto.']),
+    '',
+    '## Entregas dos agentes neste projeto, em entregas/',
+    '',
+    ...(entregas.length > 0 ? entregas.map((e) => e.linha) : ['Nenhuma entrega ainda.']),
   ]
   if (t.comentario) {
     linhas.push('', `## Rodada ${t.rodada}: o que ela pediu para mudar`, '', t.comentario)
@@ -44,6 +71,7 @@ export function passoDoEvento(evento) {
   const caminho = String(uso.input?.file_path ?? '')
   const nome = caminho.split(/[\\/]/).at(-1)
   if (uso.name === 'Read' && /[\\/]recebido[\\/]/.test(caminho)) return `Lendo ${nome}`.slice(0, 120)
+  if (uso.name === 'Read' && /[\\/]entregas[\\/]/.test(caminho)) return 'Lendo o que os outros agentes fizeram'
   if (uso.name === 'WebSearch') return 'Pesquisando referências'
   if ((uso.name === 'Write' || uso.name === 'Edit') && nome === 'resultado.json') return 'Preparando a entrega'
   return null

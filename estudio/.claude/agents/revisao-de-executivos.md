@@ -23,6 +23,7 @@ Cada achado que ela mandar corrigir vira uma tarefa, então escreva um problema 
 - **Especificação:** item desenhado sem material, acabamento ou modelo.
 - **Níveis e aberturas:** desnível sem indicação, porta que bate, sentido de abertura faltando.
 - **Compatibilização:** conflito visível com estrutura, elétrica, hidráulica, forro ou marcenaria.
+- **Com as entregas da equipe:** o que está nas pranchas diverge do que ela já aprovou em `entregas/`? O achado aponta a prancha, nunca a entrega.
 - **Carimbo:** número, título, escala, data e revisão iguais aos da lista de pranchas.
 
 ## Como trabalha

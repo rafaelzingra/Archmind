@@ -81,7 +81,7 @@ const REVISAO = trabalho(
 );
 const ESTANTE = trabalho(
   "t2",
-  "marcenaria",
+  "design-3d",
   "Lista de peças da estante da sala.",
   APTO,
   "PRONTO",
@@ -244,7 +244,7 @@ for (const [nome, viewport] of [
   test.describe(`Estúdio no ${nome}`, () => {
     test.use({ viewport });
 
-    test("mostra os trabalhos, os cinco agentes e quem está na hora", async ({
+    test("mostra os trabalhos, os quatro agentes e quem está na hora", async ({
       page,
     }) => {
       await preparar(page);
@@ -263,8 +263,8 @@ for (const [nome, viewport] of [
       const agentes = page
         .getByRole("list", { name: "Agentes", exact: true })
         .getByRole("listitem");
-      await expect(agentes).toHaveCount(5);
-      await expect(agentes.nth(3)).toContainText(
+      await expect(agentes).toHaveCount(4);
+      await expect(agentes.nth(2)).toContainText(
         "Hora de chamar: Apartamento 82 está em Executivo",
       );
       await expect(page.getByLabel("2 esperando você").first()).toBeVisible();
