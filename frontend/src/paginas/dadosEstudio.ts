@@ -52,6 +52,8 @@ export type TrabalhoCompleto = Trabalho & {
   comentario: string | null
   resultado: Resultado | null
   decisoes: Record<string, Decisao>
+  /** Só enquanto espera a aprovação e há um agente depois deste */
+  proximo?: { agente: string; jaPedido: boolean }
 }
 
 // Mesmos ids dos arquivos em estudio/.claude/agents/ e do enum Agente do servidor.

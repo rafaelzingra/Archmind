@@ -39,9 +39,13 @@ public class EstudioController {
 
     public record Devolucao(String comentario) {}
 
+    /** Sem "seguir", vale o padrão: o próximo agente começa, a não ser que já tenha sido chamado. */
+    public record Aprovacao(Boolean seguir, String comentario) {}
+
     public record Decisao(Integer achado, String decisao) {}
 
     static final int TEXTO_MAXIMO = 4000;
+    static final int TITULO_NO_PEDIDO = 200;
     static final Duration SINAL_VALIDO = Duration.ofSeconds(60);
     static final String CORRIGIR = "CORRIGIR";
     static final String NAO_PROCEDE = "NAO_PROCEDE";
@@ -174,7 +178,43 @@ public class EstudioController {
 
     @GetMapping("/api/estudio/trabalhos/{id}")
     public Map<String, Object> abrir(@AuthenticationPrincipal UsuarioLogado u, @PathVariable String id) {
-        return buscar(uuidOu404(id, "trabalho_nao_encontrado"), u.escritorioId(), false);
+        Map<String, Object> t = buscar(uuidOu404(id, "trabalho_nao_encontrado"), u.escritorioId(), false);
+        Agente proximo = Agente.de((String) t.get("agente")).proximo();
+        if (proximo != null && "PRONTO".equals(t.get("estado"))) {
+            t.put("proximo", Map.of("agente", proximo.id(), "jaPedido", jaPedido(t, proximo)));
+        }
+        return t;
+    }
+
+    /** Ela já chamou o próximo agente neste projeto depois deste trabalho, sem esperar a aprovação. */
+    private boolean jaPedido(Map<String, Object> t, Agente proximo) {
+        return jdbc.queryForObject(
+                """
+                select exists (select 1 from trabalho_agente n join trabalho_agente t on t.projeto_id = n.projeto_id
+                               where t.id = ? and n.agente = ? and n.criado_em > t.criado_em)
+                """,
+                Boolean.class,
+                t.get("id"),
+                proximo.id());
+    }
+
+    /** Põe o trabalho na fila do agente. Devolve falso quando o projeto não é deste escritório. */
+    private boolean criar(UUID id, UsuarioLogado u, UUID projeto, String agente, String pedido) {
+        return jdbc.update(
+                        """
+                        insert into trabalho_agente
+                               (id, escritorio_id, projeto_id, agente, pedido, passo, criado_por, criado_em)
+                        select ?, p.escritorio_id, p.id, ?, ?, 'Lendo os dados do projeto', ?, ?
+                        from projeto p where p.id = ? and p.escritorio_id = ?
+                        """,
+                        id,
+                        agente,
+                        pedido,
+                        u.id(),
+                        OffsetDateTime.now(clock),
+                        projeto,
+                        u.escritorioId())
+                == 1;
     }
 
     @PostMapping(value = "/api/estudio/trabalhos", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -191,20 +231,7 @@ public class EstudioController {
         Validacao.falharSeHouver(erros);
         UUID projeto = uuidOu404(corpo.projetoId(), "projeto_nao_encontrado");
         UUID id = UUID.randomUUID();
-        int criados = jdbc.update(
-                """
-                insert into trabalho_agente (id, escritorio_id, projeto_id, agente, pedido, passo, criado_por, criado_em)
-                select ?, p.escritorio_id, p.id, ?, ?, 'Lendo os dados do projeto', ?, ?
-                from projeto p where p.id = ? and p.escritorio_id = ?
-                """,
-                id,
-                corpo.agente(),
-                pedido,
-                u.id(),
-                OffsetDateTime.now(clock),
-                projeto,
-                u.escritorioId());
-        if (criados == 0) {
+        if (!criar(id, u, projeto, corpo.agente(), pedido)) {
             throw new ApiException(HttpStatus.NOT_FOUND, "projeto_nao_encontrado");
         }
         return ResponseEntity.status(HttpStatus.CREATED).body(buscar(id, u.escritorioId(), false));
@@ -247,7 +274,14 @@ public class EstudioController {
     /** Aprova. Na revisão, exige uma decisão por achado, e o que vai para correção vira tarefa do projeto. */
     @Transactional
     @PostMapping("/api/estudio/trabalhos/{id}/aprovar")
-    public Map<String, Object> aprovar(@AuthenticationPrincipal UsuarioLogado u, @PathVariable String id) {
+    public Map<String, Object> aprovar(
+            @AuthenticationPrincipal UsuarioLogado u,
+            @PathVariable String id,
+            @RequestBody(required = false) Aprovacao corpo) {
+        String comentario = corpo == null || corpo.comentario() == null ? "" : corpo.comentario().trim();
+        if (comentario.length() > TEXTO_MAXIMO) {
+            throw ApiException.invalido(Map.of("comentario", "Escreva até 4.000 caracteres"));
+        }
         Map<String, Object> t = exigir(id, u, "PRONTO");
         JsonNode decisoes = (JsonNode) t.get("decisoes");
         List<String> corrigir = new ArrayList<>();
@@ -280,7 +314,27 @@ public class EstudioController {
                     titulo);
         }
         jdbc.update("update trabalho_agente set estado = 'APROVADO' where id = ?", t.get("id"));
-        return buscar((UUID) t.get("id"), u.escritorioId(), false);
+        Agente proximo = Agente.de((String) t.get("agente")).proximo();
+        Boolean seguir = corpo == null ? null : corpo.seguir();
+        boolean comecou = proximo != null && (seguir == null ? !jaPedido(t, proximo) : seguir);
+        if (comecou) {
+            criar(UUID.randomUUID(), u, projeto, proximo.id(), pedidoSeguinte(proximo, t, comentario));
+        }
+        Map<String, Object> aprovado = buscar((UUID) t.get("id"), u.escritorioId(), false);
+        aprovado.put("comecou", comecou ? proximo.id() : null);
+        return aprovado;
+    }
+
+    /** A primeira linha é o título na tela. O resto diz ao agente em qual entrega se basear. */
+    static String pedidoSeguinte(Agente proximo, Map<String, Object> aprovado, String comentario) {
+        String titulo = ((String) aprovado.get("titulo")).lines().findFirst().orElse("");
+        if (titulo.length() > TITULO_NO_PEDIDO) {
+            titulo = titulo.substring(0, TITULO_NO_PEDIDO);
+        }
+        String pedido = proximo.pedidoAutomatico() + "\n\nBaseie-se na entrega que ela aprovou, do "
+                + Agente.de((String) aprovado.get("agente")).nome().replace("Agente", "agente")
+                + ": \"" + titulo + "\". Se a entrega tiver alternativas e ela não disser qual, siga a recomendada.";
+        return comentario.isEmpty() ? pedido : pedido + "\n\nComentário dela ao aprovar: " + comentario;
     }
 
     static String tituloDaTarefa(String achado) {

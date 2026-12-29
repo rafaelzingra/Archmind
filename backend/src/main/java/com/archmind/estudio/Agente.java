@@ -33,6 +33,24 @@ public enum Agente {
         return etapas;
     }
 
+    /** Quem começa quando a arquiteta aprova a entrega deste agente. Nulo quando a sequência acaba aqui. */
+    public Agente proximo() {
+        return switch (this) {
+            case ARQUITETURA -> DESIGN_3D;
+            case DESIGN_3D -> PROJETO_EXECUTIVO;
+            default -> null;
+        };
+    }
+
+    /** Pedido que o sistema escreve quando este agente começa a partir de uma entrega aprovada. */
+    public String pedidoAutomatico() {
+        return switch (this) {
+            case DESIGN_3D -> "Estudo de volume e direção visual a partir da arquitetura aprovada";
+            case PROJETO_EXECUTIVO -> "Projeto executivo a partir do design 3D aprovado";
+            default -> throw new IllegalStateException(id);
+        };
+    }
+
     public static Agente de(String id) {
         for (Agente a : values()) {
             if (a.id.equals(id)) {

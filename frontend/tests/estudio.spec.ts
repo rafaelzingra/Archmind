@@ -123,6 +123,18 @@ const ESTANTE = trabalho(
   },
 );
 
+const setorizacao = (jaPedido: boolean) =>
+  trabalho("t6", "arquitetura", "Setorização da casa", CASA, "PRONTO", {
+    rodada: 1,
+    comentario: null,
+    decisoes: {},
+    proximo: { agente: "design-3d", jaPedido },
+    resultado: {
+      resumo: "Três alternativas. Recomendo a A.",
+      secoes: [{ titulo: "Alternativa A", texto: "Sala voltada para o jardim." }],
+    },
+  });
+
 async function preparar(
   page: Page,
   { ligado = true, trabalhos }: { ligado?: boolean; trabalhos?: T[] } = {},
@@ -200,7 +212,15 @@ async function preparar(
       const corpo = route.request().postDataJSON() ?? {};
       enviados.push({ acao, corpo });
       const decisoes = t.decisoes as Record<string, string>;
-      if (acao === "aprovar") t.estado = "APROVADO";
+      if (acao === "aprovar") {
+        const proximo = t.proximo as { agente: string } | undefined;
+        const comecou = corpo.seguir && proximo ? proximo.agente : null;
+        delete t.proximo;
+        t.estado = "APROVADO";
+        if (comecou)
+          lista.unshift(trabalho("t8", comecou, "Estudo de volume", CASA, "ANDANDO"));
+        return route.fulfill({ status: 200, json: { ...t, comecou } });
+      }
       if (acao === "devolver") t.estado = "DEVOLVIDO";
       if (acao === "tentar") t.estado = "ANDANDO";
       if (acao === "decisao" && corpo.decisao)
@@ -340,6 +360,49 @@ for (const [nome, viewport] of [
       expect(enviados).toEqual([
         { acao: "devolver", corpo: { comentario: "Confira os níveis" } },
       ]);
+    });
+
+    test("aprovar a arquitetura já chama o Design 3D, com o comentário", async ({
+      page,
+    }) => {
+      const enviados = await preparar(page, { trabalhos: [setorizacao(false)] });
+      await page.goto("/estudio/t6");
+      const seguir = page.getByRole("checkbox", {
+        name: /começar Design 3D com esta entrega/,
+      });
+      await expect(seguir).toBeChecked();
+      await page
+        .getByLabel("Comentário para o agente")
+        .fill("Siga a alternativa B");
+      await seguir.scrollIntoViewIfNeeded();
+      if (process.env.PRINTS)
+        await page.screenshot({ path: `${process.env.PRINTS}/${nome}-aprovar.png` });
+      await page.getByRole("button", { name: "Aprovar" }).click();
+      await expect(
+        page.getByText("Design 3D é o próximo e já recebeu o pedido"),
+      ).toBeVisible();
+      expect(enviados).toEqual([
+        {
+          acao: "aprovar",
+          corpo: { seguir: true, comentario: "Siga a alternativa B" },
+        },
+      ]);
+      await page.getByRole("link", { name: "Voltar ao estúdio" }).click();
+      await expect(lista(page).nth(0)).toContainText("Em andamento");
+    });
+
+    test("não repete o Design 3D que ela já chamou, a não ser que ela marque", async ({
+      page,
+    }) => {
+      const enviados = await preparar(page, { trabalhos: [setorizacao(true)] });
+      await page.goto("/estudio/t6");
+      await expect(
+        page.getByRole("checkbox", { name: /começar Design 3D/ }),
+      ).not.toBeChecked();
+      await expect(page.getByText("Você já chamou este agente")).toBeVisible();
+      await page.getByRole("button", { name: "Aprovar" }).click();
+      await expect(page.getByText("Aprovado por você.")).toBeVisible();
+      expect(enviados[0].corpo).toEqual({ seguir: false, comentario: "" });
     });
 
     test("confere a entrega e exige comentário para devolver", async ({

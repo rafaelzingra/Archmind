@@ -1773,6 +1773,21 @@ textarea {
 .janela-form label > * {
   font-weight: 400;
 }
+.conferencia-fim .aprovar-seguir {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 12px;
+}
+.aprovar-seguir input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+.aprovar-seguir .secundario {
+  display: block;
+}
 .conferencia-fim .acoes {
   margin-top: 12px;
 }
