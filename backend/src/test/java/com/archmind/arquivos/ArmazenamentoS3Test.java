@@ -90,6 +90,18 @@ class ArmazenamentoS3Test extends BaseDeTesteComDocker {
     }
 
     @Test
+    void apagarRemoveOObjetoEAceitaChaveInexistente() throws Exception {
+        s3.garantirBucket();
+        String chave = "esc/notas/" + java.util.UUID.randomUUID();
+        s3.gravar(chave, () -> new ByteArrayInputStream("x".getBytes()), 1, "application/pdf", "inline");
+        String link = s3.linkDeLeitura(chave, Duration.ofMinutes(5), "application/pdf", "inline");
+        assertEquals(200, baixar(link).statusCode());
+        s3.apagar(chave);
+        assertEquals(404, baixar(link).statusCode());
+        s3.apagar(chave);
+    }
+
+    @Test
     void pdfAbreInlineESvgBaixaComoAnexo() throws Exception {
         s3.garantirBucket();
         gravarEBaixar("planta.pdf", "application/pdf", "inline");

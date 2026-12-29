@@ -16,6 +16,7 @@ public class ArmazenamentoFalso implements Armazenamento {
     public final Map<String, byte[]> objetos = new ConcurrentHashMap<>();
     public final Map<String, String[]> cabecalhos = new ConcurrentHashMap<>();
     public final List<Link> links = new CopyOnWriteArrayList<>();
+    public final List<String> apagados = new CopyOnWriteArrayList<>();
 
     @Override
     public void gravar(String chave, Supplier<InputStream> conteudo, long tamanho, String contentType, String contentDisposition) {
@@ -25,6 +26,13 @@ public class ArmazenamentoFalso implements Armazenamento {
             throw new IllegalStateException(e);
         }
         cabecalhos.put(chave, new String[] {contentType, contentDisposition});
+    }
+
+    @Override
+    public void apagar(String chave) {
+        objetos.remove(chave);
+        cabecalhos.remove(chave);
+        apagados.add(chave);
     }
 
     @Override
@@ -42,5 +50,6 @@ public class ArmazenamentoFalso implements Armazenamento {
         objetos.clear();
         cabecalhos.clear();
         links.clear();
+        apagados.clear();
     }
 }

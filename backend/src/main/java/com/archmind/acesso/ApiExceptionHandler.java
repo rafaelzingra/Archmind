@@ -23,7 +23,11 @@ public class ApiExceptionHandler {
     }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
-    ResponseEntity<Map<String, Object>> arquivoGrande() {
+    ResponseEntity<Map<String, Object>> arquivoGrande(jakarta.servlet.http.HttpServletRequest req) {
+        if (req.getRequestURI().matches("/api/contas/[^/]+/nota")) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("erro", "invalido", "campos", Map.of("pdf", "O PDF passa do limite")));
+        }
         return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(Map.of("erro", "arquivo_grande"));
     }
 

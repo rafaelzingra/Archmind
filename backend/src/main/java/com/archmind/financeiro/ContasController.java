@@ -34,10 +34,12 @@ public class ContasController {
     private static final String SELECT =
             """
             select c.id, c.tipo, c.descricao, c.contraparte, c.valor_centavos, c.vencimento, c.baixa_em, c.numero, c.total,
-                   p.id as p_id, p.nome as p_nome, cl.nome as cl_nome
+                   p.id as p_id, p.nome as p_nome, cl.nome as cl_nome,
+                   n.numero as n_numero, n.registrada_em as n_em, n.pdf_chave as n_pdf
             from conta c
             left join projeto p on p.id = c.projeto_id and p.escritorio_id = c.escritorio_id
             left join cliente cl on cl.id = p.cliente_id and cl.escritorio_id = c.escritorio_id
+            left join nota_fiscal n on n.conta_id = c.id and n.escritorio_id = c.escritorio_id
             """;
 
     private final JdbcTemplate jdbc;
@@ -75,6 +77,18 @@ public class ContasController {
             m.put("parcela", null);
         } else {
             m.put("parcela", Map.of("numero", numero, "total", rs.getInt("total")));
+        }
+        String notaNumero = rs.getString("n_numero");
+        if (notaNumero == null) {
+            m.put("nota", null);
+        } else {
+            Map<String, Object> nota = new LinkedHashMap<>();
+            nota.put("numero", notaNumero);
+            nota.put(
+                    "registradaEm",
+                    rs.getObject("n_em", OffsetDateTime.class).toInstant().toString());
+            nota.put("temPdf", rs.getString("n_pdf") != null);
+            m.put("nota", nota);
         }
         return m;
     }
@@ -228,7 +242,25 @@ public class ContasController {
         return ResponseEntity.status(HttpStatus.CREATED).body(criadas);
     }
 
+    /** Trava a linha da conta (do escritório) e recusa com 409 se houver nota registrada. */
+    private void travarSemNota(UUID id, UUID esc) {
+        List<UUID> achada = jdbc.query(
+                "select id from conta where id = ? and escritorio_id = ? for update",
+                (rs, n) -> rs.getObject("id", UUID.class),
+                id,
+                esc);
+        if (achada.isEmpty()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "conta_nao_encontrada");
+        }
+        Integer notas = jdbc.queryForObject(
+                "select count(*) from nota_fiscal where conta_id = ? and escritorio_id = ?", Integer.class, id, esc);
+        if (notas != null && notas > 0) {
+            throw new ApiException(HttpStatus.CONFLICT, "conta_com_nota");
+        }
+    }
+
     @PatchMapping(value = "/api/contas/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @Transactional
     public Map<String, Object> alterar(
             @AuthenticationPrincipal UsuarioLogado u,
             @PathVariable String id,
@@ -248,17 +280,18 @@ public class ContasController {
                     uuid,
                     esc);
         } else {
+            travarSemNota(uuid, esc);
             jdbc.update("update conta set baixa_em = null where id = ? and escritorio_id = ?", uuid, esc);
         }
         return buscar(uuid, esc);
     }
 
     @DeleteMapping("/api/contas/{id}")
+    @Transactional
     public ResponseEntity<Void> excluir(@AuthenticationPrincipal UsuarioLogado u, @PathVariable String id) {
-        int n = jdbc.update("delete from conta where id = ? and escritorio_id = ?", idOu404(id), u.escritorioId());
-        if (n == 0) {
-            throw new ApiException(HttpStatus.NOT_FOUND, "conta_nao_encontrada");
-        }
+        UUID uuid = idOu404(id);
+        travarSemNota(uuid, u.escritorioId());
+        jdbc.update("delete from conta where id = ? and escritorio_id = ?", uuid, u.escritorioId());
         return ResponseEntity.noContent().build();
     }
 }

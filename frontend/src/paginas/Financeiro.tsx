@@ -3,7 +3,10 @@ import { useSearchParams } from 'react-router'
 import { chamar, MSG_ERRO_GERAL } from '../api'
 import { hojeISO } from './etapas'
 import { dizer } from './Recado'
+import JanelaNota from './JanelaNota'
+import { MSG_CONTA_MUDOU, podeEmitirNota } from './dadosNota'
 import {
+  detalheDaConta,
   diaCurto,
   emAtraso,
   mesValido,
@@ -14,16 +17,23 @@ import {
   type Conta,
 } from './dinheiro'
 
-function Linha({ c, hoje, aoAlternar, aoExcluir }: { c: Conta; hoje: string; aoAlternar: (c: Conta) => void; aoExcluir: (c: Conta) => void }) {
+function Linha({
+  c,
+  hoje,
+  aoAlternar,
+  aoExcluir,
+  aoNota,
+}: {
+  c: Conta
+  hoje: string
+  aoAlternar: (c: Conta) => void
+  aoExcluir: (c: Conta) => void
+  aoNota: (c: Conta) => void
+}) {
   const receber = c.tipo === 'RECEBER'
   const atraso = emAtraso(c, hoje)
   const estado = c.baixada ? (receber ? 'Recebida' : 'Paga') : atraso ? 'Em atraso' : 'Em aberto'
-  const detalhe = [
-    c.projeto?.nome ?? (c.descricao === c.nome ? null : c.descricao),
-    c.parcela ? `parcela ${c.parcela.numero} de ${c.parcela.total}` : null,
-  ]
-    .filter(Boolean)
-    .join(', ')
+  const detalhe = c.descricao === c.nome && !c.projeto && !c.parcela ? '' : detalheDaConta(c)
   return (
     <li className="conta">
       <span className="conta-texto">
@@ -37,17 +47,34 @@ function Linha({ c, hoje, aoAlternar, aoExcluir }: { c: Conta; hoje: string; aoA
       <strong className="conta-valor">{reais(c.valorCentavos)}</strong>
       <span className="conta-acoes">
         {c.baixada ? (
-          <button type="button" className="conta-desfazer" onClick={() => aoAlternar(c)} aria-label={`Desfazer a baixa de ${c.nome}`}>
-            Desfazer
-          </button>
+          !c.nota && (
+            <button type="button" className="conta-desfazer" onClick={() => aoAlternar(c)} aria-label={`Desfazer a baixa de ${c.nome}`}>
+              Desfazer
+            </button>
+          )
         ) : (
           <button type="button" className="botao-claro" onClick={() => aoAlternar(c)}>
             {receber ? 'Registrar recebimento' : 'Marcar como paga'}
           </button>
         )}
-        <button type="button" className="botao-discreto" onClick={() => aoExcluir(c)} aria-label={`Excluir ${c.nome}`}>
-          Excluir
-        </button>
+        {podeEmitirNota(c) && (
+          <button type="button" className="botao-claro" onClick={() => aoNota(c)}>
+            Emitir nota fiscal
+          </button>
+        )}
+        {c.nota && (
+          <button type="button" className="nota-emitida" onClick={() => aoNota(c)} aria-label={`Nota emitida de ${c.nome}`}>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+            Nota emitida
+          </button>
+        )}
+        {!c.nota && (
+          <button type="button" className="botao-discreto" onClick={() => aoExcluir(c)} aria-label={`Excluir ${c.nome}`}>
+            Excluir
+          </button>
+        )}
       </span>
     </li>
   )
@@ -64,6 +91,7 @@ export default function Financeiro() {
   const [carregando, setCarregando] = useState(true)
   const [falhou, setFalhou] = useState(false)
   const [aviso, setAviso] = useState('')
+  const [notaDe, setNotaDe] = useState<string | null>(null)
 
   const carregar = useCallback(async () => {
     const r = await chamar('/api/contas')
@@ -93,7 +121,10 @@ export default function Financeiro() {
   }
 
   async function aposFalha(status: number) {
-    if (status === 404) {
+    if (status === 409) {
+      await carregar()
+      setAviso(MSG_CONTA_MUDOU)
+    } else if (status === 404) {
       await carregar()
       setAviso('Conta não encontrada')
     } else setAviso(MSG_ERRO_GERAL)
@@ -116,7 +147,19 @@ export default function Financeiro() {
     else await aposFalha(r.status)
   }
 
+  async function notaMudou() {
+    setNotaDe(null)
+    await carregar()
+    setAviso(MSG_CONTA_MUDOU)
+  }
+
+  async function notaAtualizada() {
+    setNotaDe(null)
+    await carregar()
+  }
+
   const pronto = !carregando && !falhou
+  const contaDaNota = contas.find((c) => c.id === notaDe)
   const t = totaisDoMes(contas, mes)
   const tipo = aba === 'pagar' ? 'PAGAR' : 'RECEBER'
   const doMes = contas.filter((c) => c.tipo === tipo && c.vencimento.startsWith(mes))
@@ -185,11 +228,15 @@ export default function Financeiro() {
           ) : (
             <ul className="bloco lista-contas">
               {doMes.map((c) => (
-                <Linha key={c.id} c={c} hoje={hoje} aoAlternar={alternar} aoExcluir={excluir} />
+                <Linha key={c.id} c={c} hoje={hoje} aoAlternar={alternar} aoExcluir={excluir} aoNota={(x) => setNotaDe(x.id)} />
               ))}
             </ul>
           )}
         </>
+      )}
+
+      {contaDaNota && (
+        <JanelaNota conta={contaDaNota} aoMudou={notaMudou} aoAtualizar={notaAtualizada} aoFechar={() => setNotaDe(null)} />
       )}
     </>
   )
