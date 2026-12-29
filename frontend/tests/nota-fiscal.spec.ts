@@ -118,12 +118,12 @@ test.describe('nota fiscal no computador', () => {
     await expect(portal).toHaveAttribute('href', 'https://www.nfse.gov.br')
     await expect(portal).toHaveAttribute('target', '_blank')
     await expect(j.getByText('Renata Prado')).toBeVisible()
-    await expect(j.getByText('Projeto de arquitetura, Apartamento 82')).toBeVisible()
+    await expect(j.getByText('Projeto de arquitetura, Apartamento 82, parcela 2 de 4')).toBeVisible()
     await expect(j.getByText('R$ 6.200')).toBeVisible()
     await expect(j.getByRole('button', { name: 'Copiar' })).toHaveCount(3)
     await j.getByRole('button', { name: 'Copiar serviço' }).click()
     await expect(page.getByRole('status').filter({ hasText: 'Copiado' })).toBeVisible()
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('Projeto de arquitetura, Apartamento 82')
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('Projeto de arquitetura, Apartamento 82, parcela 2 de 4')
   })
 
   test('C1: fechar sem registrar não muda nada', async ({ page }) => {
