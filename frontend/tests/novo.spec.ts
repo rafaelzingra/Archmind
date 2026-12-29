@@ -92,6 +92,8 @@ async function servidor(page: Page, usuario = TITULAR): Promise<Estado> {
           id: 'k1',
           tipo: corpo.tipo,
           descricao: corpo.descricao,
+          contraparte: corpo.contraparte || null,
+          nome: corpo.contraparte || corpo.descricao,
           valorCentavos: corpo.valorCentavos,
           vencimento: corpo.vencimento,
           baixada: false,
@@ -200,13 +202,35 @@ test.describe('Novo e avisos no computador', () => {
 
     await novo(page).click()
     await janela(page).getByLabel('O que é').selectOption('CONTA')
-    await janela(page).getByLabel('De quem ou para quem').fill('Marcenaria')
+    await janela(page).getByLabel('Para quem').fill('Marcenaria')
+    await janela(page).getByLabel('Do que se trata').fill('Armários da cozinha')
     await janela(page).getByLabel('Tipo', { exact: true }).selectOption('PAGAR')
     await janela(page).getByLabel('Valor em reais').fill('1.234,56')
     await janela(page).getByLabel('Vence em').fill('2027-02-10')
     await janela(page).getByRole('button', { name: 'Salvar' }).click()
     await expect(page).toHaveURL(/\/financeiro\?mes=2027-02&aba=pagar$/)
-    expect(e.posts.contas[0]).toMatchObject({ tipo: 'PAGAR', descricao: 'Marcenaria', valorCentavos: 123456, vencimento: '2027-02-10' })
+    expect(e.posts.contas[0]).toMatchObject({ tipo: 'PAGAR', contraparte: 'Marcenaria', descricao: 'Armários da cozinha', valorCentavos: 123456, vencimento: '2027-02-10' })
+  })
+
+  test('C5: conta pede De quem ou Para quem, bloqueia vazio e acima de 120 e envia contraparte', async ({ page }) => {
+    const e = await servidor(page)
+    await page.goto('/financeiro')
+    await novo(page).click()
+    await janela(page).getByLabel('O que é').selectOption('CONTA')
+    await janela(page).getByLabel('Tipo', { exact: true }).selectOption('RECEBER')
+    await expect(janela(page).getByLabel('De quem')).toBeVisible()
+    await janela(page).getByLabel('Do que se trata').fill('Entrada')
+    await janela(page).getByLabel('Valor em reais').fill('100')
+    await janela(page).getByRole('button', { name: 'Salvar' }).click()
+    await expect(janela(page).getByText('Informe de quem (até 120 caracteres)')).toBeVisible()
+    await janela(page).getByLabel('De quem').fill('a'.repeat(121))
+    await janela(page).getByRole('button', { name: 'Salvar' }).click()
+    await expect(janela(page).getByText('Informe até 120 caracteres')).toBeVisible()
+    expect(e.posts.contas ?? []).toHaveLength(0)
+    await janela(page).getByLabel('De quem').fill('  Renata Prado ')
+    await janela(page).getByRole('button', { name: 'Salvar' }).click()
+    await expect(page).toHaveURL(/\/financeiro/)
+    expect(e.posts.contas[0]).toMatchObject({ tipo: 'RECEBER', contraparte: 'Renata Prado', descricao: 'Entrada' })
   })
 
   test('C5: Esc, clique fora e Fechar fecham o Novo e devolvem o foco ao botão', async ({ page }) => {
@@ -260,13 +284,13 @@ test.describe('Novo e avisos no computador', () => {
     }
   })
 
-  test('C11: sem pendências a lateral diz Nada pede decisão agora e o sino fica sem contagem', async ({ page }) => {
+  test('C11: sem pendências a lateral diz que nada espera decisão e o sino fica sem contagem', async ({ page }) => {
     await servidor(page)
     await page.goto('/painel')
     await expect(page.getByRole('button', { name: 'Avisos', exact: true })).toBeVisible()
     await expect(page.locator('.sino-contagem')).toHaveCount(0)
     await page.getByRole('button', { name: 'Avisos' }).click()
-    await expect(page.getByRole('dialog', { name: 'Avisos' })).toContainText('Nada pede decisão agora')
+    await expect(page.getByRole('dialog', { name: 'Avisos' })).toContainText('Nada esperando decisão')
   })
 
   test('C6: a lateral lista as mesmas pendências do painel, na mesma ordem', async ({ page }) => {
@@ -281,7 +305,8 @@ test.describe('Novo e avisos no computador', () => {
       {
         id: 'k1',
         tipo: 'RECEBER',
-        descricao: 'Parcela de Renata',
+        descricao: 'Entrada',
+        nome: 'Parcela de Renata',
         valorCentavos: 620000,
         vencimento: '2027-01-03',
         baixada: false,
@@ -289,14 +314,28 @@ test.describe('Novo e avisos no computador', () => {
         parcela: null,
       },
     ]
+    await page.route('**/api/estudio', (route) =>
+      route.fulfill({
+        status: 200,
+        json: {
+          ligado: true,
+          sugestoes: {},
+          trabalhos: [
+            { id: 'w1', agente: 'revisao-de-executivos', titulo: 'Revisar pranchas', estado: 'PRONTO', passo: null, erro: null, temResultado: true, projeto: { id: 'p1', nome: 'Casa Jatobá' } },
+          ],
+        },
+      }),
+    )
     await page.goto('/painel')
     const doPainel = page.locator('section[aria-labelledby="t-precisa"] li')
-    await expect(doPainel).toHaveCount(4)
+    await expect(doPainel).toHaveCount(5)
+    await expect(doPainel.nth(1)).toContainText('Parcela de Renata em atraso')
+    await expect(doPainel.nth(4)).toContainText('Agente terminou')
     const textosPainel = await doPainel.allInnerTexts()
-    await expect(page.getByRole('button', { name: 'Avisos, 4 novos' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Avisos, 5 novos' })).toBeVisible()
     await page.getByRole('button', { name: /^Avisos/ }).click()
     const lateral = page.getByRole('dialog', { name: 'Avisos' }).locator('li')
-    await expect(lateral).toHaveCount(4)
+    await expect(lateral).toHaveCount(5)
     expect(await lateral.allInnerTexts()).toEqual(textosPainel)
     await lateral.nth(1).getByRole('link').click()
     await expect(page).toHaveURL(/\/financeiro\?mes=2027-01&aba=receber$/)
@@ -381,7 +420,9 @@ test.describe('Novo e avisos no computador', () => {
     for (const caminho of ['/tarefas', '/cotacoes', '/financeiro', '/agenda']) {
       await page.goto(caminho)
       await expect(page.getByRole('button', { name: 'Novo', exact: true })).toHaveCount(1)
-      for (const nome of ['Novo compromisso', 'Nova conta', 'Novo pedido', 'Nova tarefa', 'Criar tarefa', 'Criar conta', 'Registrar pedido']) {
+      // a Agenda tem o atalho "Novo compromisso", como no protótipo; ele abre a mesma janela
+      await expect(page.getByRole('button', { name: 'Novo compromisso' })).toHaveCount(caminho === '/agenda' ? 1 : 0)
+      for (const nome of ['Nova conta', 'Novo pedido', 'Nova tarefa', 'Criar tarefa', 'Criar conta', 'Registrar pedido']) {
         await expect(page.getByRole('button', { name: nome })).toHaveCount(0)
       }
     }

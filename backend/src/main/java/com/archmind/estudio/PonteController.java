@@ -119,13 +119,13 @@ public class PonteController {
                     m.put("comentario", rs.getString("comentario"));
                     String anterior = rs.getString("resultado");
                     m.put("anterior", anterior == null ? null : json.readTree(anterior));
-                    m.put(
-                            "projeto",
-                            Map.of(
-                                    "nome", rs.getString("nome"),
-                                    "etapa", rs.getString("etapa"),
-                                    "areaM2", rs.getBigDecimal("area_m2"),
-                                    "prazo", rs.getObject("prazo", LocalDate.class).toString()));
+                    Map<String, Object> proj = new LinkedHashMap<>();
+                    proj.put("nome", rs.getString("nome"));
+                    proj.put("etapa", rs.getString("etapa"));
+                    proj.put("areaM2", rs.getBigDecimal("area_m2"));
+                    LocalDate prazo = rs.getObject("prazo", LocalDate.class);
+                    proj.put("prazo", prazo == null ? null : prazo.toString());
+                    m.put("projeto", proj);
                     return m;
                 },
                 id);

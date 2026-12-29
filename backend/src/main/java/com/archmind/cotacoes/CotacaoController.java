@@ -38,6 +38,9 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class CotacaoController {
 
+    // Assunto gravado pelo "Novo" quando só há o nome (TITULO_PEDIDO em dadosNovo.ts).
+    private static final String TITULO_RESERVADO = "Pedido registrado à mão";
+
     public record Solicitante(String nome, String email, String telefone) {}
 
     public record Novo(
@@ -56,6 +59,10 @@ public class CotacaoController {
 
     private static final Set<String> CANAIS =
             Set.of("FORMULARIO", "WHATSAPP", "EMAIL", "INSTAGRAM", "TELEFONE", "INDICACAO", "OUTRO");
+    private static final List<String> ETAPAS = List.of("levantamento", "estudo", "anteprojeto", "executivo");
+    private static final List<String> COLUNAS_VALOR =
+            List.of("valor_levantamento", "valor_estudo", "valor_anteprojeto", "valor_executivo");
+    private static final long VALOR_MAXIMO = 9999999999L;
     private static final String NAO_ENCONTRADA = "cotacao_nao_encontrada";
     private static final String SITUACAO_INVALIDA = "situacao_invalida";
     private static final BigDecimal AREA_MAXIMA = new BigDecimal("99999999.99");
@@ -64,7 +71,8 @@ public class CotacaoController {
             """
             select id, titulo, descricao, solicitante_nome, solicitante_email, solicitante_telefone, area_m2,
                    inicio_desejado, contato_preferido, canal, id_externo, situacao, prazo_orcamento,
-                   criado_em, enviado_em, aceito_em, projeto_id
+                   criado_em, enviado_em, aceito_em, projeto_id,
+                   valor_levantamento, valor_estudo, valor_anteprojeto, valor_executivo
             from cotacao
             """;
 
@@ -107,6 +115,18 @@ public class CotacaoController {
         m.put("enviadoEm", instante(rs.getObject("enviado_em", OffsetDateTime.class)));
         m.put("aceitoEm", instante(rs.getObject("aceito_em", OffsetDateTime.class)));
         m.put("projetoId", rs.getObject("projeto_id", UUID.class));
+        Map<String, Object> valores = new LinkedHashMap<>();
+        Long total = null;
+        for (int i = 0; i < ETAPAS.size(); i++) {
+            long v = rs.getLong(COLUNAS_VALOR.get(i));
+            Long valor = rs.wasNull() ? null : v;
+            valores.put(ETAPAS.get(i), valor);
+            if (valor != null) {
+                total = (total == null ? 0 : total) + valor;
+            }
+        }
+        m.put("valores", valores);
+        m.put("totalCentavos", total);
         return m;
     }
 
@@ -264,10 +284,54 @@ public class CotacaoController {
         return buscar(uuid, u.escritorioId());
     }
 
+    @PutMapping(value = "/api/cotacoes/{id}/valores", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public Map<String, Object> valores(
+            @AuthenticationPrincipal UsuarioLogado u, @PathVariable String id, @RequestBody Map<String, Object> corpo) {
+        UUID uuid = idOu404(id);
+        String sit = (String) buscar(uuid, u.escritorioId()).get("situacao");
+        if (!"NOVO".equals(sit) && !"A_ENVIAR".equals(sit)) {
+            throw new ApiException(HttpStatus.CONFLICT, SITUACAO_INVALIDA);
+        }
+        Map<String, String> erros = Validacao.novo();
+        Long[] v = new Long[ETAPAS.size()];
+        for (int i = 0; i < v.length; i++) {
+            Object o = corpo.get(ETAPAS.get(i));
+            if (o == null) {
+                continue;
+            }
+            boolean inteiro = o instanceof Integer || o instanceof Long || o instanceof java.math.BigInteger;
+            if (inteiro && ((Number) o).longValue() >= 0 && ((Number) o).longValue() <= VALOR_MAXIMO
+                    && (!(o instanceof java.math.BigInteger b) || b.bitLength() < 40)) {
+                v[i] = ((Number) o).longValue();
+            } else {
+                erros.put(ETAPAS.get(i), "Informe um valor entre R$ 0,00 e R$ 99.999.999,99");
+            }
+        }
+        Validacao.falharSeHouver(erros);
+        int n = jdbc.update(
+                "update cotacao set valor_levantamento = ?, valor_estudo = ?, valor_anteprojeto = ?,"
+                        + " valor_executivo = ? where id = ? and escritorio_id = ?"
+                        + " and situacao in ('NOVO', 'A_ENVIAR')",
+                v[0],
+                v[1],
+                v[2],
+                v[3],
+                uuid,
+                u.escritorioId());
+        if (n == 0) {
+            throw new ApiException(HttpStatus.CONFLICT, SITUACAO_INVALIDA);
+        }
+        return buscar(uuid, u.escritorioId());
+    }
+
     @PostMapping("/api/cotacoes/{id}/enviado")
     public Map<String, Object> enviado(@AuthenticationPrincipal UsuarioLogado u, @PathVariable String id) {
         UUID uuid = idOu404(id);
-        buscar(uuid, u.escritorioId());
+        Map<String, Object> atual = buscar(uuid, u.escritorioId());
+        if ("A_ENVIAR".equals(atual.get("situacao"))
+                && (atual.get("totalCentavos") == null || (Long) atual.get("totalCentavos") <= 0)) {
+            throw ApiException.invalido(Map.of("valores", "Informe ao menos um valor"));
+        }
         mudar(uuid, u.escritorioId(), "A_ENVIAR", "AGUARDANDO", ", enviado_em = ?", OffsetDateTime.now(clock));
         return buscar(uuid, u.escritorioId());
     }
@@ -283,22 +347,124 @@ public class CotacaoController {
         return buscar(uuid, u.escritorioId());
     }
 
+    @PutMapping(value = "/api/cotacoes/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public Map<String, Object> editar(
+            @AuthenticationPrincipal UsuarioLogado u, @PathVariable String id, @RequestBody Map<String, Object> corpo) {
+        UUID uuid = idOu404(id);
+        String sit = (String) buscar(uuid, u.escritorioId()).get("situacao");
+        if (!"NOVO".equals(sit) && !"A_ENVIAR".equals(sit) && !"AGUARDANDO".equals(sit)) {
+            throw new ApiException(HttpStatus.CONFLICT, SITUACAO_INVALIDA);
+        }
+        Map<String, String> erros = Validacao.novo();
+        List<String> sets = new ArrayList<>();
+        List<Object> args = new ArrayList<>();
+        textoOpcional(corpo, "titulo", "titulo", 120, true, "Informe o título do pedido (até 120 caracteres)", erros, sets, args);
+        textoOpcional(corpo, "descricao", "descricao", 2000, false, "A descrição pode ter até 2000 caracteres", erros, sets, args);
+        textoOpcional(corpo, "inicioDesejado", "inicio_desejado", 60, false, "Use até 60 caracteres", erros, sets, args);
+        textoOpcional(corpo, "contatoPreferido", "contato_preferido", 60, false, "Use até 60 caracteres", erros, sets, args);
+        if (corpo.containsKey("canal")) {
+            Object v = corpo.get("canal");
+            if (v instanceof String s && CANAIS.contains(s)) {
+                sets.add("canal = ?");
+                args.add(s);
+            } else {
+                erros.put("canal", "Escolha o canal do pedido");
+            }
+        }
+        if (corpo.containsKey("areaM2")) {
+            Object v = corpo.get("areaM2");
+            BigDecimal area = v instanceof Number n ? new BigDecimal(n.toString()) : null;
+            if (v == null || (area != null && !areaInvalida(area))) {
+                sets.add("area_m2 = ?");
+                args.add(area);
+            } else {
+                erros.put("areaM2", "Informe uma área maior que zero, com até 2 casas decimais");
+            }
+        }
+        if (corpo.get("solicitante") instanceof Map<?, ?> sol) {
+            @SuppressWarnings("unchecked")
+            Map<String, Object> s = (Map<String, Object>) sol;
+            Map<String, String> e2 = Validacao.novo();
+            textoOpcional(s, "email", "solicitante_email", 254, false, "Informe um e-mail válido", e2, sets, args);
+            textoOpcional(s, "telefone", "solicitante_telefone", 30, false, "O telefone pode ter até 30 caracteres", e2, sets, args);
+            if (e2.containsKey("email")) {
+                erros.put("solicitanteEmail", e2.get("email"));
+            }
+            if (e2.containsKey("telefone")) {
+                erros.put("solicitanteTelefone", e2.get("telefone"));
+            }
+            if (s.get("email") instanceof String em && !em.isBlank() && !Validacao.emailValido(em.trim())) {
+                erros.put("solicitanteEmail", "Informe um e-mail válido");
+            }
+        }
+        Validacao.falharSeHouver(erros);
+        if (sets.isEmpty()) {
+            throw ApiException.invalido(Map.of("pedido", "Informe ao menos um dado do pedido"));
+        }
+        args.add(uuid);
+        args.add(u.escritorioId());
+        int n = jdbc.update(
+                "update cotacao set " + String.join(", ", sets) + " where id = ? and escritorio_id = ?"
+                        + " and situacao in ('NOVO', 'A_ENVIAR', 'AGUARDANDO')",
+                args.toArray());
+        if (n == 0) {
+            throw new ApiException(HttpStatus.CONFLICT, SITUACAO_INVALIDA);
+        }
+        return buscar(uuid, u.escritorioId());
+    }
+
+    private static void textoOpcional(
+            Map<String, Object> corpo,
+            String chave,
+            String coluna,
+            int max,
+            boolean obrigatorio,
+            String msg,
+            Map<String, String> erros,
+            List<String> sets,
+            List<Object> args) {
+        if (!corpo.containsKey(chave)) {
+            return;
+        }
+        Object v = corpo.get(chave);
+        String t = v == null ? null : v instanceof String s ? texto(s) : "";
+        boolean invalido = (v != null && !(v instanceof String)) || (t != null && t.length() > max) || (obrigatorio && t == null);
+        if (invalido) {
+            erros.put(chave, msg);
+            return;
+        }
+        sets.add(coluna + " = ?");
+        args.add(t);
+    }
+
+    /** O assunto vira o tipo do projeto; o texto reservado de um pedido sem assunto não. */
+    private static String tipoDoProjeto(String titulo) {
+        if (titulo == null || TITULO_RESERVADO.equals(titulo)) {
+            return null;
+        }
+        return titulo.length() > 60 ? titulo.substring(0, 60).trim() : titulo;
+    }
+
     @Transactional
-    @PostMapping(value = "/api/cotacoes/{id}/aceitar", consumes = MediaType.APPLICATION_JSON_VALUE)
+    @PostMapping("/api/cotacoes/{id}/aceitar")
     public ResponseEntity<Map<String, Object>> aceitar(
-            @AuthenticationPrincipal UsuarioLogado u, @PathVariable String id, @RequestBody Aceite corpo) {
+            @AuthenticationPrincipal UsuarioLogado u,
+            @PathVariable String id,
+            @RequestBody(required = false) Aceite corpoOuNulo) {
+        Aceite corpo = corpoOuNulo == null ? new Aceite(null, null) : corpoOuNulo;
         UUID uuid = idOu404(id);
         Map<String, Object> c = buscar(uuid, u.escritorioId());
         if (!"AGUARDANDO".equals(c.get("situacao"))) {
             throw new ApiException(HttpStatus.CONFLICT, SITUACAO_INVALIDA);
         }
         BigDecimal area = corpo.areaM2() != null ? corpo.areaM2() : (BigDecimal) c.get("areaM2");
+        String prazo = texto(corpo.prazo());
         Map<String, String> erros = Validacao.novo();
-        if (dataOuNula(corpo.prazo()) == null) {
-            erros.put("prazo", "Informe o prazo do projeto");
+        if (prazo != null && dataOuNula(prazo) == null) {
+            erros.put("prazo", "Informe um prazo válido");
         }
-        if (area == null) {
-            erros.put("areaM2", "Informe a área do projeto");
+        if (area != null && areaInvalida(area)) {
+            erros.put("areaM2", "Informe uma área maior que zero, com até 2 casas decimais");
         }
         Validacao.falharSeHouver(erros);
 
@@ -308,11 +474,15 @@ public class CotacaoController {
         UUID projetoId = projetos.criar(
                 u.escritorioId(),
                 new NovoProjeto(
-                        (String) c.get("titulo"),
-                        corpo.prazo(),
+                        (String) sol.get("nome"),
+                        prazo,
                         area,
                         null,
-                        new NovoCliente((String) sol.get("nome"), (String) sol.get("email"), (String) sol.get("telefone"))));
+                        new NovoCliente((String) sol.get("nome"), (String) sol.get("email"), (String) sol.get("telefone")),
+                        tipoDoProjeto((String) c.get("titulo")),
+                        null,
+                        null),
+                true);
         jdbc.update(
                 "update cotacao set projeto_id = ? where id = ? and escritorio_id = ?",
                 projetoId,

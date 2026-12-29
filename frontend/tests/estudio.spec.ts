@@ -82,7 +82,7 @@ const REVISAO = trabalho(
 const ESTANTE = trabalho(
   "t2",
   "marcenaria",
-  "Lista de peças da estante da sala",
+  "Lista de peças da estante da sala.",
   APTO,
   "PRONTO",
   {
@@ -92,7 +92,7 @@ const ESTANTE = trabalho(
     resultado: {
       resumo: "Seis tipos de peça em MDF 18.",
       observacao: "O fundo inteiro não cabe em uma chapa.",
-      perguntas: ["A TV vai no vão do meio?"],
+      perguntas: ["A TV vai no vão do meio? **(suposição)**"],
       secoes: [
         { titulo: "Conferência", texto: "Soma dos vãos:\n- 3 × 774\n- 4 × 18" },
       ],
@@ -357,6 +357,13 @@ for (const [nome, viewport] of [
         page.getByRole("img", { name: "2400 × 2100 mm" }),
       ).toBeVisible();
       await expect(page.getByText("A TV vai no vão do meio?")).toBeVisible();
+      await expect(page.getByText("**")).toHaveCount(0);
+      await page.getByRole("button", { name: "Ampliar o desenho" }).click();
+      const desenho = page.getByRole("dialog", { name: "Desenho" });
+      await expect(
+        desenho.getByRole("img", { name: "2400 × 2100 mm" }),
+      ).toBeVisible();
+      await desenho.getByRole("button", { name: "Fechar" }).click();
       await expect(
         page
           .getByRole("img", { name: "Estudo de volume com 1 volumes" })
@@ -415,4 +422,16 @@ test("o Painel leva ao trabalho que o agente terminou", async ({ page }) => {
   await expect(precisa.getByText("Agente terminou").first()).toBeVisible();
   await precisa.getByRole("link", { name: "Conferir" }).first().click();
   await expect(page).toHaveURL(/\/estudio\/t1$/);
+});
+
+test("o sino lista o mesmo trabalho pronto do Painel e conta no total", async ({ page }) => {
+  await preparar(page);
+  await page.goto("/painel");
+  const precisa = page.getByRole("region", { name: "Precisa de você" });
+  await expect(precisa.getByRole("listitem")).toHaveCount(2);
+  await expect(page.getByRole("button", { name: "Avisos, 2 novos" })).toBeVisible();
+  await page.getByRole("button", { name: /^Avisos/ }).click();
+  const lateral = page.getByRole("dialog", { name: "Avisos" }).locator("li");
+  await expect(lateral).toHaveCount(2);
+  await expect(lateral.first()).toContainText("Agente terminou");
 });

@@ -9,6 +9,8 @@ type C = {
   id: string
   tipo: 'PAGAR' | 'RECEBER'
   descricao: string
+  contraparte: string | null
+  nome: string
   valorCentavos: number
   vencimento: string
   baixada: boolean
@@ -19,15 +21,15 @@ type C = {
 const JATOBA = { id: 'p1', nome: 'Casa Jatobá', cliente: 'Helena e Davi Moura' }
 
 function conta(id: string, tipo: C['tipo'], descricao: string, reais: number, vencimento: string, extra: Partial<C> = {}): C {
-  return { id, tipo, descricao, valorCentavos: reais * 100, vencimento, baixada: false, projeto: null, parcela: null, ...extra }
+  return { id, tipo, descricao, contraparte: null, nome: extra.projeto?.cliente ?? descricao, valorCentavos: reais * 100, vencimento, baixada: false, projeto: null, parcela: null, ...extra }
 }
 
 // Valores do protótipo: 5.400 + 21.400 - 620 - 5.850 = 20.330
 const EXEMPLO = [
-  conta('r1', 'RECEBER', 'Apartamento 82', 6200, '2027-01-10', { parcela: { numero: 2, total: 4 } }),
+  conta('r1', 'RECEBER', 'Apartamento 82', 6200, '2027-01-10', { contraparte: 'Renata Prado', nome: 'Renata Prado', parcela: { numero: 2, total: 4 } }),
   conta('r2', 'RECEBER', 'Parcela', 9800, '2027-01-15', { projeto: JATOBA, parcela: { numero: 3, total: 5 } }),
-  conta('r3', 'RECEBER', 'Consultório Lume', 5400, '2027-01-20', { parcela: { numero: 1, total: 4 } }),
-  conta('r4', 'RECEBER', 'Café Miúdo', 5400, '2027-01-08', { baixada: true, parcela: { numero: 4, total: 4 } }),
+  conta('r3', 'RECEBER', 'Consultório Lume', 5400, '2027-01-20', { contraparte: 'Bianca Teles', nome: 'Bianca Teles', parcela: { numero: 1, total: 4 } }),
+  conta('r4', 'RECEBER', 'Café Miúdo', 5400, '2027-01-08', { contraparte: 'Caio Lins', nome: 'Caio Lins', baixada: true, parcela: { numero: 4, total: 4 } }),
   conta('p1', 'PAGAR', 'Aluguel do estúdio', 620, '2027-01-05', { baixada: true }),
   conta('p2', 'PAGAR', 'Licença de software', 3000, '2027-01-14'),
   conta('p3', 'PAGAR', 'Plotagem', 2000, '2027-01-25'),
@@ -51,6 +53,7 @@ async function preparar(page: Page, inicial: C[], papel = TITULAR) {
     const corpo = req.postDataJSON()
     estado.corposPost.push(corpo)
     const campos: Record<string, string> = {}
+    if (String(corpo.contraparte ?? '').trim().length > 120) campos.contraparte = 'Informe até 120 caracteres'
     if (!String(corpo.descricao).trim()) campos.descricao = 'Informe a descrição (até 200 caracteres)'
     if (!corpo.valorCentavos || corpo.valorCentavos < 1) campos.valorCentavos = 'Informe um valor'
     if (!corpo.vencimento) campos.vencimento = 'Informe um vencimento válido'
@@ -68,6 +71,8 @@ async function preparar(page: Page, inicial: C[], papel = TITULAR) {
         id: `n${estado.proximo++}`,
         tipo: corpo.tipo,
         descricao: String(corpo.descricao).trim(),
+        contraparte: String(corpo.contraparte ?? '').trim() || null,
+        nome: String(corpo.contraparte ?? '').trim() || (corpo.projetoId ? JATOBA.cliente : String(corpo.descricao).trim()),
         valorCentavos: valor,
         vencimento: v,
         baixada: false,
@@ -116,25 +121,49 @@ for (const [nome, viewport] of [
       expect(largura[0]).toBeLessThanOrEqual(largura[1])
     })
 
-    test('resumo de vencidas e próximos 7 dias, de qualquer mês', async ({ page }) => {
+    test('não há resumo de vencidas nem de próximos vencimentos', async ({ page }) => {
       await preparar(page, EXEMPLO)
-      await page.goto('/financeiro?mes=2027-02')
-      const resumo = page.getByRole('region', { name: 'Vencidas e próximos vencimentos' })
-      await expect(resumo).toContainText('1 conta a receber vencida: R$ 6.200')
-      await expect(resumo).toContainText('1 conta a pagar vencida: R$ 850')
-      // 14 (pagar) e 15 (receber) de janeiro
-      await expect(resumo).toContainText('2 contas vencem nos próximos 7 dias')
+      for (const mes of ['', '?mes=2027-02']) {
+        await page.goto('/financeiro' + mes)
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+        await expect(page.getByRole('region', { name: 'Vencidas e próximos vencimentos' })).toHaveCount(0)
+        await expect(page.getByText(/vencidas?:|próximos 7 dias/)).toHaveCount(0)
+      }
+    })
+
+    test('título do mês com setas discretas, Hoje só fora do mês atual e ordem do protótipo', async ({ page }) => {
+      await preparar(page, EXEMPLO)
+      await page.goto('/financeiro')
+      await expect(page.getByRole('button', { name: 'Hoje' })).toHaveCount(0)
+      const titulo = await page.getByRole('heading', { name: 'Janeiro de 2027' }).boundingBox()
+      const totais = await page.locator('dl.totais').boundingBox()
+      const seletor = await page.getByRole('group', { name: 'Tipo de conta' }).boundingBox()
+      const primeira = await page.getByRole('listitem').first().boundingBox()
+      expect(titulo!.y).toBeLessThan(totais!.y)
+      expect(totais!.y).toBeLessThan(seletor!.y)
+      expect(seletor!.y).toBeLessThan(primeira!.y)
+      await page.getByRole('button', { name: 'Próximo mês' }).click()
+      await expect(page.getByRole('button', { name: 'Hoje' })).toBeVisible()
+    })
+
+    test('o nome vem da contraparte, do cliente do projeto ou da descrição', async ({ page }) => {
+      await preparar(page, EXEMPLO)
+      await page.goto('/financeiro')
+      await expect(linha(page, 'Renata Prado')).toContainText('Apartamento 82, parcela 2 de 4')
+      await expect(linha(page, 'Helena e Davi Moura')).toContainText('Casa Jatobá, parcela 3 de 5')
+      await page.getByRole('button', { name: 'A pagar', exact: true }).click()
+      await expect(linha(page, 'Plotagem')).toContainText('Vence 25 jan')
     })
 
     test('abas, atraso e navegação de meses', async ({ page }) => {
       await preparar(page, EXEMPLO)
       await page.goto('/financeiro')
-      await expect(linha(page, 'Apartamento 82')).toContainText('Em atraso')
-      await expect(linha(page, 'Apartamento 82')).toContainText('Vence 10 jan')
-      await expect(linha(page, 'Apartamento 82')).toContainText('parcela 2 de 4')
+      await expect(linha(page, 'Renata Prado')).toContainText('Em atraso')
+      await expect(linha(page, 'Renata Prado')).toContainText('Vence 10 jan')
+      await expect(linha(page, 'Renata Prado')).toContainText('Apartamento 82, parcela 2 de 4')
       await expect(linha(page, 'Helena e Davi Moura')).toContainText('Casa Jatobá')
       await expect(linha(page, 'Helena e Davi Moura')).toContainText('Em aberto')
-      await expect(linha(page, 'Café Miúdo')).toContainText('Recebida')
+      await expect(linha(page, 'Caio Lins')).toContainText('Recebida')
       await expect(page.getByText('Aluguel do estúdio')).toHaveCount(0)
       await page.getByRole('button', { name: 'A pagar', exact: true }).click()
       await expect(page).toHaveURL(/aba=pagar/)
@@ -152,18 +181,48 @@ for (const [nome, viewport] of [
       await expect(page.getByRole('heading', { name: 'Dezembro de 2026' })).toBeVisible()
     })
 
+    test('a ação da linha fica visível e clicável, e Excluir é só texto discreto', async ({ page }) => {
+      await preparar(page, EXEMPLO)
+      await page.goto('/financeiro')
+      const acao = linha(page, 'Renata Prado').getByRole('button', { name: 'Registrar recebimento' })
+      await expect(acao).toBeVisible()
+      await acao.click({ trial: true })
+      const caixa = await acao.boundingBox()
+      expect(caixa!.x + caixa!.width).toBeLessThanOrEqual(page.viewportSize()!.width)
+      await expect(linha(page, 'Renata Prado').getByRole('button', { name: /Excluir/ })).toHaveClass(/botao-discreto/)
+      const largura = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth])
+      expect(largura[0]).toBeLessThanOrEqual(largura[1])
+    })
+
+    test('no celular totais e linha ficam em coluna única; no computador, totais lado a lado', async ({ page }) => {
+      await preparar(page, EXEMPLO)
+      await page.goto('/financeiro')
+      await expect(page.getByRole('heading', { name: 'Janeiro de 2027' })).toBeVisible()
+      const totais = page.locator('dl.totais > div')
+      const xs = await totais.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().x)))
+      if (nome === 'celular') {
+        expect(new Set(xs).size).toBe(1)
+        const texto = await linha(page, 'Renata Prado').locator('.conta-texto').boundingBox()
+        const acoes = await linha(page, 'Renata Prado').locator('.conta-acoes').boundingBox()
+        expect(acoes!.y).toBeGreaterThan(texto!.y + texto!.height - 1)
+      } else {
+        expect(new Set(xs).size).toBe(5)
+      }
+    })
+
     test('baixa e desfaz atualizando os totais', async ({ page }) => {
       await preparar(page, EXEMPLO)
       await page.goto('/financeiro')
-      await linha(page, 'Consultório Lume').getByRole('button', { name: 'Registrar recebimento' }).click()
-      await expect(linha(page, 'Consultório Lume')).toContainText('Recebida')
+      await linha(page, 'Bianca Teles').getByRole('button', { name: 'Registrar recebimento' }).click()
+      await expect(linha(page, 'Bianca Teles')).toContainText('Recebida')
+      await expect(page.locator('.recado')).toHaveText('Recebimento registrado')
       await expect(page.locator('dl.totais div').nth(0)).toHaveText('RecebidoR$ 10.800')
       await expect(page.locator('dl.totais div').nth(1)).toHaveText('A receberR$ 16.000')
-      await linha(page, 'Consultório Lume').getByRole('button', { name: 'Desfazer baixa' }).click()
-      await expect(linha(page, 'Consultório Lume')).toContainText('Em aberto')
+      await linha(page, 'Bianca Teles').getByRole('button', { name: 'Desfazer a baixa de Bianca Teles' }).click()
+      await expect(linha(page, 'Bianca Teles')).toContainText('Em aberto')
       await expect(page.locator('dl.totais div').nth(4)).toHaveText('Saldo previstoR$ 20.330')
       await page.getByRole('button', { name: 'A pagar', exact: true }).click()
-      await linha(page, 'Plotagem').getByRole('button', { name: 'Registrar pagamento' }).click()
+      await linha(page, 'Plotagem').getByRole('button', { name: 'Marcar como paga' }).click()
       await expect(linha(page, 'Plotagem')).toContainText('Paga')
     })
 
@@ -171,14 +230,14 @@ for (const [nome, viewport] of [
       const estado = await preparar(page, EXEMPLO)
       page.on('dialog', (d) => d.accept())
       await page.goto('/financeiro')
-      await linha(page, 'Café Miúdo').getByRole('button', { name: /Excluir/ }).click()
-      await expect(page.getByText('Café Miúdo')).toHaveCount(0)
-      await expect(linha(page, 'Apartamento 82')).toBeVisible()
+      await linha(page, 'Caio Lins').getByRole('button', { name: /Excluir/ }).click()
+      await expect(page.getByText('Caio Lins')).toHaveCount(0)
+      await expect(linha(page, 'Renata Prado')).toBeVisible()
       await expect(page.locator('dl.totais div').nth(0)).toHaveText('RecebidoR$ 0')
       estado.contas = estado.contas.filter((c) => c.id !== 'r3')
-      await linha(page, 'Consultório Lume').getByRole('button', { name: 'Registrar recebimento' }).click()
+      await linha(page, 'Bianca Teles').getByRole('button', { name: 'Registrar recebimento' }).click()
       await expect(page.getByRole('alert')).toHaveText('Conta não encontrada')
-      await expect(page.getByText('Consultório Lume')).toHaveCount(0)
+      await expect(page.getByText('Bianca Teles')).toHaveCount(0)
     })
 
     test('vazio mostra a mensagem', async ({ page }) => {
@@ -221,15 +280,18 @@ for (const [nome, viewport] of [
       await page.goto('/financeiro')
       await page.getByRole('button', { name: 'Novo', exact: true }).click()
       const janela = page.getByRole('dialog', { name: 'Novo' })
-      await janela.getByLabel('De quem ou para quem').fill('  Entrada da obra ')
       await janela.getByLabel('Tipo', { exact: true }).selectOption('RECEBER')
+      await janela.getByLabel('De quem').fill('  Entrada da obra ')
+      await janela.getByLabel('Do que se trata').fill('Entrada')
       await janela.getByLabel('Valor em reais').fill('R$ 1.234,56')
       await janela.getByLabel('Vence em').fill('2027-01-20')
       await janela.getByLabel('Projeto').selectOption('p1')
       await janela.getByRole('button', { name: 'Salvar' }).click()
-      await expect(linha(page, 'Helena e Davi Moura')).toContainText('R$ 1.234,56')
+      await expect(linha(page, 'Entrada da obra')).toContainText('R$ 1.234,56')
       expect(estado.corposPost[0]).toMatchObject({
         tipo: 'RECEBER',
+        contraparte: 'Entrada da obra',
+        descricao: 'Entrada',
         valorCentavos: 123456,
         vencimento: '2027-01-20',
         projetoId: 'p1',
@@ -244,7 +306,8 @@ for (const [nome, viewport] of [
       const janela = page.getByRole('dialog', { name: 'Novo' })
       await janela.getByLabel('Tipo', { exact: true }).selectOption('PAGAR')
       await janela.getByLabel('Repetição').selectOption('PARCELADA')
-      await janela.getByLabel('De quem ou para quem').fill('Marcenaria')
+      await janela.getByLabel('Para quem').fill('Marcenaria')
+      await janela.getByLabel('Do que se trata').fill('Móveis')
       await janela.getByLabel('Valor em reais').fill('10,00')
       await janela.getByLabel('Vence em').fill('2027-01-31')
       await janela.getByLabel('Quantidade de parcelas').fill('3')
@@ -266,7 +329,8 @@ for (const [nome, viewport] of [
       await page.getByRole('button', { name: 'Novo', exact: true }).click()
       const janela = page.getByRole('dialog', { name: 'Novo' })
       await janela.getByLabel('Repetição').selectOption('MENSAL')
-      await janela.getByLabel('De quem ou para quem').fill('Aluguel')
+      await janela.getByLabel('Para quem').fill('Aluguel')
+      await janela.getByLabel('Do que se trata').fill('Estúdio')
       await janela.getByLabel('Valor em reais').fill('500')
       await janela.getByLabel('Vence em').fill('2027-02-10')
       await janela.getByLabel('Quantidade de meses').fill('4')
@@ -284,7 +348,7 @@ for (const [nome, viewport] of [
       const janela = page.getByRole('dialog', { name: 'Novo' })
       await janela.getByLabel('Vence em').fill('')
       await janela.getByRole('button', { name: 'Salvar' }).click()
-      await expect(janela.getByText('Informe de quem ou para quem')).toBeVisible()
+      await expect(janela.getByText('Informe para quem')).toBeVisible()
       await expect(janela.getByText('Informe um valor entre')).toBeVisible()
       await expect(janela.getByText('Informe um vencimento válido')).toBeVisible()
       for (const ruim of ['0', '0,00', '-5', '1,234', '1.2345', '12.34.56', '1,2,3', 'abc', '1e3', '10000000']) {
@@ -307,16 +371,17 @@ for (const [nome, viewport] of [
       await preparar(page, [])
       await page.route('**/api/contas', (route) =>
         route.request().method() === 'POST'
-          ? route.fulfill({ status: 400, json: { erro: 'invalido', campos: { descricao: 'Descrição longa demais' } } })
+          ? route.fulfill({ status: 400, json: { erro: 'invalido', campos: { contraparte: 'Informe até 120 caracteres' } } })
           : route.fulfill({ status: 200, json: [] }),
       )
       await page.goto('/financeiro')
       await page.getByRole('button', { name: 'Novo', exact: true }).click()
       const janela = page.getByRole('dialog', { name: 'Novo' })
-      await janela.getByLabel('De quem ou para quem').fill('x')
+      await janela.getByLabel('Para quem').fill('x')
+      await janela.getByLabel('Do que se trata').fill('y')
       await janela.getByLabel('Valor em reais').fill('10')
       await janela.getByRole('button', { name: 'Salvar' }).click()
-      await expect(janela.getByText('Descrição longa demais')).toBeVisible()
+      await expect(janela.getByText('Informe até 120 caracteres')).toBeVisible()
       await janela.getByRole('button', { name: 'Cancelar' }).click()
       await expect(janela).toHaveCount(0)
     })

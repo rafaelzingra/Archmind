@@ -2,37 +2,42 @@ import { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { chamar, MSG_ERRO_GERAL } from '../api'
 import { hojeISO } from './etapas'
+import { dizer } from './Recado'
+import JanelaNota from './JanelaNota'
+import { MSG_CONTA_MUDOU, podeEmitirNota } from './dadosNota'
 import {
+  detalheDaConta,
   diaCurto,
   emAtraso,
   mesValido,
   reais,
-  resumo,
   somarMeses,
   totaisDoMes,
   tituloMes,
   type Conta,
 } from './dinheiro'
 
-function plural(n: number, um: string, varios: string) {
-  return `${n} ${n === 1 ? um : varios}`
-}
-
-function Linha({ c, hoje, aoAlternar, aoExcluir }: { c: Conta; hoje: string; aoAlternar: (c: Conta) => void; aoExcluir: (c: Conta) => void }) {
+function Linha({
+  c,
+  hoje,
+  aoAlternar,
+  aoExcluir,
+  aoNota,
+}: {
+  c: Conta
+  hoje: string
+  aoAlternar: (c: Conta) => void
+  aoExcluir: (c: Conta) => void
+  aoNota: (c: Conta) => void
+}) {
   const receber = c.tipo === 'RECEBER'
   const atraso = emAtraso(c, hoje)
   const estado = c.baixada ? (receber ? 'Recebida' : 'Paga') : atraso ? 'Em atraso' : 'Em aberto'
-  const detalhe = [
-    c.projeto?.nome,
-    c.projeto ? c.descricao : null,
-    c.parcela ? `parcela ${c.parcela.numero} de ${c.parcela.total}` : null,
-  ]
-    .filter(Boolean)
-    .join(', ')
+  const detalhe = c.descricao === c.nome && !c.projeto && !c.parcela ? '' : detalheDaConta(c)
   return (
     <li className="conta">
       <span className="conta-texto">
-        <strong>{c.projeto?.cliente ?? c.descricao}</strong>
+        <strong>{c.nome}</strong>
         {detalhe && <span className="secundario">{detalhe}</span>}
       </span>
       <span className="conta-venc">
@@ -41,12 +46,35 @@ function Linha({ c, hoje, aoAlternar, aoExcluir }: { c: Conta; hoje: string; aoA
       </span>
       <strong className="conta-valor">{reais(c.valorCentavos)}</strong>
       <span className="conta-acoes">
-        <button type="button" className="botao-claro" onClick={() => aoAlternar(c)}>
-          {c.baixada ? 'Desfazer baixa' : receber ? 'Registrar recebimento' : 'Registrar pagamento'}
-        </button>
-        <button type="button" className="botao-claro botao-excluir" onClick={() => aoExcluir(c)} aria-label={`Excluir ${c.descricao}`}>
-          Excluir
-        </button>
+        {c.baixada ? (
+          !c.nota && (
+            <button type="button" className="conta-desfazer" onClick={() => aoAlternar(c)} aria-label={`Desfazer a baixa de ${c.nome}`}>
+              Desfazer
+            </button>
+          )
+        ) : (
+          <button type="button" className="botao-claro" onClick={() => aoAlternar(c)}>
+            {receber ? 'Registrar recebimento' : 'Marcar como paga'}
+          </button>
+        )}
+        {podeEmitirNota(c) && (
+          <button type="button" className="botao-claro" onClick={() => aoNota(c)}>
+            Emitir nota fiscal
+          </button>
+        )}
+        {c.nota && (
+          <button type="button" className="nota-emitida" onClick={() => aoNota(c)} aria-label={`Nota emitida de ${c.nome}`}>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M5 12.5l4.5 4.5L19 7.5" />
+            </svg>
+            Nota emitida
+          </button>
+        )}
+        {!c.nota && (
+          <button type="button" className="botao-discreto" onClick={() => aoExcluir(c)} aria-label={`Excluir ${c.nome}`}>
+            Excluir
+          </button>
+        )}
       </span>
     </li>
   )
@@ -63,6 +91,7 @@ export default function Financeiro() {
   const [carregando, setCarregando] = useState(true)
   const [falhou, setFalhou] = useState(false)
   const [aviso, setAviso] = useState('')
+  const [notaDe, setNotaDe] = useState<string | null>(null)
 
   const carregar = useCallback(async () => {
     const r = await chamar('/api/contas')
@@ -92,7 +121,10 @@ export default function Financeiro() {
   }
 
   async function aposFalha(status: number) {
-    if (status === 404) {
+    if (status === 409) {
+      await carregar()
+      setAviso(MSG_CONTA_MUDOU)
+    } else if (status === 404) {
       await carregar()
       setAviso('Conta não encontrada')
     } else setAviso(MSG_ERRO_GERAL)
@@ -101,31 +133,39 @@ export default function Financeiro() {
   async function alternar(c: Conta) {
     setAviso('')
     const r = await chamar(`/api/contas/${c.id}`, 'PATCH', { baixada: !c.baixada })
-    if (r.status === 200) setContas((cs) => cs.map((x) => (x.id === c.id ? r.corpo : x)))
-    else await aposFalha(r.status)
+    if (r.status === 200) {
+      setContas((cs) => cs.map((x) => (x.id === c.id ? r.corpo : x)))
+      dizer(c.baixada ? 'Baixa desfeita' : c.tipo === 'RECEBER' ? 'Recebimento registrado' : 'Conta marcada como paga')
+    } else await aposFalha(r.status)
   }
 
   async function excluir(c: Conta) {
-    if (!window.confirm(`Excluir a conta "${c.descricao}"?`)) return
+    if (!window.confirm(`Excluir a conta "${c.nome}"?`)) return
     setAviso('')
     const r = await chamar(`/api/contas/${c.id}`, 'DELETE')
     if (r.status === 204) setContas((cs) => cs.filter((x) => x.id !== c.id))
     else await aposFalha(r.status)
   }
 
+  async function notaMudou() {
+    setNotaDe(null)
+    await carregar()
+    setAviso(MSG_CONTA_MUDOU)
+  }
+
+  async function notaAtualizada() {
+    setNotaDe(null)
+    await carregar()
+  }
+
   const pronto = !carregando && !falhou
+  const contaDaNota = contas.find((c) => c.id === notaDe)
   const t = totaisDoMes(contas, mes)
-  const r = resumo(contas, hoje)
   const tipo = aba === 'pagar' ? 'PAGAR' : 'RECEBER'
   const doMes = contas.filter((c) => c.tipo === tipo && c.vencimento.startsWith(mes))
-  const temResumo = r.vencidasReceber[0] + r.vencidasPagar[0] + r.proximas > 0
 
   return (
     <>
-      <div className="titulo-linha">
-        <h1>Financeiro</h1>
-      </div>
-
       {carregando && <p role="status">Carregando...</p>}
       {falhou && <p role="alert">{MSG_ERRO_GERAL}</p>}
       {aviso && (
@@ -136,18 +176,20 @@ export default function Financeiro() {
 
       {pronto && (
         <>
-          <div className="navegar-semana">
-            <button type="button" className="botao-claro" onClick={() => irParaMes(somarMeses(mes, -1))}>
-              Mês anterior
+          <div className="mes-cabecalho">
+            <button type="button" className="botao-discreto seta" aria-label="Mês anterior" onClick={() => irParaMes(somarMeses(mes, -1))}>
+              ‹
             </button>
-            <button type="button" className="botao-claro" onClick={() => irParaMes(hoje.slice(0, 7))}>
-              Hoje
+            <h1 className="mes-titulo">{tituloMes(mes)}</h1>
+            <button type="button" className="botao-discreto seta" aria-label="Próximo mês" onClick={() => irParaMes(somarMeses(mes, 1))}>
+              ›
             </button>
-            <button type="button" className="botao-claro" onClick={() => irParaMes(somarMeses(mes, 1))}>
-              Próximo mês
-            </button>
+            {mes !== hoje.slice(0, 7) && (
+              <button type="button" className="botao-discreto" onClick={() => irParaMes(hoje.slice(0, 7))}>
+                Hoje
+              </button>
+            )}
           </div>
-          <h2 className="mes-titulo">{tituloMes(mes)}</h2>
 
           <dl className="totais">
             <div>
@@ -172,22 +214,6 @@ export default function Financeiro() {
             </div>
           </dl>
 
-          {temResumo && (
-            <section className="bloco resumo-contas" aria-label="Vencidas e próximos vencimentos">
-              {r.vencidasReceber[0] > 0 && (
-                <p className="vencido">
-                  {plural(r.vencidasReceber[0], 'conta a receber vencida', 'contas a receber vencidas')}: {reais(r.vencidasReceber[1])}
-                </p>
-              )}
-              {r.vencidasPagar[0] > 0 && (
-                <p className="vencido">
-                  {plural(r.vencidasPagar[0], 'conta a pagar vencida', 'contas a pagar vencidas')}: {reais(r.vencidasPagar[1])}
-                </p>
-              )}
-              {r.proximas > 0 && <p>{plural(r.proximas, 'conta vence', 'contas vencem')} nos próximos 7 dias</p>}
-            </section>
-          )}
-
           <div className="alternador aba-contas" role="group" aria-label="Tipo de conta">
             <button type="button" aria-pressed={aba === 'receber'} onClick={() => ir((p) => p.set('aba', 'receber'))}>
               A receber
@@ -202,11 +228,15 @@ export default function Financeiro() {
           ) : (
             <ul className="bloco lista-contas">
               {doMes.map((c) => (
-                <Linha key={c.id} c={c} hoje={hoje} aoAlternar={alternar} aoExcluir={excluir} />
+                <Linha key={c.id} c={c} hoje={hoje} aoAlternar={alternar} aoExcluir={excluir} aoNota={(x) => setNotaDe(x.id)} />
               ))}
             </ul>
           )}
         </>
+      )}
+
+      {contaDaNota && (
+        <JanelaNota conta={contaDaNota} aoMudou={notaMudou} aoAtualizar={notaAtualizada} aoFechar={() => setNotaDe(null)} />
       )}
     </>
   )

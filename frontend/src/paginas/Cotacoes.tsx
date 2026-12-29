@@ -1,25 +1,43 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { chamar, errosDeCampo, MSG_ERRO_GERAL, type Resposta } from '../api'
 import { areas, podeAbrir } from '../areas'
-import { numeroBR } from '../numero'
 import { useSessao } from '../sessao'
 import { EVENTO_AVISOS } from './pendencias'
 import Campo from './Campo'
+import JanelaPedido from './JanelaPedido'
+import Salvo from './Salvo'
+import { dizer } from './Recado'
+import { useComputador } from './useComputador'
 import {
+  A_DEFINIR,
+  amanhaISO,
+  assuntoDe,
+  centavos,
   chegou,
+  chegouHa,
+  dataCurta,
+  ETAPAS_VALOR,
   GRUPOS,
   isoLocal,
   INTERVALO_MS,
+  mensagemDe,
   MSG_MUDOU,
-  ROTULO_CANAL,
+  prazoFrase,
+  proximoDiaUtil,
+  reais,
+  POR_CANAL,
   ROTULO_SITUACAO,
+  ROTULO_VALOR,
   semResposta,
+  somaCentavos,
   urgente,
   type Cotacao,
+  type EtapaValor,
   type Situacao,
+  type Valores,
 } from './pedidos'
-import { area as areaTxt, dataBR } from './etapas'
+import { area as areaTxt, hojeISO } from './etapas'
 
 function avisarSino() {
   window.dispatchEvent(new Event(EVENTO_AVISOS))
@@ -27,42 +45,124 @@ function avisarSino() {
 
 type Agir = (url: string, metodo: string, corpo?: unknown) => Promise<Resposta>
 
-function Detalhe({ c, agir, aoSubstituir }: { c: Cotacao; agir: Agir; aoSubstituir: (c: Cotacao) => void }) {
-  const navegar = useNavigate()
-  const [dia, setDia] = useState(c.prazoOrcamento ?? '')
+const MSG_VALOR = 'Informe um valor entre R$ 0,00 e R$ 99.999.999,99'
+
+// ", às 13:00" quando o pedido chegou hoje.
+function hora(c: Cotacao): string {
+  if (isoLocal(c.criadoEm) !== hojeISO()) return ''
+  const d = new Date(c.criadoEm)
+  return `, às ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+
+function textoDoValor(v: number | null): string {
+  return v === null ? '' : reais(v).replace('R$ ', '')
+}
+
+function Detalhe({
+  c,
+  agir,
+  aoSubstituir,
+  lembrado,
+  aoLembrar,
+}: {
+  c: Cotacao
+  agir: Agir
+  aoSubstituir: (c: Cotacao) => void
+  lembrado: boolean
+  aoLembrar: () => void
+}) {
+  const [dia, setDia] = useState(c.prazoOrcamento ?? proximoDiaUtil(hojeISO()))
+  const [textos, setTextos] = useState<Record<EtapaValor, string>>(() => ({
+    levantamento: textoDoValor(c.valores?.levantamento ?? null),
+    estudo: textoDoValor(c.valores?.estudo ?? null),
+    anteprojeto: textoDoValor(c.valores?.anteprojeto ?? null),
+    executivo: textoDoValor(c.valores?.executivo ?? null),
+  }))
+  const [salvos, setSalvos] = useState(0)
   const [confirmaRecusa, setConfirmaRecusa] = useState(false)
-  const [aceitando, setAceitando] = useState(false)
-  const [prazoProjeto, setPrazoProjeto] = useState('')
-  const [areaProjeto, setAreaProjeto] = useState('')
+  const [mudandoPrazo, setMudandoPrazo] = useState(false)
+  const [editando, setEditando] = useState(false)
   const [campos, setCampos] = useState<Record<string, string>>({})
   const [erro, setErro] = useState('')
   const [ocupado, setOcupado] = useState(false)
+  const salvando = useRef<Promise<unknown> | null>(null)
 
-  async function rodar(url: string, metodo: string, corpo?: unknown): Promise<Resposta | null> {
-    setCampos({})
+  async function rodar(
+    url: string,
+    metodo: string,
+    corpo?: unknown,
+    geral = false,
+    travar = true, // o salvamento ao sair do campo não trava os botões: o clique que tirou o foco se perderia
+  ): Promise<Resposta | null> {
     setErro('')
-    setOcupado(true)
+    if (travar) setOcupado(true)
     const r = await agir(url, metodo, corpo)
-    setOcupado(false)
-    if (r.status === 400) setCampos(errosDeCampo(r))
-    else if (r.status === 409) setErro(MSG_MUDOU)
+    if (travar) setOcupado(false)
+    if (r.status === 400) {
+      const e = errosDeCampo(r)
+      if (geral) setErro(Object.values(e).join('. ') || MSG_ERRO_GERAL)
+      else setCampos((antes) => ({ ...antes, ...e }))
+    } else if (r.status === 409) setErro(MSG_MUDOU)
     else if (r.status === 404) setErro('Pedido não encontrado')
     else if (r.status !== 200 && r.status !== 201) setErro(MSG_ERRO_GERAL)
     else return r
     return null
   }
 
+  // Converte os quatro campos; marca erro no campo inválido.
+  function lerValores(): Valores | null {
+    const novos: Record<string, string> = {}
+    const v = {} as Valores
+    for (const e of ETAPAS_VALOR) {
+      const n = centavos(textos[e])
+      if (n === null) novos[e] = MSG_VALOR
+      else v[e] = textos[e].trim() === '' ? null : n
+    }
+    setCampos(novos)
+    return Object.keys(novos).length > 0 ? null : v
+  }
+
+  async function guardarValores(soSeMudou = false): Promise<Cotacao | null | false> {
+    const v = lerValores()
+    if (!v) return false
+    if (soSeMudou && ETAPAS_VALOR.every((e) => v[e] === (c.valores?.[e] ?? null))) return null
+    const r = await rodar(`/api/cotacoes/${c.id}/valores`, 'PUT', v, false, !soSeMudou)
+    if (!r) return false
+    aoSubstituir(r.corpo)
+    return r.corpo
+  }
+
+  async function aoSair(e: EtapaValor) {
+    const n = centavos(textos[e])
+    if (n !== null && textos[e].trim() !== '') setTextos((t) => ({ ...t, [e]: textoDoValor(n) }))
+    const salvamento = guardarValores(true)
+    salvando.current = salvamento
+    const salvou = await salvamento
+    if (salvou) setSalvos((s) => s + 1)
+  }
+
   async function definirPrazo(e: FormEvent) {
     e.preventDefault()
-    const r = await rodar(`/api/cotacoes/${c.id}/prazo`, 'PUT', {
-      dia: dia || null,
-    })
-    if (r) aoSubstituir(r.corpo)
+    setCampos({})
+    const r = await rodar(`/api/cotacoes/${c.id}/prazo`, 'PUT', { dia: dia || null })
+    if (r) {
+      setMudandoPrazo(false)
+      aoSubstituir(r.corpo)
+      if (dia) dizer('Prazo definido. Aviso marcado para um dia antes')
+    }
   }
 
   async function enviado() {
-    const r = await rodar(`/api/cotacoes/${c.id}/enviado`, 'POST')
-    if (r) aoSubstituir(r.corpo)
+    setCampos({})
+    setOcupado(true)
+    await salvando.current // o do campo termina antes, para não chegar depois do envio
+    setOcupado(false)
+    if (!(await guardarValores())) return
+    const r = await rodar(`/api/cotacoes/${c.id}/enviado`, 'POST', undefined, true)
+    if (r) {
+      aoSubstituir(r.corpo)
+      dizer('Orçamento marcado como enviado')
+    }
   }
 
   async function recusar() {
@@ -70,131 +170,187 @@ function Detalhe({ c, agir, aoSubstituir }: { c: Cotacao; agir: Agir; aoSubstitu
     if (r) aoSubstituir(r.corpo)
   }
 
-  async function aceitar(e: FormEvent) {
-    e.preventDefault()
-    const corpo: Record<string, unknown> = { prazo: prazoProjeto || null }
-    const faltam: Record<string, string> = {}
-    if (!prazoProjeto) faltam.prazo = 'Informe o prazo do projeto'
-    if (c.areaM2 === null) {
-      const n = numeroBR(areaProjeto)
-      if (n === null) faltam.areaM2 = 'Informe a área do projeto'
-      else corpo.areaM2 = n
-    }
-    if (Object.keys(faltam).length > 0) {
-      setCampos(faltam)
-      return
-    }
-    const r = await rodar(`/api/cotacoes/${c.id}/aceitar`, 'POST', corpo)
+  async function aceitar() {
+    const r = await rodar(`/api/cotacoes/${c.id}/aceitar`, 'POST', undefined, true)
     if (r) {
       aoSubstituir(r.corpo.cotacao)
-      navegar(`/projetos/${r.corpo.projeto.id}`)
+      dizer('Projeto criado')
+    }
+  }
+
+  async function lembrar() {
+    const r = await rodar('/api/tarefas', 'POST', {
+      titulo: `Retomar contato com ${c.solicitante.nome}`,
+      dia: amanhaISO(),
+    }, true)
+    if (r) {
+      aoLembrar()
+      const d = new Date()
+      d.setDate(d.getDate() + 1)
+      dizer(`Tarefa criada para ${d.toLocaleDateString('pt-BR', { weekday: 'long' }).split('-')[0]}`)
     }
   }
 
   const s = c.solicitante
   const contato = [s.email, s.telefone].filter(Boolean).join(' · ')
   const aberto = c.situacao === 'NOVO' || c.situacao === 'A_ENVIAR' || c.situacao === 'AGUARDANDO'
+  const valoresLidos = ETAPAS_VALOR.map((e) => centavos(textos[e]))
+  const total = valoresLidos.reduce<number>((t, n) => t + (n ?? 0), 0)
+  const valoresOk = valoresLidos.every((n) => n !== null)
+  const podeEnviar = valoresOk && total > 0
+  const totalEnviado = c.totalCentavos ?? (c.valores ? somaCentavos(c.valores) : 0)
+  const enviadoEm = c.enviadoEm ? dataCurta(isoLocal(c.enviadoEm)) : null
+  const orcamento =
+    totalEnviado > 0 ? (
+      <>
+        Orçamento de <strong>{reais(totalEnviado)}</strong>
+      </>
+    ) : (
+      'Orçamento'
+    )
 
   return (
     <section className="bloco detalhe-cotacao" aria-label="Detalhe do pedido">
-      <h2>{s.nome}</h2>
+      <div className="detalhe-cabeca">
+        <h2>{s.nome}</h2>
+        {aberto && (
+          <button type="button" className="botao-texto" onClick={() => setEditando(true)}>
+            Editar
+          </button>
+        )}
+      </div>
       <p className="secundario">
-        {c.titulo} · {chegou(c).toLowerCase()} · {ROTULO_CANAL[c.canal]}
+        {assuntoDe(c)}
+        {c.areaM2 !== null && `, ${areaTxt(c.areaM2)}`} · {chegou(c).toLowerCase()}
+        {hora(c)}
+        {POR_CANAL[c.canal]}
       </p>
       {contato && <p className="secundario">{contato}</p>}
-      {c.descricao && <p className="texto-pedido">{c.descricao}</p>}
+      <p className={mensagemDe(c) === A_DEFINIR ? 'texto-pedido secundario' : 'texto-pedido'}>{mensagemDe(c)}</p>
       <dl className="dados-pedido">
         <div>
           <dt>Área</dt>
-          <dd>{c.areaM2 === null ? '-' : areaTxt(c.areaM2)}</dd>
+          <dd>{c.areaM2 === null ? A_DEFINIR : areaTxt(c.areaM2)}</dd>
         </div>
         <div>
           <dt>Início desejado</dt>
-          <dd>{c.inicioDesejado ?? '-'}</dd>
+          <dd>{c.inicioDesejado ?? A_DEFINIR}</dd>
         </div>
         <div>
           <dt>Contato preferido</dt>
-          <dd>{c.contatoPreferido ?? '-'}</dd>
+          <dd>{c.contatoPreferido ?? A_DEFINIR}</dd>
         </div>
       </dl>
-      <p>
-        <span className="etiqueta">{ROTULO_SITUACAO[c.situacao]}</span>
-      </p>
+      {c.situacao === 'RECUSADO' && (
+        <p>
+          <span className="etiqueta">{ROTULO_SITUACAO[c.situacao]}</span>
+        </p>
+      )}
 
-      {(c.situacao === 'NOVO' || c.situacao === 'A_ENVIAR') && (
-        <form onSubmit={definirPrazo} noValidate className="form-prazo">
-          <Campo
-            rotulo="Enviar orçamento até"
-            type="date"
-            value={dia}
-            onChange={(e) => setDia(e.target.value)}
-            erro={campos.dia}
-          />
-          <button type="submit" className="botao" disabled={ocupado}>
-            {c.situacao === 'NOVO' ? 'Definir prazo' : 'Redefinir prazo'}
+      {c.situacao === 'A_ENVIAR' && c.prazoOrcamento && !mudandoPrazo && (
+        <p className="linha-prazo">
+          <span className={urgente(c.prazoOrcamento) ? 'vencido' : 'destaque-prazo'}>
+            Enviar até {prazoFrase(c.prazoOrcamento)}
+          </span>
+          <button type="button" className="botao-texto" onClick={() => setMudandoPrazo(true)}>
+            Mudar prazo
           </button>
-        </form>
+        </p>
       )}
-      {c.situacao === 'A_ENVIAR' && c.prazoOrcamento && (
-        <p className={urgente(c.prazoOrcamento) ? 'vencido' : undefined}>Enviar até {dataBR(c.prazoOrcamento)}</p>
-      )}
-      {c.situacao === 'A_ENVIAR' && (
-        <div className="acoes">
-          <button type="button" className="botao" disabled={ocupado} onClick={enviado}>
-            Orçamento enviado
-          </button>
-        </div>
-      )}
-      {c.situacao === 'AGUARDANDO' && (
+      {(c.situacao === 'NOVO' || mudandoPrazo) && (
         <>
-          <p>{semResposta(c)}</p>
-          {!aceitando && (
-            <div className="acoes">
-              <button type="button" className="botao" onClick={() => setAceitando(true)}>
-                Aceitar
-              </button>
-            </div>
-          )}
+          <form onSubmit={definirPrazo} noValidate className="form-prazo">
+            <Campo
+              rotulo="Enviar orçamento até"
+              type="date"
+              value={dia}
+              onChange={(e) => setDia(e.target.value)}
+              erro={campos.dia}
+            />
+            <button type="submit" className="botao" disabled={ocupado}>
+              Definir prazo
+            </button>
+          </form>
+          {c.situacao === 'NOVO' && <p className="secundario">Você recebe um aviso um dia antes do prazo.</p>}
         </>
       )}
-      {c.situacao === 'AGUARDANDO' && aceitando && (
-        <form onSubmit={aceitar} noValidate className="form-aceite">
-          <Campo
-            rotulo="Prazo do projeto"
-            type="date"
-            value={prazoProjeto}
-            onChange={(e) => setPrazoProjeto(e.target.value)}
-            erro={campos.prazo}
-          />
-          {c.areaM2 === null && (
-            <Campo
-              rotulo="Área do projeto (m²)"
-              inputMode="decimal"
-              value={areaProjeto}
-              onChange={(e) => setAreaProjeto(e.target.value)}
-              erro={campos.areaM2}
-            />
-          )}
+
+      {c.situacao === 'A_ENVIAR' && (
+        <>
+          <h3 className="titulo-orcamento">Orçamento</h3>
+          <div className="valores-orcamento" role="group" aria-label="Valores do orçamento">
+            {ETAPAS_VALOR.map((e) => (
+              <Campo
+                key={e}
+                rotulo={ROTULO_VALOR[e]}
+                inputMode="decimal"
+                placeholder="0,00"
+                value={textos[e]}
+                onChange={(ev) => setTextos((t) => ({ ...t, [e]: ev.target.value }))}
+                onBlur={() => void aoSair(e)}
+                erro={campos[e]}
+              />
+            ))}
+          </div>
+          <p className="total-orcamento">
+            <span>Total</span> <strong>{reais(total)}</strong>
+          </p>
           <div className="acoes">
-            <button type="submit" className="botao" disabled={ocupado}>
-              Confirmar aceite
+            <button
+              type="button"
+              className="botao"
+              disabled={ocupado || !podeEnviar}
+              aria-describedby={podeEnviar ? undefined : 'dica-enviar'}
+              onClick={enviado}
+            >
+              Marcar como enviado
             </button>
-            <button type="button" className="botao-claro" onClick={() => setAceitando(false)}>
-              Cancelar
+            {!podeEnviar && (
+              <span id="dica-enviar" className="secundario">
+                Informe ao menos um valor
+              </span>
+            )}
+          </div>
+        </>
+      )}
+
+      {c.situacao === 'AGUARDANDO' && (
+        <>
+          <p>
+            {orcamento} enviado{enviadoEm && ` em ${enviadoEm}`}.
+          </p>
+          <DivisaoPorEtapa v={c.valores} />
+          <div className="acoes">
+            <button type="button" className="botao" disabled={ocupado} onClick={aceitar}>
+              Cliente aceitou
+            </button>
+            <button type="button" className="botao-claro" disabled={ocupado || lembrado} onClick={lembrar}>
+              {lembrado ? 'Está nas suas tarefas' : 'Lembrar de retomar contato'}
             </button>
           </div>
-        </form>
+        </>
       )}
+
       {c.situacao === 'ACEITO' && (
+        <>
+          <p>
+            {orcamento} aceito{c.aceitoEm && ` em ${dataCurta(isoLocal(c.aceitoEm))}`}. O projeto já está na lista de
+            projetos.
+          </p>
+          <DivisaoPorEtapa v={c.valores} />
+        </>
+      )}
+      {c.situacao === 'ACEITO' && c.projetoId && (
         <p>
-          {c.aceitoEm && `Aceito em ${dataBR(isoLocal(c.aceitoEm))}. `}
-          {c.projetoId && <Link to={`/projetos/${c.projetoId}`}>Abrir projeto</Link>}
+          <Link to={`/projetos/${c.projetoId}`} className="botao-claro botao-link">
+            Ver projetos
+          </Link>
         </p>
       )}
 
       {aberto && !confirmaRecusa && (
-        <div className="acoes">
-          <button type="button" className="botao-claro" onClick={() => setConfirmaRecusa(true)}>
+        <div className="acoes acoes-discretas">
+          <button type="button" className="botao-texto" onClick={() => setConfirmaRecusa(true)}>
             Recusar
           </button>
         </div>
@@ -215,15 +371,46 @@ function Detalhe({ c, agir, aoSubstituir }: { c: Cotacao; agir: Agir; aoSubstitu
           {erro}
         </p>
       )}
+      {editando && (
+        <JanelaPedido
+          c={c}
+          agir={agir}
+          aoFechar={() => setEditando(false)}
+          aoSalvar={(novo) => {
+            aoSubstituir(novo)
+            setEditando(false)
+            setSalvos((n) => n + 1)
+          }}
+        />
+      )}
+      <Salvo chave={salvos} />
     </section>
   )
 }
 
+function DivisaoPorEtapa({ v }: { v?: Valores }) {
+  const itens = ETAPAS_VALOR.filter((e) => v && v[e] !== null && v[e] !== 0)
+  if (!v || itens.length === 0) return null
+  return (
+    <details className="ver-etapas">
+      <summary>Ver por etapa</summary>
+      <dl className="divisao-etapas">
+        {itens.map((e) => (
+          <div key={e}>
+            <dt>{ROTULO_VALOR[e]}</dt>
+            <dd>{reais(v[e] as number)}</dd>
+          </div>
+        ))}
+      </dl>
+    </details>
+  )
+}
+
 function linhaDoGrupo(c: Cotacao): string {
-  if (c.situacao === 'NOVO') return chegou(c)
-  if (c.situacao === 'A_ENVIAR' && c.prazoOrcamento) return `Enviar até ${dataBR(c.prazoOrcamento)}`
+  if (c.situacao === 'NOVO') return chegouHa(c)
+  if (c.situacao === 'A_ENVIAR' && c.prazoOrcamento) return `Enviar até ${prazoFrase(c.prazoOrcamento)}`
   if (c.situacao === 'AGUARDANDO') return semResposta(c)
-  if (c.situacao === 'ACEITO' && c.aceitoEm) return `Aceito em ${dataBR(isoLocal(c.aceitoEm))}`
+  if (c.situacao === 'ACEITO' && c.aceitoEm) return `Aceito em ${dataCurta(isoLocal(c.aceitoEm))}`
   return ''
 }
 
@@ -234,6 +421,9 @@ function Tela() {
   const [falhou, setFalhou] = useState(false)
   const [aviso, setAviso] = useState('')
   const [recusadosAbertos, setRecusadosAbertos] = useState(false)
+  const [lembrados, setLembrados] = useState<Set<string>>(() => new Set())
+  const computador = useComputador()
+  const detalhe = useRef<HTMLDivElement>(null)
   const sequencia = useRef(0)
   const carregouUma = useRef(false)
 
@@ -281,8 +471,21 @@ function Tela() {
     [carregar],
   )
 
-  const selecionada = lista.find((c) => c.id === id)
   const porSituacao = (s: Situacao) => lista.filter((c) => c.situacao === s)
+  // no computador o detalhe nunca fica vazio: abre no primeiro pedido da lista
+  const primeiro = computador
+    ? GRUPOS.filter((s) => s !== 'RECUSADO')
+        .flatMap(porSituacao)
+        .at(0)?.id
+    : undefined
+  const atual = id ?? primeiro
+  const selecionada = lista.find((c) => c.id === atual)
+  const idAberto = selecionada?.id
+
+  // no celular o detalhe fica embaixo da lista: leva a pessoa até ele
+  useEffect(() => {
+    if (id && idAberto && !computador) detalhe.current?.scrollIntoView()
+  }, [id, idAberto, computador])
 
   return (
     <div className="cotacoes">
@@ -322,16 +525,17 @@ function Tela() {
                   </h2>
                   {!recolhido && (
                     <ul className="lista-pedidos">
+                      {itens.length === 0 && <li className="grupo-vazio secundario">Nenhum pedido aqui</li>}
                       {itens.map((c) => (
                         <li key={c.id}>
                           <Link
                             to={`/cotacoes/${c.id}`}
-                            className={`pedido${c.id === id ? ' pedido-atual' : ''}`}
-                            aria-current={c.id === id ? 'true' : undefined}
+                            className={`pedido${c.id === atual ? ' pedido-atual' : ''}`}
+                            aria-current={c.id === atual ? 'true' : undefined}
                           >
                             <strong>{c.solicitante.nome}</strong>
                             <span className="secundario">
-                              {c.titulo}
+                              {assuntoDe(c)}
                               {c.areaM2 !== null && `, ${areaTxt(c.areaM2)}`}
                             </span>
                             <span
@@ -352,9 +556,21 @@ function Tela() {
               )
             })}
           </div>
-          <div className="cotacoes-detalhe">
+          <div className="cotacoes-detalhe" ref={detalhe}>
+            {!computador && selecionada && (
+              <button type="button" className="botao-texto" onClick={() => window.scrollTo({ top: 0 })}>
+                Voltar aos pedidos
+              </button>
+            )}
             {selecionada ? (
-              <Detalhe key={selecionada.id} c={selecionada} agir={agir} aoSubstituir={substituir} />
+              <Detalhe
+                key={selecionada.id}
+                c={selecionada}
+                agir={agir}
+                aoSubstituir={substituir}
+                lembrado={lembrados.has(selecionada.id)}
+                aoLembrar={() => setLembrados((l) => new Set(l).add(selecionada.id))}
+              />
             ) : id ? (
               <p role="alert">Pedido não encontrado</p>
             ) : (

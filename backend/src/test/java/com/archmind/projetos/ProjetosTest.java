@@ -1,6 +1,7 @@
 package com.archmind.projetos;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -9,6 +10,7 @@ import jakarta.servlet.http.Cookie;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
 
 class ProjetosTest extends AcessoBase {
@@ -219,5 +221,179 @@ class ProjetosTest extends AcessoBase {
         Cookie e = criarMembro(t, "bia@studio.com", "EQUIPE");
         criar(e, "Casa", Map.of("nome", "Maria"));
         mvc.perform(getCom("/api/projetos", t)).andExpect(jsonPath("$.length()").value(1));
+    }
+
+    private org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder putJson(
+            String id, Map<String, Object> corpo, Cookie c) throws Exception {
+        return put("/api/projetos/" + id)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(corpo))
+                .cookie(c);
+    }
+
+    private String arquivo(String projeto, String nome, String... extensoes) {
+        String id = java.util.UUID.randomUUID().toString();
+        jdbc.update(
+                "insert into arquivo (id, escritorio_id, projeto_id, nome, criado_em)"
+                        + " select ?::uuid, escritorio_id, id, ?, now() from projeto where id = ?::uuid",
+                id,
+                nome,
+                projeto);
+        int n = 1;
+        for (String ext : extensoes) {
+            jdbc.update(
+                    "insert into arquivo_versao (id, arquivo_id, numero, nome_original, extensao, tamanho, chave,"
+                            + " enviado_por, criado_em) select gen_random_uuid(), ?::uuid, ?, ?, ?, 10, gen_random_uuid()::text,"
+                            + " (select id from usuario limit 1), now()",
+                    id,
+                    n++,
+                    nome,
+                    ext);
+        }
+        return id;
+    }
+
+    @Test
+    void criaComDadosNovosEPadraoDoMarco() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        Map<String, Object> m = corpo("Casa", Map.of("nome", "Maria"));
+        m.put("tipo", " Residencial ");
+        m.put("local", "Rua A, 10");
+        mvc.perform(postJson("/api/projetos", m, c))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.tipo").value("Residencial"))
+                .andExpect(jsonPath("$.local").value("Rua A, 10"))
+                .andExpect(jsonPath("$.marcoRotulo").value("Entrega"))
+                .andExpect(jsonPath("$.planta").doesNotExist());
+        m = corpo("Casa 2", Map.of("nome", "Maria"));
+        m.put("marcoRotulo", "Habite-se");
+        mvc.perform(postJson("/api/projetos", m, c))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.tipo").doesNotExist())
+                .andExpect(jsonPath("$.marcoRotulo").value("Habite-se"));
+        m.put("tipo", "x".repeat(61));
+        m.put("local", "x".repeat(121));
+        m.put("marcoRotulo", "x".repeat(41));
+        mvc.perform(postJson("/api/projetos", m, c))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.tipo").value("O tipo pode ter até 60 caracteres"))
+                .andExpect(jsonPath("$.campos.local").exists())
+                .andExpect(jsonPath("$.campos.marcoRotulo").exists());
+    }
+
+    @Test
+    void editaMantendoAusenteELimpandoNulo() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String id = criar(c, "Casa", Map.of("nome", "Maria"));
+        mvc.perform(putJson(id, Map.of("tipo", "Reforma", "local", "Centro", "marcoRotulo", "Chaves"), c))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.tipo").value("Reforma"))
+                .andExpect(jsonPath("$.local").value("Centro"))
+                .andExpect(jsonPath("$.marcoRotulo").value("Chaves"));
+        mvc.perform(putJson(id, Map.of("tipo", "Comercial"), c))
+                .andExpect(jsonPath("$.tipo").value("Comercial"))
+                .andExpect(jsonPath("$.local").value("Centro"))
+                .andExpect(jsonPath("$.marcoRotulo").value("Chaves"));
+        Map<String, Object> limpa = new LinkedHashMap<>();
+        limpa.put("local", null);
+        limpa.put("marcoRotulo", "");
+        mvc.perform(putJson(id, limpa, c))
+                .andExpect(jsonPath("$.local").doesNotExist())
+                .andExpect(jsonPath("$.tipo").value("Comercial"))
+                .andExpect(jsonPath("$.marcoRotulo").value("Entrega"));
+        mvc.perform(putJson(id, Map.of("tipo", "x".repeat(61)), c))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.tipo").value("O tipo pode ter até 60 caracteres"));
+    }
+
+    @Test
+    void editaPrazoEAreaEAceitaProjetoSemEles() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String id = criar(c, "Casa", Map.of("nome", "Maria"));
+        mvc.perform(putJson(id, Map.of("prazo", "2099-03-01", "areaM2", 80.5), c))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.prazo").value("2099-03-01"))
+                .andExpect(jsonPath("$.areaM2").value(80.5));
+        mvc.perform(putJson(id, Map.of("prazo", "xx", "areaM2", 0), c))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.prazo").exists())
+                .andExpect(jsonPath("$.campos.areaM2").exists());
+        mvc.perform(putJson(id, Map.of("areaM2", 1.234), c)).andExpect(status().isBadRequest());
+        Map<String, Object> limpa = new LinkedHashMap<>();
+        limpa.put("prazo", null);
+        limpa.put("areaM2", null);
+        mvc.perform(putJson(id, limpa, c))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.prazo").isEmpty())
+                .andExpect(jsonPath("$.areaM2").isEmpty())
+                .andExpect(jsonPath("$.nome").value("Casa"));
+        String outro = criar(c, "Com prazo", Map.of("nome", "Maria"));
+        mvc.perform(getCom("/api/projetos", c))
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[1].prazo").isEmpty());
+        mvc.perform(getCom("/api/projetos/" + id, c)).andExpect(jsonPath("$.prazo").isEmpty());
+        mvc.perform(getCom("/api/agenda?de=2000-01-01&ate=2000-01-31", c))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.prazos.length()").value(0));
+        jdbc.update("update projeto set prazo = date '2000-01-10' where id = ?::uuid", outro);
+        mvc.perform(getCom("/api/agenda?de=2000-01-01&ate=2000-01-31", c))
+                .andExpect(jsonPath("$.prazos.length()").value(1))
+                .andExpect(jsonPath("$.prazos[0].projetoNome").value("Com prazo"));
+    }
+
+    @Test
+    void plantaDefineRemoveERecusa() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String id = criar(c, "Casa", Map.of("nome", "Maria"));
+        String outro = criar(c, "Outra", Map.of("nome", "Maria"));
+        for (String ext : new String[] {"png", "jpg", "jpeg"}) {
+            String a = arquivo(id, "planta-" + ext + "." + ext, ext);
+            mvc.perform(putJson(id, Map.of("plantaArquivoId", a), c))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.planta.arquivoId").value(a))
+                    .andExpect(jsonPath("$.planta.versao").value(1))
+                    .andExpect(jsonPath("$.planta.nome").value("planta-" + ext + "." + ext));
+        }
+        mvc.perform(getCom("/api/projetos", c)).andExpect(jsonPath("$[0].planta").exists());
+        Map<String, Object> remove = new LinkedHashMap<>();
+        remove.put("plantaArquivoId", null);
+        mvc.perform(putJson(id, remove, c)).andExpect(jsonPath("$.planta").doesNotExist());
+
+        String pdf = arquivo(id, "a.pdf", "pdf");
+        mvc.perform(putJson(id, Map.of("plantaArquivoId", pdf), c))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.plantaArquivoId").value("Escolha uma imagem PNG ou JPG do projeto"));
+        mvc.perform(putJson(id, Map.of("plantaArquivoId", "abc"), c))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.plantaArquivoId").exists());
+        mvc.perform(putJson(id, Map.of("plantaArquivoId", arquivo(outro, "o.png", "png")), c))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.erro").value("arquivo_nao_encontrado"));
+
+        String versionado = arquivo(id, "v.png", "png");
+        mvc.perform(putJson(id, Map.of("plantaArquivoId", versionado), c))
+                .andExpect(jsonPath("$.planta.versao").value(1));
+        jdbc.update(
+                "insert into arquivo_versao (id, arquivo_id, numero, nome_original, extensao, tamanho, chave,"
+                        + " enviado_por, criado_em) select gen_random_uuid(), ?::uuid, 2, 'v.dwg', 'dwg', 10,"
+                        + " gen_random_uuid()::text, (select id from usuario limit 1), now()",
+                versionado);
+        mvc.perform(getCom("/api/projetos/" + id, c)).andExpect(jsonPath("$.planta").doesNotExist());
+    }
+
+    @Test
+    void plantaDeOutroEscritorioE401EIsolamento() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String id = criar(c, "Casa", Map.of("nome", "Maria"));
+        String a = arquivo(id, "p.png", "png");
+        Cookie z = outroEscritorio();
+        mvc.perform(putJson(id, Map.of("tipo", "X"), z)).andExpect(status().isNotFound());
+        mvc.perform(put("/api/projetos/" + id)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"tipo\":\"X\"}"))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(putJson("abc", Map.of("tipo", "X"), c)).andExpect(status().isNotFound());
+        assertEquals(1, total("arquivo"));
+        mvc.perform(putJson(id, Map.of("plantaArquivoId", a), c)).andExpect(status().isOk());
     }
 }

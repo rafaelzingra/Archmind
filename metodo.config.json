@@ -7,6 +7,8 @@
   "branch_principal": "main",
   "branch_integracao": "develop",
   "merge_na_integracao": "sim",
+  "features_em_paralelo": 2,
+  "portas": { "DB_PORT": 5432, "SERVER_PORT": 8080, "FRONTEND_PORT": 5173, "S3_PORT": 8333 },
   "limite_de_dados": "Cada escritório só acessa os próprios dados, e só o titular vê ou altera financeiro, notas fiscais e Instagram.",
   "usa_docker": "sim",
   "modelo_ia": "sonnet",

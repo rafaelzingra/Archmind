@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import Janela from './Janela'
 import LinhaPendencia from './LinhaPendencia'
-import { usePendencias } from './pendencias'
+import type { Trabalho } from './dadosEstudio'
+import { useListaPrecisaDeVoce } from './pendencias'
 
 function Falha({ aoTentar, texto }: { aoTentar: () => void; texto: string }) {
   return (
@@ -14,8 +15,8 @@ function Falha({ aoTentar, texto }: { aoTentar: () => void; texto: string }) {
   )
 }
 
-function Lateral({ aoFechar }: { aoFechar: () => void }) {
-  const { itens, carregando, falhas, recarregar } = usePendencias()
+function Lateral({ aoFechar, trabalhos }: { aoFechar: () => void; trabalhos?: Trabalho[] }) {
+  const { itens, carregando, falhas, recarregar } = useListaPrecisaDeVoce(trabalhos)
   const tudoFalhou = falhas.length > 0 && itens.length === 0
   return (
     <Janela titulo="Avisos" aoFechar={aoFechar} lateral>
@@ -24,7 +25,7 @@ function Lateral({ aoFechar }: { aoFechar: () => void }) {
       {!carregando && !tudoFalhou && falhas.length > 0 && (
         <Falha texto="Lista incompleta: parte não foi carregada" aoTentar={() => void recarregar(falhas)} />
       )}
-      {!carregando && falhas.length === 0 && itens.length === 0 && <p className="secundario">Nada pede decisão agora</p>}
+      {!carregando && falhas.length === 0 && itens.length === 0 && <p className="secundario">Nada esperando decisão. Bom momento para olhar os projetos.</p>}
       {itens.length > 0 && (
         <ul className="lista painel-lista">
           {itens.map((i) => (
@@ -36,9 +37,9 @@ function Lateral({ aoFechar }: { aoFechar: () => void }) {
   )
 }
 
-export default function Sino() {
+export default function Sino({ trabalhos }: { trabalhos?: Trabalho[] }) {
   const [aberto, setAberto] = useState(false)
-  const { total } = usePendencias()
+  const { total } = useListaPrecisaDeVoce(trabalhos)
 
   return (
     <>
@@ -54,7 +55,7 @@ export default function Sino() {
         </svg>
         {total > 0 && <span className="sino-contagem">{total}</span>}
       </button>
-      {aberto && <Lateral aoFechar={() => setAberto(false)} />}
+      {aberto && <Lateral aoFechar={() => setAberto(false)} trabalhos={trabalhos} />}
     </>
   )
 }

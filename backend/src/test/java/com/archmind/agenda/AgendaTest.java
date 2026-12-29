@@ -231,7 +231,7 @@ class AgendaTest extends AcessoBase {
         t.put("tipo", "FESTA");
         mvc.perform(postJson("/api/compromissos", t, c))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.campos.tipo").exists());
+                .andExpect(jsonPath("$.campos.tipo").value("Escolha Reunião ou Obra"));
         mvc.perform(postJson("/api/compromissos", corpo("A", "2027-03-08", "nao-uuid"), c))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.campos.projeto").exists());

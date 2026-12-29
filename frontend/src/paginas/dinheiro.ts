@@ -1,12 +1,17 @@
+export type Nota = { numero: string; registradaEm: string; temPdf: boolean }
+
 export type Conta = {
   id: string
   tipo: 'PAGAR' | 'RECEBER'
   descricao: string
+  contraparte: string | null
+  nome: string
   valorCentavos: number
   vencimento: string
   baixada: boolean
   projeto: { id: string; nome: string; cliente: string } | null
   parcela: { numero: number; total: number } | null
+  nota: Nota | null
 }
 
 const LIMITE_CENTAVOS = 999_999_999
@@ -99,4 +104,10 @@ export function resumo(contas: Conta[], hoje: string) {
     } else if (c.vencimento <= fim) r.proximas += 1
   }
   return r
+}
+
+// Do que se trata a conta: "Casa Jatobá, parcela 3 de 5"; sem projeto, a descrição.
+export function detalheDaConta(c: Conta): string {
+  const parcela = c.parcela ? `, parcela ${c.parcela.numero} de ${c.parcela.total}` : ''
+  return `${c.projeto?.nome ?? c.descricao}${parcela}`
 }

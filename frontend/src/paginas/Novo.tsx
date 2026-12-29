@@ -23,12 +23,20 @@ import { ROTULO_TIPO, TIPOS } from './semana'
 
 type Projeto = { id: string; nome: string }
 
-export default function Novo({ aoFechar, aoSalvar }: { aoFechar: () => void; aoSalvar: (destino: string) => void }) {
+export default function Novo({
+  aoFechar,
+  aoSalvar,
+  tipoInicial,
+}: {
+  aoFechar: () => void
+  aoSalvar: (destino: string) => void
+  tipoInicial?: TipoNovo
+}) {
   const { estado } = useSessao()
   const { pathname } = useLocation()
   const papel = estado.fase === 'logado' ? estado.usuario.papel : 'EQUIPE'
 
-  const [tipo, setTipo] = useState<TipoNovo>(() => opcaoPadrao(pathname, papel))
+  const [tipo, setTipo] = useState<TipoNovo>(() => tipoInicial ?? opcaoPadrao(pathname, papel))
   const [v, setV] = useState<Valores>(() => valoresIniciais(hojeISO(), projetoDaRota(pathname)))
   const [projetos, setProjetos] = useState<Projeto[]>([])
   const [semProjetos, setSemProjetos] = useState(false)
@@ -141,7 +149,13 @@ export default function Novo({ aoFechar, aoSalvar }: { aoFechar: () => void; aoS
 
         {tipo === 'CONTA' && (
           <>
-            <Campo rotulo="De quem ou para quem" value={v.descricao} onChange={muda('descricao')} erro={campos.descricao} />
+            <Campo
+              rotulo={v.tipoConta === 'RECEBER' ? 'De quem' : 'Para quem'}
+              value={v.contraparte}
+              onChange={muda('contraparte')}
+              erro={campos.contraparte}
+            />
+            <Campo rotulo="Do que se trata" value={v.descricao} onChange={muda('descricao')} erro={campos.descricao} />
             <div className="linha-campos">
               <div className="campo">
                 <label htmlFor="novo-tipo-conta">Tipo</label>

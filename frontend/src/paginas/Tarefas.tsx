@@ -1,39 +1,34 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router'
 import { chamar, errosDeCampo, MSG_ERRO_GERAL } from '../api'
 import { hojeISO } from './etapas'
-import PlannerSemana from './PlannerSemana'
-import {
-  atrasada,
-  GRUPOS,
-  grupoDe,
-  ordenar,
-  rotuloAbertas,
-  segundaDe,
-  semanaValida,
-  type Tarefa,
-} from './dadosTarefas'
+import JanelaTarefa from './JanelaTarefa'
+import PlannerSemana, { NavegarSemana } from './PlannerSemana'
+import Salvo from './Salvo'
+import { diaDestaque, GRUPOS, grupoDe, ordenar, rotuloAbertas, segundaDe, semanaValida, type Tarefa } from './dadosTarefas'
 
 export type Acoes = {
   alternar: (t: Tarefa) => void
   mover: (t: Tarefa, dia: string | null) => void
-  excluir: (t: Tarefa) => void
+  abrir: (t: Tarefa) => void
 }
 
 export function Linha({ t, acoes }: { t: Tarefa; acoes: Acoes }) {
+  const destaque = diaDestaque(t)
   return (
     <li className="tarefa">
       <label className="tarefa-marca">
         <input type="checkbox" checked={t.concluida} onChange={() => acoes.alternar(t)} aria-label={`Concluir ${t.titulo}`} />
       </label>
       <span className="tarefa-texto">
-        <strong className={t.concluida ? 'riscado' : undefined}>{t.titulo}</strong>
-        <span className="secundario">{t.projeto?.nome ?? 'Escritório'}</span>
-        {atrasada(t) && <span className="vencido">Atrasada</span>}
+        <button type="button" className={t.concluida ? 'tarefa-titulo riscado' : 'tarefa-titulo'} onClick={() => acoes.abrir(t)}>
+          {t.titulo}
+        </button>
+        <span className="tarefa-detalhe">
+          <span className="secundario">{t.projeto?.nome ?? 'Escritório'}</span>
+          {destaque && <span className="vencido">{destaque}</span>}
+        </span>
       </span>
-      <button type="button" className="botao-claro botao-excluir" onClick={() => acoes.excluir(t)} aria-label={`Excluir ${t.titulo}`}>
-        Excluir
-      </button>
     </li>
   )
 }
@@ -52,6 +47,13 @@ export default function Tarefas() {
   const [erroTitulo, setErroTitulo] = useState('')
   const [erroRapido, setErroRapido] = useState('')
   const [adicionando, setAdicionando] = useState(false)
+  const [aberta, setAberta] = useState<Tarefa | null>(null)
+  const [erroJanela, setErroJanela] = useState({ titulo: '', geral: '' })
+  const [enviandoJanela, setEnviandoJanela] = useState(false)
+  const [salvos, setSalvos] = useState(0)
+  const campoRapido = useRef<HTMLInputElement>(null)
+  const tituloPagina = useRef<HTMLHeadingElement>(null)
+  const devolverFoco = useRef(false)
 
   const carregar = useCallback(async () => {
     const r = await chamar('/api/tarefas')
@@ -96,6 +98,60 @@ export default function Tarefas() {
     else setErroRapido(MSG_ERRO_GERAL)
   }
 
+  // R6: se o botão que abriu a janela sumiu, o foco vai ao campo da lista ou ao título do planner.
+  useEffect(() => {
+    if (aberta !== null || !devolverFoco.current) return
+    devolverFoco.current = false
+    const ativo = document.activeElement
+    if (ativo && ativo !== document.body && ativo.isConnected) return
+    ;(visao === 'lista' ? campoRapido.current : tituloPagina.current)?.focus()
+  }, [aberta, visao])
+
+  function abrir(t: Tarefa) {
+    setErroJanela({ titulo: '', geral: '' })
+    setAberta(t)
+  }
+
+  function fechar() {
+    devolverFoco.current = true
+    setAberta(null)
+  }
+
+  async function aposFalhaDaJanela(status: number, campo?: string) {
+    if (status === 400)
+      setErroJanela({
+        titulo: campo ?? 'Informe o título da tarefa (até 200 caracteres)',
+        geral: '',
+      })
+    else if (status === 404) {
+      fechar()
+      await aposFalha(404)
+    } else setErroJanela({ titulo: '', geral: MSG_ERRO_GERAL })
+  }
+
+  async function salvarJanela(t: Tarefa, titulo: string, dia: string | null) {
+    setErroJanela({ titulo: '', geral: '' })
+    setEnviandoJanela(true)
+    const r = await chamar(`/api/tarefas/${t.id}`, 'PATCH', { titulo, dia })
+    setEnviandoJanela(false)
+    if (r.status === 200) {
+      setTarefas((ts) => ordenar(ts.map((x) => (x.id === t.id ? r.corpo : x))))
+      setSalvos((n) => n + 1)
+      fechar()
+    } else await aposFalhaDaJanela(r.status, errosDeCampo(r).titulo)
+  }
+
+  async function excluirJanela(t: Tarefa) {
+    setErroJanela({ titulo: '', geral: '' })
+    setEnviandoJanela(true)
+    const r = await chamar(`/api/tarefas/${t.id}`, 'DELETE')
+    setEnviandoJanela(false)
+    if (r.status === 204) {
+      setTarefas((ts) => ts.filter((x) => x.id !== t.id))
+      fechar()
+    } else await aposFalhaDaJanela(r.status)
+  }
+
   async function aposFalha(status: number) {
     if (status === 404) {
       await carregar()
@@ -113,13 +169,7 @@ export default function Tarefas() {
   const acoes: Acoes = {
     alternar: (t) => alterar(t, { concluida: !t.concluida }),
     mover: (t, dia) => alterar(t, { dia }),
-    excluir: async (t) => {
-      if (!window.confirm(`Excluir a tarefa "${t.titulo}"?`)) return
-      setAviso('')
-      const r = await chamar(`/api/tarefas/${t.id}`, 'DELETE')
-      if (r.status === 204) setTarefas((ts) => ts.filter((x) => x.id !== t.id))
-      else await aposFalha(r.status)
-    },
+    abrir,
   }
 
   const abertas = tarefas.filter((t) => !t.concluida).length
@@ -128,14 +178,19 @@ export default function Tarefas() {
   return (
     <>
       <div className="titulo-linha">
-        <h1>{pronto ? rotuloAbertas(abertas) : 'Tarefas'}</h1>
-        <div className="alternador" role="group" aria-label="Visão">
-          <button type="button" aria-pressed={visao === 'lista'} onClick={() => trocarVisao('lista')}>
-            Lista
-          </button>
-          <button type="button" aria-pressed={visao === 'planner'} onClick={() => trocarVisao('planner')}>
-            Planner da semana
-          </button>
+        <h1 ref={tituloPagina} tabIndex={-1}>
+          {pronto ? rotuloAbertas(abertas) : 'Tarefas'}
+        </h1>
+        <div className="titulo-acoes">
+          {pronto && visao === 'planner' && <NavegarSemana semana={semana} aoTrocarSemana={irParaSemana} />}
+          <div className="alternador" role="group" aria-label="Visão">
+            <button type="button" aria-pressed={visao === 'lista'} onClick={() => trocarVisao('lista')}>
+              Lista
+            </button>
+            <button type="button" aria-pressed={visao === 'planner'} onClick={() => trocarVisao('planner')}>
+              Planner da semana
+            </button>
+          </div>
         </div>
       </div>
 
@@ -149,21 +204,24 @@ export default function Tarefas() {
 
       {pronto && (
         <>
-          <form className="adicionar-rapido" onSubmit={adicionarRapido} noValidate>
-            <div className="campo">
-              <input
-                aria-label="Nova tarefa para hoje"
-                placeholder="Escreva uma tarefa para hoje"
-                value={titulo}
-                onChange={(e) => setTitulo(e.target.value)}
-                aria-invalid={erroTitulo ? true : undefined}
-              />
-              {erroTitulo && <p className="erro-campo">{erroTitulo}</p>}
-            </div>
-            <button type="submit" className="botao-claro" disabled={adicionando}>
-              Adicionar
-            </button>
-          </form>
+          {visao === 'lista' && (
+            <form className="adicionar-rapido" onSubmit={adicionarRapido} noValidate>
+              <div className="campo">
+                <input
+                  ref={campoRapido}
+                  aria-label="Escreva uma tarefa para hoje"
+                  placeholder="Escreva uma tarefa para hoje"
+                  value={titulo}
+                  onChange={(e) => setTitulo(e.target.value)}
+                  aria-invalid={erroTitulo ? true : undefined}
+                />
+                {erroTitulo && <p className="erro-campo">{erroTitulo}</p>}
+              </div>
+              <button type="submit" className="botao-claro" disabled={adicionando}>
+                Adicionar
+              </button>
+            </form>
+          )}
           {erroRapido && (
             <p role="alert" className="erro-form">
               {erroRapido}
@@ -188,9 +246,23 @@ export default function Tarefas() {
               )
             })}
 
-          {visao === 'planner' && <PlannerSemana tarefas={tarefas} semana={semana} aoTrocarSemana={irParaSemana} acoes={acoes} />}
+          {visao === 'planner' && <PlannerSemana tarefas={tarefas} semana={semana} acoes={acoes} />}
         </>
       )}
+
+      {aberta && (
+        <JanelaTarefa
+          key={aberta.id}
+          tarefa={aberta}
+          erroTitulo={erroJanela.titulo}
+          erroGeral={erroJanela.geral}
+          enviando={enviandoJanela}
+          aoSalvar={(titulo, dia) => salvarJanela(aberta, titulo, dia)}
+          aoExcluir={() => excluirJanela(aberta)}
+          aoFechar={fechar}
+        />
+      )}
+      <Salvo chave={salvos} />
     </>
   )
 }

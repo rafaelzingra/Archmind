@@ -102,6 +102,33 @@ class TarefasTest extends AcessoBase {
     }
 
     @Test
+    void editaTitulo() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String id = criar(c, Map.of("titulo", "Antigo"));
+        mvc.perform(patchJson("/api/tarefas/" + id, Map.of("titulo", "  Novo  "), c))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.titulo").value("Novo"));
+        mvc.perform(patchJson("/api/tarefas/" + id, Map.of("titulo", "Outro", "dia", "2027-02-01"), c))
+                .andExpect(jsonPath("$.titulo").value("Outro"))
+                .andExpect(jsonPath("$.dia").value("2027-02-01"));
+        mvc.perform(patchJson("/api/tarefas/" + id, Map.of("titulo", "  "), c))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.titulo").exists());
+        mvc.perform(patchJson("/api/tarefas/" + id, Map.of("titulo", "a".repeat(201)), c))
+                .andExpect(status().isBadRequest());
+        mvc.perform(patchJson("/api/tarefas/" + id, Map.of(), c))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.corpo").value("Informe o título, o dia ou o estado da tarefa"));
+        Cookie ze = outroEscritorio();
+        mvc.perform(patchJson("/api/tarefas/" + id, Map.of("titulo", "Invasor"), ze))
+                .andExpect(status().isNotFound());
+        mvc.perform(patchJson("/api/tarefas/" + java.util.UUID.randomUUID(), Map.of("titulo", "x"), c))
+                .andExpect(status().isNotFound());
+        org.junit.jupiter.api.Assertions.assertEquals(
+                "Outro", jdbc.queryForObject("select titulo from tarefa", String.class));
+    }
+
+    @Test
     void semSessaoDa401() throws Exception {
         mvc.perform(getCom("/api/tarefas")).andExpect(status().isUnauthorized());
         mvc.perform(postJson("/api/tarefas", Map.of("titulo", "x"))).andExpect(status().isUnauthorized());
