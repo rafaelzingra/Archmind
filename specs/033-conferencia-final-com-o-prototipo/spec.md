@@ -16,7 +16,7 @@ Cada tela foi feita em uma feature separada (024 a 032) e pequenas diferenças p
 
 Como dona do produto, quero uma lista das telas, janelas e ações do protótipo, para saber o que foi conferido.
 
-1. **Dado** o protótipo, **então** cada tela, janela e ação de `comportamento.js` e `telas.html` fora do Estúdio vira uma linha da lista (tela, ação, resultado esperado, texto exato do protótipo), no [Solutions](solutions.md).
+1. **Dado** o protótipo, **então** cada tela, janela e ação de `comportamento.js` e `telas.html` fora do Estúdio vira uma linha da lista (tela, ação, resultado esperado, texto exato do protótipo); todo `dlg` e todo `diga(...)` de `comportamento.js` aparece, no [Solutions](solutions.md).
 2. **Dado** uma ação do protótipo sem linha na lista, **então** a feature não está pronta (C1).
 
 ### US2 - Percorrer no computador (P1)
@@ -30,7 +30,7 @@ Como dona do produto, quero uma lista das telas, janelas e ações do protótipo
 
 ### US4 - Teste que guarda o resultado (P2)
 
-1. **Dado** a lista conferida, **então** um teste automatizado percorre as linhas (computador e celular) com os dados de exemplo semeados só no teste, para que uma feature futura não reabra a diferença.
+1. **Dado** a lista conferida, **então** um teste automatizado percorre as linhas (computador e celular) com as fixtures de exemplo só no teste, para que uma feature futura não reabra a diferença.
 
 ### Casos de borda
 
@@ -52,7 +52,7 @@ Como dona do produto, quero uma lista das telas, janelas e ações do protótipo
 
 ## Como saber que ficou certo
 
-- **C1:** a lista cobre todas as ações do protótipo fora do Estúdio; nenhuma ação sem linha.
+- **C1:** a lista cobre toda janela e toda mensagem `diga(...)` do protótipo fora do Estúdio; nenhuma sem linha.
 - **C2:** toda linha está marcada como igual, corrigida ou diferença listada no PR com o motivo.
 - **C3:** a lista foi executada no computador e no celular com prints comparados ao protótipo (celular só da janela visível).
 - **C4:** o teste de conferência passa e usa dados de exemplo só dentro do teste.

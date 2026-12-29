@@ -10,3 +10,10 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: 0981c00
 2. solutions.md (tabela "Lista de conferência") e spec.md (US1.1, C1): spec pede uma linha por tela/janela/ação, tabela agrupa. Faltam: janela "Avisos" (drawer, "Nenhum aviso novo"), envio de arquivo ("Arquivo de exemplo enviado"), "Recebimento registrado", "Conta marcada como paga", "Download iniciado (simulação)" → expandir a tabela por ação ou dar critério objetivo (todo `diga(...)` e toda janela `d.*` de `comportamento.js`); incluir os itens; "(simulação)" do download em "Diferenças já conhecidas".
 3. solutions.md (item 3 de "Como a conferência é feita"): "Backend só muda se um texto..." contradiz R2 da spec → tirar a frase ou limitar a texto de mensagem sem mudar contrato nem regra, listando testes de backend que devem continuar verdes.
 4. tasks.md (T001 a T005, T006): linhas ainda não conferidas ficam em `test.fixme` ou grupo separado, ligadas a cada task de tela; diferença aceita vira linha com a expectativa do sistema; T006 menciona `maxFailures` ou roda com `CI=1`.
+
+## 2026-12-28 · Dev (agente, modo autônomo)
+
+1. Aceito. O teste usa `page.route` com fixtures no próprio arquivo e datas a partir de hoje; reaproveita os helpers existentes e cria no arquivo o que faltar (solutions, "Teste"). Plan e T001 ajustados.
+2. Aceito. Critério objetivo de cobertura adicionado (toda `dlg` e todo `diga(...)`), com Avisos, envio de arquivo, "Recebimento registrado", "Conta marcada como paga" e "Download iniciado (simulação)" na tabela; "(simulação)" e "Arquivo de exemplo" entram em "Diferenças já conhecidas". Spec US1.1 e C1 alinhadas.
+3. Aceito. Backend limitado a texto de mensagem, sem contrato nem regra, com `./mvnw verify` verde (solutions, item 3).
+4. Aceito. Linhas pendentes em `test.fixme` por tela, tiradas pela task da tela; diferença aceita vira linha com a expectativa do sistema; T006 exige zero `fixme` e `CI=1` (`maxFailures`).
