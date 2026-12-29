@@ -203,3 +203,12 @@ As Features 011 a 016 foram feitas juntas, por pedido do dono em 28/12/2026: os 
 - **Depende de:** 011, 014, 016.
 - **Decisões tomadas:** entrega ainda não aprovada também é compartilhada, e o agente avisa quando se apoia nela. Os trabalhos antigos de marcenaria passam a aparecer como do agente de design 3D.
 - **Interface:** a tela Estúdio passa de cinco para quatro agentes, sem outra mudança.
+
+### Feature 037 - Sequência dos agentes
+
+- **Problema:** depois de aprovar uma entrega, a arquiteta ainda precisa chamar o próximo agente e escrever outro pedido.
+- **Resultado esperado:** ao aprovar a arquitetura, o Design 3D começa a partir dela. Ao aprovar o 3D, começa o Projeto executivo.
+- **Fora de escopo:** chamar a revisão de executivos, que depende das pranchas em PDF; refazer o trabalho seguinte quando o anterior é devolvido.
+- **Depende de:** 011, 036.
+- **Decisões tomadas:** ela pode pedir o próximo agente à parte, antes de aprovar, e nesse caso a aprovação não repete o pedido. Uma caixa na conferência mostra o que vai começar e deixa aprovar sem seguir. O comentário ao aprovar vai para o próximo agente.
+- **Interface:** `specs/037-sequencia-dos-agentes/`.
