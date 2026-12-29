@@ -17,3 +17,9 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: 0981c00
 2. Aceito. Critério objetivo de cobertura adicionado (toda `dlg` e todo `diga(...)`), com Avisos, envio de arquivo, "Recebimento registrado", "Conta marcada como paga" e "Download iniciado (simulação)" na tabela; "(simulação)" e "Arquivo de exemplo" entram em "Diferenças já conhecidas". Spec US1.1 e C1 alinhadas.
 3. Aceito. Backend limitado a texto de mensagem, sem contrato nem regra, com `./mvnw verify` verde (solutions, item 3).
 4. Aceito. Linhas pendentes em `test.fixme` por tela, tiradas pela task da tela; diferença aceita vira linha com a expectativa do sistema; T006 exige zero `fixme` e `CI=1` (`maxFailures`).
+
+## 2026-12-28 · Arquiteto (agente, modo autônomo)
+
+Status: PASS · etapa: solutions-plan-tasks · commit: 61fc5a9
+
+Rodada 2: os 4 achados da rodada 1 estão resolvidos. Sem achado novo.
