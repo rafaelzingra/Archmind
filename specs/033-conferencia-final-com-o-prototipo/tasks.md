@@ -7,7 +7,7 @@ Feitas na `feat/033-conferencia-final-com-o-prototipo`, criada a partir da `spec
 - [x] T003 [US2, US3] **Agenda e Tarefas iguais**: linhas adicionadas ao teste, diferenças corrigidas ou listadas; passam nos dois tamanhos e saem do `test.fixme`
 - [x] T004 [US2, US3] **Cotações, Projetos e Financeiro iguais**: linhas adicionadas ao teste, diferenças corrigidas ou listadas; passam nos dois tamanhos e saem do `test.fixme`
 - [x] T005 [US2, US3] **Instagram igual e fecho**: linhas do Instagram no teste, diferenças corrigidas ou listadas; todas as linhas da lista do Solutions têm resultado (C1, C2)
-- [ ] T006 [US2, US3] **CI verde e validação ponta a ponta**: `npx tsc -b`, `npm run test` e `./mvnw verify` verdes, sem `test.fixme` restante e com `CI=1` (`maxFailures`) no Playwright; `docker compose up --build` percorrido no computador e no celular; prints comparados com o protótipo; PR para a `develop` com a lista de correções e de diferenças (tela, protótipo, sistema, motivo) e o check "CI results" verde
+- [x] T006 [US2, US3] **CI verde e validação ponta a ponta**: `npx tsc -b`, `npm run test` e `./mvnw verify` verdes, sem `test.fixme` restante e com `CI=1` (`maxFailures`) no Playwright; `docker compose up --build` percorrido no computador e no celular; prints comparados com o protótipo; PR para a `develop` com a lista de correções e de diferenças (tela, protótipo, sistema, motivo) e o check "CI results" verde
 
 ## Ordem
 
