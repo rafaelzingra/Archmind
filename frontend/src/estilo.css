@@ -904,6 +904,22 @@ input[type='checkbox'] {
   overflow: hidden;
   cursor: grab;
 }
+/* Onde o compromisso cai se for solto agora */
+.previa-horario {
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  z-index: 1;
+  padding: 5px 8px;
+  border: 2px solid var(--acao);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 85%);
+  color: var(--acao);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.25;
+  pointer-events: none;
+}
 /* Compromisso curto: só o título cabe; o horário fica na dica e para o leitor de tela */
 .semana-grade .item-curto strong {
   white-space: nowrap;

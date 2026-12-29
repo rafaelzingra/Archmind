@@ -34,7 +34,7 @@ public class AgendaController {
 
     public record Corpo(String titulo, String tipo, String dia, String inicio, String fim, String projetoId, String local) {}
 
-    public record NovoDia(String dia) {}
+    public record NovoDia(String dia, String inicio, String fim) {}
 
     private static final int MAXIMO_DIAS = 42;
     private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm");
@@ -175,6 +175,17 @@ public class AgendaController {
 
     private record Validado(String titulo, String tipo, LocalDate dia, LocalTime inicio, LocalTime fim, UUID projeto, String local) {}
 
+    private static void validarHoras(LocalTime inicio, LocalTime fim, Map<String, String> erros) {
+        if (inicio == null) {
+            erros.put("inicio", "Informe a hora de início");
+        }
+        if (fim == null) {
+            erros.put("fim", "Informe a hora de fim");
+        } else if (inicio != null && !fim.isAfter(inicio)) {
+            erros.put("fim", "A hora de fim precisa ser depois do início");
+        }
+    }
+
     private Validado validar(Corpo c, UUID escritorio) {
         Map<String, String> erros = Validacao.novo();
         String titulo = c.titulo() == null ? "" : c.titulo().trim();
@@ -191,14 +202,7 @@ public class AgendaController {
         }
         LocalTime inicio = horaOuNula(c.inicio());
         LocalTime fim = horaOuNula(c.fim());
-        if (inicio == null) {
-            erros.put("inicio", "Informe a hora de início");
-        }
-        if (fim == null) {
-            erros.put("fim", "Informe a hora de fim");
-        } else if (inicio != null && !fim.isAfter(inicio)) {
-            erros.put("fim", "A hora de fim precisa ser depois do início");
-        }
+        validarHoras(inicio, fim, erros);
         String local = c.local() == null ? null : c.local().trim();
         if (local != null && local.length() > 120) {
             erros.put("local", "O local pode ter até 120 caracteres");
@@ -283,11 +287,27 @@ public class AgendaController {
             @AuthenticationPrincipal UsuarioLogado u, @PathVariable String id, @RequestBody NovoDia corpo) {
         UUID uuid = idOu404(id);
         buscar(uuid, u.escritorioId());
+        Map<String, String> erros = Validacao.novo();
         LocalDate dia = dataOuNula(corpo.dia());
         if (dia == null) {
-            throw ApiException.invalido(Map.of("dia", "Informe o dia"));
+            erros.put("dia", "Informe o dia");
         }
-        jdbc.update("update compromisso set dia = ? where id = ? and escritorio_id = ?", dia, uuid, u.escritorioId());
+        // Sem início e fim, o horário fica como está.
+        boolean mudaHora = corpo.inicio() != null || corpo.fim() != null;
+        LocalTime inicio = horaOuNula(corpo.inicio());
+        LocalTime fim = horaOuNula(corpo.fim());
+        if (mudaHora) {
+            validarHoras(inicio, fim, erros);
+        }
+        Validacao.falharSeHouver(erros);
+        jdbc.update(
+                "update compromisso set dia = ?, inicio = coalesce(?::time, inicio), fim = coalesce(?::time, fim)"
+                        + " where id = ? and escritorio_id = ?",
+                dia,
+                inicio,
+                fim,
+                uuid,
+                u.escritorioId());
         return buscar(uuid, u.escritorioId());
     }
 

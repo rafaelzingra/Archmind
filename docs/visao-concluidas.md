@@ -195,6 +195,15 @@ As Features 011 a 016 foram feitas juntas, por pedido do dono em 28/12/2026: os 
 - **Decisões tomadas:** a lista de conferência sai de `docs/prototipo/fonte/comportamento.js`, ação por ação. Os dados de exemplo ficam só nos testes.
 - **Interface:** protótipo, todas as telas menos "Estúdio".
 
+### Feature 035 - Arrastar o horário na Agenda
+
+- **Problema:** arrastar um compromisso muda só o dia. Para mudar a hora é preciso abrir a edição.
+- **Resultado esperado:** no computador, arrastar o compromisso para cima ou para baixo muda o horário, no mesmo dia ou em outro, com o novo horário à vista antes de soltar.
+- **Fora de escopo:** esticar o compromisso para mudar a duração; arrastar no celular.
+- **Depende de:** 026.
+- **Decisões tomadas:** o dono pediu para arrastar também o horário. O horário vai de 15 em 15 minutos e a duração se mantém. Soltar sobre o nome do dia muda só o dia.
+- **Interface:** sem protótipo.
+
 ### Feature 036 - Agentes com acesso a todas as entregas
 
 - **Problema:** o agente de arquitetura fez o projeto e, ao pedir o 3D dele, o agente de design 3D não tinha acesso à entrega e não soube o que fazer.

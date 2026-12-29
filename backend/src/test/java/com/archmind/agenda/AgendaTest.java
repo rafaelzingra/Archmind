@@ -154,6 +154,23 @@ class AgendaTest extends AcessoBase {
     }
 
     @Test
+    void mudarODiaComHorarioGravaOsDois() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String url = "/api/compromissos/" + criar(c, corpo("A", "2027-03-08", null)) + "/dia";
+        mvc.perform(com(patch(url), Map.of("dia", "2027-03-12", "inicio", "14:15", "fim", "15:45"), c))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.dia").value("2027-03-12"))
+                .andExpect(jsonPath("$.inicio").value("14:15"))
+                .andExpect(jsonPath("$.fim").value("15:45"));
+        mvc.perform(com(patch(url), Map.of("dia", "2027-03-12", "inicio", "16:00"), c))
+                .andExpect(status().isBadRequest());
+        mvc.perform(com(patch(url), Map.of("dia", "2027-03-12", "inicio", "16:00", "fim", "15:00"), c))
+                .andExpect(status().isBadRequest());
+        mvc.perform(getCom("/api/agenda?de=2027-03-12&ate=2027-03-12", c))
+                .andExpect(jsonPath("$.compromissos[0].inicio").value("14:15"));
+    }
+
+    @Test
     void prazosDeProjetosAparecemInclusiveEmObra() throws Exception {
         Cookie c = criarContaTitular("ana@studio.com");
         String p = projeto(c, "Casa A", "2027-03-10");

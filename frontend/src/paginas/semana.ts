@@ -107,6 +107,31 @@ const minutos = (hhmm: string) => {
   return h * 60 + m
 }
 
+const hhmm = (min: number) => `${p2(Math.floor(min / 60))}:${p2(min % 60)}`
+
+const PASSO = 15 // minutos
+const FIM_DO_DIA = 23 * 60 + 59
+
+// Horário de um compromisso solto com o topo em `topo` minutos a partir da primeira hora da grade.
+// Vai de 15 em 15 minutos, mantém a duração e não sai da grade. Tremor pequeno não muda o horário.
+export function horarioSolto(c: { inicio: string; fim: string }, topo: number, horas: number[]): { inicio: string; fim: string } {
+  const inicio = minutos(c.inicio)
+  const duracao = minutos(c.fim) - inicio
+  const primeiro = horas[0] * 60
+  const pedido = primeiro + topo
+  if (Math.abs(pedido - inicio) <= PASSO / 2) return { inicio: c.inicio, fim: c.fim }
+  const limite = Math.min((horas[horas.length - 1] + 1) * 60, FIM_DO_DIA)
+  const ultimo = Math.floor((limite - duracao) / PASSO) * PASSO
+  const novo = Math.max(primeiro, Math.min(ultimo, Math.round(pedido / PASSO) * PASSO))
+  return { inicio: hhmm(novo), fim: hhmm(novo + duracao) }
+}
+
+// Posição, em minutos, de um horário na grade (para a prévia ao arrastar)
+export function naGrade(h: { inicio: string; fim: string }, primeiraHora: number): { topo: number; altura: number } {
+  const inicio = minutos(h.inicio)
+  return { topo: inicio - primeiraHora * 60, altura: Math.max(minutos(h.fim) - inicio, ALTURA_MINIMA) }
+}
+
 // Horas mostradas na grade: das 8 às 18, mais o que algum compromisso pedir.
 export function horasDaGrade(compromissos: Compromisso[]): number[] {
   const de = Math.min(8, ...compromissos.map((c) => Math.floor(minutos(c.inicio) / 60)))

@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 import {
   diasVisiveis,
+  horarioSolto,
   horasDaGrade,
   ROTULO_TIPO,
   rotuloDiaMinusculo,
@@ -46,6 +47,17 @@ test.describe('regras da semana (unidade)', () => {
     )
     expect(textoDoOrcamento({ solicitante: 'Lia Fontes' })).toBe('Orçamento de Lia Fontes')
     expect(rotuloDiaMinusculo('2027-01-13')).toBe('quarta')
+  })
+
+  test('horário solto: de 15 em 15, mantém a duração, ignora tremor e não sai da grade', () => {
+    const horas = horasDaGrade([])
+    const c = { inicio: '10:00', fim: '11:30' }
+    expect(horarioSolto(c, 250, horas)).toEqual({ inicio: '12:15', fim: '13:45' })
+    expect(horarioSolto({ inicio: '10:10', fim: '11:00' }, 135, horas)).toEqual({ inicio: '10:10', fim: '11:00' })
+    expect(horarioSolto(c, -40, horas)).toEqual({ inicio: '08:00', fim: '09:30' })
+    expect(horarioSolto(c, 590, horas)).toEqual({ inicio: '16:30', fim: '18:00' })
+    const ateMeiaNoite = Array.from({ length: 16 }, (_, i) => 8 + i)
+    expect(horarioSolto(c, 950, ateMeiaNoite)).toEqual({ inicio: '22:15', fim: '23:45' })
   })
 
   test('C4: o tipo VISITA aparece como Obra', () => {
