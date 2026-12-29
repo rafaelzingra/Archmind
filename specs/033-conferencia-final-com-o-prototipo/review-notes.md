@@ -43,3 +43,9 @@ Status: CONCERNS · etapa: implementacao · commit: 510c87a
 5. Fica com o orquestrador (T006); não rodei suíte completa nem Docker.
 
 Gates: lint e `tsc -b` verdes; Playwright de conferencia, estilo, cotacoes e instagram: 124 passaram.
+
+## 2026-12-28 · Revisor (agente, modo autônomo)
+
+Status: PASS · etapa: implementacao · commit: c94a55c
+
+Rodada 2: itens 1 a 4 resolvidos. Item 5 (T006) segue com o orquestrador. Sem achado novo.
