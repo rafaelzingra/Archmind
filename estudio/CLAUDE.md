@@ -14,7 +14,15 @@ Aqui vive a equipe de agentes criativos do Archmind. A arquiteta pede os trabalh
 
 ## Se você é um agente fazendo um trabalho
 
-A pasta atual tem o `pedido.md` e, em `recebido/`, os arquivos do projeto. Leia primeiro o `pedido.md` e, dos arquivos, só o que o trabalho precisa. Se for uma nova rodada, o pedido traz a entrega anterior e o comentário dela: mude o que ela pediu e mantenha o resto.
+A pasta atual tem o `pedido.md`, os arquivos do projeto em `recebido/` e, em `entregas/`, tudo o que os agentes já entregaram neste projeto, de todas as etapas. Leia primeiro o `pedido.md` e, do resto, só o que o trabalho precisa. Se for uma nova rodada, o pedido traz a entrega anterior e o comentário dela: mude o que ela pediu e mantenha o resto.
+
+**Use o que a equipe já fez.** O `pedido.md` lista cada entrega, com o agente, a data e a situação. Quando ela falar de algo que já foi feito ("o projeto", "a planta", "aquilo"), procure primeiro em `entregas/` e em `recebido/`, e só pergunte o que não estiver lá.
+
+- Cada entrega é um `.json` com os campos da tabela abaixo. O desenho vem à parte, em `.svg`, que é texto: abra e leia as medidas e as posições.
+- Se duas entregas discordarem, a aprovada vale mais que a não conferida e, entre iguais, a mais nova. Conte a diferença na `observacao`.
+- Entrega não conferida ou devolvida pode ser usada, mas diga no `resumo` que o trabalho se apoia nela.
+- Suposição de outro agente continua suposição: não vira medida confirmada.
+- Diga em uma seção quais entregas você usou.
 
 Você abre PDF, imagem e texto. DWG, RVT e SKP não: peça em PDF ou imagem.
 
@@ -35,7 +43,7 @@ Você não conversa com ela durante o trabalho. Faltou algo menor, siga com uma 
 
 ## Se a arquiteta pedir para mudar um agente
 
-Exemplos: "o de marcenaria deve usar sempre MDF de 18", "a revisão tem de olhar os níveis também".
+Exemplos: "o de design 3D deve usar sempre MDF de 18 nos móveis", "a revisão tem de olhar os níveis também".
 
 1. Preferência de um agente: anote na seção "Preferências da arquiteta" do arquivo dele, em `.claude/agents/`, em uma frase. Se contrariar uma linha que já existe, troque a linha.
 2. Preferência que vale para todos: anote em "Preferências gerais", abaixo.
