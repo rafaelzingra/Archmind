@@ -105,3 +105,9 @@ export function resumo(contas: Conta[], hoje: string) {
   }
   return r
 }
+
+// Do que se trata a conta: "Casa Jatobá, parcela 3 de 5"; sem projeto, a descrição.
+export function detalheDaConta(c: Conta): string {
+  const parcela = c.parcela ? `, parcela ${c.parcela.numero} de ${c.parcela.total}` : ''
+  return `${c.projeto?.nome ?? c.descricao}${parcela}`
+}

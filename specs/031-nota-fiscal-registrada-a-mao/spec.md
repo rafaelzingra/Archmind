@@ -17,7 +17,7 @@ Depois de receber uma parcela, a arquiteta não vê se a nota dela já saiu. O o
 Como arquiteta, quero ter à mão os dados da nota, para emitir no site sem redigitar.
 
 1. **Dado** conta a receber já baixada e sem nota, **então** a linha mostra o botão "Emitir nota fiscal" (R1).
-2. **Dado** o clique, **então** abre a janela (024) "Emitir nota fiscal" com Cliente, Serviço ("Projeto de arquitetura, <descrição da conta>") e Valor, cada um com botão "Copiar" (confirma com o aviso "Copiado").
+2. **Dado** o clique, **então** abre a janela (024) "Emitir nota fiscal" com Cliente, Serviço ("Projeto de arquitetura, <projeto e parcela; sem projeto, a descrição da conta>") e Valor, cada um com botão "Copiar" (confirma com o aviso "Copiado").
 3. **Dado** a janela, **então** ela diz com clareza, no alto: "O Archmind não emite a nota. Emita no site da prefeitura ou no portal nacional e volte aqui para registrar o número." com o link "Portal nacional" para `https://www.nfse.gov.br` (abre em outra aba).
 4. **Dado** conta a pagar, ou a receber ainda não baixada, **então** não há botão de nota.
 

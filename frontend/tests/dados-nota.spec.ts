@@ -17,7 +17,9 @@ const base: Conta = {
 }
 
 test('texto do serviço', () => {
-  expect(textoServico('Parcela 2 de 4')).toBe('Projeto de arquitetura, Parcela 2 de 4')
+  expect(textoServico({ ...base, descricao: 'Consultoria' })).toBe('Projeto de arquitetura, Consultoria')
+  const projeto = { id: 'p1', nome: 'Casa Jatobá', cliente: 'Helena' }
+  expect(textoServico({ ...base, projeto, parcela: { numero: 3, total: 5 } })).toBe('Projeto de arquitetura, Casa Jatobá, parcela 3 de 5')
 })
 
 test('número da nota: de 1 a 30 caracteres depois do trim', () => {

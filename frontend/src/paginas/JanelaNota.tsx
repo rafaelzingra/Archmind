@@ -46,13 +46,13 @@ function Dados({ conta, copiar }: { conta: Conta; copiar: boolean }) {
   return (
     <dl className="nota-dados">
       <Dado rotulo="Cliente" valor={conta.nome} copiar={copiar} />
-      <Dado rotulo="Serviço" valor={textoServico(conta.descricao)} copiar={copiar} />
+      <Dado rotulo="Serviço" valor={textoServico(conta)} copiar={copiar} />
       <Dado rotulo="Valor" valor={reais(conta.valorCentavos)} copiar={copiar} />
     </dl>
   )
 }
 
-function Emitir({ conta, aoMudou, aoAtualizar }: Omit<Props, 'aoFechar'>) {
+function Emitir({ conta, aoMudou, aoAtualizar, aoFechar }: Props) {
   const [numero, setNumero] = useState('')
   const [pdf, setPdf] = useState<File | null>(null)
   const [erros, setErros] = useState<Record<string, string>>({})
@@ -124,6 +124,9 @@ function Emitir({ conta, aoMudou, aoAtualizar }: Omit<Props, 'aoFechar'>) {
         <div className="acoes">
           <button type="submit" className="botao" disabled={enviando}>
             Registrar nota
+          </button>
+          <button type="button" className="botao-claro" onClick={aoFechar}>
+            Cancelar
           </button>
         </div>
       </form>
@@ -211,7 +214,7 @@ export default function JanelaNota({ conta, aoMudou, aoAtualizar, aoFechar }: Pr
         {conta.nota ? (
           <Ver conta={conta} aoMudou={aoMudou} aoAtualizar={aoAtualizar} />
         ) : (
-          <Emitir conta={conta} aoMudou={aoMudou} aoAtualizar={aoAtualizar} />
+          <Emitir conta={conta} aoMudou={aoMudou} aoAtualizar={aoAtualizar} aoFechar={aoFechar} />
         )}
       </div>
     </Janela>

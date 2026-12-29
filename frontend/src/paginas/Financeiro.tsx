@@ -6,6 +6,7 @@ import { dizer } from './Recado'
 import JanelaNota from './JanelaNota'
 import { MSG_CONTA_MUDOU, podeEmitirNota } from './dadosNota'
 import {
+  detalheDaConta,
   diaCurto,
   emAtraso,
   mesValido,
@@ -32,12 +33,7 @@ function Linha({
   const receber = c.tipo === 'RECEBER'
   const atraso = emAtraso(c, hoje)
   const estado = c.baixada ? (receber ? 'Recebida' : 'Paga') : atraso ? 'Em atraso' : 'Em aberto'
-  const detalhe = [
-    c.projeto?.nome ?? (c.descricao === c.nome ? null : c.descricao),
-    c.parcela ? `parcela ${c.parcela.numero} de ${c.parcela.total}` : null,
-  ]
-    .filter(Boolean)
-    .join(', ')
+  const detalhe = c.descricao === c.nome && !c.projeto && !c.parcela ? '' : detalheDaConta(c)
   return (
     <li className="conta">
       <span className="conta-texto">

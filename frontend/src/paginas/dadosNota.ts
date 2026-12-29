@@ -1,4 +1,4 @@
-import type { Conta } from './dinheiro'
+import { detalheDaConta, type Conta } from './dinheiro'
 
 export const NUMERO_MAXIMO = 30
 export const PDF_MAXIMO_BYTES = 50 * 1024 * 1024
@@ -13,8 +13,8 @@ export function podeEmitirNota(c: Conta): boolean {
   return c.tipo === 'RECEBER' && c.baixada && !c.nota
 }
 
-export function textoServico(descricao: string): string {
-  return `Projeto de arquitetura, ${descricao}`
+export function textoServico(c: Conta): string {
+  return `Projeto de arquitetura, ${detalheDaConta(c)}`
 }
 
 export function erroNumero(numero: string): string {
