@@ -339,13 +339,182 @@ for (const [nome, viewport] of [
       })
     })
     test.describe('Cotações', () => {
-      test.fixme('linhas de Cotações (T004)', async () => {})
+      const SEM = { levantamento: null, estudo: null, anteprojeto: null, executivo: null }
+      const c = (id: string, nome: string, situacao: string, extra: Record<string, unknown> = {}) => ({ ...cot(id, nome, situacao), valores: { ...SEM }, totalCentavos: null, ...extra })
+      async function cotacoes(page: Page) {
+        const lista = [
+          c('n1', 'Marina Couto', 'NOVO'),
+          c('e1', 'Lia Fontes', 'A_ENVIAR', { prazoOrcamento: '2027-01-14' }),
+          c('g1', 'Grupo Sereno', 'AGUARDANDO', { enviadoEm: '2027-01-08T12:00:00-03:00', valores: { ...SEM, levantamento: 1840000 }, totalCentavos: 1840000 }),
+          c('a1', 'Bianca Teles', 'ACEITO', { aceitoEm: '2027-01-06T12:00:00-03:00', projetoId: 'p9', valores: { ...SEM, levantamento: 2160000 }, totalCentavos: 2160000 }),
+        ]
+        const tarefas: unknown[] = []
+        await preparar(page, async (p) => {
+          await p.route('**/api/cotacoes', (r) => r.fulfill({ status: 200, json: lista }))
+          await p.route('**/api/tarefas', (r) => {
+            if (r.request().method() === 'POST') {
+              tarefas.push(r.request().postDataJSON())
+              return r.fulfill({ status: 201, json: { id: 't9', ...r.request().postDataJSON(), concluida: false, projeto: null } })
+            }
+            return r.fulfill({ status: 200, json: [] })
+          })
+          await p.route(/\/api\/cotacoes\/[^/]+$/, (r) => r.fulfill({ status: 200, json: lista.find((x) => r.request().url().endsWith(x.id)) }))
+          await p.route(/\/api\/cotacoes\/[^/]+\/(prazo|valores|enviado|aceitar)$/, (r) => {
+            const partes = r.request().url().split('/')
+            const acao = partes.pop()
+            const id = partes.pop()
+            const x = lista.find((y) => y.id === id)!
+            const corpo = r.request().postData() ? r.request().postDataJSON() : {}
+            if (acao === 'prazo') Object.assign(x, { situacao: 'A_ENVIAR', prazoOrcamento: corpo.dia })
+            if (acao === 'valores') Object.assign(x, { valores: { ...SEM, ...corpo }, totalCentavos: Object.values(corpo as Record<string, number>).reduce((a, b) => a + (b ?? 0), 0) })
+            if (acao === 'enviado') Object.assign(x, { situacao: 'AGUARDANDO', enviadoEm: AGORA.toISOString() })
+            if (acao === 'aceitar') {
+              Object.assign(x, { situacao: 'ACEITO', aceitoEm: AGORA.toISOString(), projetoId: 'p9' })
+              return r.fulfill({ status: 201, json: { cotacao: x, projeto: { id: 'p9' } } })
+            }
+            return r.fulfill({ status: 200, json: x })
+          })
+        })
+        return tarefas
+      }
+      const recado = (page: Page, texto: string) => expect(page.getByRole('status').filter({ hasText: texto })).toBeVisible()
+
+      test('quatro grupos, detalhe, prazo, quatro valores com total, enviado, aceito e lembrete', async ({ page }) => {
+        const tarefas = await cotacoes(page)
+        await page.goto('/cotacoes/n1')
+        for (const g of ['Pedidos novos', 'Orçamento a enviar', 'Aguardando o cliente', 'Aceitos']) await expect(page.getByRole('region', { name: g })).toBeVisible()
+        const det = page.getByRole('region', { name: 'Detalhe do pedido' })
+        await expect(det).toContainText('Marina Couto')
+        await det.getByLabel('Enviar orçamento até').fill('2027-01-15')
+        await det.getByRole('button', { name: 'Definir prazo' }).click()
+        await recado(page, 'Prazo definido. Aviso marcado para um dia antes')
+        const valores: Array<[string, string]> = [['Levantamento e briefing', '3.200'], ['Estudo preliminar', '7.800'], ['Anteprojeto', '9.400'], ['Projeto executivo', '14.600']]
+        for (const [rotulo, v] of valores) await det.getByLabel(rotulo).fill(v)
+        await expect(det).toContainText('Total')
+        await expect(det).toContainText('R$ 35.000')
+        await det.getByLabel('Projeto executivo').blur()
+        await expect(page.getByRole('status').filter({ hasText: 'Salvo' })).toBeVisible()
+        await det.getByRole('button', { name: 'Marcar como enviado' }).click()
+        await recado(page, 'Orçamento marcado como enviado')
+        await expect(page.getByRole('region', { name: 'Aguardando o cliente' })).toContainText('Marina Couto')
+        await page.goto('/cotacoes/g1')
+        await page.getByRole('button', { name: 'Lembrar de retomar contato' }).click()
+        await recado(page, 'Tarefa criada para quinta')
+        await expect(page.getByRole('button', { name: 'Está nas suas tarefas' })).toBeDisabled()
+        expect(tarefas).toHaveLength(1)
+        await page.getByRole('button', { name: 'Cliente aceitou' }).click()
+        await recado(page, 'Projeto criado')
+        await expect(page.getByRole('region', { name: 'Aceitos' })).toContainText('Grupo Sereno')
+        await expect(page.getByRole('region', { name: 'Detalhe do pedido' }).getByRole('link', { name: 'Ver projetos' })).toBeVisible()
+      })
+
+      test('cotação aceita mostra "O projeto já está na lista de projetos."', async ({ page }) => {
+        await cotacoes(page)
+        await page.goto('/cotacoes/a1')
+        await expect(page.getByRole('region', { name: 'Detalhe do pedido' })).toContainText('O projeto já está na lista de projetos.')
+      })
     })
     test.describe('Projetos', () => {
-      test.fixme('linhas de Projetos (T004)', async () => {})
+      const DETALHE = { ...PROJETOS[0], tipo: 'Residência', local: 'Terreno em aclive', planta: null, cliente: { id: 'k1', nome: 'Helena e Davi Moura', email: null, telefone: null } }
+      const versao = (numero: number, nome: string, abre = true) => ({ numero, tamanho: 2_400_000, enviadoPor: { id: '2', nome }, criadoEm: '2027-01-12T13:05:00Z', abreNaTela: abre })
+      const ARQUIVOS = [
+        { id: 'a1', nome: 'Pranchas do executivo.pdf', versaoAtual: 6, versoes: [versao(6, 'Júlia')] },
+        { id: 'a2', nome: 'Planta geral.dwg', versaoAtual: 11, versoes: [versao(11, 'Ana', false)] },
+      ]
+      async function projeto(page: Page) {
+        await preparar(page, async (p) => {
+          await p.route('**/api/projetos/j1', (r) => r.fulfill({ status: 200, json: DETALHE }))
+          await p.route('**/api/projetos/j1/arquivos', (r) => r.fulfill({ status: 200, json: ARQUIVOS }))
+          await p.route('**/api/tarefas', (r) => r.fulfill({ status: 200, json: [{ id: 't1', titulo: 'Escolher piso do banho', dia: '2027-01-13', concluida: false, projeto: { id: 'j1', nome: 'Casa Jatobá' } }] }))
+          await p.route('**/api/agenda*', (r) =>
+            r.fulfill({ status: 200, json: { compromissos: [{ id: 'm9', titulo: 'Fornecedor de esquadrias', tipo: 'REUNIAO', dia: '2027-01-13', inicio: '16:00', fim: '17:00', local: 'Videochamada', projeto: { id: 'j1', nome: 'Casa Jatobá' } }], prazos: [], orcamentos: [] } }),
+          )
+          await p.route('**/api/contas', (r) => r.fulfill({ status: 200, json: [{ ...CONTAS[1], projeto: { id: 'j1', nome: 'Casa Jatobá', cliente: 'Helena e Davi Moura' }, parcela: { numero: 3, total: 5 } }] }))
+        })
+      }
+
+      test('lista de projetos: cartões com etapa, e projeto com abas, carimbo, etapas e itens do projeto', async ({ page }) => {
+        await projeto(page)
+        await page.goto('/projetos')
+        const cartao = page.getByRole('link', { name: /Casa Jatobá/ })
+        await expect(cartao).toContainText('Executivo')
+        await cartao.click()
+        await expect(page).toHaveURL(/\/projetos\/j1$/)
+        for (const aba of ['Visão geral', 'Arquivos', 'Agentes', 'Financeiro']) await expect(page.getByRole('tab', { name: aba })).toBeVisible()
+        const carimbo = page.getByRole('region', { name: 'Dados do projeto' })
+        for (const k of ['Cliente', 'Área', 'Local', 'Próximo marco']) await expect(carimbo).toContainText(k)
+        await expect(carimbo).toContainText('Helena e Davi Moura')
+        await expect(carimbo).toContainText('Terreno em aclive')
+        for (const e of ['Briefing', 'Estudo preliminar', 'Anteprojeto', 'Executivo', 'Obra']) await expect(page.getByText(e, { exact: true }).first()).toBeVisible()
+        await expect(page.getByText('Concluída').first()).toBeVisible()
+        await expect(page.getByText('Em andamento').first()).toBeVisible()
+        await expect(page.getByText('A fazer').first()).toBeVisible()
+        await expect(page.getByRole('region', { name: 'Tarefas' })).toContainText('Escolher piso do banho')
+        await expect(page.getByRole('region', { name: 'Próximos compromissos' })).toContainText('Fornecedor de esquadrias')
+        await page.getByRole('tab', { name: 'Financeiro' }).click()
+        await expect(page.getByRole('region', { name: /Parcelas de/ })).toContainText('(3/5)')
+      })
+
+      test('arquivos: PDF abre na tela, outro formato oferece baixar (envio e download reais, sem "(simulação)")', async ({ page }) => {
+        await projeto(page)
+        await page.route('**/api/projetos/j1/arquivos/*/versoes/*/link*', (r) => {
+          const abre = r.request().url().includes('/a1/')
+          return r.fulfill({ status: 200, json: { url: '/armazenamento/x.pdf', expiraEm: '2030-01-01T00:00:00Z', abreNaTela: abre } })
+        })
+        await page.goto('/projetos/j1?aba=arquivos')
+        const lista = page.getByRole('list', { name: 'Lista de arquivos' })
+        await expect(lista).toContainText('Pranchas do executivo')
+        await expect(lista).toContainText('Júlia enviou')
+        await expect(lista).toContainText('Versão 6')
+        await expect(page.getByRole('button', { name: /Enviar arquivo|Enviar/ }).first()).toBeVisible()
+        await page.getByRole('button', { name: 'Abrir Planta geral.dwg' }).click()
+        const j = page.getByRole('dialog', { name: 'Planta geral' })
+        await expect(j.getByRole('button', { name: 'Baixar' })).toBeVisible()
+        await page.keyboard.press('Escape')
+        await expect(j).toHaveCount(0)
+      })
     })
     test.describe('Financeiro', () => {
-      test.fixme('linhas do Financeiro (T004)', async () => {})
+      async function financeiro(page: Page) {
+        const contas = CONTAS.map((x) => ({ ...x }))
+        await preparar(page, async (p) => {
+          await p.route('**/api/contas', (r) => r.fulfill({ status: 200, json: contas }))
+          await p.route('**/api/contas/*', (r) => {
+            const x = contas.find((y) => r.request().url().endsWith(`/${y.id}`))!
+            x.baixada = r.request().postDataJSON().baixada
+            return r.fulfill({ status: 200, json: x })
+          })
+        })
+      }
+      const linha = (page: Page, texto: string) => page.getByRole('listitem').filter({ hasText: texto })
+
+      test('resumo, abas A receber e A pagar, estados e mensagens de baixa', async ({ page }) => {
+        await financeiro(page)
+        await page.goto('/financeiro')
+        const totais = page.locator('dl.totais')
+        await expect(totais.locator('div')).toHaveText(['RecebidoR$ 5.400', 'A receberR$ 21.400', 'PagoR$ 620', 'A pagarR$ 5.850', 'Saldo previstoR$ 20.330'])
+        await expect(linha(page, 'Renata Prado')).toContainText('Em atraso')
+        await expect(linha(page, 'Parcela')).toContainText('Em aberto')
+        await expect(linha(page, 'Café Miúdo')).toContainText('Recebida')
+        await linha(page, 'Consultório Lume').getByRole('button', { name: 'Registrar recebimento' }).click()
+        await expect(page.locator('.recado')).toHaveText('Recebimento registrado')
+        await linha(page, 'Consultório Lume').getByRole('button', { name: /Desfazer a baixa/ }).click()
+        await expect(page.locator('.recado')).toHaveText('Baixa desfeita')
+        await page.getByRole('button', { name: 'A pagar', exact: true }).click()
+        await expect(linha(page, 'Aluguel do estúdio')).toContainText('Paga')
+        await expect(linha(page, 'Impostos')).toContainText('Em atraso')
+        await linha(page, 'Plotagem').getByRole('button', { name: 'Marcar como paga' }).click()
+        await expect(page.locator('.recado')).toHaveText('Conta marcada como paga')
+      })
+
+      test('nota fiscal só na conta recebida (registro à mão, sem "(simulação)")', async ({ page }) => {
+        await financeiro(page)
+        await page.goto('/financeiro')
+        await expect(linha(page, 'Café Miúdo').getByRole('button', { name: 'Emitir nota fiscal' })).toBeVisible()
+        await expect(linha(page, 'Parcela').getByRole('button', { name: 'Emitir nota fiscal' })).toHaveCount(0)
+        await linha(page, 'Café Miúdo').getByRole('button', { name: 'Emitir nota fiscal' }).click()
+        await expect(page.getByRole('dialog', { name: 'Emitir nota fiscal' })).toBeVisible()
+      })
     })
     test.describe('Instagram', () => {
       test.fixme('linhas do Instagram (T005)', async () => {})
