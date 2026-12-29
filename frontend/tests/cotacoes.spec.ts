@@ -343,6 +343,21 @@ for (const [nome, viewport] of [
       await expect(det.getByRole('button', { name: 'Cliente aceitou' })).toBeVisible()
     })
 
+    test('clique em enviar logo depois de digitar o último valor não se perde', async ({ page }) => {
+      const e = await servidor(page, [cot('a', 'Lia', 'A_ENVIAR', { prazoOrcamento: '2027-01-20' })])
+      await page.route('**/api/cotacoes/a/valores', async (route) => {
+        await new Promise((r) => setTimeout(r, 400))
+        await route.fallback()
+      })
+      await page.goto('/cotacoes/a')
+      const det = page.getByRole('region', { name: 'Detalhe do pedido' })
+      await det.getByLabel('Projeto executivo').fill('2000')
+      const enviar = det.getByRole('button', { name: 'Marcar como enviado' })
+      await enviar.click({ delay: 100 }) // o salvamento do campo ainda corre quando o botão é solto
+      await expect(page.getByRole('region', { name: 'Aguardando o cliente' })).toContainText('Lia')
+      expect(e.chamadas.filter((c) => c.startsWith('enviado'))).toHaveLength(1)
+    })
+
     test('C2: pedido enviado antes da feature mostra o envio sem valor', async ({ page }) => {
       await servidor(page, [cot('a', 'Lia', 'AGUARDANDO', { enviadoEm: HA_CINCO_DIAS })])
       await page.goto('/cotacoes/a')
