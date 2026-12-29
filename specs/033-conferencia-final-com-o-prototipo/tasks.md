@@ -2,7 +2,7 @@
 
 Feitas na `feat/033-conferencia-final-com-o-prototipo`, criada a partir da `spec/033-conferencia-final-com-o-prototipo` sem esperar merge, com PR único de docs e código (`metodo/modo-autonomo.md`). Um commit por task com o ID. As regras ficam na spec e a lista e o desenho no [Solutions](solutions.md).
 
-- [ ] T001 [US1, US4] **Teste de conferência**: `conferencia.spec.ts` com dados de exemplo com `page.route`, só no teste e as linhas de Navegação, Novo e Painel, no computador e no celular; linhas das demais telas em `test.fixme`, por tela; diferença aceita vira linha com a expectativa do sistema
+- [x] T001 [US1, US4] **Teste de conferência**: `conferencia.spec.ts` com dados de exemplo com `page.route`, só no teste e as linhas de Navegação, Novo e Painel, no computador e no celular; linhas das demais telas em `test.fixme`, por tela; diferença aceita vira linha com a expectativa do sistema
 - [ ] T002 [US2, US3] **Navegação, Novo e Painel iguais**: corrigir cada diferença encontrada (ou listá-la para o PR com o motivo); as linhas dessas telas passam nos dois tamanhos e saem do `test.fixme`
 - [ ] T003 [US2, US3] **Agenda e Tarefas iguais**: linhas adicionadas ao teste, diferenças corrigidas ou listadas; passam nos dois tamanhos e saem do `test.fixme`
 - [ ] T004 [US2, US3] **Cotações, Projetos e Financeiro iguais**: linhas adicionadas ao teste, diferenças corrigidas ou listadas; passam nos dois tamanhos e saem do `test.fixme`

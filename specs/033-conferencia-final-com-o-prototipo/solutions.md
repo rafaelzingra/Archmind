@@ -15,7 +15,7 @@ Cada linha vale para computador e celular. Texto exato: o de `comportamento.js`.
 
 | Tela | Ações e janelas a percorrer |
 |---|---|
-| Navegação | janela "Avisos" (drawer, lista de pendências e "Nenhum aviso novo"); itens do menu na ordem Painel, Agenda, Tarefas, Cotações, Projetos, Estúdio, Financeiro, Instagram; barra inferior com Painel, Agenda, Projetos, Estúdio e "Mais"; janela "Mais" (Tarefas, Cotações, Financeiro, Instagram); contador de Cotações; "Avisos, N novos"; título da página; Esc e Tab dentro da janela; foco volta ao botão |
+| Navegação | janela "Avisos" (drawer, lista de pendências e "Nada esperando decisão. Bom momento para olhar os projetos." (o protótipo não tem "Nenhum aviso novo")); itens do menu na ordem Painel, Agenda, Tarefas, Cotações, Projetos, Estúdio, Financeiro, Instagram; barra inferior com Painel, Agenda, Projetos, Estúdio e "Mais"; janela "Mais" (Tarefas, Cotações, Financeiro, Instagram); contador de Cotações; "Avisos, N novos"; título da página; Esc e Tab dentro da janela; foco volta ao botão |
 | Novo | abrir pelo botão em cada tela e o tipo já escolhido (Agenda = compromisso, Cotações = cotação, Financeiro = conta, projeto aberto = projeto preenchido); os quatro tipos com seus campos e rótulos; "Salvo"; para onde cada tipo leva depois de salvar |
 | Painel | quatro indicadores e para onde cada um leva; "Hoje"; pendências com ação ("Montar orçamento", "Ver conta", "Ver pedido", "Conferir"); estado sem pendências |
 | Agenda | semana com "(hoje)"; compromisso e prazo; abrir evento; mudar o dia pelo seletor e arrastar; "<título> agora é <dia>"; evento sobreposto lado a lado; link para o projeto |

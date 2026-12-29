@@ -144,6 +144,7 @@ function Detalhe({
     if (r) {
       setMudandoPrazo(false)
       aoSubstituir(r.corpo)
+      if (dia) dizer('Prazo definido. Aviso marcado para um dia antes')
     }
   }
 
@@ -151,7 +152,10 @@ function Detalhe({
     setCampos({})
     if (!(await guardarValores())) return
     const r = await rodar(`/api/cotacoes/${c.id}/enviado`, 'POST', undefined, true)
-    if (r) aoSubstituir(r.corpo)
+    if (r) {
+      aoSubstituir(r.corpo)
+      dizer('Orçamento marcado como enviado')
+    }
   }
 
   async function recusar() {
@@ -172,7 +176,12 @@ function Detalhe({
       titulo: `Retomar contato com ${c.solicitante.nome}`,
       dia: amanhaISO(),
     }, true)
-    if (r) aoLembrar()
+    if (r) {
+      aoLembrar()
+      const d = new Date()
+      d.setDate(d.getDate() + 1)
+      dizer(`Tarefa criada para ${d.toLocaleDateString('pt-BR', { weekday: 'long' }).split('-')[0]}`)
+    }
   }
 
   const s = c.solicitante
