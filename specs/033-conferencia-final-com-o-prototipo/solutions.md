@@ -38,3 +38,20 @@ Não precisam ser reabertas; entram no PR só se algo novo aparecer: nota fiscal
 - Linha ainda não conferida fica em `test.fixme` num grupo por tela; ao conferir a tela, a task troca o `fixme` por teste ativo. Diferença aceita vira linha com a expectativa do sistema (não é ignorada).
 - Prints do celular só da janela visível, rolando a tela, nunca `fullPage` (`docs/arquitetura.md`).
 - Nome de arquivo sem colisão de maiúscula (`docs/arquitetura.md`).
+
+## Resultado da conferência (diferenças para o PR)
+
+Corrigidas: Cotações mostrava só o resultado na tela, sem as mensagens do protótipo; agora dizem "Prazo definido. Aviso marcado para um dia antes", "Orçamento marcado como enviado" e "Tarefa criada para <dia>" (dia de amanhã, como no protótipo "quinta").
+
+Diferenças que ficam (tela, protótipo, sistema, motivo):
+
+| Tela | Protótipo | Sistema | Motivo |
+|---|---|---|---|
+| Navegação | oito itens | mais "Equipe" para a titular | feature de equipe (acesso), fora do protótipo |
+| Navegação, Painel | "Estúdio 2" com trabalhos prontos e "Conferir" | idem quando há trabalho pronto; sem exemplo no teste | Estúdio fora do escopo |
+| Avisos | "Nenhum aviso novo" (consta no Solutions) | "Nada esperando decisão. Bom momento para olhar os projetos." | é o texto real do protótipo (`semPendencias`) |
+| Novo | "Dia" é seletor de segunda a sexta; "De quem ou para quem" fixo | "Dia" é data; rótulo "De quem"/"Para quem" conforme o tipo; campos "Do que se trata" e "Repetição" | calendário real e regras de conta das features 024 e 025 |
+| Painel | "Orçamento de..." sem rótulo de hora | rótulo "Orçam." na lista Hoje | decisão da feature 030 |
+| Agenda | sem navegação de semana | "Anterior", "Hoje", "Próxima" | semana real em vez de fixa |
+| Tarefas | três grupos | grupo extra "Mais adiante" | tarefa fora da semana não existe no protótipo |
+| Mensagem "Salvo" | mensagens específicas por ação | "Salvo" e recados já existentes nas demais ações | decisão das features 024 a 029 |

@@ -237,10 +237,106 @@ for (const [nome, viewport] of [
 
     // Linhas ainda não conferidas. Cada task troca o fixme por teste ativo.
     test.describe('Agenda', () => {
-      test.fixme('linhas da Agenda (T003)', async () => {})
+      const comp = (id: string, titulo: string, tipo: string, dia: string, inicio: string, fim: string, projeto: unknown = null) => ({ id, titulo, tipo, dia, inicio, fim, local: 'No local', projeto })
+      const CAFE = { id: 'j3', nome: 'Café Miúdo' }
+      async function agenda(page: Page, compromissos: unknown[]) {
+        const patches: unknown[] = []
+        await preparar(page, async (p) => {
+          await p.route('**/api/agenda?*', (r) => r.fulfill({ status: 200, json: { ...AGENDA, compromissos } }))
+          await p.route('**/api/compromissos/*/dia', (r) => {
+            patches.push(r.request().postDataJSON())
+            return r.fulfill({ status: 200, json: { ...(compromissos[0] as object), dia: '2027-01-14' } })
+          })
+        })
+        return patches
+      }
+
+      test('semana com (hoje), prazo, compromisso e evento sobreposto lado a lado', async ({ page }) => {
+        await agenda(page, [comp('m1', 'Visita ao Café Miúdo', 'VISITA', '2027-01-13', '09:00', '10:30', CAFE), comp('m2', 'Fornecedor', 'REUNIAO', '2027-01-13', '10:00', '11:00')])
+        await page.goto('/agenda')
+        await expect(page.getByRole('heading', { name: '11 a 15 de janeiro' })).toBeVisible()
+        for (const d of ['Segunda, 11', 'Terça, 12', 'Quarta, 13 (hoje)', 'Quinta, 14', 'Sexta, 15']) await expect(page.getByText(d, { exact: true }).first()).toBeVisible()
+        await expect(page.getByText('Prazo').first()).toBeVisible()
+        await expect(page.getByText('Orçamento de Lia Fontes')).toBeVisible()
+        await expect(page.getByText('Novo compromisso')).toBeVisible()
+        const a = await page.getByRole('button', { name: /Visita ao Café/ }).boundingBox()
+        const b = await page.getByRole('button', { name: /Fornecedor/ }).boundingBox()
+        // Computador: lado a lado. Celular: lista por dia, um embaixo do outro (como no protótipo).
+        if (celular) expect(a && b && a.y + a.height <= b.y + 1).toBe(true)
+        else expect(a && b && a.x + a.width <= b.x + 1).toBe(true)
+        await expect(page.getByRole('button', { name: /Visita ao Café/ })).toContainText(celular ? 'Obra, No local' : '09:00 às 10:30 · Obra')
+        const largura = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth])
+        expect(largura[0]).toBeLessThanOrEqual(largura[1])
+      })
+
+      test('abrir evento, link para o projeto e mudar o dia pelo seletor', async ({ page }) => {
+        const patches = await agenda(page, [comp('m1', 'Visita ao Café Miúdo', 'VISITA', '2027-01-13', '09:00', '10:30', CAFE)])
+        await page.goto('/agenda')
+        await page.getByRole('button', { name: /Visita ao Café/ }).click()
+        const j = page.getByRole('dialog', { name: 'Visita ao Café Miúdo' })
+        await expect(j).toContainText('09:00 às 10:30')
+        await expect(j.getByRole('link', { name: 'Abrir Café Miúdo' })).toHaveAttribute('href', '/projetos/j3')
+        await j.getByLabel('Mudar para outro dia').selectOption('2027-01-14')
+        await expect(page.getByRole('status').filter({ hasText: 'Visita ao Café Miúdo agora é quinta' })).toBeVisible()
+        expect(patches).toHaveLength(1)
+      })
     })
     test.describe('Tarefas', () => {
-      test.fixme('linhas de Tarefas (T003)', async () => {})
+      const t = (id: string, titulo: string, dia: string | null, concluida = false) => ({ id, titulo, dia, concluida, projeto: null })
+      const LISTA = [t('a', 'Escolher piso do banho', '2027-01-13'), t('b', 'Montar painel', '2027-01-15'), t('c', 'Atualizar portfólio', null), t('d', 'Enviar ata', '2027-01-13', true)]
+      async function tarefas(page: Page) {
+        const posts: unknown[] = []
+        const lista = LISTA.map((x) => ({ ...x }))
+        await preparar(page, async (p) => {
+          await p.route('**/api/tarefas', (r) => {
+            if (r.request().method() === 'POST') {
+              const c = r.request().postDataJSON()
+              posts.push(c)
+              const nova = t('n', c.titulo, c.dia ?? null)
+              lista.push(nova)
+              return r.fulfill({ status: 201, json: nova })
+            }
+            return r.fulfill({ status: 200, json: lista })
+          })
+          await p.route('**/api/tarefas/*', (r) => {
+            const id = r.request().url().split('/').pop()
+            const x = lista.find((y) => y.id === id)!
+            Object.assign(x, r.request().postDataJSON())
+            return r.fulfill({ status: 200, json: x })
+          })
+        })
+        return posts
+      }
+
+      test('contador, Lista e Planner, grupos, nova tarefa e marcar feita riscada', async ({ page }) => {
+        const posts = await tarefas(page)
+        await page.goto('/tarefas')
+        await expect(page.getByRole('heading', { name: '3 tarefas abertas' })).toBeVisible()
+        await expect(page.getByRole('button', { name: 'Lista' })).toBeVisible()
+        await expect(page.getByRole('button', { name: 'Planner da semana' })).toBeVisible()
+        await expect(page.getByRole('region', { name: 'Hoje' })).toContainText('Escolher piso do banho')
+        await expect(page.getByRole('region', { name: 'Resto da semana' })).toContainText('Montar painel')
+        await expect(page.getByRole('region', { name: 'Sem dia' })).toContainText('Atualizar portfólio')
+        await page.getByLabel('Escreva uma tarefa para hoje').fill('Ligar para o marceneiro')
+        await page.getByRole('button', { name: 'Adicionar' }).click()
+        await expect(page.getByRole('region', { name: 'Hoje' })).toContainText('Ligar para o marceneiro')
+        expect(posts).toHaveLength(1)
+        await page.getByLabel('Concluir Escolher piso').click()
+        await expect(page.getByRole('region', { name: 'Hoje' }).locator('.riscado', { hasText: 'Escolher piso do banho' })).toBeVisible()
+        await expect(page.getByRole('heading', { name: '3 tarefas abertas' })).toBeVisible()
+      })
+
+      test('planner por dia, com hoje destacado e Sem dia', async ({ page }) => {
+        await tarefas(page)
+        await page.goto('/tarefas')
+        await page.getByRole('button', { name: 'Planner da semana' }).click()
+        await expect(page.locator('.coluna h2')).toHaveText(['Segunda, 11', 'Terça, 12', 'Quarta, 13', 'Quinta, 14', 'Sexta, 15', 'Sem dia'])
+        await expect(page.locator('.coluna-hoje h2')).toHaveText('Quarta, 13')
+        await expect(page.getByRole('region', { name: 'Sexta, 15' })).toContainText('Montar painel')
+        await expect(page.getByRole('region', { name: 'Sem dia' })).toContainText('Atualizar portfólio')
+        await page.getByLabel('Dia de Montar painel').selectOption({ label: 'Quinta' })
+        await expect(page.getByRole('region', { name: 'Quinta, 14' })).toContainText('Montar painel')
+      })
     })
     test.describe('Cotações', () => {
       test.fixme('linhas de Cotações (T004)', async () => {})
