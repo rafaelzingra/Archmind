@@ -153,7 +153,7 @@ for (const [nome, viewport] of [
     test('C7: Financeiro do titular lista só as contas do projeto no mês', async ({ page }) => {
       await preparar(page, {
         contas: [
-          conta('k1', 'Parcela 1', `${MES}-28`, DESTE, { parcela: { numero: 1, total: 3 } }),
+          conta('k1', 'Parcela 1', ISO_HOJE, DESTE, { parcela: { numero: 1, total: 3 } }),
           conta('k2', 'Outro projeto', `${MES}-10`, { ...OUTRO, cliente: 'X' }),
           conta('k3', 'Mês passado', '2000-01-10', DESTE),
           conta('k4', 'Sem projeto', `${MES}-11`, null),
