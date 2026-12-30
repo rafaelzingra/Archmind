@@ -19,7 +19,7 @@ Como arquiteta, quero parar um trabalho na fila ou em andamento, para não gasta
 1. **Dado** um trabalho "Em andamento" ou "Refazendo com seu comentário", **quando** toco em "Parar" na lista ou na tela dele, **então** ele vira "Parado" e o agente para em poucos segundos.
 2. **Dado** o agente parado, **então** nenhum processo do Claude daquele trabalho (nem o que ele abriu, nem o navegador do 3D ou do caderno) fica aberto, no Windows e fora dele.
 3. **Dado** um trabalho parado, **então** vejo "Tentar de novo" e "Excluir". "Tentar de novo" refaz do começo a rodada que parou, com o mesmo pedido e comentário.
-4. **Dado** que parei uma rodada refeita (depois de devolver), **então** as rodadas anteriores continuam; só o que a rodada parada tinha feito pela metade é descartado.
+4. **Dado** que parei uma rodada refeita (depois de devolver), **então** as rodadas anteriores continuam, inclusive o caderno em PDF delas; só o que a rodada parada tinha feito pela metade é descartado.
 5. **Dado** um resultado que chega depois de parar (ou de excluir), **então** ele é ignorado.
 6. **Dado** o trabalho parado, **então** o próximo agente não é chamado e o aviso de falha não aparece.
 
@@ -47,7 +47,7 @@ Como arquiteta, quero parar um trabalho na fila ou em andamento, para não gasta
 
 - **R1:** só os estados "Em andamento" e "Refazendo" podem ser parados; só os demais podem ser excluídos.
 - **R2:** parar e excluir exigem login do escritório do trabalho. O trabalho de Instagram só o titular vê, então só ele para ou exclui.
-- **R3:** o PDF de uma entrega aprovada fica em Arquivos como arquivo comum do projeto, e o servidor nunca o recria.
+- **R3:** o PDF de uma entrega aprovada fica em Arquivos, com o mesmo rótulo de entrega do agente, e o servidor nunca o recria.
 - **R4:** o caderno rascunho (PDF do trabalho) e o resultado saem do armazenamento junto com o trabalho excluído.
 - **R5:** a pasta de trabalho no computador, com os arquivos do cliente, é apagada quando o trabalho para.
 
@@ -59,7 +59,7 @@ Como arquiteta, quero parar um trabalho na fila ou em andamento, para não gasta
 
 ## Como saber que ficou certo
 
-- **C1:** parar um trabalho andando o deixa "Parado" e o agente de verdade para em até 5 segundos, sem processo do Claude nem navegador daquele trabalho aberto (conferido com o `ligar.mjs` real, no Windows também).
+- **C1:** parar um trabalho andando o deixa "Parado" e o agente para em até 5 segundos, sem processo do Claude nem navegador daquele trabalho aberto. A conclusão exige os testes automáticos que provam isso com processos de teste (Windows e fora dele). A conferência com o Claude real fica registrada como feita ou pendente e não bloqueia o merge.
 - **C2:** resultado, caderno e falha enviados depois de parar ou excluir não mudam nada.
 - **C3:** "Tentar de novo" de um parado refaz o trabalho; excluir um trabalho some dele de lista, projeto, sugestões do Estúdio e do que os outros agentes recebem.
 - **C4:** o PDF aprovado segue em Arquivos depois de excluir o trabalho, e o servidor não quebra nem o recria.

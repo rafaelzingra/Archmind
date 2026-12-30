@@ -23,9 +23,9 @@
 
 ### Q3 - Excluir um trabalho aprovado com PDF em Arquivos
 
-- **A (recomendada):** o PDF fica como arquivo comum do projeto (perde só a marca de "entrega do agente"), e o trabalho some. O servidor só cria PDF para trabalho aprovado que existe, então não recria.
+- **A (recomendada):** o PDF fica em Arquivos e o trabalho some. A marca de "entrega do agente" sobrevive numa coluna própria (`entrega_agente`), para o PDF não passar a ser sugerido à Revisão nem enviado aos agentes como arquivo do projeto. O servidor só cria PDF para trabalho aprovado que existe, então não recria.
 - **B:** apagar também o PDF de Arquivos.
-- **Resposta:** Decidido no modo autônomo (2026-12-30), revisar: opção A. Alternativas: B (contraria a decisão do roadmap: o PDF já faz parte do projeto, que pode ter sido enviado ao cliente). Efeito: o PDF passa a ir ao agente como arquivo do projeto em `recebido/`, como qualquer outro.
+- **Resposta:** Decidido no modo autônomo (2026-12-30), revisar: opção A. Alternativas: B (contraria a decisão do roadmap: o PDF já faz parte do projeto, que pode ter sido enviado ao cliente). Escolhida a opção mais conservadora (nada visível muda): virar arquivo comum faria a Revisão ser sugerida por causa do PDF e o agente recebê-lo em `recebido/`.
 
 ### Q4 - Parar e excluir valem para o pedido de Instagram?
 
@@ -49,4 +49,4 @@
 
 - **K1:** processo filho que escapa (no Windows, `shell: true` cria um `cmd` entre o `ligar.mjs` e o Claude). Mitigação: encerrar a árvore, e conferir com o Claude real, olhando a lista de processos (C1).
 - **K2:** parar no instante em que o agente entrega. Mitigação: o servidor decide por quem chegou primeiro (trava da linha); o perdedor é ignorado, nunca grava resultado parcial.
-- **K3:** PDF de caderno enviado antes do resultado e depois ignorado. Mitigação: o `parar` e o `excluir` apagam o PDF que não pertence ao resultado guardado.
+- **K3:** PDF de caderno enviado antes do resultado e depois ignorado. Mitigação: o PDF novo fica pendente até o resultado ser aceito; `parar` e `excluir` apagam o pendente e a ponte recusa PDF de trabalho parado.

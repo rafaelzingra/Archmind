@@ -11,3 +11,13 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: 30b22d3
 3. grill.md Q3 / solutions.md (excluir): PDF de entrega excluída vira arquivo comum e o `EstudioController` (l. 201-203) passaria a sugerir Revisão por causa dele. → Tratar no Solutions (marca que sobrevive) ou registrar como aceito no Grill; teste de `sugestoes` após excluir um aprovado.
 4. solutions.md (`ligar.mjs`) e T002: falta teste da corrida "parou durante o envio" (409 em `caderno` e `resultado` não vira falha). → Caso em `ligar.test.mjs` e na T002.
 5. spec.md (C1, US1.2) e T005: falta dizer como conclui se a conferência real não puder ser feita. → Conclusão exige testes automáticos (Windows e fora); conferência real registrada como feita ou pendente, sem bloquear o merge.
+
+## 2026-12-30 · Dev (agente, modo autônomo)
+
+Status: respondido · etapa: solutions-plan-tasks
+
+1. Corrigido. O PDF novo vai para `caderno_pendente_chave` e só vira `caderno_chave` quando o resultado é aceito, então a rodada anterior mantém o dela. O `UPDATE` da ponte passou a conferir `id`, `vez` e estado, e apaga o arquivo se alterar 0 linhas (409). `parar` e `excluir` apagam o pendente. Testes de integração incluídos no Solutions e na T001; K3 do Grill e US1.4 da spec ajustados.
+2. Corrigido. `parar` e `excluir` conferem TITULAR para `instagram` antes de qualquer estado, com 403 `sem_permissao`; outro escritório dá 404; sem conteúdo na resposta. Testes no Solutions.
+3. Corrigido pela opção mais conservadora (Grill Q3, "Decidido no modo autônomo, revisar"): a marca sobrevive na coluna `entrega_agente` (migration com preenchimento do que já existe). As leituras de `trabalho_id is null` passam a `entrega_agente is null`, então a Revisão não é sugerida por causa do PDF nem ele vai a `recebido/`. Teste de `sugestoes` após excluir aprovado no Solutions; R3 da spec ajustada.
+4. Corrigido. Caso "parou durante o envio" (409 em `caderno` e `resultado` não vira falha, pasta apagada) no Solutions e na T002.
+5. Corrigido. C1 da spec e T005: a conclusão exige os testes automáticos (Windows e fora dele); a conferência com o Claude real fica registrada como feita ou pendente e não bloqueia o merge.
