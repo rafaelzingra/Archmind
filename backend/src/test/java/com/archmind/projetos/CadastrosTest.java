@@ -1,6 +1,8 @@
 package com.archmind.projetos;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -212,5 +214,152 @@ class CadastrosTest extends AcessoBase {
         mvc.perform(getCom("/api/estudio", c)).andExpect(jsonPath("$.trabalhos.length()").value(0));
         mvc.perform(postJson("/api/projetos/" + p + "/restaurar", Map.of(), c)).andExpect(status().isOk());
         mvc.perform(getCom("/api/estudio", c)).andExpect(jsonPath("$.trabalhos.length()").value(1));
+    }
+
+    private void arquivarNoBanco(String p) {
+        jdbc.update("update projeto set arquivado_em = now() where id = ?::uuid", p);
+    }
+
+    private int contar(String tabela) {
+        return jdbc.queryForObject("select count(*) from " + tabela, Integer.class);
+    }
+
+    @Test
+    void projetoArquivadoRecusaItensNovosEMantemOsExistentes() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String p = criar(c, "Casa", Map.of("nome", "Maria"));
+        String outro = criar(c, "Outra", Map.of("nome", "Joao"));
+        // itens que já estão no projeto antes de arquivar
+        Map<String, Object> comp = new LinkedHashMap<>();
+        comp.put("titulo", "Visita");
+        comp.put("tipo", "VISITA");
+        comp.put("dia", "2027-03-02");
+        comp.put("inicio", "09:00");
+        comp.put("fim", "10:00");
+        comp.put("projetoId", p);
+        String compId = json.readTree(mvc.perform(postJson("/api/compromissos", comp, c))
+                        .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString())
+                .get("id").asString();
+        Map<String, Object> compOutro = new LinkedHashMap<>(comp);
+        compOutro.put("projetoId", outro);
+        String compOutroId = json.readTree(mvc.perform(postJson("/api/compromissos", compOutro, c))
+                        .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString())
+                .get("id").asString();
+        Map<String, Object> conta = new LinkedHashMap<>();
+        conta.put("tipo", "PAGAR");
+        conta.put("descricao", "Gesso");
+        conta.put("valorCentavos", 1000);
+        conta.put("vencimento", "2027-01-05");
+        conta.put("projetoId", p);
+        String contaId = json.readTree(mvc.perform(postJson("/api/contas", conta, c))
+                        .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString())
+                .get(0).get("id").asString();
+        String tarefaId = json.readTree(mvc.perform(postJson("/api/tarefas", Map.of("titulo", "Medir", "projetoId", p), c))
+                        .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString())
+                .get("id").asString();
+        arquivarNoBanco(p);
+
+        mvc.perform(postJson("/api/estudio/trabalhos", Map.of("agente", "arquitetura", "projetoId", p, "pedido", "faz"), c))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.erro").value("projeto_arquivado"));
+        mvc.perform(multipart("/api/projetos/" + p + "/arquivos")
+                        .file(new org.springframework.mock.web.MockMultipartFile("arquivo", "a.pdf", "application/pdf", new byte[] {1}))
+                        .cookie(c))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.erro").value("projeto_arquivado"));
+        mvc.perform(postJson("/api/tarefas", Map.of("titulo", "Nova", "projetoId", p), c))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.erro").value("projeto_arquivado"));
+        mvc.perform(postJson("/api/compromissos", comp, c))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.erro").value("projeto_arquivado"));
+        mvc.perform(postJson("/api/contas", conta, c))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.erro").value("projeto_arquivado"));
+        assertEquals(0, contar("trabalho_agente"));
+        assertEquals(1, contar("conta"));
+        assertEquals(1, contar("tarefa"));
+
+        // item que já está no arquivado segue editável; mover para ele não
+        Map<String, Object> edicao = new LinkedHashMap<>(comp);
+        edicao.put("titulo", "Visita 2");
+        mvc.perform(putJson("/api/compromissos/" + compId, edicao, c))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.titulo").value("Visita 2"));
+        Map<String, Object> mover = new LinkedHashMap<>(compOutro);
+        mover.put("projetoId", p);
+        mvc.perform(putJson("/api/compromissos/" + compOutroId, mover, c))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.erro").value("projeto_arquivado"));
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch("/api/tarefas/" + tarefaId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"concluida\": true}")
+                        .cookie(c))
+                .andExpect(status().isOk());
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch("/api/contas/" + contaId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"baixada\": true}")
+                        .cookie(c))
+                .andExpect(status().isOk());
+        mvc.perform(getCom("/api/contas", c)).andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    void trabalhoDeProjetoArquivadoNaoAndaNemCriaNada() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String p = criar(c, "Casa", Map.of("nome", "Maria"));
+        trabalho(p, "PRONTO");
+        arquivarNoBanco(p);
+        String t = jdbc.queryForObject("select id::text from trabalho_agente", String.class);
+        int tarefas = contar("tarefa");
+        mvc.perform(postJson("/api/estudio/trabalhos/" + t + "/aprovar", Map.of(), c))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.erro").value("projeto_arquivado"));
+        mvc.perform(postJson("/api/estudio/trabalhos/" + t + "/devolver", Map.of("comentario", "refaz"), c))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.erro").value("projeto_arquivado"));
+        mvc.perform(postJson("/api/estudio/trabalhos/" + t + "/decisao", Map.of("achado", 1, "decisao", "CORRIGIR"), c))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.erro").value("projeto_arquivado"));
+        jdbc.update("update trabalho_agente set estado = 'FALHOU'");
+        mvc.perform(postJson("/api/estudio/trabalhos/" + t + "/tentar", Map.of(), c))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.erro").value("projeto_arquivado"));
+        assertEquals(1, contar("trabalho_agente"));
+        assertEquals(tarefas, contar("tarefa"));
+        assertEquals("FALHOU", jdbc.queryForObject("select estado from trabalho_agente", String.class));
+    }
+
+    @Test
+    void arquivarEPedirTrabalhoAoMesmoTempoFicaCoerente() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(2);
+        try {
+            for (int i = 0; i < 6; i++) {
+                String p = criar(c, "Casa " + i, Map.of("nome", "Cli " + i));
+                var largada = new java.util.concurrent.CountDownLatch(1);
+                var arquivar = pool.submit(() -> {
+                    largada.await();
+                    return mvc.perform(postJson("/api/projetos/" + p + "/arquivar", Map.of(), c))
+                            .andReturn().getResponse().getStatus();
+                });
+                var pedir = pool.submit(() -> {
+                    largada.await();
+                    return mvc.perform(postJson(
+                                    "/api/estudio/trabalhos",
+                                    Map.of("agente", "arquitetura", "projetoId", p, "pedido", "faz"),
+                                    c))
+                            .andReturn().getResponse().getStatus();
+                });
+                largada.countDown();
+                int sArq = arquivar.get();
+                int sPed = pedir.get();
+                boolean arquivado = jdbc.queryForObject(
+                        "select arquivado_em is not null from projeto where id = ?::uuid", Boolean.class, p);
+                int trabalhos = jdbc.queryForObject(
+                        "select count(*) from trabalho_agente where projeto_id = ?::uuid", Integer.class, p);
+                if (trabalhos == 1) {
+                    assertEquals(201, sPed);
+                    assertEquals(409, sArq);
+                    assertTrue(!arquivado);
+                } else {
+                    assertEquals(0, trabalhos);
+                    assertEquals(200, sArq);
+                    assertEquals(409, sPed);
+                    assertTrue(arquivado);
+                }
+            }
+        } finally {
+            pool.shutdownNow();
+        }
     }
 }

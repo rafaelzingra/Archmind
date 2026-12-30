@@ -70,8 +70,10 @@ public class EstudioController {
     private final Armazenamento armazenamento;
     private final JsonMapper json;
     private final ApplicationEventPublisher eventos;
+    private final com.archmind.projetos.ProjetoServico projetos;
 
-    public EstudioController(JdbcTemplate jdbc, Clock clock, Armazenamento armazenamento, JsonMapper json, ApplicationEventPublisher eventos) {
+    public EstudioController(JdbcTemplate jdbc, Clock clock, Armazenamento armazenamento, JsonMapper json, ApplicationEventPublisher eventos, com.archmind.projetos.ProjetoServico projetos) {
+        this.projetos = projetos;
         this.jdbc = jdbc;
         this.clock = clock;
         this.armazenamento = armazenamento;
@@ -126,6 +128,8 @@ public class EstudioController {
     /** Trava a linha e confere o estado, para dois cliques seguidos não valerem duas vezes. */
     private Map<String, Object> exigir(String id, UsuarioLogado u, String estado) {
         Map<String, Object> t = buscar(uuidOu404(id, "trabalho_nao_encontrado"), u.escritorioId(), true);
+        // projeto arquivado e so leitura: nada escreve nele, nem volta agente a trabalhar (R4)
+        projetos.exigirAtivo((UUID) ((Map<?, ?>) t.get("projeto")).get("id"), u.escritorioId(), null);
         if (!estado.equals(t.get("estado"))) {
             throw new ApiException(HttpStatus.CONFLICT, "estado_mudou");
         }
@@ -230,6 +234,7 @@ public class EstudioController {
                 == 1;
     }
 
+    @Transactional
     @PostMapping(value = "/api/estudio/trabalhos", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<String, Object>> pedir(
             @AuthenticationPrincipal UsuarioLogado u, @RequestBody NovoTrabalho corpo) {
@@ -243,6 +248,7 @@ public class EstudioController {
         }
         Validacao.falharSeHouver(erros);
         UUID projeto = uuidOu404(corpo.projetoId(), "projeto_nao_encontrado");
+        projetos.exigirAtivo(projeto, u.escritorioId(), null);
         UUID id = UUID.randomUUID();
         if (!criar(id, u, projeto, corpo.agente(), pedido, null)) {
             throw new ApiException(HttpStatus.NOT_FOUND, "projeto_nao_encontrado");
