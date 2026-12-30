@@ -106,7 +106,7 @@ O sistema roda só no computador, com Docker. A publicação na AWS (010) foi ca
 | 038 | Parar agente e excluir trabalho | ⬜ | Pedido do dono em 29/12/2026 |
 | 039 | Entrega aprovada em Arquivos | ✅ Concluída | Pedido direto do dono |
 | 040 | 3D navegável do ambiente | ✅ Concluída | Pedido direto do dono |
-| 041 | Ambiente atual e propostas | ⬜ | Pedido do dono em 30/12/2026 |
+| 041 | Ambiente atual e propostas | ✅ Concluída | PR #76. |
 | 042 | Caderno executivo em PDF | ⬜ | Pedido do dono em 30/12/2026 |
 | 043 | Cópia semanal do banco | ⬜ | Decisão do dono em 30/12/2026: só quando o uso real começar. Hoje os dados são de teste |
 
@@ -125,23 +125,6 @@ Pedido do dono em 28/12/2026: o sistema funciona igual ao protótipo, "sem tirar
 - **Dados existentes** continuam funcionando. Campo novo é opcional para registro antigo.
 - **Estúdio:** a tela, o item de menu com contador, a aba "Agentes" do projeto e os avisos de agentes já estão na `develop` (Features 011 a 016). Mantenha tudo isso ao refazer menu, projeto e painel. A única mudança permitida é a posição no menu.
 - **Reaproveitar:** `Janela.tsx` (janela com Esc, clique fora e foco) e `Recado.tsx` (aviso curto no rodapé) já existem. Não crie outros.
-
-### Feature 041 - Ambiente atual e propostas
-
-- **Problema:** o Design 3D entrega uma solução só, de uma vez. Se a medida do lugar está errada, ela só descobre depois do projeto pronto, e não há o que comparar com o cliente.
-- **Resultado esperado:** quando o lugar já existe, o agente entrega primeiro o 3D do ambiente como está hoje. Ela corrige com comentário ou toca em "Está certo, fazer as propostas". Ele então entrega, no mesmo trabalho, duas propostas realmente diferentes, cada uma com a ideia, o porquê das escolhas, o que ganha e o que perde. No 3D ela alterna entre "Atual" e as duas propostas. Ela escolhe uma, comenta se quiser, e a escolha vai para o Projeto executivo, que segue só a proposta escolhida.
-- **Fora de escopo:** busca de produto e preço (042); mais de duas propostas de uma vez; misturar propostas sem devolver com comentário.
-- **Depende de:** 037, 040.
-- **Decisões tomadas:**
-  - É um trabalho só do começo ao fim, em rodadas. O 3D da rodada anterior continua no `cena.js`, e as versões usam o `versoes` que o palco já tem.
-  - Obra nova, sem ambiente atual, começa direto nas propostas. Pedido só de marcenaria ou de ajuste pontual não passa por propostas. Quem decide é o agente, pelo pedido, e a entrega diz em que fase está em um campo próprio do `resultado.json`, conferido em `estudio/trabalho.mjs`.
-  - O agente entende o espaço antes de desenhar: medidas, portas, janelas, tomadas, o que fica, o que pode mudar e como o lugar é usado. Fotos em `recebido/` são a referência do ambiente atual.
-  - Se ela pedir um método, como design biofílico, o agente segue de verdade e diz onde ele aparece.
-  - Se uma mudança afetar outra parte, tudo é atualizado junto: 3D, textos e tabelas.
-  - Aprovar uma entrega com propostas exige a escolha. Entregas antigas, sem fase, continuam como hoje.
-  - O PDF da entrega aprovada (039) diz qual proposta foi escolhida e mostra as fotos dela.
-- **Como conferir:** além dos testes, rode um pedido real com `node estudio/testar.mjs` nas três fases (atual, propostas e nova rodada com comentário), abra as fotos e corrija as instruções do agente até as propostas saírem diferentes entre si e no lugar certo. Use dados inventados.
-- **Interface:** sem protótipo. A tela do trabalho no Estúdio, com os botões da fase junto de "Devolver com comentário". No celular também.
 
 ### Feature 042 - Caderno executivo em PDF
 

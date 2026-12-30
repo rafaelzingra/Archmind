@@ -239,3 +239,20 @@ As Features 011 a 016 foram feitas juntas, por pedido do dono em 28/12/2026: os 
 - **Depende de:** 011, 036, 039.
 - **Decisões tomadas:** o agente escreve a cena em código e o palco cuida de luz, câmera, passeio e botões. A cena roda isolada, sem rede. As fotos usam o Edge ou o Chrome do computador; sem eles, a entrega segue sem essa conferência. As fotos seguem com a entrega: entram no PDF de Arquivos e vão para o próximo agente. Entregas antigas com volumes continuam abrindo. O agente passa a usar o Opus.
 - **Interface:** sem protótipo. Referência de qualidade enviada pelo dono em 30/12/2026.
+
+### Feature 041 - Ambiente atual e propostas
+
+- **Problema:** o Design 3D entrega uma solução só, de uma vez. Se a medida do lugar está errada, ela só descobre depois do projeto pronto, e não há o que comparar com o cliente.
+- **Resultado esperado:** quando o lugar já existe, o agente entrega primeiro o 3D do ambiente como está hoje. Ela corrige com comentário ou toca em "Está certo, fazer as propostas". Ele então entrega, no mesmo trabalho, duas propostas realmente diferentes, cada uma com a ideia, o porquê das escolhas, o que ganha e o que perde. No 3D ela alterna entre "Atual" e as duas propostas. Ela escolhe uma, comenta se quiser, e a escolha vai para o Projeto executivo, que segue só a proposta escolhida.
+- **Fora de escopo:** busca de produto e preço (042); mais de duas propostas de uma vez; misturar propostas sem devolver com comentário.
+- **Depende de:** 037, 040.
+- **Decisões tomadas:**
+  - É um trabalho só do começo ao fim, em rodadas. O 3D da rodada anterior continua no `cena.js`, e as versões usam o `versoes` que o palco já tem.
+  - Obra nova, sem ambiente atual, começa direto nas propostas. Pedido só de marcenaria ou de ajuste pontual não passa por propostas. Quem decide é o agente, pelo pedido, e a entrega diz em que fase está em um campo próprio do `resultado.json`, conferido em `estudio/trabalho.mjs`.
+  - O agente entende o espaço antes de desenhar: medidas, portas, janelas, tomadas, o que fica, o que pode mudar e como o lugar é usado. Fotos em `recebido/` são a referência do ambiente atual.
+  - Se ela pedir um método, como design biofílico, o agente segue de verdade e diz onde ele aparece.
+  - Se uma mudança afetar outra parte, tudo é atualizado junto: 3D, textos e tabelas.
+  - Aprovar uma entrega com propostas exige a escolha. Entregas antigas, sem fase, continuam como hoje.
+  - O PDF da entrega aprovada (039) diz qual proposta foi escolhida e mostra as fotos dela.
+- **Como conferir:** além dos testes, rode um pedido real com `node estudio/testar.mjs` nas três fases (atual, propostas e nova rodada com comentário), abra as fotos e corrija as instruções do agente até as propostas saírem diferentes entre si e no lugar certo. Use dados inventados.
+- **Interface:** sem protótipo. A tela do trabalho no Estúdio, com os botões da fase junto de "Devolver com comentário". No celular também.
