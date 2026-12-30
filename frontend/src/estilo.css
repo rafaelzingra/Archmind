@@ -2996,3 +2996,39 @@ textarea {
   outline: 2px solid var(--acao);
   background: rgba(11, 90, 74, 0.12);
 }
+
+.faixa-arquivado {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--linha);
+  border-left: 4px solid #a33d0b;
+  border-radius: 6px;
+  background: var(--superficie);
+  color: var(--texto);
+}
+.links-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin-bottom: 8px;
+}
+.cliente-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding: 12px 16px;
+}
+.cliente-linha .cliente-dados {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+a.botao-texto {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}

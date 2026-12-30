@@ -16,7 +16,19 @@ export function proximaEtapa(e: Etapa): Etapa | null {
   return i >= 0 && i + 1 < ETAPAS.length ? ETAPAS[i + 1] : null
 }
 
-export type Cliente = { id: string; nome: string; email: string | null; telefone: string | null }
+export function etapaAnterior(e: Etapa): Etapa | null {
+  const i = ETAPAS.indexOf(e)
+  return i > 0 ? ETAPAS[i - 1] : null
+}
+
+export type Cliente = {
+  id: string
+  nome: string
+  email: string | null
+  telefone: string | null
+  arquivadoEm?: string | null
+  projetosAtivos?: number
+}
 
 export type Projeto = {
   id: string
@@ -28,6 +40,7 @@ export type Projeto = {
   tipo: string | null
   local: string | null
   marcoRotulo: string
+  arquivadoEm?: string | null
   planta: { arquivoId: string; versao: number; nome: string } | null
 }
 
