@@ -25,3 +25,12 @@ Status: CONCERNS · etapa: implementacao · commit: ver `git log` (rodada 1)
 
 1. tasks.md (T006): marcada como feita sem registro do teste real com o Claude nas três fases → registrar o resultado de cada fase (pedido, propostas, fotos conferidas) em `specs/041-.../`; se não der, desmarcar.
 2. solutions.md:55: Testes diz "422 sem escolha", mas contrato e código dão 400 `invalido` → corrigir o texto.
+
+## 2026-12-29 · Revisor (agente, modo autônomo)
+
+Status: CONCERNS · etapa: implementacao · commit: 915809b (rodada 2)
+
+Achados 1 e 2 da rodada 1 resolvidos.
+
+1. screenshots/ e frontend/tests/estudio.spec.ts (`AMBIENTE_ATUAL`): fixture usa `CENA_FASES` com 3 versões mas `versoes: ["atual"]`, então o 3D mostra abas que o ambiente atual real não tem; no celular as abas ficam atrás de "Tela cheia"; print `celular-fase-propostas-topo.png` com 3D em branco → cena só com `atual`; reservar espaço ao botão "Tela cheia" no celular; refazer prints esperando o 3D desenhar.
+2. estudio.spec.ts:530 e Trabalho.tsx (`fazerPropostas`): falta teste de "fazer as propostas" com comentário (`{propostas:true, comentario}`), de devolver na fase `atual` e na fase `propostas` (só `comentario`) → casos curtos.
