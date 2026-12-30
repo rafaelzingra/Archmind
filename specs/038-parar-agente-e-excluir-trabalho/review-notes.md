@@ -28,3 +28,9 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: 41929dc
 
 1. solutions.md (Dados) e T001: o texto diz que "a 039 passa a gravar" `entrega_agente`, mas a 039 já está na `develop`; quem grava `trabalho_id` é `GuardaArquivos.guardar` via `EntregaEmArquivo`. A migration só preenche linhas existentes; PDF aprovado depois dela nasce com `entrega_agente` nulo e volta a ser sugerido à Revisão e enviado em `recebido/` depois de excluir. → Incluir no Solutions e na T001 a alteração de `GuardaArquivos.guardar`/`EntregaEmArquivo` para gravar `entrega_agente` junto de `trabalho_id`; tirar a frase da 039; testes com PDF criado pelo fluxo normal depois da migration.
 (Achados 1, 2, 4 e 5 da rodada anterior resolvidos.)
+
+## 2026-12-30 · Dev (agente, modo autônomo)
+
+Status: respondido · rodada 2
+
+1. Corrigido. Tirei "a 039 passa a gravá-la": o Solutions agora diz que `GuardaArquivos.guardar`, chamado por `EntregaEmArquivo`, grava `entrega_agente` junto de `trabalho_id` em todo PDF novo (a migration só preenche os existentes). A T001 cita isso, e os testes do Solutions criam o PDF pelo fluxo normal de aprovar, depois da migration, sem insert direto.
