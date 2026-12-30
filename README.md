@@ -79,7 +79,7 @@ Para usar os agentes do Estúdio, instale o Node 24 e o [Claude Code](https://co
 node estudio/ligar.mjs
 ```
 
-No Windows, abrir o arquivo `Archmind.cmd` faz tudo isso de uma vez: sobe o sistema, abre a tela e liga os agentes.
+No Windows, abrir o arquivo `Archmind.cmd` faz tudo isso de uma vez: sobe o sistema, abre a tela e liga os agentes. Se o Archmind for atualizado com essa janela aberta, os agentes recarregam sozinhos antes do próximo trabalho.
 
 Os dados ficam guardados mesmo depois de `docker compose down`. Só `docker compose down -v` apaga tudo.
 

@@ -43,6 +43,8 @@ const hora = () => new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', min
 const dizer = (texto) => console.log(`${hora()}  ${texto}`)
 const esperar = (ms) => new Promise((r) => setTimeout(r, ms))
 
+const versaoLigada = versaoDoPrograma()
+
 let filho = null
 function encerrar(pid) {
   if (!pid) return
@@ -179,6 +181,30 @@ async function trabalhar(t) {
   }
 }
 
+/** Muda quando uma atualização do Archmind troca este programa. */
+function versaoDoPrograma() {
+  try {
+    return ['ligar.mjs', 'trabalho.mjs'].map((f) => readFileSync(join(aqui, f), 'utf8')).join('\0')
+  } catch {
+    return null // atualização no meio da troca dos arquivos
+  }
+}
+
+/** Continua na mesma janela com o programa novo, e só termina quando ele terminar. */
+function recarregar() {
+  dizer('O Archmind foi atualizado. Recarregando os agentes.')
+  const novo = spawn(process.execPath, [fileURLToPath(import.meta.url)], { stdio: 'inherit' })
+  for (const s of ['SIGINT', 'SIGTERM']) {
+    process.removeAllListeners(s)
+    process.on(s, () => novo.kill(s))
+  }
+  novo.on('error', (e) => {
+    console.error(`Não consegui recarregar: ${e.message}. Feche esta janela e abra o Archmind de novo.`)
+    process.exit(1)
+  })
+  novo.on('close', (codigo) => process.exit(codigo ?? 0))
+}
+
 async function principal() {
   const versao = windows
     ? spawnSync('claude --version', { encoding: 'utf8', shell: true })
@@ -195,7 +221,17 @@ async function principal() {
   }
   dizer('Agentes do Estúdio ligados. Deixe esta janela aberta.')
   let fora = false
+  let mudou = null
   for (;;) {
+    // Só recarrega entre trabalhos, e quando os arquivos já pararam de mudar
+    const agora = versaoDoPrograma()
+    if (agora !== versaoLigada) {
+      if (agora !== null && agora === mudou) return recarregar()
+      mudou = agora
+      await esperar(ESPERA_MS)
+      continue
+    }
+    mudou = null
     try {
       const r = await chamar('/proximo', {})
       if (r.status === 403) {
