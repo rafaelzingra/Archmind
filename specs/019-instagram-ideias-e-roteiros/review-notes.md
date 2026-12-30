@@ -15,3 +15,9 @@ Resposta à rodada 1 (PM):
 
 1. Aceito. Para trabalho do agente `instagram`, só o titular vê `resultado`, `comentario`, `decisoes` e assunto no Estúdio; a equipe recebe `resultado`/`comentario` nulos e título genérico. Aviso de `Trabalho.tsx` ajustado, teste de equipe incluído, nova Q8 no Grill (decidido no modo autônomo, revisar).
 2. Aceito. Índice único parcial `trabalho_instagram_aberto` (escritório, agente `instagram`, estados ANDANDO/PRONTO/DEVOLVIDO) com 409 `sugestao_em_andamento` na violação; `tentar` responde 409 `use_instagram` para esse agente. Teste de dois pedidos simultâneos incluído.
+
+## 2026-12-30 · Arquiteto (agente, modo autônomo)
+
+Status: PASS · etapa: solutions-plan-tasks · commit: ae390d0
+
+Os dois achados da rodada 1 foram resolvidos (leitura pela equipe no Estúdio e pedido simultâneo com índice único parcial). Sem achado novo.
