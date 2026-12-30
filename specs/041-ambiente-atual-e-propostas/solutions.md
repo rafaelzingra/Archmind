@@ -52,6 +52,6 @@ Nada de limite novo: as colunas pertencem ao trabalho, e o servidor continua bus
 ## Testes
 
 - **Unidade (`estudio/trabalho.test.mjs`):** `verificar` recusa fase inválida, propostas fora de 2, ids repetidos ou `atual`; `verificarFase` e `verificarVersoes` em cada caso da spec, incluindo "Atual" ausente numa rodada de propostas devolvida com comentário; seleção de fotos com 3 versões e muitas vistas (noturna preservada, total abaixo de 5 MB); `montarPedido` e `prepararEntregas` com fase e escolha.
-- **Integração (`EstudioTest`, `PdfDaEntregaTest`):** `devolver` com `propostas`; 409 `fase_errada` e `fase_atual`; 422 sem escolha; escolha gravada e presente no `instrucoes` do executivo e em `/api/ponte`; entrega sem fase igual a hoje; PDF com a proposta e só as fotos dela.
+- **Integração (`EstudioTest`, `PdfDaEntregaTest`):** `devolver` com `propostas`; 409 `fase_errada` e `fase_atual`; 400 `invalido` sem escolha; escolha gravada e presente no `instrucoes` do executivo e em `/api/ponte`; entrega sem fase igual a hoje; PDF com a proposta e só as fotos dela.
 - **Tela (`frontend/tests/estudio.spec.ts`, 1280 e 390 px):** C1 e C2, com prints em `screenshots/` da fase atual e da fase propostas, no computador e no celular.
 - **Agente real:** `node estudio/testar.mjs` com dados inventados nas três fases; as fotos são abertas e a instrução do agente corrigida (C6).
