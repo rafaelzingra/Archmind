@@ -458,17 +458,20 @@ let ultimo = performance.now()
 function quadro(agora) {
   requestAnimationFrame(quadro)
   if (!cena || falhou || fotografando || !vistas.length) return
-  const dt = Math.min(0.05, (agora - ultimo) / 1000)
+  // Em computador lento, a viagem e as portas pulam quadros em vez de demorar mais. Andar vai em passos curtos, para não atravessar móvel
+  const passou = (agora - ultimo) / 1000
+  const dt = Math.min(0.05, passou)
+  const salto = Math.min(0.4, passou)
   ultimo = agora
   for (const m of estado.moveis)
     if (m.t !== m.meta) {
-      m.t = m.meta > m.t ? Math.min(m.meta, m.t + dt * 1.6) : Math.max(m.meta, m.t - dt * 1.6)
+      m.t = m.meta > m.t ? Math.min(m.meta, m.t + salto * 1.6) : Math.max(m.meta, m.t - salto * 1.6)
       m.mover(m.t * m.t * (3 - 2 * m.t))
       renderer.shadowMap.needsUpdate = true
       pintar()
     }
   if (voo) {
-    voo.t = Math.min(1, voo.t + dt / 1.1)
+    voo.t = Math.min(1, voo.t + salto / 1.1)
     const s = voo.t * voo.t * (3 - 2 * voo.t)
     camera.position.lerpVectors(voo.p0, voo.p1, s)
     camera.quaternion.slerpQuaternions(voo.q0, voo.q1, s)

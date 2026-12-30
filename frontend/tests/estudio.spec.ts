@@ -473,6 +473,8 @@ for (const [nome, viewport] of [
     test("anda pelo 3D do agente, que fica isolado do sistema", async ({
       page,
     }) => {
+      // Sem placa de vídeo, como no CI, cada quadro do 3D demora: mais tempo, com as mesmas conferências
+      test.slow();
       const saiu: (string | undefined)[] = [];
       const fora = createServer((pedido, r) => {
         saiu.push(pedido.url);
@@ -487,13 +489,19 @@ for (const [nome, viewport] of [
         timeout: 20000,
       });
       for (const nome of ["Planta", "Noite", "Medidas"]) {
-        await quadro.getByRole("button", { name: nome }).click();
+        await quadro
+          .getByRole("button", { name: nome })
+          .click({ timeout: 20000 });
         await expect(
           quadro.getByRole("button", { name: nome }),
-        ).toHaveAttribute("aria-pressed", "true");
+        ).toHaveAttribute("aria-pressed", "true", { timeout: 20000 });
       }
-      await page.getByRole("button", { name: "Tela cheia" }).click();
-      await page.getByRole("button", { name: "Sair da tela cheia" }).click();
+      await page
+        .getByRole("button", { name: "Tela cheia" })
+        .click({ timeout: 20000 });
+      await page
+        .getByRole("button", { name: "Sair da tela cheia" })
+        .click({ timeout: 20000 });
       await expect(page).not.toHaveTitle("invadiu");
       // O quadro não fala com ninguém nem leva a tela para outro endereço
       const f = page.frames().find((x) => x.url().endsWith("/palco.html"))!;
