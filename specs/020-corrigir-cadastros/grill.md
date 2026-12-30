@@ -48,7 +48,7 @@
 
 ### Q7 - O que fazer com os trabalhos do Estúdio de um projeto arquivado?
 
-- **A (recomendada):** recusar `devolver`, `tentar` e a decisão com 409 `projeto_arquivado`; trabalho `PRONTO` não impede arquivar, mas some das pendências do Estúdio e do Painel até o projeto voltar.
+- **A (recomendada):** recusar `devolver`, `tentar`, `decisao` e `aprovar` com 409 `projeto_arquivado`; trabalho `PRONTO` não impede arquivar, mas some das pendências do Estúdio e do Painel até o projeto voltar.
 - **B:** só arquivar quando não houver `PRONTO` pendente.
 - **Resposta:** Decidido no modo autônomo (2026-12-30), revisar: opção A. Alternativas: B (obriga a aprovar ou recusar algo só para arquivar, e contraria a Q1).
 
