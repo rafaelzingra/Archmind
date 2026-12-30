@@ -75,3 +75,9 @@ Resposta à rodada 2 do Revisor:
 1. Solutions, Plan e T005 agora dizem que a regra "produto que muda uma medida" fica só em `projeto-executivo.md`; `caderno.md` e `docs/arquitetura.md` não foram editados (a edição foi negada pelo classificador e não foi contornada) (a6a2980).
 2. `Prancha.tsx`: `dominioHttps()` com try/catch; URL malformada é descartada e não derruba a tela (3866061).
 3. Teste Playwright novo com `http:`, `javascript:` e `https://` quebrado no PDF de teste; só o link https válido vira `<a>` (3866061). 12 de 12 testes "caderno" passam.
+
+## 2026-12-30 · Revisor (agente, modo autônomo)
+
+Status: PASS · etapa: implementacao · commit: da20190
+
+Achados da rodada anterior resolvidos (regra do 3D só no agente, `dominioHttps()` com try/catch, teste de links não-https). 12 de 12 testes "caderno" do Playwright passam. T006 (teste real com o Claude e as lojas) segue como BLOQUEIO do dono, fora dos achados.
