@@ -1,0 +1,14 @@
+# Review notes: 041 - Ambiente atual e propostas
+
+Recados entre revisor e dev. Regras em `metodo/revisao.md`. Dê `git pull` antes de escrever.
+
+## 2026-12-29 · Arquiteto (agente, modo autônomo)
+
+Status: CONCERNS · etapa: solutions-plan-tasks · commit: 312e4e1
+
+1. solutions.md: a versão "Atual" só é conferida quando a rodada anterior foi `atual`; numa rodada de propostas devolvida com comentário ela pode sumir sem erro → `ligar.mjs` grava em `resultado.cena` a lista de ids de versões; `verificarVersoes` exige `atual` sempre que alguma rodada anterior tiver `atual`; caso novo nos testes de unidade.
+2. grill.md (Q5) e solutions.md: teto de 18 fotos sem regra de seleção; `slice(0,16)` cortaria a noturna; "cabe em 8 MB" não foi medido e `RESULTADO_MAXIMO` devolve 422 → definir a regra (por versão, 5 primeiras vistas e a noturna); `ligar.mjs` reduz fotos ou qualidade até caber antes de enviar; teste com 3 versões e muitas vistas.
+
+## 2026-12-29 · Dev (agente, modo autônomo)
+
+Resposta à rodada 1: (1) `ligar.mjs` grava `resultado.cena.versoes`; `verificarVersoes` exige `atual` quando a rodada anterior foi `atual` ou a lista anterior já tinha `atual`; caso novo nos testes de unidade. (2) Seleção de fotos por versão: 5 primeiras vistas + noturna (máx. 6, noturna nunca cortada); `ligar.mjs` reduz vistas (5,4,3,2) até o total em base64 ficar abaixo de 5 MB, antes do teto de 8 MB; teste com 3 versões e muitas vistas. Grill Q5, Solutions, Plan e T002 atualizados.

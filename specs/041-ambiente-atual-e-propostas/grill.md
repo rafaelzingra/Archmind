@@ -35,9 +35,9 @@
 
 ### Q5 - Quantas fotos vão na entrega com várias versões?
 
-- **A (recomendada):** até 6 por versão (as primeiras vistas e a noturna), no máximo 18 no total. O teto de hoje é 16 no total e cortaria uma proposta inteira.
+- **A (recomendada):** até 6 por versão (as 5 primeiras vistas e a noturna), 18 no total; se as fotos passarem de 5 MB em base64, o `ligar.mjs` reduz as vistas por versão (mantendo a primeira e a noturna) até caber. O teto de hoje é 16 no total e cortaria uma proposta inteira.
 - **B:** manter 16 no total.
-- **Resposta:** Decidido no modo autônomo (2026-12-29), revisar: opção A. Alternativas: B (as últimas versões ficariam sem foto no PDF e para o próximo agente). Cabe no limite de 8 MB do resultado.
+- **Resposta:** Decidido no modo autônomo (2026-12-29), revisar: opção A. Alternativas: B (as últimas versões ficariam sem foto no PDF e para o próximo agente). O limite de 8 MB do resultado devolve 422, por isso a redução automática antes de enviar.
 
 ## Riscos
 
