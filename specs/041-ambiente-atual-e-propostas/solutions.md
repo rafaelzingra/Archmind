@@ -21,10 +21,10 @@ Tudo roda sobre o que existe: o mesmo trabalho em rodadas (`devolver`), o `cena.
 **`POST /api/estudio/trabalhos/{id}/aprovar`** aceita também `{ escolha? }`.
 
 - `resultado.fase = "atual"`: 409 `fase_atual`.
-- `resultado.fase = "propostas"`: `escolha` precisa ser o `id` de uma proposta, senão 422 com `{ escolha: "Escolha uma proposta" }`. A escolha é gravada junto da aprovação, e o texto que o próximo agente recebe (`instrucoes`) ganha: `Ela escolheu a proposta "<nome>" (versão <id> do 3D): <ideia>. Siga só ela; a outra proposta e a versão Atual servem de referência.`
-- Sem fase: `escolha` enviada é 422; como hoje, sem ela.
+- `resultado.fase = "propostas"`: `escolha` precisa ser o `id` de uma proposta, senão 400 `invalido` com `{ escolha: "Escolha uma proposta" }` (o padrão do projeto para campo inválido). A escolha é gravada junto da aprovação, e o texto que o próximo agente recebe (`instrucoes`) ganha: `Ela escolheu a proposta "<nome>" (versão <id> do 3D): <ideia>. Siga só ela; a outra proposta e a versão Atual servem de referência.`
+- Sem fase: `escolha` enviada é 400 `invalido`; como hoje, sem ela.
 
-**`GET /api/estudio/trabalhos/{id}`** traz `escolha` (id ou nulo). **`GET /api/ponte/trabalhos/{id}`** (o que o `ligar.mjs` recebe) traz `fasePedida` e, em cada item de `entregas`, `escolha`.
+**`GET /api/estudio/trabalhos/{id}`** traz `escolha` (id ou nulo). **`POST /api/ponte/proximo`** (o que o `ligar.mjs` recebe) traz `fasePedida` e, em cada item de `entregas`, `escolha`.
 
 ## Dados
 

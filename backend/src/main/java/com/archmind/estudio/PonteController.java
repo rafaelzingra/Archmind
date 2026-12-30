@@ -105,7 +105,7 @@ public class PonteController {
         jdbc.update("update trabalho_agente set vez = ?, visto_em = ? where id = ?", vez, agora, id);
         Map<String, Object> t = jdbc.queryForObject(
                 """
-                select t.agente, t.pedido, t.instrucoes, t.rodada, t.comentario, t.resultado::text as resultado,
+                select t.agente, t.pedido, t.instrucoes, t.rodada, t.comentario, t.fase_pedida, t.resultado::text as resultado,
                        p.nome, p.etapa, p.area_m2, p.prazo
                 from trabalho_agente t join projeto p on p.id = t.projeto_id where t.id = ?
                 """,
@@ -120,6 +120,7 @@ public class PonteController {
                     m.put("pedido", instrucoes == null ? pedido : pedido + "\n\n" + instrucoes);
                     m.put("rodada", rs.getInt("rodada"));
                     m.put("comentario", rs.getString("comentario"));
+                    m.put("fasePedida", rs.getString("fase_pedida"));
                     String anterior = rs.getString("resultado");
                     m.put("anterior", anterior == null ? null : json.readTree(anterior));
                     Map<String, Object> proj = new LinkedHashMap<>();
@@ -155,7 +156,7 @@ public class PonteController {
                 jdbc.query(
                         """
                         select o.agente, o.pedido, o.estado, o.rodada, o.comentario, o.criado_em,
-                               o.resultado::text as resultado, o.decisoes::text as decisoes
+                               o.resultado::text as resultado, o.decisoes::text as decisoes, o.escolha
                         from trabalho_agente t
                         join trabalho_agente o on o.projeto_id = t.projeto_id and o.escritorio_id = t.escritorio_id
                         where t.id = ? and o.id <> t.id and o.resultado is not null
@@ -172,6 +173,7 @@ public class PonteController {
                             m.put("criadoEm", rs.getObject("criado_em", OffsetDateTime.class).toString());
                             m.put("resultado", json.readTree(rs.getString("resultado")));
                             m.put("decisoes", json.readTree(rs.getString("decisoes")));
+                            m.put("escolha", rs.getString("escolha"));
                             return m;
                         },
                         id));

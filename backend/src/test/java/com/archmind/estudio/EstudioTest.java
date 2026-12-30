@@ -396,6 +396,78 @@ class EstudioTest extends AcessoBase {
                 .andExpect(status().isBadRequest());
     }
 
+    private static Map<String, Object> proposta(String id, String nome) {
+        return Map.of("id", id, "nome", nome, "ideia", "Ideia " + nome, "porque", "p", "ganha", "g", "perde", "x");
+    }
+
+    @Test
+    void fasesDoAmbienteAtualEPropostasComEscolhaQueSegueParaOExecutivo() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String id = pedir(c, projeto(c, "Casa"), "design-3d");
+        entregar(Map.of("resumo", "Ambiente como está.", "fase", "atual"));
+        acao(c, id, "aprovar", Map.of()).andExpect(status().isConflict());
+        acao(c, id, "aprovar", Map.of()).andExpect(jsonPath("$.erro").value("fase_atual"));
+
+        acao(c, id, "devolver", Map.of("propostas", true))
+                .andExpect(jsonPath("$.estado").value("DEVOLVIDO"))
+                .andExpect(jsonPath("$.rodada").value(2))
+                .andExpect(jsonPath("$.comentario").isEmpty());
+        JsonNode rodada2 = assumir();
+        assertEquals("propostas", rodada2.get("fasePedida").asString());
+        assertEquals("atual", rodada2.get("anterior").get("fase").asString());
+        ponte(
+                        "/trabalhos/" + id + "/resultado",
+                        Map.of(
+                                "vez", rodada2.get("vez").asString(),
+                                "resultado",
+                                        Map.of(
+                                                "resumo", "Duas propostas.",
+                                                "fase", "propostas",
+                                                "propostas", List.of(proposta("a", "Sala aberta"), proposta("b", "Sala em L")))))
+                .andExpect(status().isNoContent());
+
+        acao(c, id, "devolver", Map.of("propostas", true)).andExpect(status().isConflict());
+        acao(c, id, "aprovar", Map.of()).andExpect(status().isBadRequest());
+        acao(c, id, "aprovar", Map.of("escolha", "z")).andExpect(status().isBadRequest());
+        acao(c, id, "aprovar", Map.of("escolha", "b", "comentario", "Mais luz"))
+                .andExpect(jsonPath("$.estado").value("APROVADO"))
+                .andExpect(jsonPath("$.escolha").value("b"));
+
+        // O 3D aprovado chama o executivo, que recebe a escolha
+        JsonNode executivo = assumir();
+        assertEquals("projeto-executivo", executivo.get("agente").asString());
+        String pedido = executivo.get("pedido").asString();
+        assertTrue(pedido.contains("Ela escolheu a proposta \"Sala em L\" (versão b do 3D): Ideia Sala em L."), pedido);
+        assertTrue(pedido.endsWith("Comentário dela ao aprovar: Mais luz"), pedido);
+        assertTrue(pedido.indexOf("Siga só ela") < pedido.indexOf("Comentário dela"), pedido);
+        mvc.perform(getCom("/api/estudio/trabalhos/" + id, c)).andExpect(jsonPath("$.escolha").value("b"));
+    }
+
+    @Test
+    void escolhaSoComPropostasEDevolverComComentarioLimpaAFase() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String id = pedir(c, projeto(c, "Casa"), "design-3d");
+        entregar(Map.of("resumo", "Sem fase."));
+        acao(c, id, "devolver", Map.of("propostas", true)).andExpect(status().isConflict());
+        acao(c, id, "devolver", Map.of("propostas", true)).andExpect(jsonPath("$.erro").value("fase_errada"));
+        acao(c, id, "aprovar", Map.of("escolha", "a")).andExpect(status().isBadRequest());
+        acao(c, id, "aprovar", Map.of()).andExpect(jsonPath("$.escolha").isEmpty());
+    }
+
+    @Test
+    void comentarioComumSobreOAmbienteAtualNaoPedePropostas() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String id = pedir(c, projeto(c, "Casa"), "design-3d");
+        entregar(Map.of("resumo", "Ambiente.", "fase", "atual"));
+        acao(c, id, "devolver", Map.of("propostas", true)).andExpect(status().isOk());
+        assumir();
+        jdbc.update("update trabalho_agente set estado = 'PRONTO', vez = null where id = ?::uuid", id);
+        acao(c, id, "devolver", Map.of("comentario", "Porta mais à direita")).andExpect(status().isOk());
+        JsonNode t = assumir();
+        assertTrue(t.get("fasePedida").isNull());
+        assertEquals("Porta mais à direita", t.get("comentario").asString());
+    }
+
     @Test
     void correcaoCaiNoProximoDiaUtil() {
         assertEquals(LocalDate.of(2027, 1, 14), EstudioController.proximoDiaUtil(LocalDate.of(2027, 1, 13)));
