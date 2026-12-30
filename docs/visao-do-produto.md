@@ -108,6 +108,7 @@ O sistema roda só no computador, com Docker. A publicação na AWS (010) foi ca
 | 040 | 3D navegável do ambiente | ✅ Concluída | Pedido direto do dono |
 | 041 | Ambiente atual e propostas | ⬜ | Pedido do dono em 30/12/2026 |
 | 042 | Caderno executivo em PDF | ⬜ | Pedido do dono em 30/12/2026 |
+| 043 | Cópia semanal do banco | ⬜ | Decisão do dono em 30/12/2026: só quando o uso real começar. Hoje os dados são de teste |
 
 ## Próximas features
 
@@ -242,6 +243,7 @@ Uma linha por feature. O bloco completo é escrito quando ela se aproximar.
 | 021 Gerir a equipe | Tirar o acesso de alguém, trocar o papel e recuperar a senha **(suposição)** | 002 |
 | 017 Emissão de nota fiscal | Emitir a nota de serviço a partir de uma parcela recebida e guardar o PDF e o XML | 008, 031 |
 | 034 Agentes dentro do Docker | Os agentes do Estúdio funcionam sem o `Archmind.cmd` aberto: ela só abre o Archmind no navegador | 011 |
+| 043 Cópia semanal do banco | Uma vez por semana, o computador copia sozinho o banco e os arquivos dos projetos, avisa se falhar e sabe restaurar. Os arquivos entram porque ficam fora do banco **(suposição)** | 004 |
 
 ## Limites externos conhecidos
 
