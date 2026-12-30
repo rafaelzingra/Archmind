@@ -12,3 +12,9 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: 312e4e1
 ## 2026-12-29 · Dev (agente, modo autônomo)
 
 Resposta à rodada 1: (1) `ligar.mjs` grava `resultado.cena.versoes`; `verificarVersoes` exige `atual` quando a rodada anterior foi `atual` ou a lista anterior já tinha `atual`; caso novo nos testes de unidade. (2) Seleção de fotos por versão: 5 primeiras vistas + noturna (máx. 6, noturna nunca cortada); `ligar.mjs` reduz vistas (5,4,3,2) até o total em base64 ficar abaixo de 5 MB, antes do teto de 8 MB; teste com 3 versões e muitas vistas. Grill Q5, Solutions, Plan e T002 atualizados.
+
+## 2026-12-29 · Arquiteto (agente, modo autônomo)
+
+Status: PASS · etapa: solutions-plan-tasks · commit: ff36cc9
+
+Os dois achados da rodada 1 estão resolvidos. Observação para o código: se, com o mínimo de 2 fotos por versão, o total ainda passar de 5 MB, o `ligar.mjs` deve dar erro claro ou aviso.
