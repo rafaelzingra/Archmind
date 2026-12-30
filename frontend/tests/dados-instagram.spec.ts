@@ -9,6 +9,11 @@ import {
   rotuloSemana,
   textoDiferenca,
   type SemanaIg,
+  type SugestaoIg,
+  type IdeiaIg,
+  textoDoPedido,
+  botaoDePedir,
+  marcadasValidas,
 } from '../src/paginas/dadosInstagram'
 
 test('rótulo da semana, no mesmo mês e virando o mês', () => {
@@ -55,4 +60,33 @@ test('número digitado: vazio é não informado, decimal e negativo são inváli
   expect(lerNumero('abc')).toBe('invalido')
   expect(lerNumero('1000000000')).toBe('invalido')
   expect(lerNumero('999999999')).toBe(999999999)
+})
+
+const sug = (estado: SugestaoIg['estado'], ligado = true): SugestaoIg => ({
+  id: 's', estado, passo: null, erro: null, rodada: 1, assunto: null, ligado, ideias: null,
+})
+
+test('texto do pedido por estado e com o programa desligado', () => {
+  expect(textoDoPedido(sug('FALHOU'))).toBe('O agente não conseguiu terminar.')
+  expect(textoDoPedido(sug('PRONTO'))).toBe('Três ideias esperando você.')
+  expect(textoDoPedido(sug('ANDANDO'))).toBe('O agente está pensando.')
+  expect(textoDoPedido(sug('DEVOLVIDO'))).toBe('O agente está refazendo com o seu comentário.')
+  expect(textoDoPedido(sug('ANDANDO', false))).toBe('O programa do Estúdio não está ligado neste computador. O pedido espera.')
+  expect(textoDoPedido(sug('PRONTO', false))).toBe('Três ideias esperando você.')
+})
+
+test('botão de pedir: livre, de novo, desligado com motivo', () => {
+  expect(botaoDePedir(null)).toEqual({ rotulo: 'Sugerir roteiros', motivo: null })
+  expect(botaoDePedir(sug('FALHOU'))).toEqual({ rotulo: 'Pedir de novo', motivo: null })
+  expect(botaoDePedir(sug('PRONTO')).motivo).toBe('Aprove ou devolva as ideias abaixo antes de pedir outras.')
+  expect(botaoDePedir(sug('ANDANDO', false)).motivo).toBe('Já há um pedido em andamento.')
+  expect(botaoDePedir(sug('DEVOLVIDO')).motivo).toBe('Já há um pedido em andamento.')
+})
+
+test('marcadas válidas descartam inexistente e duplicado, em ordem', () => {
+  const ideia = (n: number): IdeiaIg => ({ n, titulo: 't', formato: 'f', motivo: 'm', cenas: [] })
+  const ideias = [ideia(1), ideia(2), ideia(3)]
+  expect(marcadasValidas([3, 1, 3, 9, 0], ideias)).toEqual([1, 3])
+  expect(marcadasValidas([], ideias)).toEqual([])
+  expect(marcadasValidas([1], [])).toEqual([])
 })

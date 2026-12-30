@@ -7,6 +7,8 @@ import PedirTrabalho from './PedirTrabalho'
 import { dizer } from './Recado'
 
 export function AcaoDoTrabalho({ t, aoMudar }: { t: Trabalho; aoMudar: () => Promise<void> }) {
+  // O pedido do Instagram é refeito na tela Instagram: aqui "tentar" não vale para ele
+  if (t.estado === 'FALHOU' && t.agente === 'instagram') return null
   if (t.estado === 'FALHOU') {
     return (
       <button
@@ -68,7 +70,7 @@ export default function Estudio() {
                   <div className="trabalho-info">
                     <strong className="trabalho-titulo">{t.titulo}</strong>
                     <span className="secundario">
-                      {agente(t.agente)?.trabalho} · {t.projeto.nome}
+                      {agente(t.agente)?.trabalho} · {t.projeto?.nome ?? 'Escritório'}
                     </span>
                   </div>
                   <div className={`trabalho-estado estado-${t.estado.toLowerCase()}`}>

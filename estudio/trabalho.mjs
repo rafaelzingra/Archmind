@@ -55,19 +55,56 @@ const FRASE_FASE = {
   devolvidaPropostas: 'Ela devolveu as propostas: entregue de novo as duas propostas, com o comentário aplicado (fase "propostas").',
 }
 
+const NUMEROS = [
+  ['visualizacoes', 'visualizações'],
+  ['seguidores', 'seguidores'],
+  ['interacoes', 'interações'],
+  ['visitasPerfil', 'visitas ao perfil'],
+]
+
+const FORMATO = { VIDEO: 'vídeo', CARROSSEL: 'carrossel', FOTO: 'foto' }
+
+/** O que o agente de Instagram lê do escritório: projetos sem nome, números informados à mão e roteiros que ela já tem. O `proibidos` não entra aqui. */
+export function secaoDoEscritorio(e) {
+  const linhas = ['## Projetos do escritório (sem nome de projeto nem de cliente)', '']
+  if ((e.projetos ?? []).length === 0) linhas.push('Nenhum projeto cadastrado.')
+  for (const p of e.projetos ?? []) {
+    linhas.push(`- ${p.rotulo}: etapa ${p.etapa}, ${p.areaM2 == null ? 'área a definir' : `${p.areaM2} m²`}`)
+    for (const x of p.entregas ?? []) linhas.push(`  - ${x.agente}: ${umaLinha(x.resumo)}${x.observacao ? ` (observação: ${umaLinha(x.observacao)})` : ''}`)
+  }
+  const ig = e.instagram ?? {}
+  linhas.push('', '## Números informados por ela (Instagram)', '')
+  const semanas = ig.semanas ?? []
+  const pubs = ig.publicacoes ?? []
+  if (semanas.length === 0 && pubs.length === 0) linhas.push('Nenhum número informado: não cite desempenho e diga isso na `observacao`.')
+  for (const s of semanas) {
+    const dados = NUMEROS.filter(([k]) => s[k] != null).map(([k, nome]) => `${s[k]} ${nome}`)
+    linhas.push(`- Semana de ${s.inicio} a ${s.fim}: ${dados.join(', ')}`)
+  }
+  for (const p of pubs) linhas.push(`- Publicação "${p.titulo}" (${FORMATO[p.formato] ?? p.formato}, ${p.publicadaEm}): ${p.visualizacoes} visualizações`)
+  linhas.push('', '## Roteiros que ela já tem (não repita)', '')
+  if ((ig.roteiros ?? []).length === 0) linhas.push('Nenhum roteiro ainda.')
+  for (const r of ig.roteiros ?? []) linhas.push(`- ${r.titulo} (${r.formato})`)
+  return linhas
+}
+
 export function montarPedido(t, arquivos, entregas = []) {
   const linhas = [
     '# Pedido da arquiteta',
     '',
     t.pedido,
     '',
-    '## Projeto',
-    '',
-    `- Nome: ${t.projeto.nome}`,
-    `- Etapa: ${t.projeto.etapa}`,
-    `- Área: ${t.projeto.areaM2 == null ? "a definir" : `${t.projeto.areaM2} m²`}`,
-    `- Prazo: ${t.projeto.prazo ?? "sem prazo definido"}`,
-    '',
+    ...(t.projeto
+      ? [
+          '## Projeto',
+          '',
+          `- Nome: ${t.projeto.nome}`,
+          `- Etapa: ${t.projeto.etapa}`,
+          `- Área: ${t.projeto.areaM2 == null ? "a definir" : `${t.projeto.areaM2} m²`}`,
+          `- Prazo: ${t.projeto.prazo ?? "sem prazo definido"}`,
+          '',
+        ]
+      : [...secaoDoEscritorio(t.escritorio ?? {}), '']),
     ...(t.agente === 'projeto-executivo'
       ? [
           '## O que entregar',
@@ -78,13 +115,17 @@ export function montarPedido(t, arquivos, entregas = []) {
           '',
         ]
       : []),
-    '## Arquivos em recebido/',
-    '',
-    ...(arquivos.length > 0 ? arquivos.map((a) => `- ${a.local} (versão ${a.numero})`) : ['Nenhum arquivo no projeto.']),
-    '',
-    '## Entregas dos agentes neste projeto, em entregas/',
-    '',
-    ...(entregas.length > 0 ? entregas.map((e) => e.linha) : ['Nenhuma entrega ainda.']),
+    ...(t.projeto
+      ? [
+          '## Arquivos em recebido/',
+          '',
+          ...(arquivos.length > 0 ? arquivos.map((a) => `- ${a.local} (versão ${a.numero})`) : ['Nenhum arquivo no projeto.']),
+          '',
+          '## Entregas dos agentes neste projeto, em entregas/',
+          '',
+          ...(entregas.length > 0 ? entregas.map((e) => e.linha) : ['Nenhuma entrega ainda.']),
+        ]
+      : []),
   ]
   if (t.fasePedida === 'propostas') linhas.push('', '## Fase', '', FRASE_FASE.propostas)
   else if (t.comentario && t.anterior?.fase === 'atual') linhas.push('', '## Fase', '', FRASE_FASE.atual)
@@ -121,8 +162,43 @@ const texto = (v, max) => typeof v === 'string' && v.trim() !== '' && v.length <
 const numero = (v) => typeof v === 'number' && Number.isFinite(v)
 const lista = (v, max) => Array.isArray(v) && v.length <= max
 
-/** Erros em frases que o próprio agente entende e corrige. */
-export function verificar(r) {
+const TEXTO_DE_ROTEIRO = [
+  [(r) => r.titulo, 120, 'titulo'],
+  [(r) => r.formato, 60, 'formato'],
+  [(r) => r.motivo, 500, 'motivo'],
+]
+
+const semAcento = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+const escapar = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/** Todo texto livre da entrega do agente de Instagram. */
+function textosDoInstagram(r) {
+  const t = [r.resumo, r.observacao]
+  for (const ro of Array.isArray(r.roteiros) ? r.roteiros : []) {
+    t.push(ro?.titulo, ro?.formato, ro?.motivo)
+    for (const c of Array.isArray(ro?.cenas) ? ro.cenas : []) t.push(c?.quando, c?.texto)
+  }
+  return t.filter((x) => typeof x === 'string')
+}
+
+/** Dado de cliente no texto: nome de projeto ou de cliente, valor em reais, e-mail ou telefone. Devolve frases de erro. */
+export function dadosProibidos(textos, proibidos = []) {
+  const erros = []
+  const nomes = proibidos.map((n) => String(n).trim()).filter(Boolean)
+  for (const t of textos) {
+    const limpo = semAcento(t)
+    for (const n of nomes) {
+      if (new RegExp(`(?<![\\p{L}\\p{N}])${escapar(semAcento(n))}(?![\\p{L}\\p{N}])`, 'u').test(limpo)) erros.push(`O texto cita "${n}", que é nome de projeto ou de cliente. Tire o nome e fale só do tipo e da solução.`)
+    }
+    if (t.includes('R$')) erros.push('O texto cita valor em reais ("R$"). Tire o valor.')
+    if (/[^\s@]+@[^\s@]+\.[^\s@]+/.test(t)) erros.push('O texto tem um e-mail. Tire.')
+    if (/(?<!\d)(?:\+?55\s?)?\(?\d{2}\)?[\s.-]?9?\d{4}[\s.-]?\d{4}(?!\d)/.test(t)) erros.push('O texto tem um telefone. Tire.')
+  }
+  return [...new Set(erros)]
+}
+
+/** Erros em frases que o próprio agente entende e corrige. `regras`: { agente, proibidos, semNumeros }. */
+export function verificar(r, { agente, proibidos = [], semNumeros = false } = {}) {
   if (r === null || typeof r !== 'object' || Array.isArray(r)) return ['O resultado precisa ser um objeto.']
   const erros = []
   const exigir = (ok, frase) => ok || erros.push(frase)
@@ -201,6 +277,25 @@ export function verificar(r) {
     )
   } else if (r.propostas != null) erros.push('`propostas` só existe na fase "propostas".')
   if (r.perguntas != null) exigir(lista(r.perguntas, 10) && r.perguntas.every((p) => texto(p, 500)), '`perguntas` precisa ser uma lista de textos.')
+  if (agente === 'instagram' || r.roteiros != null) {
+    exigir(
+      Array.isArray(r.roteiros) && r.roteiros.length === 3,
+      '`roteiros` precisa ter exatamente 3 itens {"titulo", "formato", "motivo", "cenas": [{"quando", "texto"}]}.',
+    )
+    if (Array.isArray(r.roteiros))
+      exigir(
+        r.roteiros.every(
+          (x) =>
+            TEXTO_DE_ROTEIRO.every(([ler, max]) => texto(ler(x ?? {}), max)) &&
+            lista(x.cenas, 12) &&
+            x.cenas.length >= 1 &&
+            x.cenas.every((c) => texto(c?.quando, 40) && texto(c?.texto, 300)),
+        ),
+        'Cada roteiro precisa de `titulo` (até 120 caracteres), `formato` (até 60), `motivo` (até 500) e de 1 a 12 `cenas`, cada uma com `quando` (até 40) e `texto` (até 300).',
+      )
+  }
+  if (agente === 'instagram' && semNumeros) exigir(texto(r.observacao, 3000), 'Ela não informou números: diga isso na `observacao` e não cite desempenho.')
+  if (agente === 'instagram' || proibidos.length > 0) erros.push(...dadosProibidos(textosDoInstagram(r), proibidos))
   return erros
 }
 
@@ -279,7 +374,7 @@ export function vincularArquivos(r, arquivos, cena = null, caderno = null) {
   const saida = {}
   if (cena) saida.cena = cena
   if (caderno) saida.caderno = caderno
-  for (const k of ['fase', 'propostas', 'resumo', 'observacao', 'secoes', 'tabelas', 'desenho', 'volumes', 'perguntas']) if (r[k] != null) saida[k] = r[k]
+  for (const k of ['fase', 'propostas', 'resumo', 'observacao', 'secoes', 'tabelas', 'desenho', 'volumes', 'perguntas', 'roteiros']) if (r[k] != null) saida[k] = r[k]
   if (r.achados != null) {
     saida.achados = r.achados.map((a, i) => {
       const nome = a.arquivo.split(/[\\/]/).at(-1).toLowerCase()

@@ -285,3 +285,18 @@ As Features 011 a 016 foram feitas juntas, por pedido do dono em 28/12/2026: os 
   - Medida a confirmar leva asterisco em todas as pranchas. Conta que não fecha é erro, não observação: as somas do plano de corte e do total são conferidas pelo programa sempre que der.
 - **Como conferir:** além dos testes, rode um caderno real com `node estudio/testar.mjs`, a partir de um 3D inventado, olhe as páginas uma a uma (texto cortado, cota sobreposta, página vazia, link que não abre) e corrija o modelo e as instruções até ficarem limpas.
 - **Interface:** sem protótipo. Caderno sóbrio: fundo branco, uma cor do projeto no rodapé, linhas finas, cotas em cor de destaque e tabelas leves. Na tela, o leitor de PDF que já existe na revisão de executivos.
+
+### Feature 019 - Instagram: ideias e roteiros
+
+- **Problema:** ela guarda roteiros na tela Instagram, mas precisa ter a ideia e escrever cada um sozinha.
+- **Resultado esperado:** na tela Instagram, ela toca em "Sugerir roteiros", diz o assunto se quiser, e um agente propõe três ideias de conteúdo, cada uma com o motivo e o roteiro pronto em cenas. Ela lê, devolve com comentário ou aprova as que gostar. As aprovadas entram na lista "Roteiros", de onde ela já cria a tarefa de gravação.
+- **Fora de escopo:** conectar a conta (018); publicar ou agendar; gerar imagem ou vídeo; responder comentários.
+- **Depende de:** 011, 032, 042.
+- **Decisões tomadas:**
+  - Não precisa da conta conectada. O agente usa os projetos do escritório, o pedido dela e, se existirem, os números e as publicações que ela informou à mão. Sem números, ele diz isso e não inventa desempenho.
+  - É um agente do Estúdio como os outros, em `estudio/.claude/agents/`, com a mesma ponte, o mesmo rascunho e a mesma decisão. A diferença é que o trabalho é do escritório, não de um projeto, e não chama outro agente ao ser aprovado.
+  - Nome, endereço, valores e imagem de cliente nunca entram no roteiro. O projeto aparece pelo tipo e pela solução ("apartamento de 60 m² com home office").
+  - Roteiro aprovado usa a estrutura e os limites que a 032 já tem (título, formato e de 1 a 12 cenas), com a origem marcada como sugestão do agente.
+  - Quando a 018 trouxer os números da conta, o agente os lê do mesmo lugar, sem mudança.
+- **Como conferir:** além dos testes, rode um pedido real com `node estudio/testar.mjs`, com dados inventados, com e sem números informados, e corrija as instruções até as ideias saírem específicas do escritório e sem dado de cliente.
+- **Interface:** protótipo, tela "Instagram", painel "Roteiros sugeridos", em `docs/prototipo/fonte/`. No celular também.
