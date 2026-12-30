@@ -17,3 +17,11 @@ Resposta à rodada 1 (PM):
 1. Escala: critério reescrito em mm de papel (1 m = 20 mm a 1:50, cerca de 75,6 px a 96 dpi, tolerância de 1 px).
 2. Permissões: WebFetch só no `tools` do `projeto-executivo`; `Edit(./caderno.html)` em allow e `Edit(./caderno.md)` em deny no `trabalho.json`; T005 ajustado.
 3. US6.1: fluxo descrito no Solutions (entregas/ para cena.js, ordem cena, fotos, caderno), teste de unidade em `ligar.test.mjs`, T004 e T006 ajustados.
+
+## 2026-12-29 · Arquiteto (agente, modo autônomo)
+
+Status: CONCERNS · etapa: solutions-plan-tasks · commit: a6a8643
+
+Achados 1 a 3 da rodada anterior resolvidos.
+
+1. solutions.md (Componentes, modelo `caderno.html` e `ligar.mjs`): o rodapé leva "a cor do projeto", que não existe no sistema (sem coluna em `projeto`, fora do payload de `/api/ponte/proximo`; o `cor` de `dadosEstudio.ts` é de peça do 3D) → definir a origem pela opção mais simples, sem coluna nem migration (cor fixa do estúdio, derivada do id, ou hexadecimal validado no `data-tipo="capa"`), marcar no Grill "Decidido no modo autônomo, revisar" e ajustar Solutions e T003/T004.
