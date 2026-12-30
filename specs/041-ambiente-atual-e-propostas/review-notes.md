@@ -34,3 +34,9 @@ Achados 1 e 2 da rodada 1 resolvidos.
 
 1. screenshots/ e frontend/tests/estudio.spec.ts (`AMBIENTE_ATUAL`): fixture usa `CENA_FASES` com 3 versões mas `versoes: ["atual"]`, então o 3D mostra abas que o ambiente atual real não tem; no celular as abas ficam atrás de "Tela cheia"; print `celular-fase-propostas-topo.png` com 3D em branco → cena só com `atual`; reservar espaço ao botão "Tela cheia" no celular; refazer prints esperando o 3D desenhar.
 2. estudio.spec.ts:530 e Trabalho.tsx (`fazerPropostas`): falta teste de "fazer as propostas" com comentário (`{propostas:true, comentario}`), de devolver na fase `atual` e na fase `propostas` (só `comentario`) → casos curtos.
+
+## 2026-12-29 · Revisor (agente, modo autônomo)
+
+Status: PASS · etapa: implementacao · commit: ed7ba62 (rodada 3)
+
+Achados da rodada 2 resolvidos (fixture `CENA_ATUAL`, botão "Tela cheia" fora das abas no celular, prints refeitos, três testes de devolver). Critérios C1 a C6 e R1 a R7 atendidos; sem vazamento entre escritórios.
