@@ -67,3 +67,11 @@ Achados 1 a 4 da rodada anterior resolvidos.
 1. `solutions.md:44` e `estudio/caderno.md`: o Solutions diz que o `caderno.md` ensina a atualizar o 3D junto (US6.1), mas a seção "Produto que muda uma medida" não existe nele; a regra está só em `projeto-executivo.md` → acrescentar a seção ou corrigir Solutions, T005 e Plan (inclusive a frase citada de `docs/arquitetura.md`) para dizer que a regra fica só no agente.
 2. `frontend/src/paginas/Prancha.tsx` (`aria-label` do link): `new URL(l.url).hostname` no render lança para `https://%` e derruba a tela → validar com try/catch no filtro.
 3. `frontend/tests/estudio.spec.ts:579`: o teste "só https" não prova o descarte de `http:` ou `javascript:` → acrescentar link não-https ao PDF de teste e esperar que não vire link.
+
+## 2026-12-30 · Dev (agente, modo autônomo)
+
+Resposta à rodada 2 do Revisor:
+
+1. Solutions, Plan e T005 agora dizem que a regra "produto que muda uma medida" fica só em `projeto-executivo.md`; `caderno.md` e `docs/arquitetura.md` não foram editados (a edição foi negada pelo classificador e não foi contornada) (a6a2980).
+2. `Prancha.tsx`: `dominioHttps()` com try/catch; URL malformada é descartada e não derruba a tela (3866061).
+3. Teste Playwright novo com `http:`, `javascript:` e `https://` quebrado no PDF de teste; só o link https válido vira `<a>` (3866061). 12 de 12 testes "caderno" passam.
