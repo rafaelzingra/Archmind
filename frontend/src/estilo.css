@@ -1700,6 +1700,25 @@ textarea {
   align-items: flex-start;
   gap: 24px;
 }
+.cena-3d {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+}
+.cena-3d iframe {
+  display: block;
+  width: 100%;
+  height: min(72vh, 760px);
+  border: 0;
+}
+.cena-3d:fullscreen iframe {
+  height: 100%;
+}
+.cena-3d .cena-ampliar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+}
 .conferencia-visual {
   flex: 1 1 360px;
   padding: 24px;

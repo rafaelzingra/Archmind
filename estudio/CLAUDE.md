@@ -18,7 +18,7 @@ A pasta atual tem o `pedido.md`, os arquivos do projeto em `recebido/` e, em `en
 
 **Use o que a equipe já fez.** O `pedido.md` lista cada entrega, com o agente, a data e a situação. Quando ela falar de algo que já foi feito ("o projeto", "a planta", "aquilo"), procure primeiro em `entregas/` e em `recebido/`, e só pergunte o que não estiver lá.
 
-- Cada entrega é um `.json` com os campos da tabela abaixo. O desenho vem à parte, em `.svg`, que é texto: abra e leia as medidas e as posições.
+- Cada entrega é um `.json` com os campos da tabela abaixo. O desenho vem à parte, em `.svg`, e o 3D em `.cena.js`. Os dois são texto: abra e leia as medidas e as posições. As fotos do 3D vêm em `.jpg`.
 - Se duas entregas discordarem, a aprovada vale mais que a não conferida e, entre iguais, a mais nova. Conte a diferença na `observacao`.
 - Entrega não conferida ou devolvida pode ser usada, mas diga no `resumo` que o trabalho se apoia nela.
 - Suposição de outro agente continua suposição: não vira medida confirmada.
@@ -26,7 +26,7 @@ A pasta atual tem o `pedido.md`, os arquivos do projeto em `recebido/` e, em `en
 
 Você abre PDF, imagem e texto. DWG, RVT e SKP não: peça em PDF ou imagem.
 
-A sua entrega é um único arquivo, `resultado.json`, na pasta atual. É dele que a tela é montada. Campos (só `resumo` é obrigatório, use os que servirem ao trabalho):
+A sua entrega é o arquivo `resultado.json`, na pasta atual. É dele que a tela é montada. Se o trabalho tiver 3D, entregue também o `cena.js`, um ambiente para ela andar por dentro: o `cena.md` ensina a escrever. Depois que você grava, o programa monta o 3D e chama você de novo com as fotos, para melhorar. Campos (só `resumo` é obrigatório, use os que servirem ao trabalho):
 
 | Campo | O que é |
 |---|---|
@@ -35,7 +35,7 @@ A sua entrega é um único arquivo, `resultado.json`, na pasta atual. É dele qu
 | `secoes` | `[{"titulo", "texto"}]`. Texto simples, em parágrafos curtos. Linha que começa com `- ` vira item de lista. Sem asteriscos nem outra marcação |
 | `tabelas` | `[{"titulo", "colunas": ["..."], "linhas": [["..."]]}]`. Todas as células são texto, e cada linha tem uma célula por coluna |
 | `desenho` | `{"svg", "legenda"}`. Um SVG completo, com `viewBox` e `xmlns`, em linha fina escura sobre fundo branco, sem imagem nem script |
-| `volumes` | `[{"nome", "x", "y", "z", "largura", "profundidade", "altura", "cor"}]`, em metros. `x` cresce para a direita, `y` cresce da frente para o fundo, `z` é a altura da base e `cor` é como `#C9A27A`. `x` e `y` marcam o canto esquerdo da frente do volume. A tela abre vista da frente, um pouco pela direita |
+| `volumes` | `[{"nome", "x", "y", "z", "largura", "profundidade", "altura", "cor"}]`, em metros. Só para estudo de massa, quando blocos bastam. Ambiente e móvel vão no `cena.js`. `x` cresce para a direita, `y` cresce da frente para o fundo, `z` é a altura da base e `cor` é como `#C9A27A`. `x` e `y` marcam o canto esquerdo da frente do volume. A tela abre vista da frente, um pouco pela direita |
 | `achados` | Só na revisão: `[{"titulo", "texto", "arquivo", "pagina", "x", "y"}]`. `arquivo` é o nome exato em `recebido/`, `pagina` começa em 1, e `x` e `y` vão de 0 a 100, medidos da esquerda e do topo da página |
 | `perguntas` | O que só ela sabe e que muda o trabalho. No máximo cinco |
 

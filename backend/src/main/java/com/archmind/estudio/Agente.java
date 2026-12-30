@@ -50,7 +50,7 @@ public enum Agente {
     /** Pedido que o sistema escreve quando este agente começa a partir de uma entrega aprovada. */
     public String pedidoAutomatico() {
         return switch (this) {
-            case DESIGN_3D -> "Estudo de volume e direção visual a partir da arquitetura aprovada";
+            case DESIGN_3D -> "3D do ambiente a partir da arquitetura aprovada";
             case PROJETO_EXECUTIVO -> "Projeto executivo a partir do design 3D aprovado";
             default -> throw new IllegalStateException(id);
         };

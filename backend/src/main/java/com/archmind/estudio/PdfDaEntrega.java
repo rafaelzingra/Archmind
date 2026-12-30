@@ -18,6 +18,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.Base64;
 import java.util.EnumSet;
 import java.util.Locale;
+import java.util.regex.Pattern;
 import javax.xml.XMLConstants;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.transform.OutputKeys;
@@ -48,6 +49,7 @@ final class PdfDaEntrega {
             .pedido { border-left: 2pt solid #0b5a4a; padding-left: 8pt; margin: 10pt 0; }
             .figura { page-break-inside: avoid; margin: 12pt 0; text-align: center; }
             .figura img { width: 85mm; }
+            .foto img { width: 150mm; }
             .caixa { page-break-inside: avoid; background: #eef1f0; padding: 8pt 10pt; margin: 14pt 0; }
             table { width: 100%; border-collapse: collapse; -fs-table-paginate: paginate; font-size: 9pt; }
             tr { page-break-inside: avoid; }
@@ -60,6 +62,8 @@ final class PdfDaEntrega {
     // Arquivo de verdade, e não de dentro do jar: só assim o desenho também usa a fonte
     private static final Path REGULAR = extrair("Regular");
     private static final Path NEGRITO = extrair("Bold");
+
+    private static final Pattern BASE64 = Pattern.compile("[A-Za-z0-9+/]+={0,2}");
 
     private PdfDaEntrega() {}
 
@@ -99,7 +103,7 @@ final class PdfDaEntrega {
             b.useFont(REGULAR.toFile(), "Texto", 400, FontStyle.NORMAL, true, usos);
             b.useFont(NEGRITO.toFile(), "Texto", 700, FontStyle.NORMAL, true, usos);
             // O texto vem de um agente: nada de fora entra no PDF, só a imagem do 3D, que vai embutida
-            b.useUriResolver((base, uri) -> uri != null && uri.startsWith("data:image/png;base64,") ? uri : null);
+            b.useUriResolver((base, uri) -> uri != null && uri.matches("(?s)data:image/(png|jpeg);base64,.*") ? uri : null);
             b.withHtmlContent(html, null);
             b.toStream(saida);
             // Desenho que falha só deixa um aviso e um espaço em branco: aqui vira erro, e o PDF sai sem ele
@@ -169,6 +173,16 @@ final class PdfDaEntrega {
         texto(h, pedido);
         h.append("</div>");
         texto(h, r.path("resumo").asString(""));
+        for (JsonNode f : r.path("cena").path("fotos")) {
+            String jpeg = f.path("jpeg").asString("");
+            if (BASE64.matcher(jpeg).matches()) {
+                h.append("<div class='figura foto'><img src='data:image/jpeg;base64,")
+                        .append(jpeg)
+                        .append("' alt=''/><p class='apoio'>")
+                        .append(limpo(f.path("nome").asString("")))
+                        .append("</p></div>");
+            }
+        }
         if (!r.path("volumes").isEmpty()) {
             h.append("<div class='figura'>");
             for (boolean deTras : new boolean[] {false, true}) {
@@ -272,7 +286,7 @@ final class PdfDaEntrega {
 
     /** O desenho ocupa a largura da página, sem passar da altura dela, na proporção do viewBox. */
     static String comTamanho(String svg) {
-        var caixa = java.util.regex.Pattern.compile(
+        var caixa = Pattern.compile(
                         "viewBox\\s*=\\s*[\"']\\s*[-\\d.eE]+[\\s,]+[-\\d.eE]+[\\s,]+([\\d.eE]+)[\\s,]+([\\d.eE]+)")
                 .matcher(svg);
         double proporcao = caixa.find() ? Double.parseDouble(caixa.group(2)) / Double.parseDouble(caixa.group(1)) : 0.7;

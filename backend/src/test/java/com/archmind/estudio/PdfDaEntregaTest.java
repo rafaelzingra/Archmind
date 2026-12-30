@@ -86,6 +86,20 @@ class PdfDaEntregaTest {
     }
 
     @Test
+    void traz3DComAsFotosEIgnoraOQueNaoEImagem() throws Exception {
+        var imagem = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(
+                new java.awt.image.BufferedImage(12, 8, java.awt.image.BufferedImage.TYPE_INT_RGB), "jpg", imagem);
+        String jpeg = java.util.Base64.getEncoder().encodeToString(imagem.toByteArray());
+        String t = texto(
+                "{\"resumo\": \"x\", \"cena\": {\"codigo\": \"nada\", \"fotos\": [{\"nome\": \"Mata - Entrada\", \"jpeg\": \""
+                        + jpeg + "\"}, {\"nome\": \"Intrusa\", \"jpeg\": \"'/><b>\"}]}}",
+                "cena.pdf");
+        assertTrue(t.contains("Mata - Entrada"), t);
+        assertFalse(t.contains("Intrusa"), t);
+    }
+
+    @Test
     void nomeDoArquivoSaiDoPedido() {
         assertEquals("Design 3D - Volume da sala.pdf", EntregaEmArquivo.nome(Agente.DESIGN_3D, "Volume da sala.\nCom luz"));
         assertEquals("Arquitetura - a b c.pdf", EntregaEmArquivo.nome(Agente.ARQUITETURA, "a/b: \"c\""));

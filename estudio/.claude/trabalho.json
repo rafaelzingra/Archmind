@@ -1,7 +1,7 @@
 {
   "claudeMdExcludes": ["**/[Aa]rchmind*/CLAUDE.md"],
   "permissions": {
-    "allow": ["Edit(./resultado.json)", "WebSearch"],
-    "deny": ["Bash", "PowerShell", "WebFetch", "Edit(./pedido.md)", "Edit(./recebido/**)", "Edit(./entregas/**)"]
+    "allow": ["Edit(./resultado.json)", "Edit(./cena.js)", "WebSearch"],
+    "deny": ["Bash", "PowerShell", "WebFetch", "Edit(./pedido.md)", "Edit(./cena.md)", "Edit(./fotos/**)", "Edit(./recebido/**)", "Edit(./entregas/**)"]
   }
 }

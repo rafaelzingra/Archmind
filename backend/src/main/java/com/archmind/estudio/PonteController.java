@@ -43,7 +43,8 @@ public class PonteController {
     /** Sem sinal por este tempo, o trabalho volta para a fila. */
     static final Duration ABANDONADO = Duration.ofMinutes(2);
 
-    static final int RESULTADO_MAXIMO = 2_000_000;
+    /** Cabe a entrega com as fotos do 3D. */
+    static final int RESULTADO_MAXIMO = 8_000_000;
 
     private final JdbcTemplate jdbc;
     private final Clock clock;
