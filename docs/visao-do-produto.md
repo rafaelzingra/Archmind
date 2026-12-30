@@ -103,6 +103,7 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 035 | Arrastar o horário na Agenda | ✅ Concluída | PR #66. Pedido direto do dono |
 | 036 | Agentes com acesso a todas as entregas | ✅ Concluída | Pedido direto do dono |
 | 037 | Sequência dos agentes | ✅ Concluída | Pedido direto do dono |
+| 038 | Parar agente e excluir trabalho | ⬜ | Pedido do dono em 29/12/2026 |
 
 ## Próximas features
 
@@ -134,6 +135,7 @@ Uma linha por feature. O bloco completo é escrito quando ela se aproximar.
 | 018 Instagram: conta e estatísticas | Conectar a conta e ver alcance, seguidores e desempenho das publicações | 010 |
 | 019 Instagram: ideias e roteiros | Receber sugestões de pauta e roteiros baseados nos números e nos projetos, para aprovar | 011, 018 |
 | 034 Agentes dentro do Docker | Os agentes do Estúdio funcionam sem o `Archmind.cmd` aberto: ela só abre o Archmind no navegador | 011 |
+| 038 Parar agente e excluir trabalho | No Estúdio, parar um agente que está trabalhando e excluir um trabalho pedido, com confirmação. Parar não apaga o trabalho nem chama o próximo agente. Excluir some com o trabalho e as entregas dele, também para os outros agentes **(suposição)** | 011, 037 |
 
 ## Limites externos conhecidos
 
