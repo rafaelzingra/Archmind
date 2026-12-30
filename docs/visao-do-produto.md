@@ -83,8 +83,8 @@ O sistema roda só no computador, com Docker. A publicação na AWS (010) foi ca
 | 016 | Agente de design 3D | ✅ Concluída | PR #32. |
 | 010 | Publicação em produção | ⛔ Cancelada | Decisão do dono em 30/12/2026: o sistema roda só no computador |
 | 017 | Emissão de nota fiscal | ⬜ | Precisa de dados fiscais e do município |
-| 018 | Instagram: conta e estatísticas | ⬜ | Precisa de conta profissional |
-| 019 | Instagram: ideias e roteiros | ⬜ | |
+| 018 | Instagram: conta e estatísticas | ⬜ | Pedido do dono em 30/12/2026: deixar pronto. O teste com conta real fica para quando ele conectar |
+| 019 | Instagram: ideias e roteiros | ⬜ | Pedido do dono em 30/12/2026: fazer sem a conta conectada. Vem antes da 018 |
 | 020 | Corrigir cadastros | ⬜ | Ficou fora da 003. O dono deixou para depois |
 | 021 | Gerir a equipe | ⬜ | Só faz sentido se houver equipe. O login está desligado (023) |
 | 022 | Pedidos do formulário do Google | ⬜ | Precisa do link do formulário e de acesso às respostas |
@@ -171,6 +171,37 @@ Pedido do dono em 28/12/2026: o sistema funciona igual ao protótipo, "sem tirar
 - **Como conferir:** além dos testes, rode um caderno real com `node estudio/testar.mjs`, a partir de um 3D inventado, olhe as páginas uma a uma (texto cortado, cota sobreposta, página vazia, link que não abre) e corrija o modelo e as instruções até ficarem limpas.
 - **Interface:** sem protótipo. Caderno sóbrio: fundo branco, uma cor do projeto no rodapé, linhas finas, cotas em cor de destaque e tabelas leves. Na tela, o leitor de PDF que já existe na revisão de executivos.
 
+### Feature 019 - Instagram: ideias e roteiros
+
+- **Problema:** ela guarda roteiros na tela Instagram, mas precisa ter a ideia e escrever cada um sozinha.
+- **Resultado esperado:** na tela Instagram, ela toca em "Sugerir roteiros", diz o assunto se quiser, e um agente propõe três ideias de conteúdo, cada uma com o motivo e o roteiro pronto em cenas. Ela lê, devolve com comentário ou aprova as que gostar. As aprovadas entram na lista "Roteiros", de onde ela já cria a tarefa de gravação.
+- **Fora de escopo:** conectar a conta (018); publicar ou agendar; gerar imagem ou vídeo; responder comentários.
+- **Depende de:** 011, 032.
+- **Decisões tomadas:**
+  - Não precisa da conta conectada. O agente usa os projetos do escritório, o pedido dela e, se existirem, os números e as publicações que ela informou à mão. Sem números, ele diz isso e não inventa desempenho.
+  - É um agente do Estúdio como os outros, em `estudio/.claude/agents/`, com a mesma ponte, o mesmo rascunho e a mesma decisão. A diferença é que o trabalho é do escritório, não de um projeto, e não chama outro agente ao ser aprovado.
+  - Nome, endereço, valores e imagem de cliente nunca entram no roteiro. O projeto aparece pelo tipo e pela solução ("apartamento de 60 m² com home office").
+  - Roteiro aprovado usa a estrutura e os limites que a 032 já tem (título, formato e de 1 a 12 cenas), com a origem marcada como sugestão do agente.
+  - Quando a 018 trouxer os números da conta, o agente os lê do mesmo lugar, sem mudança.
+- **Como conferir:** além dos testes, rode um pedido real com `node estudio/testar.mjs`, com dados inventados, com e sem números informados, e corrija as instruções até as ideias saírem específicas do escritório e sem dado de cliente.
+- **Interface:** protótipo, tela "Instagram", painel "Roteiros sugeridos", em `docs/prototipo/fonte/`. No celular também.
+
+### Feature 018 - Instagram: conta e estatísticas
+
+- **Problema:** os números do Instagram só entram digitados, semana a semana.
+- **Resultado esperado:** a tela Instagram tem o botão "Conectar Instagram". A pessoa entra na própria conta, autoriza, e a tela passa a mostrar a conta conectada, os números das semanas e as publicações, atualizados sozinhos enquanto o Archmind está ligado. Dá para atualizar na hora, ver quando foi a última atualização e desconectar. Sem conectar, tudo continua à mão, como hoje.
+- **Fora de escopo:** publicar, agendar ou responder pelo Archmind; anúncios; mais de uma conta por escritório; passar pela revisão da Meta.
+- **Depende de:** 032.
+- **Decisões tomadas:**
+  - O botão fica pronto agora e a conexão real é testada quando o dono conectar. Falta de conta ou de cadastro na Meta não impede concluir a feature: os testes usam uma Meta simulada, e a entrega diz que falta o teste real.
+  - A conexão é de cada escritório: cada um liga a própria conta e só vê os próprios números. O sistema pode virar produto um dia, então nada de conta fixa no código ou no `.env`.
+  - O cadastro do aplicativo na Meta é um só para o sistema e fica no `.env`. Sem ele, o botão aparece e explica o que falta, sem erro. O passo a passo do cadastro fica em um guia curto em `docs/`.
+  - A spec confere na documentação da Meta se o retorno do login pode ser um endereço local sem HTTPS. Se não puder, a mesma janela aceita o token gerado no painel da Meta, que funciona sem site na internet.
+  - O token fica cifrado, só no servidor, e é renovado antes de vencer (60 dias). Se vencer, a tela pede para conectar de novo e mantém os números guardados.
+  - Os números entram na estrutura da 032, com a origem da conta. O que ela digitou à mão não é apagado. O histórico fica salvo no computador, porque a Meta guarda só parte dele.
+  - Desconectar apaga o token e mantém o histórico.
+- **Interface:** protótipo, tela "Instagram", em `docs/prototipo/fonte/`, com a situação da conexão junto do título. No celular também.
+
 ## Depois
 
 Uma linha por feature. O bloco completo é escrito quando ela se aproximar.
@@ -181,8 +212,6 @@ Uma linha por feature. O bloco completo é escrito quando ela se aproximar.
 | 020 Corrigir cadastros | Editar e arquivar projetos e clientes, e voltar a etapa de um projeto **(suposição)** | 003 |
 | 021 Gerir a equipe | Tirar o acesso de alguém, trocar o papel e recuperar a senha **(suposição)** | 002 |
 | 017 Emissão de nota fiscal | Emitir a nota de serviço a partir de uma parcela recebida e guardar o PDF e o XML | 008, 031 |
-| 018 Instagram: conta e estatísticas | Conectar a conta e ver alcance, seguidores e desempenho das publicações, com o histórico salvo no computador | 032 |
-| 019 Instagram: ideias e roteiros | Receber sugestões de pauta e roteiros baseados nos números e nos projetos, para aprovar | 011, 018 |
 | 034 Agentes dentro do Docker | Os agentes do Estúdio funcionam sem o `Archmind.cmd` aberto: ela só abre o Archmind no navegador | 011 |
 | 038 Parar agente e excluir trabalho | No Estúdio, parar um agente que está trabalhando e excluir um trabalho pedido, com confirmação. Parar não apaga o trabalho nem chama o próximo agente. Excluir some com o trabalho e as entregas dele, também para os outros agentes; falta decidir se o PDF dela em Arquivos some junto **(suposição)** | 011, 037, 039 |
 
@@ -190,7 +219,7 @@ Uma linha por feature. O bloco completo é escrito quando ela se aproximar.
 
 Conferidos em 28/12/2026, e o uso sem publicar em 30/12/2026. Rever antes de escrever a spec de cada feature.
 
-- **Instagram (018):** as estatísticas só existem para conta profissional. Parte delas não aparece com menos de 100 seguidores, e as da conta ficam guardadas por até 90 dias, então o histórico precisa ser salvo no Archmind. Atender só contas próprias ou administradas, adicionadas ao aplicativo, usa o acesso padrão; atender contas de terceiros exige acesso avançado da Meta. [Documentação](https://developers.facebook.com/documentation/instagram-platform/insights.md)
+- **Instagram (018):** as estatísticas só existem para conta profissional. Parte delas não aparece com menos de 100 seguidores, e as da conta ficam guardadas por até 90 dias, então o histórico precisa ser salvo no Archmind. Atender só contas próprias ou administradas, adicionadas ao aplicativo, usa o acesso padrão; atender contas de terceiros exige acesso avançado, com revisão do aplicativo e verificação da empresa pela Meta. [Documentação](https://developers.facebook.com/documentation/instagram-platform/insights.md)
   - **Sem publicar:** o token da própria conta é gerado no painel de aplicativos da Meta e vale 60 dias, então não depende de site na internet. Os números só são buscados com o Archmind ligado. [Documentação](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/get-started)
 - **Nota fiscal (017):** para empresas do Simples Nacional, a emissão no padrão nacional é obrigatória desde 01/09/2026, segundo a [Omie](https://www.omie.com.br/blog/nfse-padrao-nacional-simples-nacional-prazos-2026/). Falta confirmar com o contador o regime do escritório, a regra do município e qual certificado digital é preciso.
   - **Sem publicar:** no padrão nacional, o próprio Archmind envia o pedido e recebe a nota na mesma resposta, então não depende de site na internet. [Manual da API](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/manual-contribuintes-emissor-publico-api-sistema-nacional-nfs-e-v1-2-out2025.pdf/@@download/file)
@@ -207,4 +236,4 @@ Conferidos em 28/12/2026, e o uso sem publicar em 30/12/2026. Rever antes de esc
 3. Quais programas de desenho ela usa e em que formato entrega?
 4. O escritório tem CNPJ? Em qual regime e município?
 5. A conta do Instagram é profissional?
-6. O sistema é só para ela ou será vendido a outros escritórios?
+6. O sistema é só para ela ou será vendido a outros escritórios? Em 30/12/2026 o dono disse que pode virar produto um dia. Por enquanto, é só para ela.
