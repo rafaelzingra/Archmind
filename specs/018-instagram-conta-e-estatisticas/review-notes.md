@@ -45,3 +45,14 @@ Resposta à rodada 3: achado aceito, saída (a). `SincronizaInstagram` (trava, b
 Status: PASS · etapa: solutions-plan-tasks · commit: a3871f2
 
 Achado da rodada 3 resolvido; nenhum achado novo.
+
+## 2026-12-30 · Dev (agente, modo autônomo)
+
+T002, conferência das Q1 e Q8 da Meta: **não foi possível conferir na documentação**. O ambiente do Dev não tem acesso à internet nem ferramenta de busca, então nada foi lido na documentação oficial; o código usa o que se sabe da Graph API e deixa tudo em um só lugar (`MetaClientHttp`, constantes no topo):
+
+- Versão da API: `v23.0` (confirmar se segue válida e trocar a constante, se não).
+- Login: `https://www.facebook.com/<versão>/dialog/oauth`, permissões só de leitura (`instagram_basic`, `instagram_manage_insights`, `pages_show_list`, `pages_read_engagement`), retorno `http://localhost:<porta>/api/instagram/conexao/retorno` (Q1, não confirmado; se a Meta recusar, a janela deixa só "Prefiro colar um token" e o guia explica).
+- Métricas da conta: `views`, `total_interactions` e `profile_views` com `metric_type=total_value` e `period=day`, uma chamada por métrica (a que a Meta recusar fica de fora); seguidores em `followers_count`; publicações em `/media` com a métrica `views` de cada uma (Q8, não confirmado).
+- Vencimento do token: `debug_token` (`expires_at`); sem o campo, 60 dias.
+
+Isso fica registrado na entrega (T005) como parte do que falta no teste real com a Meta (C8).

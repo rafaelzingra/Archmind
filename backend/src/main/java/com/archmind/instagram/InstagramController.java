@@ -49,8 +49,11 @@ public class InstagramController {
     private final Clock clock;
     private final TransactionTemplate tx;
     private final JsonMapper json;
+    private final ConexaoInstagram conexao;
 
-    public InstagramController(JdbcTemplate jdbc, Clock clock, TransactionTemplate tx, JsonMapper json) {
+    public InstagramController(
+            JdbcTemplate jdbc, Clock clock, TransactionTemplate tx, JsonMapper json, ConexaoInstagram conexao) {
+        this.conexao = conexao;
         this.jdbc = jdbc;
         this.clock = clock;
         this.tx = tx;
@@ -213,6 +216,7 @@ public class InstagramController {
         Integer totalPubs = jdbc.queryForObject(
                 "select count(*) from instagram_publicacao where escritorio_id = ?", Integer.class, esc);
         Map<String, Object> m = new LinkedHashMap<>();
+        m.put("conexao", conexao.ver(esc));
         m.put("semanas", semanas);
         m.put("conta", conta(semanas));
         m.put("publicacoes", pubs);
