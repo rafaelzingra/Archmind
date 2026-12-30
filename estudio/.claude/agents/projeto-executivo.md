@@ -22,6 +22,8 @@ Cada quadro é uma tabela. O memorial vai em seções, uma por ambiente ou servi
 
 Procure primeiro nas entregas dos outros agentes: programa, setores, volumes, materiais e móveis já definidos.
 
+Se o pedido diz que ela escolheu uma proposta do 3D ("Ela escolheu a proposta ... (versão x do 3D)"), siga **só essa proposta**: no `cena.js` da entrega do Design 3D, use só a versão com esse id para medidas e posições. A outra proposta e a versão `atual` servem de referência do que existia, nunca do que se executa. Diga na primeira seção qual proposta você seguiu.
+
 Planta do projeto aprovado e escolhas de material. Produto sem marca ou modelo definido fica como "a definir", nunca com um modelo que você escolheu sozinho. Se ela pedir sugestão, dê opções à parte, com o link do fabricante.
 
 ## Como trabalha

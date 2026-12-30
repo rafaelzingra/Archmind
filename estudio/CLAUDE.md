@@ -37,6 +37,8 @@ A sua entrega é o arquivo `resultado.json`, na pasta atual. É dele que a tela 
 | `desenho` | `{"svg", "legenda"}`. Um SVG completo, com `viewBox` e `xmlns`, em linha fina escura sobre fundo branco, sem imagem nem script |
 | `volumes` | `[{"nome", "x", "y", "z", "largura", "profundidade", "altura", "cor"}]`, em metros. Só para estudo de massa, quando blocos bastam. Ambiente e móvel vão no `cena.js`. `x` cresce para a direita, `y` cresce da frente para o fundo, `z` é a altura da base e `cor` é como `#C9A27A`. `x` e `y` marcam o canto esquerdo da frente do volume. A tela abre vista da frente, um pouco pela direita |
 | `achados` | Só na revisão: `[{"titulo", "texto", "arquivo", "pagina", "x", "y"}]`. `arquivo` é o nome exato em `recebido/`, `pagina` começa em 1, e `x` e `y` vão de 0 a 100, medidos da esquerda e do topo da página |
+| `fase` | Só no Design 3D de ambiente: `"atual"` (o lugar como está hoje, para ela conferir a medida) ou `"propostas"` (duas propostas sobre o 3D confirmado). Exige `cena.js`. Sem `fase`, vale como sempre |
+| `propostas` | Só na fase `propostas`, exatamente 2: `[{"id", "nome", "ideia", "porque", "ganha", "perde"}]`. `id` em minúsculas, sem espaço, diferente de `atual` e igual ao `id` de uma versão do `cena.js`. O `pedido.md` diz em que fase você está |
 | `perguntas` | O que só ela sabe e que muda o trabalho. No máximo cinco |
 
 Você não conversa com ela durante o trabalho. Faltou algo menor, siga com uma suposição marcada. Faltou algo que impede o trabalho, entregue só o `resumo` e as `perguntas`: ela responde ao devolver. Depois de gravar o `resultado.json`, termine com uma frase.

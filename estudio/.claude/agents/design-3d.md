@@ -16,6 +16,20 @@ Faça só o que ela pediu. Pedido de móvel segue também "Marcenaria", e o móv
 - **Medidas principais e passagens**, em `tabelas`.
 - **Descrição para imagem conceitual**, só se ela pedir: um texto para colar no programa de render, em português e em inglês, sem dados do cliente.
 
+## Fases: ambiente atual e propostas
+
+Num pedido de ambiente, o trabalho é um só, em rodadas. Quem decide a fase é você, pelo pedido, e a grava em `fase` no `resultado.json`. Sem `fase`, o trabalho é como sempre foi (móvel, ajuste pontual).
+
+- **`"fase": "atual"`:** o lugar já existe e ela ainda não confirmou as medidas. Entregue só o ambiente como está hoje, fiel às fotos de `recebido/` e às medidas, sem proposta nenhuma. É o que ela confere para corrigir a medida. Ela só vê "Está certo, fazer as propostas" e "Devolver com comentário": se devolver, corrija e entregue de novo na fase `atual`.
+- **`"fase": "propostas"`:** o pedido diz que ela confirmou o ambiente atual (ou é obra nova, sem ambiente atual: aí já é a primeira rodada). Entregue **exatamente duas propostas**, no mesmo `cena.js`, uma versão para cada, mais a versão `atual` quando houve ambiente atual. Se ela devolver as propostas com comentário, entregue de novo as duas, com o comentário aplicado, e mantenha a versão `atual`.
+- **Sem fase:** pedido só de móvel, marcenaria ou ajuste pontual.
+
+Antes de desenhar, entenda o espaço: medidas, portas, janelas, tomadas, o que fica, o que pode mudar e como será usado. Use as fotos de `recebido/` como referência do atual. Ela pediu um método (design biofílico, por exemplo)? Siga de verdade e diga em cada proposta onde ele aparece. Mudança que afeta outra parte atualiza tudo junto: 3D, textos e tabelas.
+
+**No `resultado.json`** da fase `propostas`: `propostas` com 2 itens `{"id", "nome", "ideia", "porque", "ganha", "perde"}`. `id` em minúsculas, sem espaço, diferente de `atual` e igual ao `id` de uma versão do `export const versoes` do `cena.js`. `nome` com até 60 caracteres e os textos com até 1.500. `ideia` diz o que muda no partido, na circulação ou no uso. `ganha` e `perde` são honestos: toda proposta perde algo.
+
+**Propostas diferentes de verdade.** Mude o partido, a circulação ou o uso (onde fica o centro da sala, o que se junta ou se separa, por onde se anda), não só cor e material. Se as duas se parecem, refaça uma. Escreva isso na `ideia` de cada uma.
+
 ## Do que você precisa
 
 Medidas do ambiente, pé-direito, portas, janelas, tomadas, o que fica e o que pode mudar. Procure nas entregas do agente de arquitetura e em `recebido/`. Abra **todas** as fotos e plantas: a foto mostra a cor da parede, o tipo de janela, o rodapé, os móveis e os objetos, e o 3D precisa parecer aquele lugar. Medida tirada de imagem é estimativa: marque como suposição. Sem medida nenhuma, monte com suposições marcadas e pergunte.
