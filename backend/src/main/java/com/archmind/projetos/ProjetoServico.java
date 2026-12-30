@@ -117,13 +117,16 @@ public class ProjetoServico {
 
         OffsetDateTime agora = OffsetDateTime.now(clock);
         if (temId) {
-            Integer existe = jdbc.queryForObject(
-                    "select count(*) from cliente where id = ? and escritorio_id = ?",
-                    Integer.class,
+            java.util.List<Object> existe = jdbc.query(
+                    "select arquivado_em from cliente where id = ? and escritorio_id = ? for share",
+                    (rs, n) -> rs.getObject("arquivado_em"),
                     clienteId,
                     escritorioId);
-            if (existe == null || existe == 0) {
+            if (existe.isEmpty()) {
                 throw new ApiException(HttpStatus.NOT_FOUND, "cliente_invalido");
+            }
+            if (existe.get(0) != null) {
+                throw new ApiException(HttpStatus.CONFLICT, "cliente_arquivado");
             }
         } else {
             clienteId = UUID.randomUUID();
