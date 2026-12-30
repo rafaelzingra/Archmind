@@ -39,13 +39,15 @@ Como arquiteta, quero tocar em "Sugerir roteiros", dizer o assunto se quiser e r
 ### Casos de borda
 
 - Sem projeto nem número no escritório: o agente usa só o assunto e o que um escritório de arquitetura pode mostrar, e diz isso na observação.
+- A equipe abre o trabalho no Estúdio: vê o estado e o aviso, sem assunto nem ideias.
+- Dois pedidos ao mesmo tempo: um é criado e o outro recebe o aviso de que já há um em andamento.
 - Pedido que falha: o painel mostra o erro e "Pedir de novo" fica liberado.
 - Dois cliques em "Aprovar escolhidas" não criam roteiros duplicados.
 - Roteiros que ela já tem entram na leitura do agente, para ele não repetir.
 
 ## Regras
 
-- **R1:** o trabalho é do escritório, sem projeto. Só o titular pede, aprova e devolve (como toda a tela Instagram).
+- **R1:** o trabalho é do escritório, sem projeto. Só o titular pede, aprova, devolve e vê o conteúdo (assunto, ideias, comentário), inclusive pelo Estúdio, onde a equipe vê só a existência e o estado do trabalho. Só um pedido aberto por escritório, garantido pelo banco.
 - **R2:** exatamente três ideias. Título até 120 caracteres, formato até 60, motivo até 500, de 1 a 12 cenas, tempo até 40 e texto até 300 (R4 da 032).
 - **R3:** o roteiro aprovado usa a estrutura da 032, com origem `AGENTE`. Aprovar não chama outro agente.
 - **R4:** as ideias não aprovadas somem junto com o trabalho aprovado. Quem quer outras pede de novo ou devolve antes.
@@ -64,6 +66,6 @@ Como arquiteta, quero tocar em "Sugerir roteiros", dizer o assunto se quiser e r
 - **C1:** o pedido cria um trabalho do agente Instagram, sem projeto, que a ponte entrega com projetos anonimizados e números informados.
 - **C2:** o resultado com três ideias aparece no painel; mais ou menos de três, limites estourados ou nome de cliente são recusados.
 - **C3:** aprovar escolhidas cria os roteiros com origem `AGENTE`, uma vez só, e eles aparecem em "Roteiros" com "Criar tarefa de gravação" funcionando.
-- **C4:** devolver com comentário refaz as ideias; a equipe (não titular) não pede, aprova nem devolve.
+- **C4:** devolver com comentário refaz as ideias; a equipe (não titular) não pede, aprova nem devolve e também não lê assunto nem ideias pelo Estúdio.
 - **C5:** pedido de teste real, com dados inventados, com e sem números: ideias específicas, sem dado de cliente e sem desempenho inventado.
 - **C6:** o agente não aparece em "Pedir trabalho" do Estúdio, e o Estúdio lista o trabalho sem quebrar por não ter projeto.

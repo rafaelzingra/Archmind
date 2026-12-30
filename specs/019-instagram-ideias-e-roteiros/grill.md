@@ -52,6 +52,12 @@
 - **B:** usar a tela Trabalho do Estúdio.
 - **Resposta:** Decidido no modo autônomo (2026-12-30), revisar: opção A. Alternativas: B (a equipe, que não é titular, aprovaria pelo Estúdio, e a escolha por ideia não existe lá).
 
+### Q8 - Quem lê o conteúdo do trabalho no Estúdio, que a equipe acessa?
+
+- **A (recomendada):** só o titular; a equipe vê estado e passo, com título genérico.
+- **B:** todos, como nos outros agentes.
+- **Resposta:** Decidido no modo autônomo (2026-12-30), revisar: opção A. Alternativas: B (a equipe leria assunto e ideias de uma tela que é só do titular). O pedido único por escritório também é garantido por índice único parcial, não só por consulta.
+
 ## Riscos
 
 - **K1:** número ou projeto inventado nas ideias. Mitigação: regra 2 do `estudio/CLAUDE.md`, instrução específica e teste real com e sem números.
