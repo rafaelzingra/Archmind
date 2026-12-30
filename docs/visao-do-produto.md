@@ -83,7 +83,7 @@ O sistema roda só no computador, com Docker. A publicação na AWS (010) foi ca
 | 016 | Agente de design 3D | ✅ Concluída | PR #32. |
 | 010 | Publicação em produção | ⛔ Cancelada | Decisão do dono em 30/12/2026: o sistema roda só no computador |
 | 017 | Emissão de nota fiscal | ⬜ | Precisa de dados fiscais e do município |
-| 018 | Instagram: conta e estatísticas | ⬜ | Pedido do dono em 30/12/2026: deixar pronto. O teste com conta real fica para quando ele conectar |
+| 018 | Instagram: conta e estatísticas | ✅ Concluída | PR #85. |
 | 019 | Instagram: ideias e roteiros | ✅ Concluída | PR #84. |
 | 020 | Corrigir cadastros | ✅ Concluída | PR #83. |
 | 021 | Gerir a equipe | ⬜ | Só faz sentido se houver equipe. O login está desligado (023) |
@@ -125,22 +125,6 @@ Pedido do dono em 28/12/2026: o sistema funciona igual ao protótipo, "sem tirar
 - **Dados existentes** continuam funcionando. Campo novo é opcional para registro antigo.
 - **Estúdio:** a tela, o item de menu com contador, a aba "Agentes" do projeto e os avisos de agentes já estão na `develop` (Features 011 a 016). Mantenha tudo isso ao refazer menu, projeto e painel. A única mudança permitida é a posição no menu.
 - **Reaproveitar:** `Janela.tsx` (janela com Esc, clique fora e foco) e `Recado.tsx` (aviso curto no rodapé) já existem. Não crie outros.
-
-### Feature 018 - Instagram: conta e estatísticas
-
-- **Problema:** os números do Instagram só entram digitados, semana a semana.
-- **Resultado esperado:** a tela Instagram tem o botão "Conectar Instagram". A pessoa entra na própria conta, autoriza, e a tela passa a mostrar a conta conectada, os números das semanas e as publicações, atualizados sozinhos enquanto o Archmind está ligado. Dá para atualizar na hora, ver quando foi a última atualização e desconectar. Sem conectar, tudo continua à mão, como hoje.
-- **Fora de escopo:** publicar, agendar ou responder pelo Archmind; anúncios; mais de uma conta por escritório; passar pela revisão da Meta.
-- **Depende de:** 019, 032.
-- **Decisões tomadas:**
-  - O botão fica pronto agora e a conexão real é testada quando o dono conectar. Falta de conta ou de cadastro na Meta não impede concluir a feature: os testes usam uma Meta simulada, e a entrega diz que falta o teste real.
-  - A conexão é de cada escritório: cada um liga a própria conta e só vê os próprios números. O sistema pode virar produto um dia, então nada de conta fixa no código ou no `.env`.
-  - O cadastro do aplicativo na Meta é um só para o sistema e fica no `.env`. Sem ele, o botão aparece e explica o que falta, sem erro. O passo a passo do cadastro fica em um guia curto em `docs/`.
-  - A spec confere na documentação da Meta se o retorno do login pode ser um endereço local sem HTTPS. Se não puder, a mesma janela aceita o token gerado no painel da Meta, que funciona sem site na internet.
-  - O token fica cifrado, só no servidor, e é renovado antes de vencer (60 dias). Se vencer, a tela pede para conectar de novo e mantém os números guardados.
-  - Os números entram na estrutura da 032, com a origem da conta. O que ela digitou à mão não é apagado. O histórico fica salvo no computador, porque a Meta guarda só parte dele.
-  - Desconectar apaga o token e mantém o histórico.
-- **Interface:** protótipo, tela "Instagram", em `docs/prototipo/fonte/`, com a situação da conexão junto do título. No celular também.
 
 ### Feature 038 - Parar agente e excluir trabalho
 

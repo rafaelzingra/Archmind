@@ -121,6 +121,11 @@ function FormSemana({ dados, aoSalvo, aoFechar }: Pick<Props, 'dados' | 'aoSalvo
           ))}
         </select>
       </div>
+      {dados.conexao?.situacao === 'CONECTADA' && (
+        <p className="secundario ig-aviso-meta">
+          Com a conta conectada, valem os números da Meta; o que você digitar só aparece onde a Meta não trouxe.
+        </p>
+      )}
       {campo('visualizacoes', 'Visualizações')}
       {campo('seguidores', 'Seguidores')}
       {campo('interacoes', 'Interações')}
