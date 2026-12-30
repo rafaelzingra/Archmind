@@ -300,3 +300,17 @@ As Features 011 a 016 foram feitas juntas, por pedido do dono em 28/12/2026: os 
   - Quando a 018 trouxer os números da conta, o agente os lê do mesmo lugar, sem mudança.
 - **Como conferir:** além dos testes, rode um pedido real com `node estudio/testar.mjs`, com dados inventados, com e sem números informados, e corrija as instruções até as ideias saírem específicas do escritório e sem dado de cliente.
 - **Interface:** protótipo, tela "Instagram", painel "Roteiros sugeridos", em `docs/prototipo/fonte/`. No celular também.
+
+### Feature 020 - Corrigir cadastros
+
+- **Problema:** um cliente digitado errado não pode ser corrigido, um projeto que terminou continua na lista e uma etapa avançada sem querer não volta.
+- **Resultado esperado:** ela edita os dados do cliente e do projeto, arquiva projeto e cliente que não usa mais, encontra os arquivados e os traz de volta, e volta um projeto para a etapa anterior, com confirmação.
+- **Fora de escopo:** excluir projeto ou cliente de vez; juntar clientes repetidos.
+- **Depende de:** 003, 025, 042.
+- **Decisões tomadas:**
+  - Arquivar não apaga nada. O projeto arquivado sai das listas, do painel e das escolhas em formulários, e continua abrindo pela lista de arquivados.
+  - As contas de um projeto arquivado continuam no Financeiro, porque o dinheiro continua a receber.
+  - Projeto com agente trabalhando não é arquivado: a tela diz o motivo.
+  - Cliente com projeto ativo não é arquivado: a tela diz qual projeto.
+  - Reaproveitar a edição de projeto que já existe (025). A novidade é o cliente, o arquivo e a volta de etapa.
+- **Interface:** sem protótipo próprio. Ações discretas dentro do projeto e do cliente, sem mudar o desenho das telas do protótipo. No celular também.

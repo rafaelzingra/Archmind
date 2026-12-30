@@ -43,6 +43,62 @@ public class ProjetoServico {
         }
     }
 
+    /**
+     * Confere que o projeto é deste escritório e não está arquivado, travando a linha para leitura
+     * (vale na transação de quem chama). Com {@code projetoAtual} igual ao projeto, o item que já
+     * está nele segue editável.
+     */
+    public void exigirAtivo(UUID projetoId, UUID escritorioId, UUID projetoAtual) {
+        java.util.List<Boolean> r = jdbc.query(
+                "select arquivado_em is not null as arq from projeto where id = ? and escritorio_id = ? for share",
+                (rs, n) -> rs.getBoolean("arq"),
+                projetoId,
+                escritorioId);
+        if (r.isEmpty()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "projeto_nao_encontrado");
+        }
+        if (r.get(0) && !projetoId.equals(projetoAtual)) {
+            throw new ApiException(HttpStatus.CONFLICT, "projeto_arquivado");
+        }
+    }
+
+    @Transactional
+    public void arquivar(UUID id, UUID escritorioId) {
+        java.util.List<UUID> r = jdbc.query(
+                "select id from projeto where id = ? and escritorio_id = ? for update",
+                (rs, n) -> rs.getObject("id", UUID.class),
+                id,
+                escritorioId);
+        if (r.isEmpty()) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "projeto_nao_encontrado");
+        }
+        Integer ocupado = jdbc.queryForObject(
+                "select count(*) from trabalho_agente where projeto_id = ? and estado in ('ANDANDO', 'DEVOLVIDO')",
+                Integer.class,
+                id);
+        if (ocupado != null && ocupado > 0) {
+            throw new ApiException(HttpStatus.CONFLICT, "agente_trabalhando");
+        }
+        jdbc.update(
+                "update projeto set arquivado_em = coalesce(arquivado_em, ?) where id = ? and escritorio_id = ?",
+                OffsetDateTime.now(clock),
+                id,
+                escritorioId);
+    }
+
+    @Transactional
+    public void restaurar(UUID id, UUID escritorioId) {
+        int n = jdbc.update(
+                "update projeto set arquivado_em = null where id = ? and escritorio_id = ?", id, escritorioId);
+        if (n == 0) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "projeto_nao_encontrado");
+        }
+        jdbc.update(
+                "update cliente set arquivado_em = null where escritorio_id = ? and id = (select cliente_id from projeto where id = ?)",
+                escritorioId,
+                id);
+    }
+
     @Transactional
     public UUID criar(UUID escritorioId, NovoProjeto corpo) {
         return criar(escritorioId, corpo, false);
@@ -117,13 +173,16 @@ public class ProjetoServico {
 
         OffsetDateTime agora = OffsetDateTime.now(clock);
         if (temId) {
-            Integer existe = jdbc.queryForObject(
-                    "select count(*) from cliente where id = ? and escritorio_id = ?",
-                    Integer.class,
+            java.util.List<Object> existe = jdbc.query(
+                    "select arquivado_em from cliente where id = ? and escritorio_id = ? for share",
+                    (rs, n) -> rs.getObject("arquivado_em"),
                     clienteId,
                     escritorioId);
-            if (existe == null || existe == 0) {
+            if (existe.isEmpty()) {
                 throw new ApiException(HttpStatus.NOT_FOUND, "cliente_invalido");
+            }
+            if (existe.get(0) != null) {
+                throw new ApiException(HttpStatus.CONFLICT, "cliente_arquivado");
             }
         } else {
             clienteId = UUID.randomUUID();

@@ -70,8 +70,10 @@ public class EstudioController {
     private final Armazenamento armazenamento;
     private final JsonMapper json;
     private final ApplicationEventPublisher eventos;
+    private final com.archmind.projetos.ProjetoServico projetos;
 
-    public EstudioController(JdbcTemplate jdbc, Clock clock, Armazenamento armazenamento, JsonMapper json, ApplicationEventPublisher eventos) {
+    public EstudioController(JdbcTemplate jdbc, Clock clock, Armazenamento armazenamento, JsonMapper json, ApplicationEventPublisher eventos, com.archmind.projetos.ProjetoServico projetos) {
+        this.projetos = projetos;
         this.jdbc = jdbc;
         this.clock = clock;
         this.armazenamento = armazenamento;
@@ -144,6 +146,10 @@ public class EstudioController {
     /** Trava a linha e confere o estado, para dois cliques seguidos não valerem duas vezes. */
     private Map<String, Object> exigir(String id, UsuarioLogado u, String estado) {
         Map<String, Object> t = buscar(uuidOu404(id, "trabalho_nao_encontrado"), u.escritorioId(), true, false);
+        // projeto arquivado e so leitura: nada escreve nele, nem volta agente a trabalhar (R4)
+        if (t.get("projeto") instanceof Map<?, ?> p) {
+            projetos.exigirAtivo((UUID) p.get("id"), u.escritorioId(), null);
+        }
         if (Agente.INSTAGRAM.id().equals(t.get("agente"))) {
             // A tela Instagram decide; o "tentar" daqui reativaria um FALHOU e furaria o pedido único
             throw new ApiException(HttpStatus.CONFLICT, "use_instagram");
@@ -168,7 +174,8 @@ public class EstudioController {
         r.put(
                 "trabalhos",
                 jdbc.query(
-                        LISTA + " where t.escritorio_id = ? order by t.criado_em desc, t.id",
+                        LISTA + " where t.escritorio_id = ? and not (t.estado = 'PRONTO' and p.arquivado_em is not null)"
+                                + " order by t.criado_em desc, t.id",
                         (rs, n) -> resumo(rs, titular(u)),
                         u.escritorioId()));
         r.put("sugestoes", sugestoes(u.escritorioId()));
@@ -196,7 +203,7 @@ public class EstudioController {
                             + " where q.projeto_id = p.id and v.extensao = 'pdf' and v.trabalho_id is null)"
                     : "";
             jdbc.query(
-                    "select p.id, p.nome, p.etapa from projeto p where p.escritorio_id = ? and p.etapa in (" + marcas
+                    "select p.id, p.nome, p.etapa from projeto p where p.escritorio_id = ? and p.arquivado_em is null and p.etapa in (" + marcas
                             + ") and not exists (select 1 from trabalho_agente t where t.projeto_id = p.id"
                             + " and t.agente = ?)" + pdf + " order by p.prazo, p.nome limit 1",
                     rs -> {
@@ -254,6 +261,7 @@ public class EstudioController {
                 == 1;
     }
 
+    @Transactional
     @PostMapping(value = "/api/estudio/trabalhos", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<String, Object>> pedir(
             @AuthenticationPrincipal UsuarioLogado u, @RequestBody NovoTrabalho corpo) {
@@ -267,6 +275,7 @@ public class EstudioController {
         }
         Validacao.falharSeHouver(erros);
         UUID projeto = uuidOu404(corpo.projetoId(), "projeto_nao_encontrado");
+        projetos.exigirAtivo(projeto, u.escritorioId(), null);
         UUID id = UUID.randomUUID();
         if (!criar(id, u, projeto, corpo.agente(), pedido, null)) {
             throw new ApiException(HttpStatus.NOT_FOUND, "projeto_nao_encontrado");

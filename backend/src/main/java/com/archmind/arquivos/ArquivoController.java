@@ -35,8 +35,10 @@ public class ArquivoController {
     private final Clock clock;
     private final Armazenamento armazenamento;
     private final GuardaArquivos guarda;
+    private final com.archmind.projetos.ProjetoServico projetos;
 
-    public ArquivoController(JdbcTemplate jdbc, Clock clock, Armazenamento armazenamento, GuardaArquivos guarda) {
+    public ArquivoController(JdbcTemplate jdbc, Clock clock, Armazenamento armazenamento, GuardaArquivos guarda, com.archmind.projetos.ProjetoServico projetos) {
+        this.projetos = projetos;
         this.jdbc = jdbc;
         this.clock = clock;
         this.armazenamento = armazenamento;
@@ -156,6 +158,7 @@ public class ArquivoController {
             @PathVariable String id,
             @RequestParam(name = "arquivo", required = false) MultipartFile arquivo) {
         UUID projeto = projetoDoEscritorio(id, u.escritorioId());
+        projetos.exigirAtivo(projeto, u.escritorioId(), null);
         if (arquivo == null || arquivo.isEmpty()) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "arquivo_vazio");
         }

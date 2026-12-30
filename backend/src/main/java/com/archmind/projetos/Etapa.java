@@ -11,6 +11,10 @@ public enum Etapa {
         return ordinal() + 1 < values().length ? values()[ordinal() + 1] : null;
     }
 
+    public Etapa anterior() {
+        return ordinal() > 0 ? values()[ordinal() - 1] : null;
+    }
+
     public static Etapa de(String codigo) {
         for (Etapa e : values()) {
             if (e.name().equals(codigo)) {
