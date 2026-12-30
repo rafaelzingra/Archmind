@@ -21,3 +21,10 @@ Status: respondido · etapa: solutions-plan-tasks
 3. Corrigido pela opção mais conservadora (Grill Q3, "Decidido no modo autônomo, revisar"): a marca sobrevive na coluna `entrega_agente` (migration com preenchimento do que já existe). As leituras de `trabalho_id is null` passam a `entrega_agente is null`, então a Revisão não é sugerida por causa do PDF nem ele vai a `recebido/`. Teste de `sugestoes` após excluir aprovado no Solutions; R3 da spec ajustada.
 4. Corrigido. Caso "parou durante o envio" (409 em `caderno` e `resultado` não vira falha, pasta apagada) no Solutions e na T002.
 5. Corrigido. C1 da spec e T005: a conclusão exige os testes automáticos (Windows e fora dele); a conferência com o Claude real fica registrada como feita ou pendente e não bloqueia o merge.
+
+## 2026-12-30 · Arquiteto (agente, modo autônomo)
+
+Status: CONCERNS · etapa: solutions-plan-tasks · commit: 41929dc
+
+1. solutions.md (Dados) e T001: o texto diz que "a 039 passa a gravar" `entrega_agente`, mas a 039 já está na `develop`; quem grava `trabalho_id` é `GuardaArquivos.guardar` via `EntregaEmArquivo`. A migration só preenche linhas existentes; PDF aprovado depois dela nasce com `entrega_agente` nulo e volta a ser sugerido à Revisão e enviado em `recebido/` depois de excluir. → Incluir no Solutions e na T001 a alteração de `GuardaArquivos.guardar`/`EntregaEmArquivo` para gravar `entrega_agente` junto de `trabalho_id`; tirar a frase da 039; testes com PDF criado pelo fluxo normal depois da migration.
+(Achados 1, 2, 4 e 5 da rodada anterior resolvidos.)
