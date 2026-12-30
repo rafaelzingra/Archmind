@@ -56,3 +56,12 @@ T002, conferência das Q1 e Q8 da Meta: **não foi possível conferir na documen
 - Vencimento do token: `debug_token` (`expires_at`); sem o campo, 60 dias.
 
 Isso fica registrado na entrega (T005) como parte do que falta no teste real com a Meta (C8).
+
+## 2026-12-30 · Revisor (agente, modo autônomo)
+
+Status: CONCERNS · etapa: implementacao · commit: af54aee
+
+1. JanelaConexao.tsx (`colar`) e Instagram.tsx (`aposConexao`): token colado com várias contas devolve ESCOLHER e a janela fecha sem recado (US1.4) → manter/reabrir a janela em modo de escolha; teste Playwright do token colado com duas contas.
+2. screenshots/computador-conectada-erro.png e estilo.css (`.ig-situacao`/`.ig-estado`): mensagem de erro colada no subtítulo → quebrar linha / largura mínima; refazer print do computador e conferir o do celular.
+3. solutions.md (Segurança): diz que a Meta recebe o token em Authorization, mas `trocarCode`, `alongar` e `debug_token` usam corpo/query (exigência da Graph API) → registrar as exceções e que nenhuma vai para log.
+4. SincronizaInstagram.java (`renovarSeNecessario`): renovação `Indisponivel` derruba a sincronização inteira com 502 mesmo com token ainda válido → seguir com o token atual, registrar o erro, falhar só se já venceu; teste.
