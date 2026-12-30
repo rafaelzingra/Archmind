@@ -13,6 +13,7 @@ public class MetaSimulada implements MetaClient {
     public List<Conta> contas = new ArrayList<>(List.of(new Conta("ig-1", "@studio")));
     public boolean recusarLogin;
     public boolean fora;
+    public boolean foraNaRenovacao;
     public boolean autorizacaoRecusadaNaBusca;
     public Instant vencimento = Instant.parse("2027-02-20T12:00:00Z");
     public Semana semana = new Semana(1000L, 80L, 30L);
@@ -30,6 +31,7 @@ public class MetaSimulada implements MetaClient {
         contas = new ArrayList<>(List.of(new Conta("ig-1", "@studio")));
         recusarLogin = false;
         fora = false;
+        foraNaRenovacao = false;
         autorizacaoRecusadaNaBusca = false;
         vencimento = Instant.parse("2027-02-20T12:00:00Z");
         semana = new Semana(1000L, 80L, 30L);
@@ -61,6 +63,9 @@ public class MetaSimulada implements MetaClient {
             throw new AutorizacaoRecusada("recusado");
         }
         if (token.startsWith("longo-")) {
+            if (foraNaRenovacao) {
+                throw new Indisponivel("fora do ar");
+            }
             renovacoes.incrementAndGet();
             return "longo-renovado-" + renovacoes.get();
         }

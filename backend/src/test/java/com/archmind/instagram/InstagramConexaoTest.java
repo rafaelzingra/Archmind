@@ -479,4 +479,20 @@ class InstagramConexaoTest extends AcessoBase {
                                 + " and inicio = '2026-12-28'",
                         Integer.class));
     }
+
+    @Test
+    void metaForaNaRenovacaoSegueComTokenAindaValidoEFalhaSoSeJaVenceu() throws Exception {
+        Cookie c = conectado("ana@studio.com");
+        jdbc.update("update instagram_conexao set vence_em = ?", java.time.OffsetDateTime.now(relogio).plusDays(3));
+        meta.foraNaRenovacao = true;
+        relogio.fixar(Instant.parse("2026-12-30T15:02:00Z"));
+        atualizar(c).andExpect(status().isOk());
+        assertEquals("longo-curto-abc", meta.ultimoTokenUsado);
+        mvc.perform(getCom("/api/instagram", c)).andExpect(jsonPath("$.conexao.situacao").value("CONECTADA"));
+
+        jdbc.update("update instagram_conexao set vence_em = ?", java.time.OffsetDateTime.now(relogio).minusDays(1));
+        relogio.fixar(Instant.parse("2026-12-30T15:04:00Z"));
+        atualizar(c).andExpect(status().isBadGateway());
+        mvc.perform(getCom("/api/instagram", c)).andExpect(jsonPath("$.conexao.situacao").value("CONECTADA"));
+    }
 }

@@ -20,6 +20,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 public class SincronizaInstagram {
 
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(SincronizaInstagram.class);
     static final Duration TRAVA = Duration.ofMinutes(5);
     static final int DIAS_DE_PUBLICACAO = 28;
     static final String ERRO_META = "Não foi possível atualizar agora";
@@ -97,9 +98,19 @@ public class SincronizaInstagram {
         if (vence == null || vence.isAfter(OffsetDateTime.now(clock).plusDays(15))) {
             return token;
         }
-        String novo = meta.alongar(token);
-        OffsetDateTime novoVence =
-                OffsetDateTime.ofInstant(meta.vencimento(novo), java.time.ZoneOffset.UTC);
+        String novo;
+        OffsetDateTime novoVence;
+        try {
+            novo = meta.alongar(token);
+            novoVence = OffsetDateTime.ofInstant(meta.vencimento(novo), java.time.ZoneOffset.UTC);
+        } catch (MetaClient.Indisponivel e) {
+            // Meta fora do ar na renovação: segue com o token atual enquanto ele valer; a próxima rodada tenta de novo
+            if (!vence.isAfter(OffsetDateTime.now(clock))) {
+                throw e;
+            }
+            LOG.warn("Renovação do token do Instagram adiada: Meta indisponível");
+            return token;
+        }
         jdbc.update(
                 "update instagram_conexao set token_cifrado = ?, vence_em = ? where escritorio_id = ? and conta_id = ?"
                         + " and situacao = 'CONECTADA'",
