@@ -10,6 +10,7 @@ const PROJETO = {
   marcoRotulo: 'Entrega',
   planta: null,
 }
+const ARMAZENAMENTO = process.env.S3_PUBLIC_URL ?? `http://localhost:${process.env.S3_PORT ?? '8333'}`
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
   'base64',
@@ -111,7 +112,8 @@ for (const [nome, viewport] of [
         return route.fulfill({
           status: 200,
           json: {
-            url: `/armazenamento/${arq}-${num}.${ext}`,
+            // o PDF vem de outra origem, como no armazenamento de verdade
+            url: `${ext === 'pdf' ? ARMAZENAMENTO : ''}/armazenamento/${arq}-${num}.${ext}`,
             expiraEm: '2030-01-01T00:00:00Z',
             abreNaTela: ext !== 'dwg',
           },
@@ -133,13 +135,20 @@ for (const [nome, viewport] of [
           },
         }),
       )
+      const bloqueios: string[] = []
+      page.on('console', (m) => {
+        if (m.text().includes('Content Security Policy')) bloqueios.push(m.text())
+      })
       await page.goto('/projetos/p1?aba=arquivos')
       expect(pedidos).toEqual([]) // o link nunca é pedido antes do clique
 
+      const pdfPedido = page.waitForRequest(`${ARMAZENAMENTO}/armazenamento/a1-3.pdf`, { timeout: 5000 })
       await page.getByRole('button', { name: 'Abrir Planta baixa.pdf' }).click()
       const janela = page.getByRole('dialog', { name: 'Planta baixa' })
       await expect(janela).toContainText('Versão 3')
-      await expect(janela.locator('iframe')).toHaveAttribute('src', '/armazenamento/a1-3.pdf')
+      await expect(janela.locator('iframe')).toHaveAttribute('src', `${ARMAZENAMENTO}/armazenamento/a1-3.pdf`)
+      await pdfPedido // com o quadro bloqueado, o navegador nem pede o arquivo
+      expect(bloqueios).toEqual([])
       await expect(janela.getByRole('button', { name: 'Baixar' })).toBeVisible()
       await janela.getByRole('button', { name: 'Fechar' }).first().click()
       await expect(janela).toHaveCount(0)
