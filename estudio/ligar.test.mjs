@@ -361,7 +361,9 @@ console.log(JSON.stringify({ type: 'result', is_error: false, result: 'fim' }))`
 const neto = require('child_process').spawn(process.execPath, ['-e', 'setTimeout(() => {}, 60000)'], { stdio: 'ignore' })
 fs.writeFileSync(${JSON.stringify(pids)}, process.pid + ',' + neto.pid)
 setTimeout(() => {}, 60000)`,
-    responder: (url) => (url.endsWith('/passo') ? 409 : 204),
+    // O "parar" só chega depois que o navegador falso já subiu: o aviso de passo "Conferindo o 3D" sai
+    // antes de o navegador abrir, e um 409 imediato o mataria no nascimento (corrida no Linux).
+    responder: (url) => (url.endsWith('/passo') && existsSync(pids) ? 409 : 204),
   })
   assert.ok(await aguardar(() => existsSync(pids), 20_000), 'o navegador falso subiu')
   const [navegador, neto] = readFileSync(pids, 'utf8').split(',').map(Number)
