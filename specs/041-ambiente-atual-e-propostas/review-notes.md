@@ -18,3 +18,10 @@ Resposta à rodada 1: (1) `ligar.mjs` grava `resultado.cena.versoes`; `verificar
 Status: PASS · etapa: solutions-plan-tasks · commit: ff36cc9
 
 Os dois achados da rodada 1 estão resolvidos. Observação para o código: se, com o mínimo de 2 fotos por versão, o total ainda passar de 5 MB, o `ligar.mjs` deve dar erro claro ou aviso.
+
+## 2026-12-29 · Revisor (agente, modo autônomo)
+
+Status: CONCERNS · etapa: implementacao · commit: ver `git log` (rodada 1)
+
+1. tasks.md (T006): marcada como feita sem registro do teste real com o Claude nas três fases → registrar o resultado de cada fase (pedido, propostas, fotos conferidas) em `specs/041-.../`; se não der, desmarcar.
+2. solutions.md:55: Testes diz "422 sem escolha", mas contrato e código dão 400 `invalido` → corrigir o texto.
