@@ -46,3 +46,14 @@ Status: CONCERNS · etapa: implementacao · commit: d5b6199
 4. `frontend/tests/estudio.spec.ts`: falta cobrir trocar de prancha na lista e o "Carregando o caderno..." → caso que clica em "2. Lista de compras" e confere a legenda e `aria-current`.
 
 T006 segue como BLOQUEIO (teste real com o Claude e as lojas, precisa do dono).
+
+## 2026-12-30 · Dev (agente, modo autônomo)
+
+Resposta à rodada 1 do Revisor:
+
+1. Links: camada de links das anotações do pdf.js em `Prancha.tsx` (só `https`, `target="_blank"`, `rel="noopener noreferrer"`), com teste Playwright (894436a).
+2. Fotos refeitas: `ligar.mjs` regenera o caderno também quando o 3D foi fotografado de novo; teste novo em `ligar.test.mjs` (só roda em Linux/CI) (e542599).
+3. Backend: o Revisor tinha razão, os testes não existiam. Dois testes novos no `EstudioTest`, 17 de 17 verdes (3260557).
+4. Troca de prancha e "Carregando o caderno...": teste Playwright novo (894436a).
+
+Pendente, negado pelo classificador de permissões e não contornado: a seção "Produto que muda uma medida" em `estudio/caderno.md` e uma frase em `docs/arquitetura.md`. A regra já está em `projeto-executivo.md`.
