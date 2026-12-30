@@ -37,3 +37,13 @@ Docs corrigidos, sem código. Achado 1 da rodada 2: o contrato lista os quatro e
 Status: PASS · etapa: solutions-plan-tasks · commit: 75f94b6
 
 Achado da rodada 2 resolvido: os quatro endpoints do Estúdio (`devolver`, `tentar`, `decisao`, `aprovar`) respondem 409 `projeto_arquivado` antes de qualquer escrita, com teste de `aprovar`. Sem novos achados.
+
+## 2026-12-30 · Revisor (agente, modo autônomo)
+
+Status: CONCERNS · etapa: implementacao · commit: d97f714
+
+1. Projeto.tsx:384-398 e ProjetoController (SELECT): US3.4 não atendida; a confirmação de "Trazer de volta" não avisa que o cliente arquivado volta junto (payload não traz cliente.arquivadoEm). → expor `c.arquivado_em`, ajustar texto, teste e print.
+2. Projeto.tsx:386: confirmação de voltar etapa não cumpre US4.2 (falta etapa de origem e o que fica como está). → "Voltar de X para Y. Arquivos, trabalhos dos agentes, tarefas e contas ficam como estão."; ajustar teste e prints.
+3. Projeto.tsx:262-270 e Clientes.tsx:~98-101: mensagens de recusa diferem da spec (agente trabalhando; cliente com projeto ativo deve citar os nomes). → usar textos da spec; atualizar testes e prints.
+4. Projeto arquivado: abas (AbaAgentes, VisaoGeralProjeto, Arquivos, Financeiro) ainda oferecem ações de criação; 409 sem tratamento. → esconder/desabilitar quando arquivadoEm existir, ou tratar projeto_arquivado com "Este projeto está arquivado"; teste Playwright.
+5. solutions.md (Testes): faltam teste de migration em dados existentes e de dados do Painel sem arquivados. → adicionar ou tirar do Solutions.
