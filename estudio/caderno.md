@@ -20,7 +20,7 @@ Só `<section>`, uma por página, e nada fora delas:
 
 ## A área da prancha
 
-Cabem 392 mm de largura por 240 mm de altura. O programa recusa prancha que passa disso, texto cortado, letra menor que 6,5 pt e prancha vazia, e avisa quando sobra quase metade. Não coube, divida em duas. Sobrou, aumente a escala do desenho ou junte. Não mude tamanho de letra, cor de texto nem margem: o modelo já cuida.
+Cabem 392 mm de largura por 240 mm de altura. O programa recusa prancha que passa disso, texto cortado, letra menor que 6,5 pt e prancha vazia, e avisa quando sobra mais de um terço. Não coube, divida em duas. Sobrou, aumente a escala do desenho ou junte. Não mude tamanho de letra, cor de texto nem margem: o modelo já cuida.
 
 | Classe | Serve para |
 |---|---|
@@ -37,7 +37,7 @@ Cabem 392 mm de largura por 240 mm de altura. O programa recusa prancha que pass
 `<svg data-escala="1:20">`, com tudo **em milímetros reais**: uma parede de 3 m tem 3000. Sem `width`, `height` nem `viewBox`: o programa calcula e recorta. Ambiente em 1:20 ou 1:25, móvel em 1:10, detalhe em 1:5. Um desenho de 3 m em 1:20 ocupa 150 mm no papel: faça a conta antes, com as cotas.
 
 - **Origem:** na planta, o canto da sala, `x` para a direita e `y` para baixo (o `z` do `cena.js`, que está em metros). Na vista de parede, o piso é `y = 0` e a altura é negativa: um tampo a 75 cm fica em `y="-750"`, e a cota dele é `data-cota="v" data-de="0" data-ate="-750"`.
-- **Formas:** `.parede` (cheia), `.piso`, `.movel`, `.madeira`, `.tecido`, `.metal`, `.vidro`, `.planta`, `.luz`, `.sai` (o que é retirado), `.sobra` (sobra da chapa), `.linha`, `.fina`, `.tracejada` (giro de porta, o que está acima). Pode usar `fill` com a cor do projeto. Desenhe o móvel, não um retângulo: portas, gavetas, ripas, assento e encosto, almofada, montantes da janela. Na vista, a parede leva `fill` com a cor da tinta.
+- **Formas:** `.parede` (cheia), `.piso`, `.movel`, `.madeira`, `.tecido`, `.metal`, `.vidro`, `.planta`, `.luz`, `.sai` (o que é retirado), `.sobra` (sobra da chapa), `.linha`, `.fina`, `.tracejada` (giro de porta, o que está acima). Use `fill` com a cor do produto escolhido. Desenhe o móvel, não um retângulo: portas, gavetas, ripas, assento e encosto, almofada, montantes da janela. Na vista, a parede leva `fill` com a cor da tinta.
 - **Planta (vegetação), o programa desenha:** `<g data-folhagem="topo" data-x="250" data-y="180" data-largura="600"></g>` na planta baixa; `<g data-folhagem="frente" data-x="250" data-y="0" data-largura="600" data-altura="1400"></g>` na vista, com o vaso apoiado em `y`.
 - **Nomes:** `<text x="300" y="1500">mesa</text>`, centrado no ponto. Não mude o tamanho da letra.
 - **Cotas, o programa desenha:** `<g data-cota="h" data-de="0" data-ate="2600" data-em="-700" data-toca="-120"></g>`. `h` é horizontal, na altura `em`, de `de` a `ate`; `v` é vertical, na posição `em`. `data-toca` é até onde vão as linhas de chamada (a face da peça). O número sai em centímetros. Cota curta demais: `data-lado="fora"` põe o número depois da marca. Medida a confirmar: `data-confirmar="descrição"`.

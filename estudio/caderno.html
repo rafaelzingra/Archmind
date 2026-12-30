@@ -292,7 +292,7 @@ a { color: var(--destaque) }
         const r = el.getBoundingClientRect()
         if (r.height) fim = Math.max(fim, Math.min(r.bottom, area.bottom))
       }
-      if ((fim - area.top) / area.height < 0.55) avisos.push(`${rotulo(f, i)} usa só ${Math.round(((fim - area.top) / area.height) * 100)}% da altura: aumente a escala do desenho, junte com outra ou complete.`)
+      if ((fim - area.top) / area.height < 0.66) avisos.push(`${rotulo(f, i)} usa só ${Math.round(((fim - area.top) / area.height) * 100)}% da altura: aumente a escala do desenho, junte com outra ou complete.`)
       const pequena = [...corpo.querySelectorAll('*')].find((el) => {
         if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return false
         const k = el.closest('svg') && el.getScreenCTM ? Math.hypot(el.getScreenCTM().a, el.getScreenCTM().b) : 1
