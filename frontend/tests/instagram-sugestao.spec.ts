@@ -93,7 +93,7 @@ for (const [nome, viewport] of [
       )
       await page.goto('/estudio')
       await expect(page.getByText('Agente de Instagram · Escritório')).toBeVisible()
-      await expect(page.getByRole('heading', { name: 'Agentes' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Agentes', exact: true })).toBeVisible()
       await expect(page.getByRole('button', { name: /Pedir trabalho: .*Instagram/ })).toHaveCount(0)
       await page.goto('/estudio/t1')
       await expect(page.getByText('Este trabalho é conferido pela titular, na tela Instagram.')).toBeVisible()
