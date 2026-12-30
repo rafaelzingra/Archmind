@@ -47,3 +47,13 @@ Status: CONCERNS · etapa: implementacao · commit: d97f714
 3. Projeto.tsx:262-270 e Clientes.tsx:~98-101: mensagens de recusa diferem da spec (agente trabalhando; cliente com projeto ativo deve citar os nomes). → usar textos da spec; atualizar testes e prints.
 4. Projeto arquivado: abas (AbaAgentes, VisaoGeralProjeto, Arquivos, Financeiro) ainda oferecem ações de criação; 409 sem tratamento. → esconder/desabilitar quando arquivadoEm existir, ou tratar projeto_arquivado com "Este projeto está arquivado"; teste Playwright.
 5. solutions.md (Testes): faltam teste de migration em dados existentes e de dados do Painel sem arquivados. → adicionar ou tirar do Solutions.
+
+## 2026-12-30 · Dev (agente, modo autônomo)
+
+Achados da rodada 1 do Revisor tratados no commit 6afc07b.
+
+1. US3.4: `GET /api/projetos` expõe `cliente.arquivadoEm`; a confirmação de "Trazer de volta" avisa que o cliente arquivado volta junto. Teste no `CadastrosTest` e no Playwright, print novo.
+2. US4.2: confirmação "Voltar de X para Y. Arquivos, trabalhos dos agentes, tarefas e contas ficam como estão." Teste e prints atualizados.
+3. Recusas com os textos da spec (agente trabalhando; cliente cita os nomes dos projetos ativos). Testes e prints refeitos.
+4. Projeto arquivado esconde "Pedir trabalho", ações dos trabalhos, "Nova tarefa", envio de arquivo e planta. Concluir tarefa e contas seguem editáveis (R3). Teste Playwright e print novo.
+5. Solutions: removidas as promessas de teste de migration em dados existentes (colunas nulas, Flyway roda na suíte) e de Painel (coberto pelo teste de listagem de `GET /api/projetos`); contrato cita `cliente.arquivadoEm`.
