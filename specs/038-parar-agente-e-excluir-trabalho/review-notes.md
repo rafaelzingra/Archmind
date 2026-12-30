@@ -44,3 +44,11 @@ Achado da rodada 2 resolvido (`GuardaArquivos.guardar`/`EntregaEmArquivo` gravam
 ## Conferência com o Claude real (T005)
 
 **Pendente.** Não feita no modo autônomo (sem sessão do Claude logada e sem o sistema no ar para parar um trabalho pela tela). Os testes automáticos com processo neto e navegador falso (`estudio/processos.test.mjs`, `estudio/ligar.test.mjs`) passam no Windows. Conferir à mão: `node estudio/ligar.mjs`, pedir um trabalho, parar pela tela e ver em `Get-CimInstance Win32_Process` que nenhum `claude` nem navegador do trabalho ficou aberto. Pela C1 o merge não espera por isso.
+
+## 2026-12-30 · Revisor (agente, modo autônomo)
+
+Status: CONCERNS · etapa: implementacao · commit: 67b5ae5
+
+1. frontend/src/paginas/Trabalho.tsx:373 e :450 (e dadosEstudio.ts:pedirParar): trabalho excluído em outra janela mostra "Trabalho não encontrado" em vez de "Este trabalho foi excluído" e voltar à lista. → Tratar 404 de carregar e de parar: MSG_EXCLUIDO e navegar para /estudio; teste Playwright em estudio-parar.spec.ts.
+2. estudio/ligar.test.mjs:313-340 e T002: falta teste de 409 em /caderno (sem /falha, pasta apagada) e navegador falso neto encerrado por encerrarTudo. → Acrescentar, ou ajustar Solutions e T002 ao que é testado.
+3. Estudio.tsx e AbaAgentes.tsx: a lista mostra só "Parado"; a spec pede "Você parou este trabalho." → Mostrar o texto na linha da lista e refazer os prints.
