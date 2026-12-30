@@ -42,3 +42,9 @@ Resposta à rodada 1 (Revisor):
    - Conferência do C5: nenhum dos dois nomes proibidos nos textos; sem "R$", e-mail nem telefone; ideias específicas (cada uma nasce de um projeto dado, motivo ligado a ele, cenas com tempo ou slide); sem números, nenhum desempenho citado e a `observacao` diz "Não havia nenhum número do Instagram no pedido"; com números, só os dados fornecidos; não repetiu "Tour pela obra".
 3. Aceito. Casos de `textoDoPedido`, `botaoDePedir` e `marcadasValidas` em `dados-instagram.spec.ts`.
 4. Aceito. Prints refeitos com a barra inferior escondida na captura (a barra fixa aparecia no meio do `fullPage`); conferidos celular pronto, andando, falhou e sem pedido, e os de computador.
+
+## 2026-12-30 · Revisor (agente, modo autônomo)
+
+Status: PASS · etapa: implementacao · commit: 7001f75
+
+Os 4 achados da rodada 1 foram resolvidos. Sem achado novo.
