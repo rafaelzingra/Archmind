@@ -750,6 +750,10 @@ for (const [nome, viewport] of [
       await expect(quadro.getByRole("button", { name: "Porta" })).toBeVisible({
         timeout: 20000,
       });
+      // No celular a barra de baixo cobre a faixa de vistas, que fica rente ao fim do quadro: centraliza o quadro inteiro na tela
+      await page
+        .locator('iframe[title="3D do ambiente"]')
+        .evaluate((q) => q.scrollIntoView({ block: "center" }));
       for (const nome of ["Planta", "Noite", "Medidas"]) {
         await quadro.getByRole("button", { name: nome }).click();
         await expect(
