@@ -222,11 +222,20 @@ As Features 011 a 016 foram feitas juntas, por pedido do dono em 28/12/2026: os 
 - **Decisões tomadas:** ela pode pedir o próximo agente à parte, antes de aprovar, e nesse caso a aprovação não repete o pedido. Uma caixa na conferência mostra o que vai começar e deixa aprovar sem seguir. O comentário ao aprovar vai para o próximo agente.
 - **Interface:** `specs/037-sequencia-dos-agentes/`.
 
-### Feature 039 - 3D navegável do ambiente
+### Feature 039 - Entrega aprovada em Arquivos
+
+- **Problema:** o que os agentes entregam só existe dentro do trabalho, no Estúdio. A arquiteta procurou na aba "Arquivos" do projeto e não achou nada.
+- **Resultado esperado:** ao aprovar, a entrega entra em "Arquivos" como PDF, com os textos, as listas, o desenho e a imagem do volume. Aprovar de novo o mesmo pedido cria outra versão.
+- **Fora de escopo:** entrega não aprovada; exportar para DWG ou SketchUp.
+- **Depende de:** 004, 011, 036.
+- **Decisões tomadas:** as entregas aprovadas antes desta feature entram quando o servidor liga. O PDF aparece como do agente, não de quem aprovou. Ele não volta para os agentes como arquivo, porque eles já recebem a entrega. Se o PDF falhar, a aprovação vale e o servidor tenta de novo quando ligar.
+- **Interface:** a lista de "Arquivos" que já existe, sem outra mudança.
+
+### Feature 040 - 3D navegável do ambiente
 
 - **Problema:** o Design 3D só entregava caixas de cor lisa, muito abaixo do que o dono conseguiu em uma conversa livre com o Claude. O formato da entrega não aceitava mais do que isso, e o agente não via o que tinha feito.
 - **Resultado esperado:** um ambiente em medida real para andar por dentro, com móveis detalhados, materiais, dia e noite, medidas, maquete, planta e tela cheia. O agente recebe fotos do próprio 3D e corrige antes de entregar.
-- **Fora de escopo:** imagem fotorrealista; duas propostas e escolha (040); caderno em PDF (041).
-- **Depende de:** 011, 036.
-- **Decisões tomadas:** o agente escreve a cena em código e o palco cuida de luz, câmera, passeio e botões. A cena roda isolada, sem rede. As fotos usam o Edge ou o Chrome do computador; sem eles, a entrega segue sem essa conferência. Entregas antigas com volumes continuam abrindo. O agente passa a usar o Opus.
+- **Fora de escopo:** imagem fotorrealista; duas propostas e escolha (041); caderno em PDF (042).
+- **Depende de:** 011, 036, 039.
+- **Decisões tomadas:** o agente escreve a cena em código e o palco cuida de luz, câmera, passeio e botões. A cena roda isolada, sem rede. As fotos usam o Edge ou o Chrome do computador; sem eles, a entrega segue sem essa conferência. As fotos seguem com a entrega: entram no PDF de Arquivos e vão para o próximo agente. Entregas antigas com volumes continuam abrindo. O agente passa a usar o Opus.
 - **Interface:** sem protótipo. Referência de qualidade enviada pelo dono em 30/12/2026.

@@ -80,14 +80,16 @@ test('os agentes da pasta, do servidor e da tela são os mesmos', () => {
 })
 
 test('o 3D vai em arquivo próprio, para o próximo agente e na devolução', () => {
-  const cena = { codigo: 'export default function montar(k) {}' }
+  const cena = { codigo: 'export default function montar(k) {}', fotos: [{ nome: 'Entrada', jpeg: 'AAAA' }] }
   assert.deepEqual(verificarCena(cena.codigo), [])
   assert.equal(verificarCena('const x = 1').length, 1)
-  assert.deepEqual(vincularArquivos({ resumo: 'x', cena: 'do agente não vale' }, [], cena.codigo), { cena, resumo: 'x' })
+  assert.deepEqual(vincularArquivos({ resumo: 'x', cena: 'do agente não vale' }, [], cena), { cena, resumo: 'x' })
   const [e] = prepararEntregas([
     { agente: 'design-3d', agenteNome: 'Agente de design 3D', pedido: 'Sala', criadoEm: '2026-12-30', estado: 'APROVADO', resultado: { resumo: 'x', cena } },
   ])
-  assert.deepEqual(e.arquivos.map((a) => a.nome), ['01-design-3d.json', '01-design-3d.cena.js'])
+  assert.deepEqual(e.arquivos.map((a) => a.nome), ['01-design-3d.json', '01-design-3d.cena.js', '01-design-3d-foto-01.jpg'])
+  assert.match(e.linha, /foto-01\.jpg \(Entrada\)/)
+  assert.equal(e.arquivos[2].conteudo.length, 3)
   assert.deepEqual(JSON.parse(e.arquivos[0].conteudo).cena, { arquivo: '01-design-3d.cena.js' })
   const t = { pedido: 'Sala', projeto: { nome: 'Casa', etapa: 'EXECUTIVO' }, rodada: 2, comentario: 'Mais claro', anterior: { resumo: 'Antes', cena } }
   const pedido = montarPedido(t, [])

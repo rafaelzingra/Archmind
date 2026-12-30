@@ -17,6 +17,7 @@ const LIMITE_MS = 45 * 60_000
 const CONSERTOS = 2
 /** Quantas vezes o agente olha as fotos do próprio 3D e melhora, antes de entregar. */
 const OLHADAS = 2
+const FOTOS_NA_ENTREGA = 16
 
 function lerEnv() {
   const arquivo = join(aqui, '..', '.env')
@@ -129,7 +130,7 @@ async function verCena(pasta, cena) {
     writeFileSync(join(pasta, 'fotos', nome), f.jpeg)
     return nome
   })
-  return { nomes, avisos: r.avisos }
+  return { nomes, avisos: r.avisos, fotos: r.fotos.slice(0, FOTOS_NA_ENTREGA).map((f) => ({ nome: f.nome, jpeg: f.jpeg.toString('base64') })) }
 }
 
 const mensagemDasFotos = ({ nomes, avisos }) =>
@@ -214,7 +215,7 @@ async function trabalhar(t) {
         if (fotos?.erro) erros.push(`O cena.js não montou: ${fotos.erro}`)
       }
       if (erros.length === 0) {
-        boa = { resultado, cena }
+        boa = { resultado, cena, fotos: cena === boa?.cena ? boa?.fotos : fotos?.fotos }
         if (!fim.ok || !fotos || olhadas === OLHADAS) break
         olhadas++
         mensagem = mensagemDasFotos(fotos)
@@ -231,7 +232,7 @@ async function trabalhar(t) {
     }
     if (perdido) return dizer('Trabalho cancelado ou assumido por outro computador')
 
-    const r = await chamar(`/trabalhos/${t.id}/resultado`, { vez: t.vez, resultado: vincularArquivos(boa.resultado, arquivos, boa.cena) })
+    const r = await chamar(`/trabalhos/${t.id}/resultado`, { vez: t.vez, resultado: vincularArquivos(boa.resultado, arquivos, boa.cena && { codigo: boa.cena, fotos: boa.fotos ?? [] }) })
     if (!r.ok) throw new Error('O sistema recusou a entrega do agente')
     dizer(`${t.agenteNome} terminou. Confira na tela Estúdio.`)
     rmSync(pasta, { recursive: true, force: true })

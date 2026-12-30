@@ -43,7 +43,7 @@ export type Resultado = {
   tabelas?: { titulo: string; colunas: string[]; linhas: string[][] }[]
   desenho?: { svg: string; legenda: string }
   /** Código do 3D navegável. Só roda dentro do quadro isolado de Cena.tsx */
-  cena?: { codigo: string }
+  cena?: { codigo: string; fotos?: { nome: string; jpeg: string }[] }
   volumes?: Volume[]
   achados?: Achado[]
   perguntas?: string[]

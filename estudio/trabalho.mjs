@@ -28,9 +28,12 @@ export function prepararEntregas(entregas) {
       resultado.cena = { arquivo: `${base}.cena.js` }
       arquivos[0].conteudo = JSON.stringify(resultado, null, 1)
       arquivos.push({ nome: `${base}.cena.js`, conteudo: cena.codigo })
+      ;(cena.fotos ?? []).forEach((f, n) =>
+        arquivos.push({ nome: `${base}-foto-${String(n + 1).padStart(2, '0')}.jpg`, conteudo: Buffer.from(f.jpeg, 'base64'), foto: f.nome }),
+      )
     }
     const situacao = SITUACAO[e.estado] ?? `devolvida, sendo refeita. Ela pediu: ${umaLinha(e.comentario)}`
-    const linha = `- ${arquivos.map((a) => a.nome).join(' e ')}: ${e.agenteNome}, pedida em ${e.criadoEm.slice(0, 10)}, ${situacao}. Pedido: ${umaLinha(e.pedido)}`
+    const linha = `- ${arquivos.map((a) => (a.foto ? `${a.nome} (${umaLinha(a.foto)})` : a.nome)).join(' e ')}: ${e.agenteNome}, pedida em ${e.criadoEm.slice(0, 10)}, ${situacao}. Pedido: ${umaLinha(e.pedido)}`
     return { arquivos, linha }
   })
 }
@@ -165,9 +168,10 @@ export function verificarCena(codigo) {
 }
 
 /** Só os campos conhecidos vão para o sistema, e cada achado aponta para a versão do arquivo que o agente leu. */
+/** `cena`: { codigo, fotos: [{ nome, jpeg em base64 }] }. */
 export function vincularArquivos(r, arquivos, cena = null) {
   const saida = {}
-  if (cena) saida.cena = { codigo: cena }
+  if (cena) saida.cena = cena
   for (const k of ['resumo', 'observacao', 'secoes', 'tabelas', 'desenho', 'volumes', 'perguntas']) if (r[k] != null) saida[k] = r[k]
   if (r.achados != null) {
     saida.achados = r.achados.map((a, i) => {

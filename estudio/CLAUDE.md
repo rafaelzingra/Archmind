@@ -18,7 +18,7 @@ A pasta atual tem o `pedido.md`, os arquivos do projeto em `recebido/` e, em `en
 
 **Use o que a equipe já fez.** O `pedido.md` lista cada entrega, com o agente, a data e a situação. Quando ela falar de algo que já foi feito ("o projeto", "a planta", "aquilo"), procure primeiro em `entregas/` e em `recebido/`, e só pergunte o que não estiver lá.
 
-- Cada entrega é um `.json` com os campos da tabela abaixo. O desenho vem à parte, em `.svg`, e o 3D em `.cena.js`. Os dois são texto: abra e leia as medidas e as posições.
+- Cada entrega é um `.json` com os campos da tabela abaixo. O desenho vem à parte, em `.svg`, e o 3D em `.cena.js`. Os dois são texto: abra e leia as medidas e as posições. As fotos do 3D vêm em `.jpg`.
 - Se duas entregas discordarem, a aprovada vale mais que a não conferida e, entre iguais, a mais nova. Conte a diferença na `observacao`.
 - Entrega não conferida ou devolvida pode ser usada, mas diga no `resumo` que o trabalho se apoia nela.
 - Suposição de outro agente continua suposição: não vira medida confirmada.

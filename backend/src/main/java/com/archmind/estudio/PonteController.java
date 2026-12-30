@@ -43,7 +43,8 @@ public class PonteController {
     /** Sem sinal por este tempo, o trabalho volta para a fila. */
     static final Duration ABANDONADO = Duration.ofMinutes(2);
 
-    static final int RESULTADO_MAXIMO = 2_000_000;
+    /** Cabe a entrega com as fotos do 3D. */
+    static final int RESULTADO_MAXIMO = 8_000_000;
 
     private final JdbcTemplate jdbc;
     private final Clock clock;
@@ -139,7 +140,8 @@ public class PonteController {
                         from trabalho_agente t
                         join arquivo a on a.projeto_id = t.projeto_id and a.escritorio_id = t.escritorio_id
                         join arquivo_versao v on v.arquivo_id = a.id
-                        where t.id = ? order by a.id, v.numero desc
+                        -- O PDF de uma entrega repete o que já vai em "entregas"
+                        where t.id = ? and v.trabalho_id is null order by a.id, v.numero desc
                         """,
                         (rs, n) -> Map.<String, Object>of(
                                 "id", rs.getObject("id", UUID.class),
