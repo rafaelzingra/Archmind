@@ -57,6 +57,9 @@ public class SegurancaConfig {
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/sessao")
                         .permitAll()
+                        // Volta do login da Meta: o navegador chega sem cookie; só age com o state de uso único
+                        .requestMatchers(HttpMethod.GET, "/api/instagram/conexao/retorno")
+                        .permitAll()
                         // Programa do computador: confere o próprio segredo em PonteController
                         .requestMatchers("/api/ponte/**")
                         .permitAll()

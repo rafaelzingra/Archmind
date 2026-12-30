@@ -90,3 +90,22 @@ test('marcadas válidas descartam inexistente e duplicado, em ordem', () => {
   expect(marcadasValidas([], ideias)).toEqual([])
   expect(marcadasValidas([1], [])).toEqual([])
 })
+
+test('hora de São Paulo a partir do instante em UTC, e os textos da situação', async () => {
+  const { dataHoraCurta, textoAtualizado, textoErroDeAtualizacao, textoDoQueFalta, textoDoMotivo } = await import(
+    '../src/paginas/dadosInstagram'
+  )
+  expect(dataHoraCurta('2026-12-30T17:05:00Z')).toBe('30 dez, 14:05')
+  expect(dataHoraCurta('2027-01-01T02:30:00Z')).toBe('31 dez, 23:30')
+  const base = { situacao: 'CONECTADA' as const, conta: '@a', atualizadaEm: '2026-12-30T17:05:00Z', ultimoErro: null, contas: [] }
+  expect(textoAtualizado(base)).toBe('Atualizado em 30 dez, 14:05')
+  expect(textoAtualizado({ ...base, atualizadaEm: null })).toBe('Ainda não atualizou')
+  expect(textoAtualizado({ ...base, situacao: 'VENCIDA' })).toBe('Conexão vencida. Conecte de novo')
+  expect(textoErroDeAtualizacao(base)).toBeNull()
+  expect(textoErroDeAtualizacao({ ...base, ultimoErro: 'Não foi possível atualizar agora' })).toBe(
+    'Não foi possível atualizar agora. Última atualização boa: 30 dez, 14:05',
+  )
+  expect(textoDoQueFalta(['META_APP_ID'])[0]).toContain('META_APP_ID')
+  expect(textoDoMotivo('sem_conta')).toContain('perfil profissional')
+  expect(textoDoMotivo(null)).toBe('Não foi possível conectar. Tente de novo')
+})

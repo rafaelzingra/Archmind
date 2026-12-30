@@ -49,8 +49,11 @@ public class InstagramController {
     private final Clock clock;
     private final TransactionTemplate tx;
     private final JsonMapper json;
+    private final ConexaoInstagram conexao;
 
-    public InstagramController(JdbcTemplate jdbc, Clock clock, TransactionTemplate tx, JsonMapper json) {
+    public InstagramController(
+            JdbcTemplate jdbc, Clock clock, TransactionTemplate tx, JsonMapper json, ConexaoInstagram conexao) {
+        this.conexao = conexao;
         this.jdbc = jdbc;
         this.clock = clock;
         this.tx = tx;
@@ -74,44 +77,34 @@ public class InstagramController {
         }
     }
 
-    private static Map<String, Object> semana(LocalDate inicio, Long vis, Long seg, Long inter, Long visitas) {
+    private static Map<String, Object> semanaVazia(LocalDate inicio) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("inicio", inicio.toString());
         m.put("fim", inicio.plusDays(6).toString());
-        m.put("visualizacoes", vis);
-        m.put("seguidores", seg);
-        m.put("interacoes", inter);
-        m.put("visitasPerfil", visitas);
+        m.put("visualizacoes", null);
+        m.put("seguidores", null);
+        m.put("interacoes", null);
+        m.put("visitasPerfil", null);
+        m.put("fonte", "MANUAL");
+        Map<String, Object> fontes = new LinkedHashMap<>();
+        for (String c : CHAVES) {
+            fontes.put(c, null);
+        }
+        m.put("fontes", fontes);
         return m;
     }
 
     private List<Map<String, Object>> quatroSemanas(UUID esc) {
         LocalDate atual = semanaAtual();
         LocalDate primeira = atual.minusWeeks(3);
-        Map<LocalDate, Map<String, Object>> gravadas = new LinkedHashMap<>();
-        jdbc.query(
-                """
-                select inicio, visualizacoes, seguidores, interacoes, visitas_perfil
-                from instagram_semana where escritorio_id = ? and inicio >= ? and inicio <= ?
-                """,
-                (ResultSet rs) -> {
-                    LocalDate ini = rs.getObject("inicio", LocalDate.class);
-                    gravadas.put(
-                            ini,
-                            semana(
-                                    ini,
-                                    numeroOuNulo(rs, "visualizacoes"),
-                                    numeroOuNulo(rs, "seguidores"),
-                                    numeroOuNulo(rs, "interacoes"),
-                                    numeroOuNulo(rs, "visitas_perfil")));
-                },
-                esc,
-                primeira,
-                atual);
+        Map<String, Map<String, Object>> gravadas = new LinkedHashMap<>();
+        for (Map<String, Object> s : LeituraInstagram.semanas(jdbc, esc, primeira, atual, 4)) {
+            gravadas.put((String) s.get("inicio"), s);
+        }
         List<Map<String, Object>> r = new ArrayList<>();
         for (int i = 0; i < 4; i++) {
             LocalDate ini = primeira.plusWeeks(i);
-            r.add(gravadas.getOrDefault(ini, semana(ini, null, null, null, null)));
+            r.add(gravadas.getOrDefault(ini.toString(), semanaVazia(ini)));
         }
         return r;
     }
@@ -153,7 +146,7 @@ public class InstagramController {
     private List<Map<String, Object>> publicacoes(UUID esc, int limite) {
         return jdbc.query(
                 """
-                select id, titulo, formato, publicada_em, visualizacoes from instagram_publicacao
+                select id, titulo, formato, publicada_em, visualizacoes, fonte from instagram_publicacao
                 where escritorio_id = ? order by visualizacoes desc, publicada_em desc, id limit ?
                 """,
                 InstagramController::publicacao,
@@ -168,6 +161,8 @@ public class InstagramController {
         m.put("formato", rs.getString("formato"));
         m.put("publicadaEm", rs.getObject("publicada_em", LocalDate.class).toString());
         m.put("visualizacoes", rs.getLong("visualizacoes"));
+        m.put("fonte", rs.getString("fonte"));
+        m.put("apagavel", !"API".equals(rs.getString("fonte")));
         return m;
     }
 
@@ -221,6 +216,7 @@ public class InstagramController {
         Integer totalPubs = jdbc.queryForObject(
                 "select count(*) from instagram_publicacao where escritorio_id = ?", Integer.class, esc);
         Map<String, Object> m = new LinkedHashMap<>();
+        m.put("conexao", conexao.ver(esc));
         m.put("semanas", semanas);
         m.put("conta", conta(semanas));
         m.put("publicacoes", pubs);
@@ -492,7 +488,7 @@ public class InstagramController {
                 insert into instagram_semana (id, escritorio_id, inicio, visualizacoes, seguidores, interacoes,
                                               visitas_perfil, fonte, criado_em)
                 values (?, ?, ?, ?, ?, ?, ?, 'MANUAL', ?)
-                on conflict (escritorio_id, inicio) do update set visualizacoes = excluded.visualizacoes,
+                on conflict (escritorio_id, inicio, fonte) do update set visualizacoes = excluded.visualizacoes,
                     seguidores = excluded.seguidores, interacoes = excluded.interacoes,
                     visitas_perfil = excluded.visitas_perfil, fonte = 'MANUAL'
                 """,
@@ -504,7 +500,7 @@ public class InstagramController {
                 v[2],
                 v[3],
                 OffsetDateTime.now(clock));
-        return semana(ini, v[0], v[1], v[2], v[3]);
+        return LeituraInstagram.semanas(jdbc, u.escritorioId(), ini, ini, 1).get(0);
     }
 
     private static String texto(Object o, int max) {
@@ -563,16 +559,27 @@ public class InstagramController {
         m.put("formato", formato);
         m.put("publicadaEm", data.toString());
         m.put("visualizacoes", vis);
+        m.put("fonte", "MANUAL");
+        m.put("apagavel", true);
         return ResponseEntity.status(HttpStatus.CREATED).body(m);
     }
 
     @DeleteMapping("/api/instagram/publicacoes/{id}")
     public ResponseEntity<Void> apagarPublicacao(@AuthenticationPrincipal UsuarioLogado u, @PathVariable String id) {
+        UUID pid = uuidOu404(id, "publicacao_nao_encontrada");
         int n = jdbc.update(
-                "delete from instagram_publicacao where id = ? and escritorio_id = ?",
-                uuidOu404(id, "publicacao_nao_encontrada"),
+                "delete from instagram_publicacao where id = ? and escritorio_id = ? and fonte <> 'API'",
+                pid,
                 u.escritorioId());
         if (n == 0) {
+            boolean daMeta = jdbc.queryForObject(
+                    "select exists (select 1 from instagram_publicacao where id = ? and escritorio_id = ?)",
+                    Boolean.class,
+                    pid,
+                    u.escritorioId());
+            if (daMeta) {
+                throw new ApiException(HttpStatus.CONFLICT, "publicacao_da_meta");
+            }
             throw new ApiException(HttpStatus.NOT_FOUND, "publicacao_nao_encontrada");
         }
         return ResponseEntity.noContent().build();

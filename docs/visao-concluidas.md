@@ -314,3 +314,19 @@ As Features 011 a 016 foram feitas juntas, por pedido do dono em 28/12/2026: os 
   - Cliente com projeto ativo não é arquivado: a tela diz qual projeto.
   - Reaproveitar a edição de projeto que já existe (025). A novidade é o cliente, o arquivo e a volta de etapa.
 - **Interface:** sem protótipo próprio. Ações discretas dentro do projeto e do cliente, sem mudar o desenho das telas do protótipo. No celular também.
+
+### Feature 018 - Instagram: conta e estatísticas
+
+- **Problema:** os números do Instagram só entram digitados, semana a semana.
+- **Resultado esperado:** a tela Instagram tem o botão "Conectar Instagram". A pessoa entra na própria conta, autoriza, e a tela passa a mostrar a conta conectada, os números das semanas e as publicações, atualizados sozinhos enquanto o Archmind está ligado. Dá para atualizar na hora, ver quando foi a última atualização e desconectar. Sem conectar, tudo continua à mão, como hoje.
+- **Fora de escopo:** publicar, agendar ou responder pelo Archmind; anúncios; mais de uma conta por escritório; passar pela revisão da Meta.
+- **Depende de:** 019, 032.
+- **Decisões tomadas:**
+  - O botão fica pronto agora e a conexão real é testada quando o dono conectar. Falta de conta ou de cadastro na Meta não impede concluir a feature: os testes usam uma Meta simulada, e a entrega diz que falta o teste real.
+  - A conexão é de cada escritório: cada um liga a própria conta e só vê os próprios números. O sistema pode virar produto um dia, então nada de conta fixa no código ou no `.env`.
+  - O cadastro do aplicativo na Meta é um só para o sistema e fica no `.env`. Sem ele, o botão aparece e explica o que falta, sem erro. O passo a passo do cadastro fica em um guia curto em `docs/`.
+  - A spec confere na documentação da Meta se o retorno do login pode ser um endereço local sem HTTPS. Se não puder, a mesma janela aceita o token gerado no painel da Meta, que funciona sem site na internet.
+  - O token fica cifrado, só no servidor, e é renovado antes de vencer (60 dias). Se vencer, a tela pede para conectar de novo e mantém os números guardados.
+  - Os números entram na estrutura da 032, com a origem da conta. O que ela digitou à mão não é apagado. O histórico fica salvo no computador, porque a Meta guarda só parte dele.
+  - Desconectar apaga o token e mantém o histórico.
+- **Interface:** protótipo, tela "Instagram", em `docs/prototipo/fonte/`, com a situação da conexão junto do título. No celular também.

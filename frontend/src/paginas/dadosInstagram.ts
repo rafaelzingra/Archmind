@@ -17,7 +17,29 @@ export type ContaIg = {
   visitasPerfil: number | null
 }
 
-export type PublicacaoIg = { id: string; titulo: string; formato: Formato; publicadaEm: string; visualizacoes: number }
+export type PublicacaoIg = {
+  id: string
+  titulo: string
+  formato: Formato
+  publicadaEm: string
+  visualizacoes: number
+  /** API: veio da Meta e não se apaga (voltaria na próxima atualização) */
+  apagavel?: boolean
+}
+
+export type SituacaoConexao = 'NAO_CONFIGURADA' | 'DESCONECTADA' | 'ESCOLHER' | 'CONECTADA' | 'VENCIDA'
+
+export type ConexaoIg = {
+  situacao: SituacaoConexao
+  /** @usuario, só com conta ligada */
+  conta: string | null
+  /** ISO em UTC */
+  atualizadaEm: string | null
+  ultimoErro: string | null
+  contas: { id: string; nome: string }[]
+  /** Variáveis do ambiente que faltam (só em NAO_CONFIGURADA) */
+  faltando?: string[]
+}
 
 export type CenaIg = { quando: string; texto: string }
 
@@ -50,6 +72,8 @@ export type DadosInstagram = {
   conta: ContaIg
   publicacoes: PublicacaoIg[]
   roteiros: RoteiroIg[]
+  /** A conta do Instagram ligada; ausente só em respostas antigas */
+  conexao?: ConexaoIg
   /** Pedido ao agente que ainda não foi aprovado */
   sugestao?: SugestaoIg | null
   vazio: boolean
@@ -140,4 +164,54 @@ export function botaoDePedir(s: SugestaoIg | null): { rotulo: string; motivo: st
 export function marcadasValidas(marcadas: number[], ideias: IdeiaIg[]): number[] {
   const existentes = new Set(ideias.map((i) => i.n))
   return [...new Set(marcadas)].filter((n) => existentes.has(n)).sort((a, b) => a - b)
+}
+
+// "30 dez, 14:05" na hora de São Paulo, a partir do instante em UTC
+export function dataHoraCurta(iso: string): string {
+  const p = new Intl.DateTimeFormat('pt-BR', {
+    timeZone: 'America/Sao_Paulo',
+    day: 'numeric',
+    month: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  }).formatToParts(new Date(iso))
+  const v = (t: string) => p.find((x) => x.type === t)?.value ?? ''
+  return `${Number(v('day'))} ${MESES[Number(v('month')) - 1]}, ${v('hour')}:${v('minute')}`
+}
+
+export function textoAtualizado(c: ConexaoIg): string {
+  if (c.situacao === 'VENCIDA') return 'Conexão vencida. Conecte de novo'
+  if (c.atualizadaEm === null) return 'Ainda não atualizou'
+  return `Atualizado em ${dataHoraCurta(c.atualizadaEm)}`
+}
+
+// Quando a última busca falhou, a tela mantém os números e diz até quando eles valem
+export function textoErroDeAtualizacao(c: ConexaoIg): string | null {
+  if (c.situacao !== 'CONECTADA' || c.ultimoErro === null) return null
+  return c.atualizadaEm === null
+    ? c.ultimoErro
+    : `${c.ultimoErro}. Última atualização boa: ${dataHoraCurta(c.atualizadaEm)}`
+}
+
+const VARIAVEIS: Record<string, string> = {
+  META_APP_ID: 'o número do aplicativo na Meta (META_APP_ID)',
+  META_APP_SECRET: 'o segredo do aplicativo na Meta (META_APP_SECRET)',
+  INSTAGRAM_TOKEN_CHAVE: 'a chave que protege o token (INSTAGRAM_TOKEN_CHAVE)',
+}
+
+export function textoDoQueFalta(faltando: string[]): string[] {
+  return faltando.map((f) => VARIAVEIS[f] ?? f)
+}
+
+export const MOTIVOS_DE_ERRO: Record<string, string> = {
+  state: 'Não foi possível conectar. Tente de novo',
+  recusado: 'A Meta não aceitou o login. Tente de novo',
+  sem_conta: 'Esta conta não tem perfil profissional ligado a uma Página do Facebook',
+  meta: 'A Meta não respondeu. Tente de novo daqui a pouco',
+  config: 'Falta configurar a Meta. Veja o guia',
+}
+
+export function textoDoMotivo(motivo: string | null): string {
+  return (motivo && MOTIVOS_DE_ERRO[motivo]) || MOTIVOS_DE_ERRO.state
 }
