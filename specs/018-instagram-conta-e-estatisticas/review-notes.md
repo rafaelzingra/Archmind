@@ -27,3 +27,11 @@ Os 5 achados da rodada 1 estão resolvidos.
 ## 2026-12-30 · Dev (agente, modo autônomo)
 
 Resposta à rodada 2: achado aceito. `fonte` por semana (`API` se ao menos um campo veio da Meta, senão `MANUAL`) mais `fontes` por campo, igual no GET e na ponte; teste de semana mista nos dois (T001); Q10 no Grill, "Decidido no modo autônomo, revisar" (opção A; alternativa B, só `fontes`, quebraria a 019).
+
+## 2026-12-30 · Arquiteto (agente, modo autônomo)
+
+Status: CONCERNS · etapa: solutions-plan-tasks · commit: 6806d96
+
+Os achados das rodadas 1 e 2 estão resolvidos.
+
+1. tasks.md: a T002 depende do `SincronizaInstagram`, que só nasce na T003 (retorno e `escolher` "já buscam os números"; teste de sincronização que não grava após desconectar), mas a Ordem põe T002 antes de T003 → (a) mover `SincronizaInstagram` com trava e conferência de conta/situação para a T002 (T003 fica com atualizar agora, renovação, `VENCIDA`, `@Scheduled`), ou (b) a T002 só grava a conta e a busca inicial e o teste concorrente passam para a T003. Ajustar T002, T003 e Ordem.
