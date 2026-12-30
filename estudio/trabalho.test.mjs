@@ -81,7 +81,8 @@ test('os agentes da pasta, do servidor e da tela são os mesmos', () => {
   const servidor = [...ler('backend/src/main/java/com/archmind/estudio/Agente.java').matchAll(/^ {4}[A-Z0-9_]+\("([a-z0-9-]+)"/gm)].map((m) => m[1]).sort()
   const tela = [...ler('frontend/src/paginas/dadosEstudio.ts').matchAll(/^ {4}id: '([a-z0-9-]+)'/gm)].map((m) => m[1]).sort()
   assert.deepEqual(servidor, pasta)
-  assert.deepEqual(tela, pasta)
+  // O agente de Instagram não tem projeto: pede-se na tela Instagram, não em "Pedir trabalho"
+  assert.deepEqual(tela, pasta.filter((n) => n !== 'instagram'))
   for (const nome of pasta) {
     const texto = ler(`estudio/.claude/agents/${nome}.md`)
     assert.match(texto, new RegExp(`^---\\r?\\nname: ${nome}\\r?\\n`))
@@ -213,4 +214,49 @@ test('a tela mostra "Montando o caderno" e o pedido lista o caderno.html só par
   const t = { pedido: 'Executivo', projeto: { nome: 'Casa', etapa: 'EXECUTIVO', areaM2: 79, prazo: null }, rodada: 1 }
   assert.match(montarPedido({ ...t, agente: 'projeto-executivo' }, []), /## O que entregar[\s\S]*caderno\.html/)
   assert.doesNotMatch(montarPedido({ ...t, agente: 'design-3d' }, []), /caderno\.html/)
+})
+
+const IDEIA = (extra = {}) => ({ titulo: 'Home office em 60 m²', formato: 'Reels de 30 segundos', motivo: 'Mostra a solução.', cenas: [{ quando: '0 a 3 s', texto: 'Abre no cantinho.' }], ...extra })
+const TRES = { resumo: 'Três ideias.', observacao: 'Sem números.', roteiros: [IDEIA(), IDEIA(), IDEIA()] }
+
+test('o pedido do Instagram traz o escritório sem nome e sem a lista de proibidos', () => {
+  const escritorio = {
+    projetos: [{ rotulo: 'Projeto A', etapa: 'EXECUTIVO', areaM2: 60, entregas: [{ agente: 'Agente de arquitetura', resumo: 'Home office', observacao: null }] }],
+    instagram: { semanas: [], publicacoes: [], roteiros: [{ titulo: 'Já tenho', formato: 'Foto' }] },
+    proibidos: ['Casa Vitória'],
+  }
+  const pedido = montarPedido({ agente: 'instagram', pedido: 'Sugerir roteiros', projeto: null, escritorio, rodada: 1 }, [])
+  assert.match(pedido, /Projeto A: etapa EXECUTIVO, 60 m²/)
+  assert.match(pedido, /Nenhum número informado/)
+  assert.match(pedido, /Já tenho \(Foto\)/)
+  assert.doesNotMatch(pedido, /Casa Vitória|## Projeto\n|recebido|entregas\//)
+  const comNumeros = montarPedido({ agente: 'instagram', pedido: 'x', projeto: null, escritorio: { ...escritorio, instagram: { semanas: [{ inicio: '2026-12-21', fim: '2026-12-27', visualizacoes: 900, seguidores: null }], publicacoes: [{ titulo: 'Antes e depois', formato: 'VIDEO', publicadaEm: '2026-12-10', visualizacoes: 500 }], roteiros: [] } }, rodada: 1 }, [])
+  assert.match(comNumeros, /900 visualizações/)
+  assert.match(comNumeros, /Antes e depois" \(vídeo/)
+})
+
+test('os roteiros do agente de Instagram são conferidos', () => {
+  const regras = { agente: 'instagram', proibidos: ['Casa Vitória', 'Maria Souza'] }
+  assert.deepEqual(verificar(TRES, regras), [])
+  assert.match(verificar({ ...TRES, roteiros: [IDEIA(), IDEIA()] }, regras)[0], /exatamente 3/)
+  assert.match(verificar({ ...TRES, roteiros: [IDEIA(), IDEIA(), IDEIA({ cenas: [] })] }, regras).join(' '), /Cada roteiro/)
+  assert.match(verificar({ ...TRES, roteiros: [IDEIA(), IDEIA(), IDEIA({ titulo: 't'.repeat(121) })] }, regras).join(' '), /Cada roteiro/)
+  assert.match(verificar({ resumo: 'x' }, regras)[0], /roteiros/)
+  assert.match(verificar(TRES, { ...regras, semNumeros: false, agente: 'instagram' }).join(''), /^$/)
+  assert.match(verificar({ ...TRES, observacao: undefined }, { ...regras, semNumeros: true })[0], /observacao/)
+})
+
+test('nome de cliente, "R$", e-mail e telefone no roteiro voltam para o agente corrigir', () => {
+  const regras = { agente: 'instagram', proibidos: ['Casa Vitória', 'Ana'] }
+  const com = (motivo) => ({ ...TRES, roteiros: [IDEIA({ motivo }), IDEIA(), IDEIA()] })
+  assert.match(verificar(com('Na CASA VITORIA tudo coube'), regras)[0], /Casa Vitória/)
+  assert.match(verificar(com('Sai por R$ 9.800'), regras)[0], /reais/)
+  assert.match(verificar(com('Fale com bia@casa.com'), regras)[0], /e-mail/)
+  assert.match(verificar(com('Ligue (11) 98888-7777'), regras)[0], /telefone/)
+  assert.deepEqual(verificar(com('Banana e semana boa'), regras), [])
+  assert.deepEqual(verificar({ resumo: 'x', observacao: 'Casa Vitória' }, {}), [])
+})
+
+test('o resultado do Instagram leva os roteiros para o sistema', () => {
+  assert.equal(vincularArquivos(TRES, []).roteiros.length, 3)
 })

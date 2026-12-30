@@ -200,12 +200,12 @@ export const mensagemDoCaderno = ({ imagens, avisos }) =>
 
 const lerSeExiste = (arquivo) => (existsSync(arquivo) ? readFileSync(arquivo, 'utf8').replace(/^\uFEFF/, '') : null)
 
-function lerResultado(pasta) {
+function lerResultado(pasta, regras) {
   const arquivo = join(pasta, 'resultado.json')
   if (!existsSync(arquivo)) return { erros: ['O arquivo resultado.json não foi criado.'] }
   try {
     const resultado = JSON.parse(readFileSync(arquivo, 'utf8').replace(/^\uFEFF/, ''))
-    return { resultado, erros: verificar(resultado) }
+    return { resultado, erros: verificar(resultado, regras) }
   } catch (e) {
     return { erros: [`O resultado.json não é um JSON válido: ${e.message}`] }
   }
@@ -214,8 +214,17 @@ function lerResultado(pasta) {
 async function trabalhar(t) {
   const pasta = join(aqui, 'trabalhos', t.id)
   rmSync(pasta, { recursive: true, force: true })
-  mkdirSync(join(pasta, 'recebido'), { recursive: true })
-  dizer(`${t.agenteNome}: "${t.pedido.slice(0, 70)}" (${t.projeto.nome})`)
+  mkdirSync(pasta, { recursive: true })
+  // Trabalho do escritório (Instagram) não tem projeto: sem recebido/ nem entregas/
+  if (t.projeto) mkdirSync(join(pasta, 'recebido'))
+  dizer(`${t.agenteNome}: "${t.pedido.slice(0, 70)}" (${t.projeto?.nome ?? 'escritório'})`)
+  const ig = t.escritorio?.instagram
+  const regras = {
+    agente: t.agente,
+    // Os nomes ficam aqui, no computador dela: nunca vão ao pedido.md
+    proibidos: t.escritorio?.proibidos ?? [],
+    semNumeros: t.agente === 'instagram' && (ig?.semanas ?? []).length === 0 && (ig?.publicacoes ?? []).length === 0,
+  }
 
   let perdido = false
   let passo = 'Lendo os dados do projeto'
@@ -248,11 +257,11 @@ async function trabalhar(t) {
       arquivos.push({ ...a, local: nome })
     }
     const entregas = prepararEntregas(t.entregas ?? [])
-    mkdirSync(join(pasta, 'entregas'))
+    if (t.projeto) mkdirSync(join(pasta, 'entregas'))
     for (const a of entregas.flatMap((e) => e.arquivos)) writeFileSync(join(pasta, 'entregas', a.nome), a.conteudo)
     writeFileSync(join(pasta, 'pedido.md'), montarPedido(t, arquivos, entregas))
 
-    copyFileSync(join(aqui, 'cena.md'), join(pasta, 'cena.md'))
+    if (t.agente !== 'instagram') copyFileSync(join(aqui, 'cena.md'), join(pasta, 'cena.md'))
     if (t.agente === 'projeto-executivo') copyFileSync(join(aqui, 'caderno.md'), join(pasta, 'caderno.md'))
     if ((t.comentario || t.fasePedida) && t.anterior?.cena) writeFileSync(join(pasta, 'cena.js'), t.anterior.cena.codigo)
 
@@ -263,7 +272,7 @@ async function trabalhar(t) {
     while (!perdido) {
       const fim = await rodarAgente(t.agente, pasta, mensagem, andar)
       if (perdido) break
-      const { resultado, erros } = lerResultado(pasta)
+      const { resultado, erros } = lerResultado(pasta, regras)
       const cena = lerSeExiste(join(pasta, 'cena.js'))
       if (cena !== null) erros.push(...verificarCena(cena))
       const html = lerSeExiste(join(pasta, 'caderno.html'))

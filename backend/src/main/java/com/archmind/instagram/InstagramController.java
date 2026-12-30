@@ -4,6 +4,7 @@ import com.archmind.acesso.ApiException;
 import com.archmind.acesso.UsuarioLogado;
 import com.archmind.acesso.Validacao;
 import com.archmind.cotacoes.Hoje;
+import com.archmind.estudio.EstudioController;
 import java.math.BigInteger;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -19,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -32,6 +34,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 
 @RestController
 public class InstagramController {
@@ -44,11 +48,13 @@ public class InstagramController {
     private final JdbcTemplate jdbc;
     private final Clock clock;
     private final TransactionTemplate tx;
+    private final JsonMapper json;
 
-    public InstagramController(JdbcTemplate jdbc, Clock clock, TransactionTemplate tx) {
+    public InstagramController(JdbcTemplate jdbc, Clock clock, TransactionTemplate tx, JsonMapper json) {
         this.jdbc = jdbc;
         this.clock = clock;
         this.tx = tx;
+        this.json = json;
     }
 
     private static Long numeroOuNulo(ResultSet rs, String coluna) throws SQLException {
@@ -175,7 +181,7 @@ public class InstagramController {
 
     private List<Map<String, Object>> roteiros(UUID esc, UUID so) {
         List<Map<String, Object>> lista = jdbc.query(
-                "select id, titulo, formato, tarefa_id from instagram_roteiro where escritorio_id = ? "
+                "select id, titulo, formato, tarefa_id, fonte from instagram_roteiro where escritorio_id = ? "
                         + (so == null ? "" : "and id = ? ") + "order by criado_em desc, id",
                 (rs, n) -> {
                     Map<String, Object> m = new LinkedHashMap<>();
@@ -184,6 +190,7 @@ public class InstagramController {
                     m.put("formato", rs.getString("formato"));
                     m.put("cenas", new ArrayList<Map<String, Object>>());
                     m.put("tarefaId", rs.getObject("tarefa_id", UUID.class));
+                    m.put("fonte", rs.getString("fonte"));
                     return m;
                 },
                 so == null ? new Object[] {esc} : new Object[] {esc, so});
@@ -218,8 +225,219 @@ public class InstagramController {
         m.put("conta", conta(semanas));
         m.put("publicacoes", pubs);
         m.put("roteiros", rots);
+        m.put("sugestao", sugestao(esc));
         m.put("vazio", semanasGravadas == 0 && totalPubs == 0 && rots.isEmpty());
         return m;
+    }
+
+    private static final String SELECT_SUGESTAO =
+            """
+            select id, estado, passo, erro, rodada, pedido, resultado::text as resultado, comentario
+            from trabalho_agente where escritorio_id = ? and agente = 'instagram'
+            """;
+
+    /** O pedido mais novo, ou nulo se não há nenhum ou se o mais novo já virou roteiro (falha antiga não volta). */
+    private Map<String, Object> sugestao(UUID esc) {
+        return jdbc
+                .query(
+                        SELECT_SUGESTAO + " order by criado_em desc, id limit 1",
+                        (rs, n) -> "APROVADO".equals(rs.getString("estado")) ? Map.<String, Object>of() : sugestao(rs),
+                        esc)
+                .stream()
+                .filter(m -> !m.isEmpty())
+                .findFirst()
+                .orElse(null);
+    }
+
+    private Map<String, Object> sugestao(ResultSet rs) throws SQLException {
+        String estado = rs.getString("estado");
+        String pedido = rs.getString("pedido");
+        String prefixo = RoteirosDoAgente.PREFIXO_PEDIDO + ": ";
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("id", rs.getObject("id", UUID.class));
+        m.put("estado", estado);
+        m.put("passo", rs.getString("passo"));
+        m.put("erro", rs.getString("erro"));
+        m.put("rodada", rs.getInt("rodada"));
+        m.put("assunto", pedido.startsWith(prefixo) ? pedido.substring(prefixo.length()) : null);
+        List<OffsetDateTime> sinal =
+                jdbc.query("select visto_em from estudio_sinal", (r, n) -> r.getObject(1, OffsetDateTime.class));
+        m.put(
+                "ligado",
+                !sinal.isEmpty()
+                        && sinal.get(0).isAfter(OffsetDateTime.now(clock).minus(EstudioController.SINAL_VALIDO)));
+        List<Map<String, Object>> ideias = new ArrayList<>();
+        String resultado = rs.getString("resultado");
+        if ("PRONTO".equals(estado) && resultado != null) {
+            int n = 1;
+            for (JsonNode r : json.readTree(resultado).path("roteiros")) {
+                Map<String, Object> i = new LinkedHashMap<>();
+                i.put("n", n++);
+                i.put("titulo", r.path("titulo").asString());
+                i.put("formato", r.path("formato").asString());
+                i.put("motivo", r.path("motivo").asString());
+                List<Map<String, Object>> cenas = new ArrayList<>();
+                for (JsonNode c : r.path("cenas")) {
+                    Map<String, Object> cena = new LinkedHashMap<>();
+                    cena.put("quando", c.path("quando").asString());
+                    cena.put("texto", c.path("texto").asString());
+                    cenas.add(cena);
+                }
+                i.put("cenas", cenas);
+                ideias.add(i);
+            }
+        }
+        m.put("ideias", "PRONTO".equals(estado) ? ideias : null);
+        return m;
+    }
+
+    private Map<String, Object> sugestaoDe(UUID id, UUID esc) {
+        return jdbc
+                .query(SELECT_SUGESTAO + " and id = ?", (rs, n) -> sugestao(rs), esc, id)
+                .stream()
+                .findFirst()
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "sugestao_nao_encontrada"));
+    }
+
+    private static ApiException emAndamento() {
+        return new ApiException(HttpStatus.CONFLICT, "sugestao_em_andamento");
+    }
+
+    @PostMapping(value = "/api/instagram/sugestoes", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<String, Object>> pedirSugestao(
+            @AuthenticationPrincipal UsuarioLogado u, @RequestBody(required = false) Map<String, Object> corpo) {
+        Object bruto = corpo == null ? null : corpo.get("assunto");
+        String assunto = bruto instanceof String s ? s.trim() : "";
+        if (bruto != null && !(bruto instanceof String) || assunto.length() > 300) {
+            throw ApiException.invalido(Map.of("assunto", "Escreva até 300 caracteres"));
+        }
+        UUID esc = u.escritorioId();
+        boolean aberto = jdbc.queryForObject(
+                """
+                select exists (select 1 from trabalho_agente where escritorio_id = ? and agente = 'instagram'
+                               and estado in ('ANDANDO', 'PRONTO', 'DEVOLVIDO'))
+                """,
+                Boolean.class,
+                esc);
+        if (aberto) {
+            throw emAndamento();
+        }
+        UUID id = UUID.randomUUID();
+        try {
+            jdbc.update(
+                    """
+                    insert into trabalho_agente (id, escritorio_id, projeto_id, agente, pedido, passo, criado_por, criado_em)
+                    values (?, ?, null, 'instagram', ?, 'Lendo os dados do escritório', ?, ?)
+                    """,
+                    id,
+                    esc,
+                    assunto.isEmpty() ? RoteirosDoAgente.PREFIXO_PEDIDO : RoteirosDoAgente.PREFIXO_PEDIDO + ": " + assunto,
+                    u.id(),
+                    OffsetDateTime.now(clock));
+        } catch (DuplicateKeyException e) {
+            // Dois pedidos juntos: o índice do banco deixa passar só um
+            throw emAndamento();
+        }
+        return ResponseEntity.status(HttpStatus.CREATED).body(sugestaoDe(id, esc));
+    }
+
+    @PostMapping(value = "/api/instagram/sugestoes/{id}/aprovar", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public Map<String, Object> aprovarSugestao(
+            @AuthenticationPrincipal UsuarioLogado u,
+            @PathVariable String id,
+            @RequestBody(required = false) Map<String, Object> corpo) {
+        UUID sid = uuidOu404(id, "sugestao_nao_encontrada");
+        UUID esc = u.escritorioId();
+        List<Integer> marcadas = new ArrayList<>();
+        if (corpo != null && corpo.get("ideias") instanceof List<?> lista) {
+            for (Object o : lista) {
+                if (o instanceof Integer i && !marcadas.contains(i)) {
+                    marcadas.add(i);
+                } else {
+                    marcadas.clear();
+                    marcadas.add(-1);
+                    break;
+                }
+            }
+        }
+        List<UUID> criados = new ArrayList<>();
+        tx.executeWithoutResult(s -> {
+            List<String[]> t = jdbc.query(
+                    SELECT_SUGESTAO + " and id = ? for update",
+                    (rs, n) -> new String[] {rs.getString("estado"), rs.getString("resultado")},
+                    esc,
+                    sid);
+            if (t.isEmpty()) {
+                throw new ApiException(HttpStatus.NOT_FOUND, "sugestao_nao_encontrada");
+            }
+            if (!"PRONTO".equals(t.get(0)[0])) {
+                throw new ApiException(HttpStatus.CONFLICT, "estado_mudou");
+            }
+            JsonNode roteiros = json.readTree(t.get(0)[1]).path("roteiros");
+            if (marcadas.isEmpty()
+                    || marcadas.size() > 3
+                    || marcadas.stream().anyMatch(n -> n < 1 || n > roteiros.size())) {
+                throw ApiException.invalido(Map.of("ideias", "Marque ao menos uma ideia"));
+            }
+            OffsetDateTime agora = OffsetDateTime.now(clock);
+            for (int n : marcadas.stream().sorted().toList()) {
+                JsonNode r = roteiros.get(n - 1);
+                UUID rid = UUID.randomUUID();
+                // A primeira ideia fica no topo da lista, que ordena pelo mais novo
+                jdbc.update(
+                        """
+                        insert into instagram_roteiro (id, escritorio_id, titulo, formato, fonte, criado_em)
+                        values (?, ?, ?, ?, 'AGENTE', ?)
+                        """,
+                        rid,
+                        esc,
+                        r.path("titulo").asString().trim(),
+                        r.path("formato").asString().trim(),
+                        agora.plusNanos((4 - n) * 1000L));
+                int ordem = 0;
+                for (JsonNode c : r.path("cenas")) {
+                    jdbc.update(
+                            "insert into instagram_cena (roteiro_id, ordem, quando, texto, fonte)"
+                                    + " values (?, ?, ?, ?, 'AGENTE')",
+                            rid,
+                            ordem++,
+                            c.path("quando").asString().trim(),
+                            c.path("texto").asString().trim());
+                }
+                criados.add(rid);
+            }
+            jdbc.update("update trabalho_agente set estado = 'APROVADO' where id = ?", sid);
+        });
+        List<Map<String, Object>> saida = new ArrayList<>();
+        for (UUID rid : criados) {
+            saida.add(roteiro(rid, esc));
+        }
+        return Map.of("roteiros", saida);
+    }
+
+    @PostMapping(value = "/api/instagram/sugestoes/{id}/devolver", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public Map<String, Object> devolverSugestao(
+            @AuthenticationPrincipal UsuarioLogado u,
+            @PathVariable String id,
+            @RequestBody(required = false) Map<String, Object> corpo) {
+        UUID sid = uuidOu404(id, "sugestao_nao_encontrada");
+        UUID esc = u.escritorioId();
+        String comentario = corpo != null && corpo.get("comentario") instanceof String s ? s.trim() : "";
+        if (comentario.isEmpty() || comentario.length() > 4000) {
+            throw ApiException.invalido(Map.of("comentario", "Escreva o que o agente deve mudar"));
+        }
+        tx.executeWithoutResult(s -> {
+            List<String> estado = jdbc.query(
+                    SELECT_SUGESTAO + " and id = ? for update", (rs, n) -> rs.getString("estado"), esc, sid);
+            if (estado.isEmpty()) {
+                throw new ApiException(HttpStatus.NOT_FOUND, "sugestao_nao_encontrada");
+            }
+            if (!"PRONTO".equals(estado.get(0))) {
+                throw new ApiException(HttpStatus.CONFLICT, "estado_mudou");
+            }
+            EstudioController.devolverTrabalho(jdbc, sid, comentario, null);
+        });
+        return sugestaoDe(sid, esc);
     }
 
     private static Long numero(Map<String, Object> corpo, String chave, Map<String, String> erros) {

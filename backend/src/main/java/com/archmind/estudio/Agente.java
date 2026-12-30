@@ -7,7 +7,9 @@ public enum Agente {
     ARQUITETURA("arquitetura", "Agente de arquitetura", List.of("BRIEFING", "ESTUDO_PRELIMINAR")),
     DESIGN_3D("design-3d", "Agente de design 3D", List.of("ESTUDO_PRELIMINAR", "ANTEPROJETO", "EXECUTIVO")),
     PROJETO_EXECUTIVO("projeto-executivo", "Agente de projeto executivo", List.of("EXECUTIVO")),
-    REVISAO("revisao-de-executivos", "Agente de revisão de executivos", List.of("EXECUTIVO"));
+    REVISAO("revisao-de-executivos", "Agente de revisão de executivos", List.of("EXECUTIVO")),
+    /** Trabalha para o escritório, sem projeto: as ideias de roteiro da tela Instagram. */
+    INSTAGRAM("instagram", "Agente de Instagram", List.of());
 
     private final String id;
     private final String nome;
@@ -36,6 +38,11 @@ public enum Agente {
     /** Etapas do projeto em que é a hora de chamar este agente. */
     public List<String> etapas() {
         return etapas;
+    }
+
+    /** Trabalho do escritório, pedido e conferido na tela Instagram e não no Estúdio. */
+    public boolean semProjeto() {
+        return this == INSTAGRAM;
     }
 
     /** Quem começa quando a arquiteta aprova a entrega deste agente. Nulo quando a sequência acaba aqui. */

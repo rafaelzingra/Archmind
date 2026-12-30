@@ -63,7 +63,7 @@ public class EntregaEmArquivo {
             jdbc.queryForList(
                             """
                             select t.id from trabalho_agente t
-                            where t.estado = 'APROVADO' and t.resultado is not null
+                            where t.estado = 'APROVADO' and t.resultado is not null and t.projeto_id is not null
                               and not exists (select 1 from arquivo_versao v where v.trabalho_id = t.id)
                             order by t.criado_em
                             """,
@@ -80,7 +80,7 @@ public class EntregaEmArquivo {
                     """
                     select t.escritorio_id, t.criado_por, t.projeto_id, p.nome, t.agente, t.pedido,
                            t.resultado::text as resultado, t.decisoes::text as decisoes, t.escolha, t.caderno_chave
-                    from trabalho_agente t join projeto p on p.id = t.projeto_id where t.id = ?
+                    from trabalho_agente t left join projeto p on p.id = t.projeto_id where t.id = ?
                     """,
                     (rs, n) -> new Entrega(
                             rs.getObject("escritorio_id", UUID.class),
@@ -94,6 +94,9 @@ public class EntregaEmArquivo {
                             rs.getString("escolha"),
                             rs.getString("caderno_chave")),
                     trabalho);
+            if (e.projeto() == null) {
+                return; // Trabalho do escritório (Instagram): não tem aba Arquivos
+            }
             // O caderno que a arquiteta aprovou vale no lugar do PDF simples
             byte[] pdf = e.cadernoChave() != null
                     ? lerTudo(e.cadernoChave())

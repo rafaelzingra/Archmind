@@ -2,7 +2,8 @@
 // Roda um pedido de verdade com o Claude deste computador, sem o sistema no ar e sem tocar nos dados dela.
 // Uso: node estudio/testar.mjs pedido.json pasta-de-saida (o caderno executivo sai em caderno.pdf)
 // O pedido.json tem o que o sistema mandaria: { "agente", "pedido", "projeto": { "nome", "etapa", "areaM2" } } e,
-// se precisar, "entregas", "rodada", "comentario" e "anterior". Antes, gere o palco: npm --prefix frontend run palco
+// se precisar, "entregas", "rodada", "comentario" e "anterior". O agente de Instagram não tem projeto: use "projeto": null
+// e "escritorio": { "projetos", "instagram", "proibidos" }, como a ponte entrega. Antes, gere o palco: npm --prefix frontend run palco
 import { spawn } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'

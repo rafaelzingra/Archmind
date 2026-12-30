@@ -7,7 +7,7 @@ import PedirTrabalho from './PedirTrabalho'
 export default function AbaAgentes({ projetoId, somenteLeitura = false }: { projetoId: string; somenteLeitura?: boolean }) {
   const { dados, falhou, atualizar } = useEstudio()
   const [pedindo, setPedindo] = useState(false)
-  const trabalhos = dados?.trabalhos.filter((t) => t.projeto.id === projetoId)
+  const trabalhos = dados?.trabalhos.filter((t) => t.projeto?.id === projetoId)
   const hora = Object.entries(dados?.sugestoes ?? {}).find(([, s]) => s.projetoId === projetoId)?.[0]
 
   return (

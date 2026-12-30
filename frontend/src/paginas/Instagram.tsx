@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { chamar, MSG_ERRO_GERAL } from "../api";
 import JanelaInstagram, { type Pedido } from "./JanelaInstagram";
+import PainelSugestoes from "./PainelSugestoes";
 import { dizer } from "./Recado";
 import Salvo from "./Salvo";
 import {
@@ -41,6 +42,9 @@ function Roteiro({
         <span className="ig-texto">
           <strong>{r.titulo}</strong>
           <span className="secundario">{r.formato}</span>
+          {r.fonte === "AGENTE" && (
+            <span className="etiqueta ig-origem">Sugestão do agente</span>
+          )}
         </span>
         <span className="ig-ver">{aberto ? "Fechar" : "Ver"}</span>
       </button>
@@ -99,6 +103,24 @@ export default function Instagram() {
     carregar();
   }, [carregar]);
 
+  // Com o agente trabalhando, o resultado aparece sozinho
+  const trabalhando =
+    dados?.sugestao?.estado === "ANDANDO" || dados?.sugestao?.estado === "DEVOLVIDO";
+  useEffect(() => {
+    if (!trabalhando) return;
+    const consultar = () => {
+      if (!document.hidden) void carregar();
+    };
+    const timer = window.setInterval(consultar, 5000);
+    return () => window.clearInterval(timer);
+  }, [trabalhando, carregar]);
+
+  async function aposSugestao(aviso?: string) {
+    setPedido(null);
+    setAviso(aviso ?? "");
+    await carregar();
+  }
+
   async function aposSalvar() {
     setPedido(null);
     setAviso("");
@@ -123,6 +145,16 @@ export default function Instagram() {
   }
 
   const maior = dados ? maiorValor(dados.semanas) : 0;
+
+  const sugestao = dados?.sugestao ?? null;
+  const painel = (
+    <PainelSugestoes
+      sugestao={sugestao}
+      aoPedir={() => setPedido({ tipo: "sugerir", assunto: sugestao?.assunto ?? "" })}
+      aoDevolver={() => sugestao && setPedido({ tipo: "devolver-sugestao", id: sugestao.id })}
+      aoMudar={aposSugestao}
+    />
+  );
 
   const botoes = (
     <div className="ig-botoes">
@@ -186,6 +218,7 @@ export default function Instagram() {
                 </p>
               </section>
               {botoes}
+              {painel}
             </>
           ) : (
             <>
@@ -260,6 +293,8 @@ export default function Instagram() {
                   </dl>
                 </section>
               </div>
+
+              {painel}
 
               <div className="ig-par">
                 <section className="bloco" aria-label="O que mais funcionou">
