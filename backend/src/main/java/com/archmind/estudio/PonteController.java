@@ -270,31 +270,7 @@ public class PonteController {
                 esc,
                 PROJETOS_NA_LEITURA);
         Map<String, Object> instagram = new LinkedHashMap<>();
-        instagram.put(
-                "semanas",
-                jdbc.query(
-                        """
-                        select inicio, visualizacoes, seguidores, interacoes, visitas_perfil, fonte
-                        from instagram_semana where escritorio_id = ? order by inicio desc limit 8
-                        """,
-                        (rs, n) -> {
-                            Map<String, Object> m = new LinkedHashMap<>();
-                            LocalDate ini = rs.getObject("inicio", LocalDate.class);
-                            m.put("inicio", ini.toString());
-                            m.put("fim", ini.plusDays(6).toString());
-                            for (String[] c : new String[][] {
-                                {"visualizacoes", "visualizacoes"},
-                                {"seguidores", "seguidores"},
-                                {"interacoes", "interacoes"},
-                                {"visitasPerfil", "visitas_perfil"}
-                            }) {
-                                long v = rs.getLong(c[1]);
-                                m.put(c[0], rs.wasNull() ? null : v);
-                            }
-                            m.put("fonte", rs.getString("fonte"));
-                            return m;
-                        },
-                        esc));
+        instagram.put("semanas", com.archmind.instagram.LeituraInstagram.semanas(jdbc, esc, null, null, 8));
         instagram.put(
                 "publicacoes",
                 jdbc.query(
