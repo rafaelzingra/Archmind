@@ -205,7 +205,7 @@ const PROPOSTAS = trabalho("t11", "design-3d", "3D da sala", CASA, "PRONTO", {
 /** PDF mínimo, com uma página A3 deitada por texto dado. */
 function pdfDeTeste(
   textos: string[],
-  link?: { pagina: number; url: string },
+  links: { pagina: number; url: string }[] = [],
 ): Buffer {
   const objs: string[] = [];
   const n = textos.length;
@@ -217,14 +217,15 @@ function pdfDeTeste(
   textos.forEach((t, i) => {
     const fluxo = `BT /F1 60 Tf 80 700 Td (${t}) Tj ET`;
     objs.push(
-      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 1191 842] /Contents ${5 + i * 2} 0 R ${link?.pagina === i ? `/Annots [${4 + 2 * n} 0 R] ` : ""}/Resources << /Font << /F1 3 0 R >> >> >>`,
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 1191 842] /Contents ${5 + i * 2} 0 R ${links.some((l) => l.pagina === i) ? `/Annots [${links.flatMap((l, k) => (l.pagina === i ? [`${4 + 2 * n + k} 0 R`] : [])).join(" ")}] ` : ""}/Resources << /Font << /F1 3 0 R >> >> >>`,
     );
     objs.push(`<< /Length ${fluxo.length} >>\nstream\n${fluxo}\nendstream`);
   });
-  if (link)
+  links.forEach((l, k) =>
     objs.push(
-      `<< /Type /Annot /Subtype /Link /Rect [100 600 600 700] /Border [0 0 0] /A << /S /URI /URI (${link.url}) >> >>`,
-    );
+      `<< /Type /Annot /Subtype /Link /Rect [100 ${600 - k * 100} 600 ${700 - k * 100}] /Border [0 0 0] /A << /S /URI /URI (${l.url}) >> >>`,
+    ),
+  );
   let pdf = "%PDF-1.4\n";
   const posicoes: number[] = [];
   objs.forEach((o, i) => {
@@ -342,10 +343,10 @@ async function preparar(
       return route.fulfill({
         status: 200,
         contentType: "application/pdf",
-        body: pdfDeTeste(["Capa", "Lista de compras", "Montagem"], {
-          pagina: 1,
-          url: LINK_DA_LOJA,
-        }),
+        body: pdfDeTeste(
+          ["Capa", "Lista de compras", "Montagem"],
+          [{ pagina: 1, url: LINK_DA_LOJA }],
+        ),
       });
     if (acao === "arquivos")
       return route.fulfill({
@@ -595,6 +596,48 @@ for (const [nome, viewport] of [
       await caderno.getByRole("button", { name: "1. Capa" }).click();
       await expect(
         caderno.getByRole("link", { name: /em outra aba/ }),
+      ).toHaveCount(0);
+    });
+
+    test("caderno: link que não é https é descartado e não derruba a página", async ({
+      page,
+    }) => {
+      await preparar(page, { trabalhos: [CADERNO] });
+      await page.route("**/api/estudio/trabalhos/t12/caderno", (route) =>
+        route.fulfill({
+          status: 200,
+          contentType: "application/pdf",
+          body: pdfDeTeste(
+            ["Capa", "Lista de compras", "Montagem"],
+            [
+              { pagina: 1, url: "http://www.leroymerlin.com.br/inseguro" },
+              { pagina: 1, url: "javascript:alert(1)" },
+              { pagina: 1, url: "https://" },
+              { pagina: 1, url: LINK_DA_LOJA },
+            ],
+          ),
+        }),
+      );
+      await page.goto("/estudio/t12");
+      const caderno = page.locator("section.caderno");
+      await caderno
+        .getByRole("button", { name: "2. Lista de compras" })
+        .click();
+      await expect(
+        caderno.getByRole("link", { name: /em outra aba/ }),
+      ).toHaveCount(1);
+      await expect(
+        caderno.getByRole("link", {
+          name: "Abrir www.leroymerlin.com.br em outra aba",
+        }),
+      ).toHaveAttribute("href", LINK_DA_LOJA);
+      await expect(
+        caderno.getByRole("group", {
+          name: "Prancha 2 de 3: Lista de compras",
+        }),
+      ).toBeVisible();
+      await expect(
+        caderno.getByText("Não consegui abrir o caderno"),
       ).toHaveCount(0);
     });
 

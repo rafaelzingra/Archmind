@@ -8,7 +8,18 @@ pdfjs.GlobalWorkerOptions.workerSrc = worker
 
 const LARGURA_PX = 1800
 
-type Ligacao = { url: string; esquerda: number; topo: number; largura: number; altura: number }
+/** Domínio de um endereço https; qualquer outra coisa (ou endereço quebrado) não vira link. */
+function dominioHttps(url: unknown): string | null {
+  if (typeof url !== 'string') return null
+  try {
+    const u = new URL(url)
+    return u.protocol === 'https:' && u.hostname ? u.hostname : null
+  } catch {
+    return null
+  }
+}
+
+type Ligacao = { url: string; dominio: string; esquerda: number; topo: number; largura: number; altura: number }
 
 function PaginaDePdf({ url, pagina, aoFalhar, aoPronto, comLinks }: { url: string; pagina: number; aoFalhar: () => void; aoPronto?: () => void; comLinks?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
@@ -32,7 +43,7 @@ function PaginaDePdf({ url, pagina, aoFalhar, aoPronto, comLinks }: { url: strin
           const notas = await p.getAnnotations()
           setLinks(
             notas
-              .filter((a) => a.subtype === 'Link' && typeof a.url === 'string' && a.url.startsWith('https://') && a.rect)
+              .filter((a) => a.subtype === 'Link' && dominioHttps(a.url) !== null && a.rect)
               .map((a) => {
                 const [ra, rb, rc, rd] = a.rect
                 const [m0, m1, m2, m3, m4, m5] = viewport.transform
@@ -42,6 +53,7 @@ function PaginaDePdf({ url, pagina, aoFalhar, aoPronto, comLinks }: { url: strin
                 const y2 = m1 * rc + m3 * rd + m5
                 return {
                   url: a.url as string,
+                  dominio: dominioHttps(a.url) as string,
                   esquerda: (Math.min(x1, x2) / viewport.width) * 100,
                   topo: (Math.min(y1, y2) / viewport.height) * 100,
                   largura: (Math.abs(x2 - x1) / viewport.width) * 100,
@@ -71,7 +83,7 @@ function PaginaDePdf({ url, pagina, aoFalhar, aoPronto, comLinks }: { url: strin
           href={l.url}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`Abrir ${new URL(l.url).hostname} em outra aba`}
+          aria-label={`Abrir ${l.dominio} em outra aba`}
           style={{ left: `${l.esquerda}%`, top: `${l.topo}%`, width: `${l.largura}%`, height: `${l.altura}%` }}
         />
       ))}
