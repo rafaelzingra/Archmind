@@ -12,7 +12,8 @@ export type Trabalho = {
   passo: string | null
   erro: string | null
   temResultado: boolean
-  projeto: { id: string; nome: string }
+  /** Nulo no trabalho do escritório (agente de Instagram) */
+  projeto: { id: string; nome: string } | null
 }
 export type Sugestao = { projetoId: string; projeto: string; etapa: Etapa }
 export type DadosEstudio = { trabalhos: Trabalho[]; sugestoes: Record<string, Sugestao>; ligado: boolean }
@@ -102,8 +103,11 @@ export const AGENTES = [
   },
 ]
 
+// Trabalha para o escritório, sem projeto: pede-se na tela Instagram e não entra em "Pedir trabalho".
+const INSTAGRAM = { id: 'instagram', nome: 'Instagram', trabalho: 'Agente de Instagram' }
+
 export function agente(id: string) {
-  return AGENTES.find((a) => a.id === id)
+  return AGENTES.find((a) => a.id === id) ?? (id === INSTAGRAM.id ? INSTAGRAM : undefined)
 }
 
 export const ROTULO_ESTADO: Record<EstadoTrabalho, string> = {

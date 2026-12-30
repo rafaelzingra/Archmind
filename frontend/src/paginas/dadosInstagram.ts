@@ -21,13 +21,37 @@ export type PublicacaoIg = { id: string; titulo: string; formato: Formato; publi
 
 export type CenaIg = { quando: string; texto: string }
 
-export type RoteiroIg = { id: string; titulo: string; formato: string; cenas: CenaIg[]; tarefaId: string | null }
+export type RoteiroIg = {
+  id: string
+  titulo: string
+  formato: string
+  cenas: CenaIg[]
+  tarefaId: string | null
+  /** AGENTE: veio do agente de Instagram e ela aprovou */
+  fonte?: 'MANUAL' | 'API' | 'AGENTE'
+}
+
+export type IdeiaIg = { n: number; titulo: string; formato: string; motivo: string; cenas: CenaIg[] }
+
+export type SugestaoIg = {
+  id: string
+  estado: 'ANDANDO' | 'PRONTO' | 'DEVOLVIDO' | 'FALHOU'
+  passo: string | null
+  erro: string | null
+  rodada: number
+  assunto: string | null
+  /** O programa do Estúdio está ligado neste computador */
+  ligado: boolean
+  ideias: IdeiaIg[] | null
+}
 
 export type DadosInstagram = {
   semanas: SemanaIg[]
   conta: ContaIg
   publicacoes: PublicacaoIg[]
   roteiros: RoteiroIg[]
+  /** Pedido ao agente que ainda não foi aprovado */
+  sugestao?: SugestaoIg | null
   vazio: boolean
 }
 
@@ -91,4 +115,28 @@ export function lerNumero(texto: string): number | null | 'invalido' {
   if (!/^\d+$/.test(limpo)) return 'invalido'
   const n = Number(limpo)
   return n > 999_999_999 ? 'invalido' : n
+}
+
+// Texto do estado do pedido ao agente, para o painel "Roteiros sugeridos"
+export function textoDoPedido(s: SugestaoIg): string {
+  if (s.estado === 'FALHOU') return 'O agente não conseguiu terminar.'
+  if (s.estado === 'PRONTO') return 'Três ideias esperando você.'
+  if (!s.ligado) return 'O programa do Estúdio não está ligado neste computador. O pedido espera.'
+  return s.estado === 'DEVOLVIDO' ? 'O agente está refazendo com o seu comentário.' : 'O agente está pensando.'
+}
+
+// "Sugerir roteiros" só vale sem pedido aberto; depois de falhar, vira "Pedir de novo"
+export function botaoDePedir(s: SugestaoIg | null): { rotulo: string; motivo: string | null } {
+  if (s === null) return { rotulo: 'Sugerir roteiros', motivo: null }
+  if (s.estado === 'FALHOU') return { rotulo: 'Pedir de novo', motivo: null }
+  return {
+    rotulo: 'Sugerir roteiros',
+    motivo: s.estado === 'PRONTO' ? 'Aprove ou devolva as ideias abaixo antes de pedir outras.' : 'Já há um pedido em andamento.',
+  }
+}
+
+// Só os números marcados que ainda existem nas ideias, em ordem
+export function marcadasValidas(marcadas: number[], ideias: IdeiaIg[]): number[] {
+  const existentes = new Set(ideias.map((i) => i.n))
+  return [...new Set(marcadas)].filter((n) => existentes.has(n)).sort((a, b) => a - b)
 }

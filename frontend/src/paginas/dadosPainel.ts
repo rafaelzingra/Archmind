@@ -131,7 +131,7 @@ export function itensPrecisaDeVoce(f: Fontes, hoje: string): Item[] {
       titulo: t.titulo,
       situacao: 'Agente terminou',
       urgente: false,
-      detalhe: t.projeto.nome,
+      detalhe: t.projeto?.nome ?? 'Escritório',
       acao: 'Conferir',
       link: `/estudio/${t.id}`,
     })

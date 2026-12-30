@@ -2996,3 +2996,87 @@ textarea {
   outline: 2px solid var(--acao);
   background: rgba(11, 90, 74, 0.12);
 }
+
+/* Roteiros sugeridos pelo agente (019) */
+.ig-sugestao {
+  padding: 0;
+  margin: 0 0 24px;
+}
+.ig-sugestao-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 12px;
+}
+.ig-sugestao-topo h2 {
+  margin: 0;
+}
+.ig-sug-nota {
+  margin: 0;
+  padding: 0 20px 8px;
+}
+.ig-sug-corpo {
+  padding: 0 20px 18px;
+}
+.ig-sug-corpo p {
+  margin: 0 0 8px;
+}
+.ig-sug-corpo .ig-lista {
+  margin: 8px -20px 12px;
+}
+.ig-ideia {
+  padding: 8px 20px;
+}
+.ig-ideia-topo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ig-marca {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+.ig-ideia-topo .ig-abrir {
+  flex: 1;
+  min-width: 0;
+}
+.ig-ideia-corpo {
+  padding-left: 36px;
+}
+.ig-motivo {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+.ig-sug-acoes {
+  flex-wrap: wrap;
+}
+.ig-origem {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+@media (max-width: 767px) {
+  .ig-sugestao-topo {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ig-sugestao-topo .botao,
+  .ig-sug-acoes .botao,
+  .ig-sug-acoes .botao-claro {
+    min-height: 44px;
+    width: 100%;
+  }
+  .ig-marca {
+    width: 28px;
+    height: 28px;
+  }
+  .ig-ideia-corpo {
+    padding-left: 0;
+  }
+}
+.estudio-aviso {
+  margin: 0;
+  padding: 16px 20px;
+}

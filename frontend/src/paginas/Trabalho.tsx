@@ -1,6 +1,7 @@
-import { lazy, Suspense, useCallback, useEffect, useState, type FormEvent } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { chamar, MSG_ERRO_GERAL } from '../api'
+import { useSessao } from '../sessao'
 import { agente, useEstudio, type Achado, type Decisao, type Proposta, type Resultado, type TrabalhoCompleto } from './dadosEstudio'
 import Cena from './Cena'
 import Janela from './Janela'
@@ -11,6 +12,30 @@ const Prancha = lazy(() => import('./Prancha'))
 const Volumes = lazy(() => import('./Volumes'))
 
 const espera = <p role="status">Carregando...</p>
+
+/** O trabalho do Instagram é conferido na tela Instagram, só pela titular: aqui não há conteúdo. */
+function AvisoDoInstagram({ t, voltar }: { t: TrabalhoCompleto; voltar: ReactNode }) {
+  const { estado } = useSessao()
+  const titular = estado.fase === 'logado' && estado.usuario.papel === 'TITULAR'
+  return (
+    <div className="estudio">
+      <header>
+        {voltar}
+        <h1 className="trabalho-h1">Sugestão de roteiros para o Instagram</h1>
+        <p className="secundario">{subtitulo(t)}</p>
+      </header>
+      <p className="quadro estudio-aviso" role="note">
+        {titular ? (
+          <>
+            Este trabalho é conferido na tela <Link to="/instagram">Instagram</Link>.
+          </>
+        ) : (
+          'Este trabalho é conferido pela titular, na tela Instagram.'
+        )}
+      </p>
+    </div>
+  )
+}
 
 function subtitulo(t: TrabalhoCompleto): string {
   const nome = agente(t.agente)?.trabalho.replace('Agente', 'agente') ?? 'agente'
@@ -409,6 +434,7 @@ export default function Trabalho() {
       </div>
     )
   if (!t) return espera
+  if (t.agente === 'instagram') return <AvisoDoInstagram t={t} voltar={voltar} />
 
   const r = t.estado === 'PRONTO' || t.estado === 'APROVADO' ? t.resultado : null
   const achados = r?.achados ?? []
@@ -423,7 +449,7 @@ export default function Trabalho() {
       <header>
         {voltar}
         <h1 className="trabalho-h1">
-          {t.titulo.replace(/[\s.,;:]+$/, '')}, {t.projeto.nome}
+          {t.titulo.replace(/[\s.,;:]+$/, '')}, {t.projeto?.nome}
         </h1>
         {r?.fase && <p className="etiqueta etiqueta-fase">{ROTULO_FASE[r.fase]}</p>}
         <p className="secundario">{subtitulo(t)}</p>
