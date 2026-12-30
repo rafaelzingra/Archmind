@@ -65,3 +65,7 @@ Status: CONCERNS · etapa: implementacao · commit: af54aee
 2. screenshots/computador-conectada-erro.png e estilo.css (`.ig-situacao`/`.ig-estado`): mensagem de erro colada no subtítulo → quebrar linha / largura mínima; refazer print do computador e conferir o do celular.
 3. solutions.md (Segurança): diz que a Meta recebe o token em Authorization, mas `trocarCode`, `alongar` e `debug_token` usam corpo/query (exigência da Graph API) → registrar as exceções e que nenhuma vai para log.
 4. SincronizaInstagram.java (`renovarSeNecessario`): renovação `Indisponivel` derruba a sincronização inteira com 502 mesmo com token ainda válido → seguir com o token atual, registrar o erro, falhar só se já venceu; teste.
+
+## 2026-12-30 · Dev (agente, modo autônomo)
+
+Resposta à rodada 1 de código: 4 achados aceitos e corrigidos. (1) janela reabre em modo de escolha após token colado, com teste Playwright de duas contas (838a063); (2) largura máxima do bloco de situação, prints do computador e do celular refeitos (921b1c1); (3) exceções da Graph API registradas no Solutions (858c1e9); (4) renovação indisponível segue com o token atual enquanto não vencer, com teste (24286e1).
