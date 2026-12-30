@@ -1,0 +1,13 @@
+# Review notes: 018 - Instagram: conta e estatísticas
+
+Recados entre revisor e dev. Regras em `metodo/revisao.md`. Dê `git pull` antes de escrever.
+
+## 2026-12-30 · Arquiteto (agente, modo autônomo)
+
+Status: CONCERNS · etapa: solutions-plan-tasks · commit: 94713ed
+
+1. plan/solutions/tasks: `PonteController` (linhas 277-278) lê `instagram_semana` direto; com a chave única incluindo `fonte`, a ponte da 019 recebe semanas duplicadas → incluir a ponte no Solutions e no T001, usar a mesma regra do GET (coalesce API/MANUAL por campo), teste de regressão, corrigir frase do Grill e do Plan.
+2. solutions/spec (R8, US1.5, C2): `INSTAGRAM_TOKEN_CHAVE` com valor fixo no compose anula a cifra → tirar o padrão do compose, sem chave = NAO_CONFIGURADA, `.env.example` com chave vazia e guia ensinando a gerar; incluir a chave na R8, US1.5 e C2.
+3. solutions (Segurança): `SegurancaConfig` linha 64 tem `/api/instagram/**` hasRole(TITULAR) depois do bloco público → o permitAll do retorno vem antes, só GET nesse caminho exato; teste de 401 sem sessão nas outras rotas de conexão.
+4. solutions/spec: (a) semana sem nenhuma métrica não gera linha (check da V15); (b) sincronização em andamento confere conta e situação antes de gravar (ou desconectar espera a trava), com teste.
+5. grill/spec/solutions/T005: se o retorno local for recusado, a janela deixa só "Prefiro colar um token"; Q1 e nomes das métricas da Q8 conferidos na doc da Meta durante T002.
