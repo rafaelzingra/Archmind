@@ -16,6 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -61,12 +62,14 @@ public class EstudioController {
     private final Clock clock;
     private final Armazenamento armazenamento;
     private final JsonMapper json;
+    private final ApplicationEventPublisher eventos;
 
-    public EstudioController(JdbcTemplate jdbc, Clock clock, Armazenamento armazenamento, JsonMapper json) {
+    public EstudioController(JdbcTemplate jdbc, Clock clock, Armazenamento armazenamento, JsonMapper json, ApplicationEventPublisher eventos) {
         this.jdbc = jdbc;
         this.clock = clock;
         this.armazenamento = armazenamento;
         this.json = json;
+        this.eventos = eventos;
     }
 
     private Map<String, Object> resumo(java.sql.ResultSet rs) throws java.sql.SQLException {
@@ -157,7 +160,7 @@ public class EstudioController {
             args.add(a.id());
             String pdf = a == Agente.REVISAO
                     ? " and exists (select 1 from arquivo q join arquivo_versao v on v.arquivo_id = q.id"
-                            + " where q.projeto_id = p.id and v.extensao = 'pdf')"
+                            + " where q.projeto_id = p.id and v.extensao = 'pdf' and v.trabalho_id is null)"
                     : "";
             jdbc.query(
                     "select p.id, p.nome, p.etapa from projeto p where p.escritorio_id = ? and p.etapa in (" + marcas
@@ -315,6 +318,7 @@ public class EstudioController {
                     titulo);
         }
         jdbc.update("update trabalho_agente set estado = 'APROVADO' where id = ?", t.get("id"));
+        eventos.publishEvent(new EntregaEmArquivo.Aprovada((UUID) t.get("id")));
         Agente proximo = Agente.de((String) t.get("agente")).proximo();
         Boolean seguir = corpo == null ? null : corpo.seguir();
         boolean comecou = proximo != null && (seguir == null ? !jaPedido(t, proximo) : seguir);

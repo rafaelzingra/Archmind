@@ -55,7 +55,7 @@ flowchart LR
 
 Aprovar já chama o próximo: a **Arquitetura** aprovada começa o **Design 3D**, e o **Design 3D** aprovado começa o **Projeto executivo**. Ela pode desmarcar isso ao aprovar e pode pedir qualquer agente à parte, sem esperar a aprovação.
 
-Todo agente recebe os arquivos do projeto e o que os outros agentes já entregaram nele, em qualquer etapa.
+Todo agente recebe os arquivos do projeto e o que os outros agentes já entregaram nele, em qualquer etapa. A entrega aprovada também vira um PDF na aba **Arquivos** do projeto, com versões.
 
 **O agente propõe, a arquiteta decide.** Nada feito por agente é enviado, publicado ou tratado como final sem a aprovação dela. O desenho final continua no programa que ela já usa, e a responsabilidade técnica é sempre dela.
 

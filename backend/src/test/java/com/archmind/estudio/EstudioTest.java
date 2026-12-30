@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.ResultActions;
@@ -30,6 +31,9 @@ class EstudioTest extends AcessoBase {
                     List.of(
                             Map.of("n", 1, "titulo", "Janela sem peitoril", "texto", "Prancha 04.", "pagina", 1),
                             Map.of("n", 2, "titulo", "Porta com duas medidas", "texto", "Prancha 04.", "pagina", 1)));
+
+    @Autowired
+    private EntregaEmArquivo entregaEmArquivo;
 
     @BeforeEach
     void semSinal() {
@@ -71,11 +75,16 @@ class EstudioTest extends AcessoBase {
     }
 
     private void entregar(Map<String, Object> resultado) throws Exception {
+        assumirEEntregar(resultado);
+    }
+
+    private JsonNode assumirEEntregar(Map<String, Object> resultado) throws Exception {
         JsonNode t = assumir();
         ponte(
                         "/trabalhos/" + t.get("id").asString() + "/resultado",
                         Map.of("vez", t.get("vez").asString(), "resultado", resultado))
                 .andExpect(status().isNoContent());
+        return t;
     }
 
     private ResultActions acao(Cookie c, String id, String acao, Object corpo) throws Exception {
@@ -314,6 +323,39 @@ class EstudioTest extends AcessoBase {
         assertEquals(setores, refeito.get("id").asString());
         assertEquals(1, refeito.get("entregas").size());
         assertEquals("design-3d", refeito.get("entregas").get(0).get("agente").asString());
+    }
+
+    @Test
+    void entregaAprovadaViraPdfNosArquivosSemVoltarComoArquivoParaOsAgentes() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String p = projeto(c, "Casa");
+        String id = pedir(c, p, "arquitetura");
+        entregar(Map.of("resumo", "Três setores."));
+        mvc.perform(getCom("/api/projetos/" + p + "/arquivos", c)).andExpect(jsonPath("$.length()").value(0));
+        acao(c, id, "aprovar", Map.of("seguir", false)).andExpect(status().isOk());
+        mvc.perform(getCom("/api/projetos/" + p + "/arquivos", c))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].nome").value("Arquitetura - Conferir as pranchas.pdf"))
+                .andExpect(jsonPath("$[0].versoes[0].agente").value("arquitetura"))
+                .andExpect(jsonPath("$[0].versoes[0].abreNaTela").value(true));
+
+        // O mesmo pedido aprovado de novo é outra versão, e religar o sistema não repete nenhuma
+        String outro = pedir(c, p, "arquitetura");
+        assertEquals(0, assumirEEntregar(Map.of("resumo", "Quatro setores.")).get("arquivos").size());
+        acao(c, outro, "aprovar", Map.of("seguir", false)).andExpect(status().isOk());
+        entregaEmArquivo.completar();
+        mvc.perform(getCom("/api/projetos/" + p + "/arquivos", c))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].versaoAtual").value(2));
+
+        // Aprovado antes de isto existir: entra quando o sistema liga
+        jdbc.update("delete from arquivo_versao");
+        jdbc.update("delete from arquivo");
+        entregaEmArquivo.completar();
+        mvc.perform(getCom("/api/projetos/" + p + "/arquivos", c)).andExpect(jsonPath("$[0].versaoAtual").value(2));
+        jdbc.update("update projeto set etapa = 'EXECUTIVO'");
+        mvc.perform(getCom("/api/estudio", c))
+                .andExpect(jsonPath("$.sugestoes['revisao-de-executivos']").doesNotExist());
     }
 
     @Test
