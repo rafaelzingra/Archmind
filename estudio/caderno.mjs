@@ -106,10 +106,17 @@ export function lerCaderno(html, { dominios = dominiosPermitidos() } = {}) {
 
 const escapar = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
+/** A letra vai dentro da página, porque o caderno roda sem rede. */
+const fontes = () =>
+  [400, 600, 700]
+    .map((p) => `@font-face { font-family: Barlow; font-weight: ${p}; src: url(data:font/woff2;base64,${readFileSync(join(aqui, 'fontes', `barlow-${p}.woff2`)).toString('base64')}) format('woff2') }`)
+    .join('\n')
+
 /** Põe as pranchas no modelo. `projeto`: nome do projeto, que vai no rodapé de cada prancha. */
 export function montarCaderno(html, modelo, { projeto = '', chave = '', nonce = '' } = {}) {
   const dados = JSON.stringify({ projeto, chave }).replace(/</g, '\\u003c')
   return modelo
+    .replace('{{FONTES}}', () => fontes())
     .replace('{{PRANCHAS}}', () => html)
     .replace('{{PROJETO}}', () => escapar(projeto))
     .replace('{{DADOS}}', () => dados)
@@ -153,7 +160,7 @@ export async function gerarCaderno(pasta, navegador, { projeto = '', modelo = jo
   const chave = randomUUID()
   const nonce = randomBytes(16).toString('base64')
   const pagina = montarCaderno(html, readFileSync(modelo, 'utf8'), { projeto, chave, nonce })
-  const csp = `default-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'nonce-${nonce}'; connect-src 'self'`
+  const csp = `default-src 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src data:; script-src 'nonce-${nonce}'; connect-src 'self'`
   let responder
   const resposta = new Promise((r) => (responder = r))
   const servidor = createServer((pedido, r) => {
@@ -208,7 +215,7 @@ export async function gerarCaderno(pasta, navegador, { projeto = '', modelo = jo
     if (saida.erros.length > 0) return saida
     const pdf = join(pasta, 'caderno.pdf')
     rmSync(pdf, { force: true })
-    await rodarNavegador(navegador, [...argsBase(), '--no-pdf-header-footer', `--print-to-pdf=${pdf}`, `${base}?modo=pdf`], { limiteMs })
+    await rodarNavegador(navegador, [...argsBase(), '--no-pdf-header-footer', '--virtual-time-budget=10000', `--print-to-pdf=${pdf}`, `${base}?modo=pdf`], { limiteMs })
     if (!existsSync(pdf)) {
       saida.erros.push('O navegador não gerou o PDF do caderno.')
       return saida
@@ -228,7 +235,7 @@ export async function gerarCaderno(pasta, navegador, { projeto = '', modelo = jo
       Array.from({ length: Math.min(4, fila.length) }, async () => {
         for (let item = fila.shift(); item; item = fila.shift()) {
           const [i, arquivo] = item
-          await rodarNavegador(navegador, [...argsBase(), '--window-size=1587,1123', `--screenshot=${arquivo}`, `${base}?modo=imagem&p=${i + 1}`], { limiteMs })
+          await rodarNavegador(navegador, [...argsBase(), '--window-size=1587,1123', '--virtual-time-budget=10000', `--screenshot=${arquivo}`, `${base}?modo=imagem&p=${i + 1}`], { limiteMs })
         }
       }),
     )

@@ -4,42 +4,79 @@
 <meta charset="utf-8">
 <title>Caderno executivo</title>
 <style>
+{{FONTES}}
 @page { size: A3 landscape; margin: 0 }
-:root { --cor-estudio: #0b5a4a; --destaque: #c0392b; --linha: #222; --fina: #bbb; --texto: #111 }
+:root { --cor: #0b5a4a; --destaque: #b8321f; --linha: #222; --fina: #cfcfcb; --texto: #161616 }
 * { box-sizing: border-box }
-html, body { margin: 0; padding: 0; background: #fff; color: var(--texto); font: 10pt/1.35 Arial, Helvetica, sans-serif }
-.prancha { width: 420mm; height: 296mm; padding: 12mm 14mm 0; display: flex; flex-direction: column; overflow: hidden; background: #fff; break-after: page; page-break-after: always; position: relative }
+html, body { margin: 0; padding: 0; background: #fff; color: var(--texto); font: 9.5pt/1.4 Barlow, 'Segoe UI', Arial, sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact }
+.prancha { width: 420mm; height: 296mm; padding: 11mm 14mm 0; display: flex; flex-direction: column; overflow: hidden; background: #fff; break-after: page; page-break-after: always; position: relative }
 main > .prancha:last-child { break-after: auto; page-break-after: auto }
-.prancha > header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 0.3mm solid var(--linha); padding-bottom: 3mm; margin-bottom: 5mm }
-.prancha > header h1 { margin: 0; font-size: 20pt; font-weight: 600; letter-spacing: 0.02em }
-.prancha > header .numero { font-size: 11pt; color: #555 }
+.prancha > header h1 { margin: 0 0 6mm; font-size: 22pt; line-height: 1.1; font-weight: 700 }
 .prancha > .corpo { flex: 1 1 0; min-height: 0; overflow: hidden }
-.prancha > footer { flex: none; display: flex; justify-content: space-between; align-items: center; height: 14mm; margin: 4mm -14mm 0; padding: 0 14mm; border-top: 0.3mm solid var(--linha); font-size: 9pt }
-.prancha > footer::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3mm; background: var(--cor-estudio) }
-.prancha > footer { padding-bottom: 3mm }
-h2 { font-size: 13pt; font-weight: 600; margin: 0 0 2mm }
-h3 { font-size: 11pt; font-weight: 600; margin: 0 0 1mm }
-p { margin: 0 0 2mm }
-.colunas { display: flex; gap: 8mm }
+.prancha > footer { flex: none; display: grid; grid-template-columns: 2fr 2fr 2fr 1fr; gap: 6mm; align-items: center; height: 14mm; margin: 5mm -14mm 0; padding: 0 14mm; background: var(--cor); color: #fff; font-size: 8.5pt; font-weight: 600 }
+.prancha > footer b { font-size: 16pt; text-align: right }
+h2 { font-size: 12pt; font-weight: 700; margin: 0 0 2.5mm }
+h2 small, h3 small { font-size: 8.5pt; font-weight: 400; color: #666; margin-left: 1mm }
+h3 { font-size: 10pt; font-weight: 700; margin: 0 0 1.5mm }
+p { margin: 0 0 2.5mm }
+ol, ul { margin: 0 0 3mm; padding-left: 5mm }
+li { margin: 0 0 0.8mm }
+figure { margin: 0 }
+figcaption { font-size: 8.5pt; color: #555; margin-top: 1.5mm }
+.colunas { display: flex; gap: 10mm; align-items: flex-start }
 .colunas > * { flex: 1 1 0; min-width: 0 }
-.nota { font-size: 9pt; color: #444 }
+.colunas > .larga { flex-grow: 2 }
+.colunas > .justa { flex: 0 0 auto }
+.bloco { margin-bottom: 8mm }
+.nota { font-size: 8.5pt; color: #555 }
 .pequeno { font-size: 8.5pt }
+.valor { font-size: 24pt; line-height: 1.1; font-weight: 700; margin: 0 0 1mm }
 table { border-collapse: collapse; width: 100% }
-th, td { text-align: left; padding: 1.2mm 2mm; border-bottom: 0.2mm solid var(--fina); vertical-align: top }
-th { font-weight: 600; border-bottom: 0.3mm solid var(--linha) }
-td.num, th.num { text-align: right; white-space: nowrap }
-tr[data-total] td, tr[data-total] th { font-weight: 700; border-top: 0.3mm solid var(--linha) }
+th, td { text-align: left; padding: 1.5mm 3mm 1.5mm 0; border-bottom: 0.2mm solid var(--fina); vertical-align: top }
+th { font-weight: 700; font-size: 8.5pt; border-bottom: 0.35mm solid var(--linha) }
+td:first-child { font-weight: 600 }
+td.num, th.num { text-align: right; white-space: nowrap; padding-right: 6mm }
+tr.grupo td { color: var(--cor); font-weight: 700; padding-top: 3.5mm; border-bottom-color: var(--cor) }
+tr[data-total] td, tr[data-total] th { font-weight: 700; font-size: 11pt; border-top: 0.35mm solid var(--linha); border-bottom: 0 }
+.capa { display: grid; grid-template-columns: 2.15fr 1fr; grid-template-rows: 85mm 85mm; gap: 5mm; margin-bottom: 7mm }
+.capa > :first-child { grid-row: 1 / 3 }
+.capa img, img.cobre { width: 100%; height: 100%; object-fit: cover; min-height: 0 }
+.capa > * { min-height: 0; min-width: 0 }
+.indice { columns: 1; font-size: 8.5pt; list-style: none; padding: 0 }
+.indice b { display: inline-block; width: 8mm }
+.amostras { display: flex; gap: 6mm; margin-bottom: 7mm }
+.amostras > * { flex: 1 1 0 }
+.amostra { height: 58mm; padding: 5mm; display: flex; flex-direction: column; justify-content: flex-end; border: 0.2mm solid var(--fina); margin-bottom: 2.5mm; font-size: 11pt; font-weight: 600 }
+.amostra b { font-size: 15pt }
+.amostra.escura { color: #fff }
 svg { display: block; max-width: 100% }
+svg[data-escala] { max-width: none; overflow: visible }
 svg .linha { stroke: var(--linha); stroke-width: 0.3mm; fill: none; vector-effect: non-scaling-stroke }
-svg .fina { stroke: #888; stroke-width: 0.15mm; fill: none; vector-effect: non-scaling-stroke }
-svg .cota { stroke: var(--destaque); stroke-width: 0.2mm; fill: none; vector-effect: non-scaling-stroke }
-svg .cota-texto { fill: var(--destaque); font: 2.4mm Arial, Helvetica, sans-serif }
-svg text { font-family: Arial, Helvetica, sans-serif }
+svg .fina { stroke: #777; stroke-width: 0.15mm; fill: none; vector-effect: non-scaling-stroke }
+svg .tracejada { stroke: #555; stroke-width: 0.2mm; stroke-dasharray: 1.4mm 0.9mm; fill: none; vector-effect: non-scaling-stroke }
+svg .parede { fill: #2f312e; stroke: none }
+svg .piso { fill: #f6f4ef; stroke: none }
+svg .movel { fill: #ece7dd; stroke: #333; stroke-width: 0.2mm; vector-effect: non-scaling-stroke }
+svg .madeira { fill: #d3a873; stroke: #5b4026; stroke-width: 0.2mm; vector-effect: non-scaling-stroke }
+svg .tecido { fill: #d9ddd0; stroke: #555; stroke-width: 0.2mm; vector-effect: non-scaling-stroke }
+svg .metal { fill: #55585a; stroke: #222; stroke-width: 0.15mm; vector-effect: non-scaling-stroke }
+svg .vidro { fill: #e3edf2; stroke: #567; stroke-width: 0.2mm; vector-effect: non-scaling-stroke }
+svg .planta { fill: #b9cbab; stroke: #56704a; stroke-width: 0.2mm; vector-effect: non-scaling-stroke }
+svg .luz { fill: #fbe7b2; stroke: #a9822b; stroke-width: 0.2mm; vector-effect: non-scaling-stroke }
+svg .sai { fill: #f3c9c1; stroke: var(--destaque); stroke-width: 0.25mm; stroke-dasharray: 1.4mm 0.9mm; vector-effect: non-scaling-stroke }
+svg .sobra { fill: #f0f0ec; stroke: #999; stroke-width: 0.15mm; vector-effect: non-scaling-stroke }
+svg .cota { stroke: var(--destaque); stroke-width: 0.18mm; fill: none; vector-effect: non-scaling-stroke }
+svg text { font-family: Barlow, 'Segoe UI', Arial, sans-serif; fill: var(--texto) }
+svg[data-escala] text { font-size: calc(var(--papel) * 2.9px); text-anchor: middle; dominant-baseline: central }
+svg[data-escala] text.esquerda { text-anchor: start }
+svg[data-escala] .cota-texto { fill: var(--destaque); font-weight: 600; font-size: calc(var(--papel) * 2.8px); paint-order: stroke; stroke: #fff; stroke-width: calc(var(--papel) * 0.9px) }
+svg .bolha { fill: var(--cor); stroke: #fff; stroke-width: 0.3mm; vector-effect: non-scaling-stroke }
+svg[data-escala] .bolha-texto { fill: #fff; font-weight: 700; font-size: calc(var(--papel) * 2.6px) }
 img { display: block; max-width: 100%; max-height: 100% }
 .destaque { color: var(--destaque) }
-.confirmar { color: var(--destaque); font-weight: 600 }
-.capa-titulo { font-size: 34pt; font-weight: 600; margin: 40mm 0 4mm }
-a { color: #0b4a8a }
+[data-confirmar] { color: var(--destaque); font-weight: 600 }
+.capa-titulo { font-size: 30pt; font-weight: 700; margin: 0 0 4mm }
+a { color: var(--destaque) }
 </style>
 </head>
 <body data-projeto="{{PROJETO}}">
@@ -54,7 +91,16 @@ a { color: #0b4a8a }
   const folhas = [...document.querySelectorAll('main > section.prancha')]
   const total = folhas.length
 
-  // Cabeçalho com título e número, e rodapé com o nome do projeto, em cada prancha
+  const erros = []
+  const cor = folhas[0]?.dataset.cor
+  if (cor) {
+    const c = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(cor)
+    const claro = c && (0.299 * parseInt(c[1], 16) + 0.587 * parseInt(c[2], 16) + 0.114 * parseInt(c[3], 16)) / 255
+    if (!c || claro > 0.5) erros.push(`data-cor="${cor}" da capa precisa ser uma cor escura, como #4a5d3a: o rodapé tem texto branco.`)
+    else document.documentElement.style.setProperty('--cor', cor)
+  }
+
+  // Título no topo e rodapé com projeto, escalas e número, em cada prancha
   folhas.forEach((f, i) => {
     const corpo = document.createElement('div')
     corpo.className = 'corpo'
@@ -62,38 +108,96 @@ a { color: #0b4a8a }
     const cab = document.createElement('header')
     const h1 = document.createElement('h1')
     h1.textContent = f.dataset.titulo || ''
-    const n = document.createElement('span')
-    n.className = 'numero'
-    n.textContent = `Prancha ${i + 1} de ${total}`
-    cab.append(h1, n)
+    cab.append(h1)
     const rod = document.createElement('footer')
-    const a = document.createElement('span')
-    a.textContent = dados.projeto
-    const b = document.createElement('span')
-    b.textContent = `${f.dataset.titulo || ''}  ${i + 1}/${total}`
-    rod.append(a, b)
+    const escalasDaqui = [...new Set([...corpo.querySelectorAll('svg[data-escala]')].map((s) => s.dataset.escala))]
+    const textos = [dados.projeto, f.dataset.rodape || (escalasDaqui.length ? `Escala ${escalasDaqui.join(' e ')} em A3` : ''), escalasDaqui.length || corpo.querySelector('[data-confirmar]') ? 'Cotas em centímetros. * medida a confirmar' : '']
+    for (const t of textos) {
+      const s = document.createElement('span')
+      s.textContent = t
+      rod.append(s)
+    }
+    const n = document.createElement('b')
+    n.textContent = String(i + 1).padStart(2, '0')
+    rod.append(n)
     f.append(cab, corpo, rod)
   })
 
-  // Desenho em escala: 1 mm no papel vale o que a escala diz. O viewBox está em milímetros reais.
-  const erros = []
+  // Desenho em escala, em milímetros reais: o programa desenha cotas e números, e recorta o desenho no tamanho certo
   const escalas = []
+  const NS = 'http://www.w3.org/2000/svg'
+  const criar = (pai, tag, attrs, texto) => {
+    const e = document.createElementNS(NS, tag)
+    for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v)
+    if (texto != null) e.textContent = texto
+    pai.appendChild(e)
+    return e
+  }
+  const lerNumero = (el, nome) => {
+    const v = el.dataset[nome]
+    return v == null || v.trim() === '' ? NaN : Number(v)
+  }
   document.querySelectorAll('svg[data-escala]').forEach((svg) => {
     const m = /^1:(\d+(?:\.\d+)?)$/.exec(svg.dataset.escala)
-    const vb = svg.viewBox && svg.viewBox.baseVal
-    if (!m || !vb || !vb.width || !vb.height) {
-      erros.push(`O desenho com data-escala="${svg.dataset.escala}" precisa de escala como 1:50 e de viewBox em milímetros.`)
-      return
-    }
-    const den = parseFloat(m[1])
-    svg.style.width = `${vb.width / den}mm`
-    svg.style.height = `${vb.height / den}mm`
-    svg.style.maxWidth = 'none'
+    if (!m) return void erros.push(`O desenho com data-escala="${svg.dataset.escala}" precisa de escala como 1:50.`)
+    const papel = parseFloat(m[1]) // quantos milímetros reais cabem em 1 mm de papel
+    svg.style.setProperty('--papel', papel)
+    svg.removeAttribute('width')
+    svg.removeAttribute('height')
+    svg.querySelectorAll('[data-cota]').forEach((g) => {
+      const [de, ate, em] = ['de', 'ate', 'em'].map((k) => lerNumero(g, k))
+      const h = g.dataset.cota === 'h'
+      if ((!h && g.dataset.cota !== 'v') || ![de, ate, em].every(Number.isFinite) || de === ate) {
+        return void erros.push('Cada cota precisa de data-cota="h" ou "v", data-de, data-ate e data-em, em milímetros reais.')
+      }
+      const p = (a, b) => (h ? [a, b] : [b, a])
+      const linha = (a, b, c, d) => {
+        const [x1, y1] = p(a, b)
+        const [x2, y2] = p(c, d)
+        criar(g, 'line', { x1, y1, x2, y2, class: 'cota' })
+      }
+      const t = 1.1 * papel
+      linha(de, em, ate, em)
+      for (const x of [de, ate]) {
+        const [cx, cy] = p(x, em)
+        criar(g, 'line', { x1: cx - t, y1: cy + t, x2: cx + t, y2: cy - t, class: 'cota' })
+        const toca = lerNumero(g, 'toca')
+        const sinal = Number.isFinite(toca) ? Math.sign(toca - em) : 0
+        linha(x, em - (sinal || 1) * t, x, sinal ? toca - sinal * papel : em + t)
+      }
+      const cm = Math.abs(ate - de) / 10
+      const rotulo = (g.dataset.texto ?? String(Math.round(cm * 10) / 10).replace('.', ',')) + (g.dataset.confirmar ? '*' : '')
+      // Cota curta: o número vai ao lado da linha, para não cobrir as marcas
+      const curta = Math.abs(ate - de) / papel < rotulo.length * 1.4 + 1.5
+      const meio = curta && g.dataset.lado === 'fora' ? Math.max(de, ate) + (rotulo.length * 0.8 + 2) * papel : (de + ate) / 2
+      const [x, y] = p(meio, em - 2 * papel)
+      criar(g, 'text', { x, y, class: 'cota-texto', ...(h ? {} : { transform: `rotate(-90 ${x} ${y})` }) }, rotulo)
+    })
+    svg.querySelectorAll('[data-numero]').forEach((g) => {
+      const [x, y] = [lerNumero(g, 'x'), lerNumero(g, 'y')]
+      if (![x, y].every(Number.isFinite)) return void erros.push(`O número ${g.dataset.numero} da planta precisa de data-x e data-y.`)
+      criar(g, 'circle', { cx: x, cy: y, r: 2.6 * papel, class: 'bolha' })
+      criar(g, 'text', { x, y, class: 'bolha-texto' }, g.dataset.numero)
+    })
   })
+  // O tamanho do texto depende da letra: recorta depois que ela carregou, igual na conferência, no PDF e nas imagens
+  const recortar = () =>
+    document.querySelectorAll('svg[data-escala]').forEach((svg) => {
+      const papel = parseFloat(svg.style.getPropertyValue('--papel'))
+      const c = papel && svg.getBBox()
+      if (!c || !c.width || !c.height) return void (papel && erros.push(`Há um desenho 1:${papel} vazio.`))
+      const f = 0.6 * papel
+      svg.setAttribute('viewBox', `${c.x - f} ${c.y - f} ${c.width + 2 * f} ${c.height + 2 * f}`)
+      svg.style.width = `${(c.width + 2 * f) / papel}mm`
+      svg.style.height = `${(c.height + 2 * f) / papel}mm`
+      svg.style.flex = 'none'
+    })
+  const letras = Promise.all([400, 600, 700].map((p) => document.fonts.load(`${p} 10pt Barlow`))).catch(() => {})
+  const pronto = letras.then(recortar)
 
   if (modo === 'imagem') {
     const p = parseInt(new URLSearchParams(location.search).get('p') || '1', 10)
-    folhas.forEach((f, i) => { if (i + 1 !== p) f.style.display = 'none' })
+    pronto.then(() => folhas.forEach((f, i) => { if (i + 1 !== p) f.style.display = 'none' }))
   }
   if (modo !== 'conferir') return
 
@@ -101,6 +205,7 @@ a { color: #0b4a8a }
   const rotulo = (f, i) => `Prancha ${i + 1} (${f.dataset.titulo})`
 
   addEventListener('load', async () => {
+    await pronto
     const avisos = []
     document.querySelectorAll('svg[data-escala]').forEach((svg) => {
       const vb = svg.viewBox.baseVal
@@ -122,11 +227,42 @@ a { color: #0b4a8a }
         if (el.closest('svg')) continue
         const e = getComputedStyle(el)
         const corta = (e.overflowX !== 'visible' || e.overflowY !== 'visible') && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)
-        if (corta && el.clientWidth > 0) {
+        if (corta && el.clientWidth > 0 && el.tagName !== 'IMG') {
           erros.push(`${rotulo(f, i)} tem texto cortado em "${(el.innerText || '').trim().slice(0, 40)}": tire o overflow ou dê mais espaço.`)
           break
         }
       }
+    })
+
+    // Legibilidade: letra pequena demais, texto por cima de texto nos desenhos e prancha com sobra
+    const PT = 96 / 72
+    folhas.forEach((f, i) => {
+      const corpo = f.querySelector(':scope > .corpo')
+      const area = corpo.getBoundingClientRect()
+      let fim = area.top
+      for (const el of corpo.querySelectorAll('p, li, td, th, h2, h3, svg, img, figcaption, .amostra')) {
+        const r = el.getBoundingClientRect()
+        if (r.height) fim = Math.max(fim, Math.min(r.bottom, area.bottom))
+      }
+      if ((fim - area.top) / area.height < 0.55) avisos.push(`${rotulo(f, i)} usa só ${Math.round(((fim - area.top) / area.height) * 100)}% da altura: aumente a escala do desenho, junte com outra ou complete.`)
+      const pequena = [...corpo.querySelectorAll('*')].find((el) => {
+        if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return false
+        const k = el.closest('svg') && el.getScreenCTM ? Math.hypot(el.getScreenCTM().a, el.getScreenCTM().b) : 1
+        return parseFloat(getComputedStyle(el).fontSize) * k < 6.5 * PT
+      })
+      if (pequena) erros.push(`${rotulo(f, i)} tem letra pequena demais em "${pequena.textContent.trim().slice(0, 40)}": o mínimo é 6,5 pt no papel. Em desenho com data-escala, não mude o font-size.`)
+      corpo.querySelectorAll('svg').forEach((svg) => {
+        const textos = [...svg.querySelectorAll('text')].filter((t) => t.textContent.trim()).map((t) => ({ t: t.textContent.trim(), r: t.getBoundingClientRect() }))
+        const batidas = []
+        textos.forEach((a, x) =>
+          textos.slice(x + 1).forEach((b) => {
+            const l = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left)
+            const h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top)
+            if (l > 2 && h > 3) batidas.push(`"${a.t}" e "${b.t}"`)
+          }),
+        )
+        if (batidas.length > 0) erros.push(`${rotulo(f, i)} tem texto por cima de texto no desenho: ${batidas.slice(0, 6).join('; ')}. Afaste as cotas (data-em) ou os nomes, ou aumente a escala.`)
+      })
     })
 
     // Somas: cada grupo tem linhas com data-valor e uma linha data-total com o valor da soma

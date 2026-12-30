@@ -119,6 +119,7 @@ async function ambienteDoCaderno(t, { navegador = null, agente = 'projeto-execut
   const pasta = mkdtempSync(join(tmpdir(), 'estudio-'))
   for (const f of ['ligar.mjs', 'trabalho.mjs', 'fotos.mjs', 'caderno.mjs', 'caderno.html', 'caderno.md', 'cena.md']) cpSync(fileURLToPath(new URL(f, import.meta.url)), join(pasta, f))
   cpSync(fileURLToPath(new URL('.claude', import.meta.url)), join(pasta, '.claude'), { recursive: true })
+  cpSync(fileURLToPath(new URL('fontes', import.meta.url)), join(pasta, 'fontes'), { recursive: true })
   const js = (nome, codigo) => {
     writeFileSync(join(pasta, nome), codigo)
     return join(pasta, nome)

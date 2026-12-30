@@ -137,3 +137,18 @@ comNavegador('a página não busca nada de fora', async () => {
   const r = await gerar('<p>ok</p>', '<svg width="10mm" height="10mm" viewBox="0 0 1 1" xmlns="http://www.w3.org/2000/svg"><image href="fotos/nao-existe.jpg" width="1" height="1"/></svg>')
   assert.deepEqual(r.erros, [])
 })
+
+const desenho = (extra) => `<svg data-escala="1:20"><rect class="movel" x="0" y="0" width="2000" height="1000"/>${extra}</svg>`
+
+comNavegador('o programa desenha a cota, e a cota a confirmar entra na lista da Montagem', async () => {
+  const cota = '<g data-cota="h" data-de="0" data-ate="2000" data-em="-400" data-toca="0" data-confirmar="largura do nicho"></g>'
+  assert.match((await gerar(desenho(cota))).erros.join('\n'), /lista de medidas a confirmar/)
+  assert.deepEqual((await gerar(desenho(cota), '<ul data-lista-confirmar><li>* largura do nicho: medir</li></ul>')).erros, [])
+  assert.match((await gerar(desenho('<g data-cota="h" data-de="0" data-em="1"></g>'))).erros.join(), /Cada cota precisa/)
+})
+
+comNavegador('acusa texto por cima de texto no desenho e letra pequena', async () => {
+  assert.match((await gerar(desenho('<text x="900" y="500">mesa</text><text x="920" y="510">cadeira</text>'))).erros.join(), /"mesa" e "cadeira"/)
+  assert.match((await gerar('<p style="font-size:4pt">miúdo</p>')).erros.join(), /letra pequena demais em "miúdo"/)
+  assert.deepEqual((await gerar(desenho('<text x="500" y="500">mesa</text><text x="1500" y="500">cadeira</text>'))).erros, [])
+})
