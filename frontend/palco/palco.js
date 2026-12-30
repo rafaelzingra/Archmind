@@ -136,6 +136,18 @@ function examinar() {
     const fora = Math.max(Math.min(...xs) - b.min.x, b.max.x - Math.max(...xs), Math.min(...zs) - b.min.z, b.max.z - Math.max(...zs), -b.min.y, b.max.y - estado.altura())
     if (fora > 0.03) avisos.add(`"${n}" passa ${fora.toFixed(2)} m para fora do ambiente`)
   })
+  // Prateleira, quadro e painel presos em uma parede somem com ela na maquete
+  for (const o of cena.children) {
+    if (o === estado.medidas || o === estado.forro || o.isLight || estado.paredes.some((p) => p.eixo === o)) continue
+    b.setFromObject(o)
+    if (b.isEmpty() || b.min.y < 0.3 || o.userData.casca) continue
+    const cantos = [[b.min.x, b.min.z], [b.min.x, b.max.z], [b.max.x, b.min.z], [b.max.x, b.max.z]]
+    const preso = estado.paredes.find((p) => {
+      const l = cantos.map(([x, z]) => p.eixo.worldToLocal(new THREE.Vector3(x, 0, z)))
+      return l.every((q) => q.z < 0.5 && q.x > -0.05 && q.x < p.comprimento + 0.05) && l.some((q) => q.z < 0.12)
+    })
+    if (preso) preso.presos.push(o)
+  }
   if (pecas === 0) throw new Error('A cena não tem nenhuma peça')
   if (pecas > 6000) avisos.add(`São ${pecas} peças soltas. Use repetir() para o que se repete`)
   return [...avisos].slice(0, 20)
@@ -218,7 +230,12 @@ function fundo() {
 }
 
 function desenhar() {
-  for (const g of estado.esquadrias) g.visible = modo === 'passeio' || g.worldToLocal(camera.position.clone()).z > 0
+  const maquete = modo === 'orbita'
+  for (const p of estado.paredes) {
+    const deFrente = p.eixo.worldToLocal(camera.position.clone()).z > 0
+    for (const o of p.presos) o.visible = !maquete || deFrente
+    p.corte.visible = maquete && deFrente
+  }
   // O rótulo da medida tem o mesmo tamanho em qualquer vista. De cima, a altura não aparece
   const escala = Math.tan((camera.fov * Math.PI) / 360) / 0.6
   const deCima = camera.getWorldDirection(new THREE.Vector3()).y < -0.95
@@ -247,7 +264,7 @@ function vistasDaCena() {
         const m = b.getCenter(new THREE.Vector3())
         const perto = (m.x - c.x) * sx > t.x * 0.2 || (m.z - c.z) * sz > t.z * 0.2
         return perto && !b.planta && b.max.y > 1.3 ? s + Math.max(b.max.x - b.min.x, b.max.z - b.min.z) * (b.max.y - b.min.y) : s
-      }, 0)
+      }, sz < 0 ? 1.5 : 0)
     const [sx, sz] = [[1, 1], [-1, 1], [1, -1], [-1, -1]].reduce((a, b) => (peso(...b) < peso(...a) - 0.05 ? b : a))
     dadas.push({ nome: 'Maquete', de: [c.x + sx * r * 0.95, r * 1.25, c.z + sz * r * 1.25], para: [c.x, 0.5, c.z], orbita: true, extra: true })
     dadas.push({ nome: 'Planta', de: [c.x, Math.max(t.x, t.z) * 4 + 1, c.z + 0.02], para: [c.x, 0, c.z], orbita: true, campo: 18, extra: true })

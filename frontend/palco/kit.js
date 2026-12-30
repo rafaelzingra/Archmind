@@ -14,7 +14,7 @@ export function criarKit(cena) {
   const medidas = new THREE.Group()
   const forro = new THREE.Group() // some na maquete e na planta
   const janelas = []
-  const esquadrias = [] // somem na maquete quando a parede está de costas
+  const paredesProntas = [] // { eixo, presos }: na maquete, o que está na parede some quando ela fica de costas
   let sol = null
   let contorno = null
   let altura = 2.6
@@ -266,9 +266,8 @@ export function criarKit(cena) {
 
   const completarVao = (v) => (v.tipo === 'porta' ? { base: 0, topo: 2.1, ...v } : v.tipo === 'janela' ? { base: 1, topo: 2.1, ...v } : { base: 0, topo: 2.1, ...v })
 
-  function esquadria(parede, v, espessura, some = false) {
+  function esquadria(parede, v, espessura) {
     const g = grupo([0, 0, 0], { pai: parede })
-    if (some) esquadrias.push(g)
     const cor = mat(v.cor ?? (v.tipo === 'porta' ? '#f1efe9' : '#2b2d2c'), 0.45)
     const o = { pai: g, nome: v.tipo }
     const e = 0.045
@@ -291,6 +290,7 @@ export function criarKit(cena) {
       for (const lado of [0, -0.05]) barra([s * (l - 0.06), 1.02, lado + 0.03], [s * (l - 0.18), 1.02, lado + 0.03], 0.009, mat('#8d9092', 0.3, 0.9), f)
       abrir(eixo, (t) => (eixo.rotation.y = -s * t * 1.5))
     }
+    return g
   }
 
   const sombreador = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide })
@@ -345,8 +345,11 @@ export function criarKit(cena) {
       fora.position.z = -0.125
       fora.castShadow = true
       fora.userData = { casca: true, invisivel: true }
+      const lado = { eixo: g, comprimento: c, presos: [] }
+      paredesProntas.push(lado)
       const corte = caixa([-0.12, c + 0.12], [alt - 0.02, alt], [-0.12, 0], mat('#3f423f', 0.9), { pai: g, sombra: false })
       corte.userData = { casca: true, maquete: true }
+      lado.corte = corte
       if (rodape) {
         const portas = vaos.filter((v) => v.base < 0.1).sort((a, b) => a.de - b.de)
         let x = 0
@@ -356,7 +359,7 @@ export function criarKit(cena) {
         }
       }
       for (const v of vaos) {
-        if (v.tipo) esquadria(g, v, 0.12, true)
+        if (v.tipo) lado.presos.push(esquadria(g, v, 0.12))
         g.updateMatrixWorld(true)
         if (v.tipo !== 'porta')
           janelas.push({
@@ -503,6 +506,6 @@ export function criarKit(cena) {
     malha, caixa, barra, torno, tubo, recorte, grupo, repetir, ripado,
     ambiente, divisoria, lampada, sol: posicionarSol, medida, abrir, planta, forro,
   }
-  const estado = { luzes, acesos, moveis, medidas, forro, janelas, esquadrias, sol: () => sol, contorno: () => contorno, altura: () => altura }
+  const estado = { luzes, acesos, moveis, medidas, forro, janelas, paredes: paredesProntas, sol: () => sol, contorno: () => contorno, altura: () => altura }
   return { kit, estado }
 }

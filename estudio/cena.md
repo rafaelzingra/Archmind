@@ -55,7 +55,7 @@ Metros. `x` vai da esquerda para a direita, `y` é a altura e `z` vai da parede 
 | `lampada([x, y, z], { cor, forca, alcance, para: [x, y, z], abertura, sombra })` | Com `para`, é foco. Fraca de dia, forte à noite. No máximo 10, e 2 com sombra |
 | `sol([x, y, z])` | De onde ele vem. Sem isso, entra em diagonal pela maior janela. Use quando souber o norte |
 | `abrir(objeto, (t) => ...)` | Porta e gaveta: `t` vai de 0 (fechada) a 1. Dobradiça: ponha a porta em um `grupo` no eixo e gire o grupo |
-| `medida([x, y, z], [x, y, z], texto)` | Cota do botão Medidas. As do ambiente já vêm |
+| `medida([x, y, z], [x, y, z], texto)` | Cota do botão Medidas. As do ambiente já vêm. Some no máximo oito, das que decidem o projeto, longe umas das outras |
 
 Exemplo de gaveta que abre:
 
@@ -75,6 +75,7 @@ k.abrir(g, (t) => (g.position.x = t * 0.35))
 - **Luz com função:** pendente sobre a mesa, fita sob a prateleira, foco no painel. A lâmpada precisa de uma peça `aceso` visível no mesmo lugar.
 - **Cor da foto ou do material escolhido,** não cinza padrão. Poucos materiais, bem repetidos. Parede muito escura ou piso branco puro perdem o detalhe.
 - **Nada flutua, atravessa ou encosta por acaso.** Duas faces no mesmo plano piscam: afaste 1 mm.
+- **O texto e o 3D contam a mesma coisa.** Fita contínua é `aceso` comprido e quatro ou mais lâmpadas fracas em linha, não um foco.
 - **Vistas que mostram o projeto:** 4 a 6, de dentro, na altura dos olhos, a 1,5 m ou mais do que interessa, sem móvel tapando a câmera. "Maquete" e "Planta" já vêm.
 
 ## Volume de uma casa ou prédio por fora
