@@ -147,7 +147,9 @@ public class EstudioController {
     private Map<String, Object> exigir(String id, UsuarioLogado u, String estado) {
         Map<String, Object> t = buscar(uuidOu404(id, "trabalho_nao_encontrado"), u.escritorioId(), true, false);
         // projeto arquivado e so leitura: nada escreve nele, nem volta agente a trabalhar (R4)
-        projetos.exigirAtivo((UUID) ((Map<?, ?>) t.get("projeto")).get("id"), u.escritorioId(), null);
+        if (t.get("projeto") instanceof Map<?, ?> p) {
+            projetos.exigirAtivo((UUID) p.get("id"), u.escritorioId(), null);
+        }
         if (Agente.INSTAGRAM.id().equals(t.get("agente"))) {
             // A tela Instagram decide; o "tentar" daqui reativaria um FALHOU e furaria o pedido único
             throw new ApiException(HttpStatus.CONFLICT, "use_instagram");
