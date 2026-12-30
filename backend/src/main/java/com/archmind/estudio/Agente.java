@@ -27,6 +27,12 @@ public enum Agente {
         return nome;
     }
 
+    /** Nome curto, para título e nome de arquivo: "Design 3D". */
+    public String titulo() {
+        String s = nome.replace("Agente de ", "");
+        return Character.toUpperCase(s.charAt(0)) + s.substring(1);
+    }
+
     /** Etapas do projeto em que é a hora de chamar este agente. */
     public List<String> etapas() {
         return etapas;

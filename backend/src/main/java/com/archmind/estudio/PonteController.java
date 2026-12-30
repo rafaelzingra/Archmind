@@ -139,7 +139,8 @@ public class PonteController {
                         from trabalho_agente t
                         join arquivo a on a.projeto_id = t.projeto_id and a.escritorio_id = t.escritorio_id
                         join arquivo_versao v on v.arquivo_id = a.id
-                        where t.id = ? order by a.id, v.numero desc
+                        -- O PDF de uma entrega repete o que já vai em "entregas"
+                        where t.id = ? and v.trabalho_id is null order by a.id, v.numero desc
                         """,
                         (rs, n) -> Map.<String, Object>of(
                                 "id", rs.getObject("id", UUID.class),

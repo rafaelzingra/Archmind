@@ -5,6 +5,8 @@ export type Versao = {
   numero: number
   tamanho: number
   enviadoPor: { id: string; nome: string }
+  /** Só na entrega aprovada de um agente */
+  agente?: string | null
   criadoEm: string
   abreNaTela: boolean
 }

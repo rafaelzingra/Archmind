@@ -12,13 +12,11 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -32,18 +30,17 @@ public class ArquivoController {
     static final long LIMITE_BYTES = 50L * 1024 * 1024;
     static final int NOME_MAXIMO = 200;
     static final Duration VALIDADE_LINK = Duration.ofMinutes(5);
-    private static final int TENTATIVAS = 3;
 
     private final JdbcTemplate jdbc;
-    private final TransactionTemplate tx;
     private final Clock clock;
     private final Armazenamento armazenamento;
+    private final GuardaArquivos guarda;
 
-    public ArquivoController(JdbcTemplate jdbc, TransactionTemplate tx, Clock clock, Armazenamento armazenamento) {
+    public ArquivoController(JdbcTemplate jdbc, Clock clock, Armazenamento armazenamento, GuardaArquivos guarda) {
         this.jdbc = jdbc;
-        this.tx = tx;
         this.clock = clock;
         this.armazenamento = armazenamento;
+        this.guarda = guarda;
     }
 
     private static UUID uuidOuNulo(String s) {
@@ -107,10 +104,12 @@ public class ArquivoController {
         }
         jdbc.query(
                 """
-                select v.arquivo_id, v.numero, v.tamanho, v.extensao, v.criado_em, u.id as u_id, u.nome as u_nome
+                select v.arquivo_id, v.numero, v.tamanho, v.extensao, v.criado_em, u.id as u_id, u.nome as u_nome,
+                       t.agente
                 from arquivo_versao v
                 join arquivo a on a.id = v.arquivo_id
                 join usuario u on u.id = v.enviado_por
+                left join trabalho_agente t on t.id = v.trabalho_id
                 where a.projeto_id = ? and a.escritorio_id = ?
                 order by v.numero desc
                 """,
@@ -126,6 +125,7 @@ public class ArquivoController {
                     v.put("numero", rs.getInt("numero"));
                     v.put("tamanho", rs.getLong("tamanho"));
                     v.put("enviadoPor", autor);
+                    v.put("agente", rs.getString("agente"));
                     v.put(
                             "criadoEm",
                             rs.getObject("criado_em", OffsetDateTime.class)
@@ -167,71 +167,21 @@ public class ArquivoController {
             throw new ApiException(HttpStatus.BAD_REQUEST, "nome_invalido");
         }
         nome = nome.strip();
-        String extensao = TiposDeArquivo.extensao(nome);
-        UUID versaoId = UUID.randomUUID();
-        String chave = u.escritorioId() + "/" + projeto + "/" + versaoId;
-        armazenamento.gravar(
-                    chave,
-                    () -> {
-                        try {
-                            return arquivo.getInputStream();
-                        } catch (IOException e) {
-                            throw new UncheckedIOException(e);
-                        }
-                    },
-                    arquivo.getSize(),
-                    TiposDeArquivo.contentType(extensao),
-                    TiposDeArquivo.contentDisposition(extensao, nome));
-
-        UUID arquivoId = null;
-        for (int tentativa = 1; arquivoId == null; tentativa++) {
-            try {
-                String nomeFinal = nome;
-                arquivoId = tx.execute(status -> registrar(
-                        u, projeto, nomeFinal, versaoId, chave, extensao, arquivo.getSize()));
-            } catch (DuplicateKeyException e) {
-                if (tentativa >= TENTATIVAS) {
-                    throw e;
-                }
-            }
-        }
-        return ResponseEntity.status(HttpStatus.CREATED).body(montar(projeto, u.escritorioId(), arquivoId).get(0));
-    }
-
-    private UUID registrar(
-            UsuarioLogado u, UUID projeto, String nome, UUID versaoId, String chave, String extensao, long tamanho) {
-        OffsetDateTime agora = OffsetDateTime.now(clock);
-        jdbc.update(
-                "insert into arquivo (id, escritorio_id, projeto_id, nome, criado_em) values (?, ?, ?, ?, ?)"
-                        + " on conflict do nothing",
-                UUID.randomUUID(),
+        UUID arquivoId = guarda.guardar(
                 u.escritorioId(),
-                projeto,
-                nome,
-                agora);
-        UUID arquivoId = jdbc.queryForObject(
-                "select id from arquivo where projeto_id = ? and escritorio_id = ? and lower(nome) = lower(?)",
-                UUID.class,
-                projeto,
-                u.escritorioId(),
-                nome);
-        Integer numero = jdbc.queryForObject(
-                "select coalesce(max(numero), 0) + 1 from arquivo_versao where arquivo_id = ?",
-                Integer.class,
-                arquivoId);
-        jdbc.update(
-                "insert into arquivo_versao (id, arquivo_id, numero, nome_original, extensao, tamanho, chave,"
-                        + " enviado_por, criado_em) values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                versaoId,
-                arquivoId,
-                numero,
-                nome,
-                extensao,
-                tamanho,
-                chave,
                 u.id(),
-                agora);
-        return arquivoId;
+                projeto,
+                nome,
+                () -> {
+                    try {
+                        return arquivo.getInputStream();
+                    } catch (IOException e) {
+                        throw new UncheckedIOException(e);
+                    }
+                },
+                arquivo.getSize(),
+                null);
+        return ResponseEntity.status(HttpStatus.CREATED).body(montar(projeto, u.escritorioId(), arquivoId).get(0));
     }
 
     @GetMapping("/api/projetos/{id}/arquivos/{arquivoId}/versoes/{numero}/link")

@@ -92,6 +92,15 @@ for (const [nome, viewport] of [
       expect(largura[0]).toBeLessThanOrEqual(largura[1])
     })
 
+    test('entrega aprovada de um agente aparece como do agente, não de quem aprovou', async ({ page }) => {
+      const entrega = arquivo('a4', 'Arquitetura - Casa térrea.pdf', [{ ...versao(1), agente: 'arquitetura' }])
+      await preparar(page, () => [entrega, FACHADA])
+      await page.goto('/projetos/p1?aba=arquivos')
+      const itens = page.getByRole('list', { name: 'Lista de arquivos' }).getByRole('listitem')
+      await expect(itens.filter({ hasText: 'Casa térrea' })).toContainText('Agente de arquitetura enviou')
+      await expect(itens.filter({ hasText: 'Fachada' })).toContainText('Você enviou')
+    })
+
     test('abre PDF e imagem na página; DWG só baixa', async ({ page }) => {
       await preparar(page, () => [PLANTA, FACHADA, MODELO])
       const pedidos: string[] = []
