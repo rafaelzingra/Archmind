@@ -1,0 +1,13 @@
+# Tasks: 018 - Instagram: conta e estatísticas
+
+Feitas na `feat/018-instagram-conta-e-estatisticas`, criada a partir da `spec/018-instagram-conta-e-estatisticas` sem esperar merge, com PR único de docs e código (`metodo/modo-autonomo.md`), um commit por task com o ID. As regras ficam na [spec](spec.md) e o desenho no [Solutions](solutions.md).
+
+- [ ] T001 [US5] **Dados e leitura combinada**: migration (`instagram_conexao`, `instagram_estado_login`, chave da semana com `fonte`, `externo_id` da publicação), `PUT` de semana só na linha `MANUAL`, `GET` com `coalesce` por campo, `fonte` e `apagavel` nas publicações, 409 ao apagar publicação da Meta; `InstagramTest` e `InstagramSugestaoTest` passando
+- [ ] T002 [US1, US3] **Conexão no servidor**: `CifraToken`, `MetaClient` (HTTP e simulado), variáveis do `.env`, `conexao` no `GET`, iniciar, retorno público com `state`, token colado, escolher e desconectar; `InstagramConexaoTest` (conexão, segurança e token cifrado) passando
+- [ ] T003 [US2, US4] **Atualização e renovação**: `SincronizaInstagram`, atualizar agora com trava e intervalo, renovação em 15 dias, `VENCIDA`, `@Scheduled` a cada 6 horas e ao subir; testes de sincronização e do agendador passando
+- [ ] T004 [US1 a US6] **Tela**: situação e botões no cabeçalho, `JanelaConexao`, retorno `?conexao=`, aviso na janela de semana, celular; prints de computador e celular comparados com o protótipo e teste Playwright passando
+- [ ] T005 [US1] **Guia e entrega**: `docs/guia-meta.md` e `.env.example`; a entrega diz que a conexão real com a Meta (inclusive o retorno em `http://localhost`) está por testar (C8)
+
+## Ordem
+
+T001 antes de T002; T002 antes de T003 e de T004; T003 e T004 são independentes entre si; T005 por último.
