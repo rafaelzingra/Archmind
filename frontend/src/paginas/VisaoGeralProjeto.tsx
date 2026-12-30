@@ -32,7 +32,7 @@ function Falha({ aoTentar }: { aoTentar: () => void }) {
   )
 }
 
-function Tarefas({ projeto }: { projeto: Projeto }) {
+function Tarefas({ projeto, somenteLeitura }: { projeto: Projeto; somenteLeitura: boolean }) {
   const { abrir } = useNovo()
   const [carga, setCarga] = useState<Carga<Tarefa[]>>({ fase: 'carregando' })
   const [aviso, setAviso] = useState('')
@@ -74,9 +74,11 @@ function Tarefas({ projeto }: { projeto: Projeto }) {
       {carga.fase === 'ok' && carga.dados.length === 0 && (
         <div className="linha-vazia">
           <span className="secundario">Nenhuma tarefa neste projeto</span>
-          <button type="button" className="botao-claro" onClick={() => abrir('TAREFA')}>
-            Nova tarefa
-          </button>
+          {!somenteLeitura && (
+            <button type="button" className="botao-claro" onClick={() => abrir('TAREFA')}>
+              Nova tarefa
+            </button>
+          )}
         </div>
       )}
       {carga.fase === 'ok' && carga.dados.length > 0 && (
@@ -143,7 +145,7 @@ function Compromissos({ projeto }: { projeto: Projeto }) {
 export default function VisaoGeralProjeto({ projeto }: { projeto: Projeto }) {
   return (
     <div className="visao-geral">
-      <Tarefas projeto={projeto} />
+      <Tarefas projeto={projeto} somenteLeitura={Boolean(projeto.arquivadoEm)} />
       <Compromissos projeto={projeto} />
     </div>
   )

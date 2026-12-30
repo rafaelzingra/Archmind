@@ -36,6 +36,7 @@ export default function AbaArquivos({
   aoMudarProjeto: (p: Projeto) => void
 }) {
   const projetoId = projeto.id
+  const somenteLeitura = Boolean(projeto.arquivadoEm)
   const { estado } = useSessao()
   const euId = estado.fase === 'logado' ? estado.usuario.id : null
   const { arquivos, falhou, atualizar } = useArquivos(projetoId)
@@ -128,7 +129,7 @@ export default function AbaArquivos({
       aria-label="Arquivos"
       onDragOver={(e) => {
         e.preventDefault()
-        setArrastando(true)
+        if (!somenteLeitura) setArrastando(true)
       }}
       onDragLeave={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setArrastando(false)
@@ -136,35 +137,37 @@ export default function AbaArquivos({
       onDrop={(e) => {
         e.preventDefault()
         setArrastando(false)
-        void enviar(Array.from(e.dataTransfer.files))
+        if (!somenteLeitura) void enviar(Array.from(e.dataTransfer.files))
       }}
     >
-      <div className="secao-topo">
-        <span className="secundario" role="status">
-          {enviando && `Enviando ${enviando}...`}
-        </span>
-        <button
-          type="button"
-          className="botao-claro"
-          title="Ou arraste os arquivos para cá. Até 50 MB cada"
-          onClick={() => entrada.current?.click()}
-          disabled={enviando !== null}
-        >
-          Enviar arquivo
-        </button>
-        <input
-          ref={entrada}
-          type="file"
-          multiple
-          hidden
-          aria-label="Arquivos para enviar"
-          onChange={(e) => {
-            const lista = Array.from(e.target.files ?? [])
-            e.target.value = ''
-            void enviar(lista)
-          }}
-        />
-      </div>
+      {!somenteLeitura && (
+        <div className="secao-topo">
+          <span className="secundario" role="status">
+            {enviando && `Enviando ${enviando}...`}
+          </span>
+          <button
+            type="button"
+            className="botao-claro"
+            title="Ou arraste os arquivos para cá. Até 50 MB cada"
+            onClick={() => entrada.current?.click()}
+            disabled={enviando !== null}
+          >
+            Enviar arquivo
+          </button>
+          <input
+            ref={entrada}
+            type="file"
+            multiple
+            hidden
+            aria-label="Arquivos para enviar"
+            onChange={(e) => {
+              const lista = Array.from(e.target.files ?? [])
+              e.target.value = ''
+              void enviar(lista)
+            }}
+          />
+        </div>
+      )}
 
       {errosEnvio.length > 0 && (
         <ul className="erros-envio" role="alert">
@@ -246,7 +249,8 @@ export default function AbaArquivos({
               <button type="button" className="botao" onClick={() => baixar(aberta.arquivo, aberta.versao)}>
                 Baixar
               </button>
-              {IMAGENS.includes(extensaoDe(aberta.arquivo.nome)) &&
+              {!somenteLeitura &&
+                IMAGENS.includes(extensaoDe(aberta.arquivo.nome)) &&
                 (projeto.planta?.arquivoId === aberta.arquivo.id ? (
                   <button type="button" className="botao-claro" onClick={() => mudarPlanta(null)}>
                     Remover planta

@@ -141,12 +141,44 @@ function NovoProjeto({ clientes, aoCancelar }: { clientes: Cliente[]; aoCancelar
   )
 }
 
+function ListaProjetos({ projetos }: { projetos: Projeto[] }) {
+  return (
+    <ul className="cartoes">
+      {projetos.map((p) => (
+        <li key={p.id} className="cartao-projeto">
+          <Link to={`/projetos/${p.id}`} className="cartao-link">
+            <Planta projeto={p} />
+            <span className="cartao-corpo">
+              <strong className="cartao-nome">{p.nome}</strong>
+              <span className="secundario">
+                {p.tipo ? `${p.tipo}, ` : ''}
+                {area(p.areaM2)}
+              </span>
+              <span className="cartao-dados">
+                <strong>{ROTULO_ETAPA[p.etapa]}</strong>
+                <span className={vencido(p) ? 'vencido' : undefined}>
+                  {marcoTexto(p)}
+                  {vencido(p) && ' (vencido)'}
+                </span>
+              </span>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export default function Projetos() {
   const [projetos, setProjetos] = useState<Projeto[]>([])
   const [clientes, setClientes] = useState<Cliente[]>([])
   const [carregando, setCarregando] = useState(true)
   const [falhou, setFalhou] = useState(false)
   const [formAberto, setFormAberto] = useState(false)
+  const [verArquivados, setVerArquivados] = useState(false)
+  const [arquivados, setArquivados] = useState<Projeto[]>([])
+  const [carregandoArq, setCarregandoArq] = useState(false)
+  const [falhouArq, setFalhouArq] = useState(false)
 
   const carregar = useCallback(async () => {
     const [p, c] = await Promise.all([chamar('/api/projetos'), chamar('/api/clientes')])
@@ -163,6 +195,36 @@ export default function Projetos() {
     carregar()
   }, [carregar])
 
+  async function abrirArquivados() {
+    setVerArquivados(true)
+    setCarregandoArq(true)
+    setFalhouArq(false)
+    const r = await chamar('/api/projetos?arquivados=true')
+    if (r.status === 200) setArquivados(r.corpo)
+    else setFalhouArq(true)
+    setCarregandoArq(false)
+  }
+
+  if (verArquivados)
+    return (
+      <>
+        <div className="titulo-linha">
+          <h1>Projetos arquivados</h1>
+        </div>
+        <div className="links-lista">
+          <button type="button" className="botao-texto" onClick={() => setVerArquivados(false)}>
+            Voltar à lista
+          </button>
+        </div>
+        {carregandoArq && <p role="status">Carregando...</p>}
+        {falhouArq && <p role="alert">{MSG_ERRO_GERAL}</p>}
+        {!carregandoArq && !falhouArq && arquivados.length === 0 && (
+          <p className="secundario">Nenhum projeto arquivado.</p>
+        )}
+        {!carregandoArq && !falhouArq && arquivados.length > 0 && <ListaProjetos projetos={arquivados} />}
+      </>
+    )
+
   return (
     <>
       <div className="titulo-linha">
@@ -174,6 +236,17 @@ export default function Projetos() {
         )}
       </div>
 
+      {!carregando && !falhou && (
+        <div className="links-lista">
+          <button type="button" className="botao-texto" onClick={abrirArquivados}>
+            Arquivados
+          </button>
+          <Link to="/clientes" className="botao-texto">
+            Clientes
+          </Link>
+        </div>
+      )}
+
       {carregando && <p role="status">Carregando...</p>}
       {falhou && <p role="alert">{MSG_ERRO_GERAL}</p>}
 
@@ -181,31 +254,7 @@ export default function Projetos() {
 
       {!carregando && !falhou && projetos.length === 0 && <p className="secundario">Nenhum projeto ainda</p>}
 
-      {!carregando && !falhou && projetos.length > 0 && (
-        <ul className="cartoes">
-          {projetos.map((p) => (
-            <li key={p.id} className="cartao-projeto">
-              <Link to={`/projetos/${p.id}`} className="cartao-link">
-                <Planta projeto={p} />
-                <span className="cartao-corpo">
-                  <strong className="cartao-nome">{p.nome}</strong>
-                  <span className="secundario">
-                    {p.tipo ? `${p.tipo}, ` : ''}
-                    {area(p.areaM2)}
-                  </span>
-                  <span className="cartao-dados">
-                    <strong>{ROTULO_ETAPA[p.etapa]}</strong>
-                    <span className={vencido(p) ? 'vencido' : undefined}>
-                      {marcoTexto(p)}
-                      {vencido(p) && ' (vencido)'}
-                    </span>
-                  </span>
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+      {!carregando && !falhou && projetos.length > 0 && <ListaProjetos projetos={projetos} />}
     </>
   )
 }

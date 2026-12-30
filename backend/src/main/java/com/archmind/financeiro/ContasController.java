@@ -44,8 +44,10 @@ public class ContasController {
 
     private final JdbcTemplate jdbc;
     private final Clock clock;
+    private final com.archmind.projetos.ProjetoServico projetos;
 
-    public ContasController(JdbcTemplate jdbc, Clock clock) {
+    public ContasController(JdbcTemplate jdbc, Clock clock, com.archmind.projetos.ProjetoServico projetos) {
+        this.projetos = projetos;
         this.jdbc = jdbc;
         this.clock = clock;
     }
@@ -203,6 +205,7 @@ public class ContasController {
             if (existe == null || existe == 0) {
                 throw new ApiException(HttpStatus.NOT_FOUND, "projeto_invalido");
             }
+            projetos.exigirAtivo(projetoId, esc, null);
         }
 
         OffsetDateTime agora = OffsetDateTime.now(clock);

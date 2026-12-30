@@ -3,6 +3,7 @@ import { areas } from './areas'
 import { SessaoProvider } from './sessao'
 import Agenda from './paginas/Agenda'
 import Area from './paginas/Area'
+import Clientes from './paginas/Clientes'
 import Compromisso from './paginas/Compromisso'
 import CriarConta from './paginas/CriarConta'
 import Convite from './paginas/Convite'
@@ -39,6 +40,7 @@ export default function App() {
             <Route path="/estudio" element={<Estudio />} />
             <Route path="/estudio/:id" element={<Trabalho />} />
             <Route path="/projetos/:id" element={<Projeto />} />
+            <Route path="/clientes" element={<Clientes />} />
             <Route path="*" element={<Navigate to="/painel" replace />} />
           </Route>
         </Routes>

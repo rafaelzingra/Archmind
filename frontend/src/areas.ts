@@ -95,6 +95,8 @@ export function podeAbrir(area: Area, papel: Papel): boolean {
 
 // Área a que um endereço pertence (inclusive telas internas, como /projetos/:id).
 export function areaDoCaminho(caminho: string): Area | undefined {
+  // /clientes não tem item no menu: fica dentro de Projetos
+  if (caminho === "/clientes") caminho = "/projetos";
   return areas.find(
     (a) => caminho === a.caminho || caminho.startsWith(`${a.caminho}/`),
   );

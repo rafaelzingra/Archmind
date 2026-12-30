@@ -29,8 +29,9 @@ public class ProjetoController {
 
     private static final String SELECT =
             """
-            select p.id, p.nome, p.prazo, p.area_m2, p.etapa, p.tipo, p.local, p.marco_rotulo,
+            select p.id, p.nome, p.prazo, p.area_m2, p.etapa, p.tipo, p.local, p.marco_rotulo, p.arquivado_em,
                    c.id as c_id, c.nome as c_nome, c.email as c_email, c.telefone as c_telefone,
+                   c.arquivado_em as c_arquivado_em,
                    pl.arquivo_id as pl_arquivo, pl.numero as pl_versao, pl.nome as pl_nome
             from projeto p join cliente c on c.id = p.cliente_id
             left join lateral (
@@ -59,6 +60,8 @@ public class ProjetoController {
         cliente.put("nome", rs.getString("c_nome"));
         cliente.put("email", rs.getString("c_email"));
         cliente.put("telefone", rs.getString("c_telefone"));
+        java.time.OffsetDateTime cArq = rs.getObject("c_arquivado_em", java.time.OffsetDateTime.class);
+        cliente.put("arquivadoEm", cArq == null ? null : cArq.toString());
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", rs.getObject("id", UUID.class));
         m.put("nome", rs.getString("nome"));
@@ -70,6 +73,8 @@ public class ProjetoController {
         m.put("tipo", rs.getString("tipo"));
         m.put("local", rs.getString("local"));
         m.put("marcoRotulo", rs.getString("marco_rotulo"));
+        java.time.OffsetDateTime arq = rs.getObject("arquivado_em", java.time.OffsetDateTime.class);
+        m.put("arquivadoEm", arq == null ? null : arq.toString());
         UUID plArquivo = rs.getObject("pl_arquivo", UUID.class);
         if (plArquivo == null) {
             m.put("planta", null);
@@ -86,6 +91,12 @@ public class ProjetoController {
     public static Map<String, Object> projetoJson(JdbcTemplate jdbc, UUID id, UUID escritorio) {
         return jdbc.query(SELECT + " where p.id = ? and p.escritorio_id = ?", ProjetoController::mapear, id, escritorio)
                 .get(0);
+    }
+
+    private static void exigirAtivo(Map<String, Object> projeto) {
+        if (projeto.get("arquivadoEm") != null) {
+            throw new ApiException(HttpStatus.CONFLICT, "projeto_arquivado");
+        }
     }
 
     private static UUID uuidOuNulo(String s) {
@@ -106,11 +117,15 @@ public class ProjetoController {
     }
 
     @GetMapping("/api/projetos")
-    public List<Map<String, Object>> listar(@AuthenticationPrincipal UsuarioLogado u) {
+    public List<Map<String, Object>> listar(
+            @AuthenticationPrincipal UsuarioLogado u,
+            @org.springframework.web.bind.annotation.RequestParam(defaultValue = "false") boolean arquivados) {
         return jdbc.query(
-                SELECT + " where p.escritorio_id = ? order by p.prazo, p.nome, p.criado_em",
+                SELECT + " where p.escritorio_id = ? and (p.arquivado_em is not null) = ?"
+                        + " order by p.prazo, p.nome, p.criado_em",
                 ProjetoController::mapear,
-                u.escritorioId());
+                u.escritorioId(),
+                arquivados);
     }
 
     @GetMapping("/api/projetos/{id}")
@@ -138,10 +153,19 @@ public class ProjetoController {
         if (uuid == null) {
             throw new ApiException(HttpStatus.NOT_FOUND, "projeto_nao_encontrado");
         }
-        buscar(uuid, u.escritorioId());
+        exigirAtivo(buscar(uuid, u.escritorioId()));
         Map<String, String> erros = Validacao.novo();
         List<String> sets = new ArrayList<>();
         List<Object> args = new ArrayList<>();
+        if (corpo.containsKey("nome")) {
+            String nome = corpo.get("nome") instanceof String s ? s.trim() : "";
+            if (nome.isEmpty() || nome.length() > 120) {
+                erros.put("nome", "Informe o nome do projeto (até 120 caracteres)");
+            } else {
+                sets.add("nome = ?");
+                args.add(nome);
+            }
+        }
         prazoEArea(corpo, erros, sets, args);
         texto(corpo, "tipo", 60, "O tipo pode ter até 60 caracteres", erros, sets, args);
         texto(corpo, "local", 120, "O local pode ter até 120 caracteres", erros, sets, args);
@@ -264,6 +288,7 @@ public class ProjetoController {
             throw new ApiException(HttpStatus.NOT_FOUND, "projeto_nao_encontrado");
         }
         Map<String, Object> existente = buscar(uuid, u.escritorioId());
+        exigirAtivo(existente);
         Etapa proxima = atual.proxima();
         if (proxima == null) {
             if (Etapa.OBRA.name().equals(existente.get("etapa"))) {
@@ -280,6 +305,58 @@ public class ProjetoController {
         if (n == 0) {
             throw new ApiException(HttpStatus.CONFLICT, "etapa_desatualizada");
         }
+        return buscar(uuid, u.escritorioId());
+    }
+
+    @PostMapping(value = "/api/projetos/{id}/voltar", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public Map<String, Object> voltar(
+            @AuthenticationPrincipal UsuarioLogado u, @PathVariable String id, @RequestBody Avanco corpo) {
+        Etapa atual = Etapa.de(corpo.etapaAtual());
+        if (atual == null) {
+            throw ApiException.invalido(Map.of("etapaAtual", "Etapa inválida"));
+        }
+        UUID uuid = uuidOuNulo(id);
+        if (uuid == null) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "projeto_nao_encontrado");
+        }
+        Map<String, Object> existente = buscar(uuid, u.escritorioId());
+        exigirAtivo(existente);
+        if (!atual.name().equals(existente.get("etapa"))) {
+            throw new ApiException(HttpStatus.CONFLICT, "etapa_desatualizada");
+        }
+        Etapa anterior = atual.anterior();
+        if (anterior == null) {
+            throw new ApiException(HttpStatus.CONFLICT, "primeira_etapa");
+        }
+        int n = jdbc.update(
+                "update projeto set etapa = ? where id = ? and escritorio_id = ? and etapa = ? and arquivado_em is null",
+                anterior.name(),
+                uuid,
+                u.escritorioId(),
+                atual.name());
+        if (n == 0) {
+            throw new ApiException(HttpStatus.CONFLICT, "etapa_desatualizada");
+        }
+        return buscar(uuid, u.escritorioId());
+    }
+
+    @PostMapping("/api/projetos/{id}/arquivar")
+    public Map<String, Object> arquivar(@AuthenticationPrincipal UsuarioLogado u, @PathVariable String id) {
+        UUID uuid = uuidOuNulo(id);
+        if (uuid == null) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "projeto_nao_encontrado");
+        }
+        servico.arquivar(uuid, u.escritorioId());
+        return buscar(uuid, u.escritorioId());
+    }
+
+    @PostMapping("/api/projetos/{id}/restaurar")
+    public Map<String, Object> restaurar(@AuthenticationPrincipal UsuarioLogado u, @PathVariable String id) {
+        UUID uuid = uuidOuNulo(id);
+        if (uuid == null) {
+            throw new ApiException(HttpStatus.NOT_FOUND, "projeto_nao_encontrado");
+        }
+        servico.restaurar(uuid, u.escritorioId());
         return buscar(uuid, u.escritorioId());
     }
 }
