@@ -546,8 +546,11 @@ for (const [nome, viewport] of [
       await page.getByLabel("Comentário para o agente").fill("Pé-direito é 2,70");
       await page.getByRole("button", { name: "Está certo, fazer as propostas" }).click();
       await expect(page.getByText("Propostas pedidas ao agente")).toBeVisible();
+      await expect(page).toHaveURL(/\/estudio$/);
       await page.goto("/estudio/t12");
-      await page.getByLabel("Comentário para o agente").fill("A porta é mais à direita");
+      const comentario = page.getByLabel("Comentário para o agente");
+      await comentario.fill("A porta é mais à direita");
+      await expect(comentario).toHaveValue("A porta é mais à direita");
       await page.getByRole("button", { name: "Devolver com comentário" }).click();
       await expect(page).toHaveURL(/\/estudio$/);
       expect(enviados).toEqual([
@@ -561,8 +564,12 @@ for (const [nome, viewport] of [
     }) => {
       const enviados = await preparar(page, { trabalhos: [PROPOSTAS] });
       await page.goto("/estudio/t11");
-      await page.getByRole("radio", { name: "Escolher esta proposta" }).first().check();
-      await page.getByLabel("Comentário para o agente").fill("Mais luz");
+      const primeira = page.getByRole("radio", { name: "Escolher esta proposta" }).first();
+      await primeira.check();
+      await expect(primeira).toBeChecked();
+      const comentario = page.getByLabel("Comentário para o agente");
+      await comentario.fill("Mais luz");
+      await expect(comentario).toHaveValue("Mais luz");
       await page.getByRole("button", { name: "Devolver com comentário" }).click();
       await expect(page).toHaveURL(/\/estudio$/);
       expect(enviados).toEqual([{ acao: "devolver", corpo: { comentario: "Mais luz" } }]);
