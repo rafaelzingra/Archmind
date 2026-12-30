@@ -111,8 +111,8 @@ public class PonteController {
         Map<String, Object> t = jdbc.queryForObject(
                 """
                 select t.agente, t.pedido, t.instrucoes, t.rodada, t.comentario, t.fase_pedida, t.resultado::text as resultado,
-                       p.nome, p.etapa, p.area_m2, p.prazo
-                from trabalho_agente t join projeto p on p.id = t.projeto_id where t.id = ?
+                       t.projeto_id, p.nome, p.etapa, p.area_m2, p.prazo
+                from trabalho_agente t left join projeto p on p.id = t.projeto_id where t.id = ?
                 """,
                 (rs, n) -> {
                     Map<String, Object> m = new LinkedHashMap<>();
@@ -128,6 +128,10 @@ public class PonteController {
                     m.put("fasePedida", rs.getString("fase_pedida"));
                     String anterior = rs.getString("resultado");
                     m.put("anterior", anterior == null ? null : json.readTree(anterior));
+                    if (rs.getObject("projeto_id") == null) {
+                        m.put("projeto", null);
+                        return m;
+                    }
                     Map<String, Object> proj = new LinkedHashMap<>();
                     proj.put("nome", rs.getString("nome"));
                     proj.put("etapa", rs.getString("etapa"));

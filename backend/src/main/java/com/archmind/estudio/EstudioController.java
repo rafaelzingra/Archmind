@@ -56,7 +56,7 @@ public class EstudioController {
             """
             select t.id, t.agente, t.pedido, t.estado, t.rodada, t.comentario, t.passo, t.erro, t.criado_em,
                    t.resultado is not null as tem_resultado, p.id as p_id, p.nome as p_nome%s
-            from trabalho_agente t join projeto p on p.id = t.projeto_id
+            from trabalho_agente t left join projeto p on p.id = t.projeto_id
             """;
 
     /** A lista é consultada a cada poucos segundos e não leva as entregas, que têm o 3D inteiro. */
@@ -79,28 +79,42 @@ public class EstudioController {
         this.eventos = eventos;
     }
 
-    private Map<String, Object> resumo(java.sql.ResultSet rs) throws java.sql.SQLException {
+    static final String TITULO_SEM_CONTEUDO = "Sugestão de roteiros para o Instagram";
+
+    /** O trabalho do Instagram é conferido só pelo titular: para a equipe vão o estado e nada do conteúdo. */
+    private static boolean oculto(String agente, boolean titular) {
+        return !titular && Agente.INSTAGRAM.id().equals(agente);
+    }
+
+    private Map<String, Object> resumo(java.sql.ResultSet rs, boolean titular) throws java.sql.SQLException {
         Map<String, Object> m = new LinkedHashMap<>();
+        boolean oculto = oculto(rs.getString("agente"), titular);
         m.put("id", rs.getObject("id", UUID.class));
         m.put("agente", rs.getString("agente"));
-        m.put("titulo", rs.getString("pedido"));
+        m.put("titulo", oculto ? TITULO_SEM_CONTEUDO : rs.getString("pedido"));
         m.put("estado", rs.getString("estado"));
         m.put("passo", rs.getString("passo"));
         m.put("erro", rs.getString("erro"));
-        m.put("temResultado", rs.getBoolean("tem_resultado"));
-        m.put("projeto", Map.of("id", rs.getObject("p_id", UUID.class), "nome", rs.getString("p_nome")));
+        m.put("temResultado", !oculto && rs.getBoolean("tem_resultado"));
+        UUID projeto = rs.getObject("p_id", UUID.class);
+        m.put("projeto", projeto == null ? null : Map.of("id", projeto, "nome", rs.getString("p_nome")));
         return m;
     }
 
-    private Map<String, Object> completo(java.sql.ResultSet rs) throws java.sql.SQLException {
-        Map<String, Object> m = resumo(rs);
+    private Map<String, Object> completo(java.sql.ResultSet rs, boolean titular) throws java.sql.SQLException {
+        Map<String, Object> m = resumo(rs, titular);
+        boolean oculto = oculto(rs.getString("agente"), titular);
         m.put("rodada", rs.getInt("rodada"));
-        m.put("comentario", rs.getString("comentario"));
+        m.put("comentario", oculto ? null : rs.getString("comentario"));
         String resultado = rs.getString("resultado");
-        m.put("resultado", resultado == null ? null : json.readTree(resultado));
-        m.put("decisoes", json.readTree(rs.getString("decisoes")));
-        m.put("escolha", rs.getString("escolha"));
+        m.put("resultado", oculto || resultado == null ? null : json.readTree(resultado));
+        m.put("decisoes", oculto ? json.createObjectNode() : json.readTree(rs.getString("decisoes")));
+        m.put("escolha", oculto ? null : rs.getString("escolha"));
         return m;
+    }
+
+    private static boolean titular(UsuarioLogado u) {
+        return "TITULAR".equals(u.papel());
     }
 
     private static UUID uuidOu404(String id, String erro) {
@@ -112,10 +126,14 @@ public class EstudioController {
     }
 
     private Map<String, Object> buscar(UUID id, UUID escritorio, boolean travar) {
+        return buscar(id, escritorio, travar, true);
+    }
+
+    private Map<String, Object> buscar(UUID id, UUID escritorio, boolean travar, boolean titular) {
         return jdbc
                 .query(
                         COMPLETO + " where t.id = ? and t.escritorio_id = ?" + (travar ? " for update of t" : ""),
-                        (rs, n) -> completo(rs),
+                        (rs, n) -> completo(rs, titular),
                         id,
                         escritorio)
                 .stream()
@@ -125,7 +143,11 @@ public class EstudioController {
 
     /** Trava a linha e confere o estado, para dois cliques seguidos não valerem duas vezes. */
     private Map<String, Object> exigir(String id, UsuarioLogado u, String estado) {
-        Map<String, Object> t = buscar(uuidOu404(id, "trabalho_nao_encontrado"), u.escritorioId(), true);
+        Map<String, Object> t = buscar(uuidOu404(id, "trabalho_nao_encontrado"), u.escritorioId(), true, false);
+        if (Agente.INSTAGRAM.id().equals(t.get("agente"))) {
+            // A tela Instagram decide; o "tentar" daqui reativaria um FALHOU e furaria o pedido único
+            throw new ApiException(HttpStatus.CONFLICT, "use_instagram");
+        }
         if (!estado.equals(t.get("estado"))) {
             throw new ApiException(HttpStatus.CONFLICT, "estado_mudou");
         }
@@ -147,7 +169,7 @@ public class EstudioController {
                 "trabalhos",
                 jdbc.query(
                         LISTA + " where t.escritorio_id = ? order by t.criado_em desc, t.id",
-                        (rs, n) -> resumo(rs),
+                        (rs, n) -> resumo(rs, titular(u)),
                         u.escritorioId()));
         r.put("sugestoes", sugestoes(u.escritorioId()));
         List<OffsetDateTime> sinal =
@@ -162,6 +184,9 @@ public class EstudioController {
     private Map<String, Object> sugestoes(UUID escritorio) {
         Map<String, Object> saida = new LinkedHashMap<>();
         for (Agente a : Agente.values()) {
+            if (a.etapas().isEmpty()) {
+                continue;
+            }
             String marcas = String.join(", ", a.etapas().stream().map(e -> "?").toList());
             List<Object> args = new ArrayList<>(List.of(escritorio));
             args.addAll(a.etapas());
@@ -189,7 +214,7 @@ public class EstudioController {
 
     @GetMapping("/api/estudio/trabalhos/{id}")
     public Map<String, Object> abrir(@AuthenticationPrincipal UsuarioLogado u, @PathVariable String id) {
-        Map<String, Object> t = buscar(uuidOu404(id, "trabalho_nao_encontrado"), u.escritorioId(), false);
+        Map<String, Object> t = buscar(uuidOu404(id, "trabalho_nao_encontrado"), u.escritorioId(), false, titular(u));
         Agente proximo = Agente.de((String) t.get("agente")).proximo();
         if (proximo != null && "PRONTO".equals(t.get("estado"))) {
             t.put("proximo", Map.of("agente", proximo.id(), "jaPedido", jaPedido(t, proximo)));
@@ -233,7 +258,7 @@ public class EstudioController {
     public ResponseEntity<Map<String, Object>> pedir(
             @AuthenticationPrincipal UsuarioLogado u, @RequestBody NovoTrabalho corpo) {
         Map<String, String> erros = Validacao.novo();
-        if (Agente.de(corpo.agente()) == null) {
+        if (Agente.de(corpo.agente()) == null || Agente.de(corpo.agente()).semProjeto()) {
             erros.put("agente", "Escolha um agente");
         }
         String pedido = corpo.pedido() == null ? "" : corpo.pedido().trim();
