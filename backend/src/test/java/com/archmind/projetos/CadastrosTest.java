@@ -166,7 +166,9 @@ class CadastrosTest extends AcessoBase {
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].arquivadoEm").isNotEmpty());
         mvc.perform(getCom("/api/projetos/" + p, c)).andExpect(status().isOk());
+        mvc.perform(getCom("/api/projetos/" + p, c)).andExpect(jsonPath("$.cliente.arquivadoEm").doesNotExist());
         mvc.perform(postJson("/api/clientes/" + cli + "/arquivar", Map.of(), c)).andExpect(status().isOk());
+        mvc.perform(getCom("/api/projetos/" + p, c)).andExpect(jsonPath("$.cliente.arquivadoEm").isNotEmpty());
         mvc.perform(postJson("/api/projetos/" + p + "/restaurar", Map.of(), c))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.arquivadoEm").doesNotExist());

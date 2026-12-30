@@ -263,7 +263,7 @@ export default function Projeto() {
       setAcao(null)
       setNaoEncontrado(true)
     } else if (r.status === 409 && motivo === 'agente_trabalhando') {
-      setErroAcao('Há um agente trabalhando neste projeto. Espere ele terminar e tente de novo')
+      setErroAcao('Este projeto tem um agente trabalhando. Espere ele terminar ou recuse o trabalho')
     } else if (r.status === 409) {
       setAcao(null)
       await carregar()
@@ -386,10 +386,12 @@ export default function Projeto() {
           titulo={acao === 'voltar' ? 'Voltar etapa' : acao === 'arquivar' ? 'Arquivar projeto' : 'Trazer de volta'}
           texto={
             acao === 'voltar' && anterior
-              ? `O projeto volta para ${ROTULO_ETAPA[anterior]}. Nada é apagado.`
+              ? `Voltar de ${ROTULO_ETAPA[projeto.etapa]} para ${ROTULO_ETAPA[anterior]}. Arquivos, trabalhos dos agentes, tarefas e contas ficam como estão.`
               : acao === 'arquivar'
                 ? 'O projeto sai das listas e fica só para consulta. Dá para trazer de volta depois.'
-                : 'O projeto volta para as listas, do jeito que estava.'
+                : projeto.cliente.arquivadoEm
+                  ? `O projeto volta para as listas, do jeito que estava. O cliente ${c.nome} também volta, porque está arquivado.`
+                  : 'O projeto volta para as listas, do jeito que estava.'
           }
           rotulo={acao === 'voltar' ? 'Voltar etapa' : acao === 'arquivar' ? 'Arquivar' : 'Trazer de volta'}
           erro={erroAcao}
@@ -435,7 +437,7 @@ export default function Projeto() {
 
       <div id="painel-projeto" role="tabpanel" aria-labelledby={`aba-${aba}`}>
         {aba === 'arquivos' && <AbaArquivos projeto={projeto} aoMudarProjeto={setProjeto} />}
-        {aba === 'agentes' && <AbaAgentes projetoId={projeto.id} />}
+        {aba === 'agentes' && <AbaAgentes projetoId={projeto.id} somenteLeitura={arquivado} />}
         {aba === 'financeiro' && <FinanceiroProjeto projeto={projeto} />}
         {aba === 'resumo' && <VisaoGeralProjeto projeto={projeto} />}
       </div>

@@ -93,8 +93,9 @@ function ArquivarCliente({
     setEnviando(false)
     if (r.status === 200) aoArquivar()
     else if (r.status === 409 && r.corpo?.erro === 'cliente_com_projeto_ativo') {
-      setErro('Este cliente ainda tem projeto ativo. Arquive o projeto antes:')
-      setProjetos(r.corpo.projetos ?? [])
+      const lista: Recusa[] = r.corpo.projetos ?? []
+      setErro(lista.length === 1 ? 'Este cliente ainda tem o projeto' : 'Este cliente ainda tem os projetos')
+      setProjetos(lista)
     } else setErro(MSG_ERRO_GERAL)
   }
 
@@ -103,16 +104,15 @@ function ArquivarCliente({
       <p>{cliente.nome} sai da lista e das escolhas. Dá para trazer de volta depois.</p>
       {erro && (
         <div role="alert" className="erro-form">
-          <p>{erro}</p>
-          {projetos.length > 0 && (
-            <ul>
-              {projetos.map((p) => (
-                <li key={p.id}>
-                  <Link to={`/projetos/${p.id}`}>{p.nome}</Link>
-                </li>
-              ))}
-            </ul>
-          )}
+          <p>
+            {erro}
+            {projetos.map((p, i) => (
+              <span key={p.id}>
+                {i === 0 ? ' ' : i === projetos.length - 1 ? ' e ' : ', '}
+                <Link to={`/projetos/${p.id}`}>{p.nome}</Link>
+              </span>
+            ))}
+          </p>
         </div>
       )}
       <div className="acoes">

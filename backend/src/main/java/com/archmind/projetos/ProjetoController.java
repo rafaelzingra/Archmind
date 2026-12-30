@@ -31,6 +31,7 @@ public class ProjetoController {
             """
             select p.id, p.nome, p.prazo, p.area_m2, p.etapa, p.tipo, p.local, p.marco_rotulo, p.arquivado_em,
                    c.id as c_id, c.nome as c_nome, c.email as c_email, c.telefone as c_telefone,
+                   c.arquivado_em as c_arquivado_em,
                    pl.arquivo_id as pl_arquivo, pl.numero as pl_versao, pl.nome as pl_nome
             from projeto p join cliente c on c.id = p.cliente_id
             left join lateral (
@@ -59,6 +60,8 @@ public class ProjetoController {
         cliente.put("nome", rs.getString("c_nome"));
         cliente.put("email", rs.getString("c_email"));
         cliente.put("telefone", rs.getString("c_telefone"));
+        java.time.OffsetDateTime cArq = rs.getObject("c_arquivado_em", java.time.OffsetDateTime.class);
+        cliente.put("arquivadoEm", cArq == null ? null : cArq.toString());
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("id", rs.getObject("id", UUID.class));
         m.put("nome", rs.getString("nome"));

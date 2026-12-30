@@ -72,7 +72,7 @@ for (const [nome, viewport] of [
       await semRolagem(page)
       await page.getByRole('button', { name: 'Voltar para Anteprojeto' }).click()
       const janela = page.getByRole('dialog', { name: 'Voltar etapa' })
-      await expect(janela).toContainText('O projeto volta para Anteprojeto. Nada é apagado.')
+      await expect(janela).toContainText('Voltar de Executivo para Anteprojeto. Arquivos, trabalhos dos agentes, tarefas e contas ficam como estão.')
       await janela.getByRole('button', { name: 'Cancelar' }).click()
       await expect(janela).toHaveCount(0)
       expect(chamadas).toEqual([])
@@ -112,7 +112,7 @@ for (const [nome, viewport] of [
       await page.getByRole('button', { name: 'Arquivar' }).click()
       const janela = page.getByRole('dialog', { name: 'Arquivar projeto' })
       await janela.getByRole('button', { name: 'Arquivar' }).click()
-      await expect(janela.getByRole('alert')).toContainText('Há um agente trabalhando neste projeto')
+      await expect(janela.getByRole('alert')).toContainText('Este projeto tem um agente trabalhando. Espere ele terminar ou recuse o trabalho')
       recusar = false
       await janela.getByRole('button', { name: 'Arquivar' }).click()
       await expect(page).toHaveURL(/\/projetos$/)
@@ -133,6 +133,28 @@ for (const [nome, viewport] of [
       await expect(page.getByRole('button', { name: 'Arquivar' })).toBeVisible()
       await expect(page.getByText('Projeto arquivado em')).toHaveCount(0)
       expect(chamadas.map((c) => c.url)).toEqual(['/api/projetos/p1/restaurar'])
+    })
+
+    test('US3: trazer de volta projeto de cliente arquivado avisa que o cliente volta junto', async ({ page }) => {
+      await preparar(page, {
+        arquivadoEm: '2026-12-30T10:00:00Z',
+        cliente: { ...MARIA, arquivadoEm: '2026-12-29T10:00:00Z' },
+      })
+      await page.goto('/projetos/p1')
+      await page.getByRole('button', { name: 'Trazer de volta' }).click()
+      await expect(page.getByRole('dialog')).toContainText('O cliente Maria Souza também volta, porque está arquivado.')
+    })
+
+    test('US2: projeto arquivado não oferece criar nada nas abas', async ({ page }) => {
+      await preparar(page, { arquivadoEm: '2026-12-30T10:00:00Z' })
+      await page.route('**/api/tarefas', (route) => route.fulfill({ json: [] }))
+      await page.goto('/projetos/p1')
+      await expect(page.getByRole('button', { name: 'Nova tarefa' })).toHaveCount(0)
+      await page.getByRole('tab', { name: 'Arquivos' }).click()
+      await expect(page.getByRole('button', { name: 'Enviar arquivo' })).toHaveCount(0)
+      await page.getByRole('tab', { name: 'Agentes' }).click()
+      await expect(page.getByRole('heading', { name: 'Trabalhos dos agentes' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Pedir trabalho' })).toHaveCount(0)
     })
 
     test('US1: editar dados grava o cliente e depois o projeto com o nome novo', async ({ page }) => {
@@ -238,7 +260,7 @@ for (const [nome, viewport] of [
       await page.getByRole('listitem').filter({ hasText: 'Maria Souza Lima' }).getByRole('button', { name: 'Arquivar' }).click()
       await page.getByRole('dialog').getByRole('button', { name: 'Arquivar' }).click()
       const alerta = page.getByRole('dialog').getByRole('alert')
-      await expect(alerta).toContainText('ainda tem projeto ativo')
+      await expect(alerta).toContainText('Este cliente ainda tem os projetos')
       await expect(alerta).toContainText('Casa Jatobá')
       await expect(alerta).toContainText('Loft')
       await page.getByRole('dialog').getByRole('button', { name: 'Cancelar' }).click()
