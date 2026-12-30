@@ -46,6 +46,13 @@
 - **B:** o `ligar.mjs` abre cada link e confere a resposta.
 - **Resposta:** Decidido no modo autônomo (2026-12-29), revisar: opção A. Alternativas: B (loja bloqueia robô e o link que abre no navegador dela falharia no teste; também colocaria o `ligar.mjs` em rede aberta).
 
+### Q7 - De onde vem a "uma cor do projeto" do rodapé?
+
+- **A (recomendada):** cor fixa do estúdio no CSS do modelo. O projeto não tem cor no sistema, e assim não há coluna, migration nem dado novo.
+- **B:** cor derivada do id do projeto.
+- **C:** a arquiteta ou o agente escolhe a cor (hexadecimal validado na capa).
+- **Resposta:** Decidido no modo autônomo (2026-12-29), revisar: opção A. Alternativas: B (cor diferente a cada projeto sem ela ter escolhido, e pode sair feia), C (pergunta a mais e mais um campo para validar; pode entrar depois, sem mudar o resto).
+
 ## Riscos
 
 - **K1:** o agente errar medida ou preço mesmo com a regra. Mitigação: caderno é rascunho até ela aprovar; "a definir" no lugar de palpite; asterisco nas medidas a confirmar; teste real olhando prancha por prancha.

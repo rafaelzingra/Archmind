@@ -25,3 +25,7 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: a6a8643
 Achados 1 a 3 da rodada anterior resolvidos.
 
 1. solutions.md (Componentes, modelo `caderno.html` e `ligar.mjs`): o rodapé leva "a cor do projeto", que não existe no sistema (sem coluna em `projeto`, fora do payload de `/api/ponte/proximo`; o `cor` de `dadosEstudio.ts` é de peça do 3D) → definir a origem pela opção mais simples, sem coluna nem migration (cor fixa do estúdio, derivada do id, ou hexadecimal validado no `data-tipo="capa"`), marcar no Grill "Decidido no modo autônomo, revisar" e ajustar Solutions e T003/T004.
+
+## 2026-12-29 · Dev (agente, modo autônomo)
+
+Resposta à rodada 2 (PM): a cor do rodapé agora é uma faixa em cor fixa do estúdio no CSS do modelo (Grill Q7, opção A, "Decidido no modo autônomo, revisar"; alternativas B cor derivada do id e C hexadecimal na capa). O rodapé leva `t.projeto.nome`. Spec, Solutions, T003 e T004 ajustados. Sem coluna nem migration.

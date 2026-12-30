@@ -41,7 +41,7 @@ Como arquiteta, quero uma lista de compras de produtos reais, para o cliente com
 
 ### US5 - Pranchas que dá para usar (P1)
 
-1. **Dado** o caderno, **então** toda página é A3 deitada, com margem, rodapé do projeto (uma cor do projeto), número da prancha e escala dos desenhos.
+1. **Dado** o caderno, **então** toda página é A3 deitada, com margem, rodapé com o nome do projeto e uma faixa na cor do estúdio, número da prancha e escala dos desenhos.
 2. **Dado** os tipos de prancha do roadmap, **então** o agente inclui os que o projeto pede. Capa, Compras e Montagem sempre entram.
 3. **Dado** um desenho com escala "1:50", **quando** impresso em A3, **então** 1 mm no papel vale 50 mm no desenho.
 4. **Dado** texto cortado, prancha que passa da página, página vazia ou link fora da lista, **então** o `ligar.mjs` recusa e devolve o erro ao agente, que vê as páginas em imagem e corrige antes de entregar.
@@ -68,7 +68,7 @@ Como arquiteta, quero uma lista de compras de produtos reais, para o cliente com
 
 ## Interface
 
-- **Referência:** sem protótipo. Fundo branco, uma cor do projeto no rodapé, linhas finas, cotas em cor de destaque, tabelas leves. Na tela, o leitor de PDF da revisão de executivos.
+- **Referência:** sem protótipo. Fundo branco, uma cor fixa do estúdio no rodapé, linhas finas, cotas em cor de destaque, tabelas leves. Na tela, o leitor de PDF da revisão de executivos.
 - **Ações principais:** o leitor com o caderno, "Baixar o caderno (PDF)", "Devolver com comentário" e "Aprovar" (ou a escolha da 041, se houver).
 - **Vazio, carregando e erro:** "Carregando o caderno..." enquanto abre; se o PDF não abrir, "Não consegui abrir o caderno. Tente baixar." com o botão de baixar. No celular o leitor ocupa a largura e rola na vertical, sem rolagem lateral da tela.
 
