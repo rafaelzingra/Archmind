@@ -1,8 +1,8 @@
-import { lazy, Suspense, useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { chamar, MSG_ERRO_GERAL } from '../api'
 import { useSessao } from '../sessao'
-import { agente, MSG_MUDOU, useEstudio, type Achado, type Decisao, type Proposta, type Resultado, type TrabalhoCompleto } from './dadosEstudio'
+import { agente, MSG_EXCLUIDO, MSG_MUDOU, useEstudio, type Achado, type Decisao, type Proposta, type Resultado, type TrabalhoCompleto } from './dadosEstudio'
 import Cena from './Cena'
 import Janela from './Janela'
 import ParaEExcluir from './ParaEExcluir'
@@ -364,14 +364,20 @@ export default function Trabalho() {
   // Sem escolha dela, o próximo agente começa, a não ser que já tenha sido chamado
   const [escolha, setEscolha] = useState<boolean | null>(null)
   const [proposta, setProposta] = useState<string | null>(null)
+  const jaCarregou = useRef(false)
 
   const carregar = useCallback(async () => {
     const r = await chamar(`/api/estudio/trabalhos/${encodeURIComponent(id ?? '')}`)
     if (r.status === 200) {
+      jaCarregou.current = true
       setT(r.corpo)
       setFalha('')
+    } else if (r.status === 404 && jaCarregou.current) {
+      // Excluído em outra janela enquanto este estava aberto
+      dizer(MSG_EXCLUIDO)
+      navegar('/estudio')
     } else setFalha(r.status === 404 ? 'nao-achou' : 'erro')
-  }, [id])
+  }, [id, navegar])
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -477,7 +483,10 @@ export default function Trabalho() {
               Tentar de novo
             </button>
           )}
-          <ParaEExcluir t={t} aoMudar={depoisDeParar} aoExcluir={() => navegar('/estudio')} />
+          <ParaEExcluir t={t} aoMudar={depoisDeParar} aoExcluir={() => {
+              void atualizar()
+              navegar('/estudio')
+            }} />
         </div>
       </header>
 

@@ -87,6 +87,7 @@ export default function Estudio() {
                     {ROTULO_ESTADO[t.estado]}
                     {(t.estado === 'ANDANDO' || t.estado === 'DEVOLVIDO') && t.passo && <span>{t.passo}</span>}
                     {t.estado === 'FALHOU' && t.erro && <span>{t.erro}</span>}
+                    {t.estado === 'PARADO' && <span>Você parou este trabalho.</span>}
                   </div>
                   <div className="trabalho-acao">
                     <AcaoDoTrabalho t={t} aoMudar={atualizar} />

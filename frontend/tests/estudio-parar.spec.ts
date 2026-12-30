@@ -64,6 +64,7 @@ for (const [nome, viewport] of [
       await expect(itens(page).first()).toContainText("Em andamento");
       await page.getByRole("button", { name: "Parar: Volume da recepção" }).click();
       await expect(itens(page).first()).toContainText("Parado");
+      await expect(itens(page).first()).toContainText("Você parou este trabalho.");
       expect(chamadas).toContain("POST t1/parar");
       await expect(page.getByRole("button", { name: "Parar: Volume da recepção" })).toHaveCount(0);
       await expect(page.getByRole("button", { name: "Excluir: Volume da recepção" })).toBeVisible();
@@ -127,6 +128,16 @@ for (const [nome, viewport] of [
       await page.getByRole("dialog").getByRole("button", { name: "Excluir", exact: true }).click();
       await expect(page).toHaveURL(/\/estudio$/);
       await expect(page.getByText("Trabalho excluído")).toBeVisible();
+    });
+
+    test("trabalho excluído em outra janela: a tela diz e volta à lista", async ({ page }) => {
+      await preparar(page, { trabalhos: [ANDANDO] });
+      await page.goto("/estudio/t1");
+      await expect(page.getByRole("button", { name: "Parar: Volume da recepção" })).toBeVisible();
+      await page.route("**/api/estudio/trabalhos/t1**", (route) => route.fulfill({ status: 404, json: { erro: "trabalho_nao_encontrado" } }));
+      await page.getByRole("button", { name: "Parar: Volume da recepção" }).click();
+      await expect(page).toHaveURL(/\/estudio$/);
+      await expect(page.getByText("Este trabalho foi excluído").first()).toBeVisible();
     });
 
     test("na tela do trabalho andando: Parar e Parar e excluir", async ({ page }) => {

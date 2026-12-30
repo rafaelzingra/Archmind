@@ -55,8 +55,9 @@ export default function ParaEExcluir({ t, aoMudar, aoExcluir, simples }: Props) 
     }
     setConfirmando(false)
     dizer(r.msg)
-    await aoMudar()
-    aoExcluir?.()
+    // Quem sai da tela depois de excluir não recarrega o trabalho que já não existe
+    if (aoExcluir) aoExcluir()
+    else await aoMudar()
     return ''
   }
 

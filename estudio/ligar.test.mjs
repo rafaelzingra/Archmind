@@ -115,7 +115,7 @@ const CADERNO = ['capa', 'compras', 'montagem']
   .join('')
 
 /** Pasta com o programa copiado, um "claude" de mentira em JavaScript e o servidor do sistema, que guarda o que recebe. */
-async function ambienteDoCaderno(t, { navegador = null, agente = 'projeto-executivo', cenas = ['quebrada', 'boa'] } = {}) {
+async function ambienteDoCaderno(t, { navegador = null, agente = 'projeto-executivo', cenas = ['quebrada', 'boa'], caderno409 = false } = {}) {
   const pasta = mkdtempSync(join(tmpdir(), 'estudio-'))
   for (const f of ['ligar.mjs', 'trabalho.mjs', 'fotos.mjs', 'caderno.mjs', 'processos.mjs', 'caderno.html', 'caderno.md', 'cena.md']) cpSync(fileURLToPath(new URL(f, import.meta.url)), join(pasta, f))
   cpSync(fileURLToPath(new URL('.claude', import.meta.url)), join(pasta, '.claude'), { recursive: true })
@@ -142,7 +142,7 @@ console.log(JSON.stringify({ type: 'result', is_error: false, result: 'fim' }))`
     writeFileSync(join(pasta, 'navegador'), `#!${process.execPath}\n${navegador(pasta)}`)
     chmodSync(join(pasta, 'navegador'), 0o755)
   }
-  const recebido = { caderno: null, resultado: null, falha: null, cadernoAntes: false }
+  const recebido = { caderno: null, resultado: null, falha: null, cadernoAntes: false, cadernoTentado: false }
   let dado = false
   let pronto
   const fim = new Promise((r) => (pronto = r))
@@ -152,7 +152,11 @@ console.log(JSON.stringify({ type: 'result', is_error: false, result: 'fim' }))`
     q.on('end', () => {
       const corpo = Buffer.concat(partes)
       if (q.url === '/palco.html') return r.writeHead(200).end('<!doctype html>')
-      if (/\/caderno\?vez=v1$/.test(q.url)) recebido.caderno = corpo
+      if (/\/caderno\?vez=v1$/.test(q.url)) {
+        recebido.caderno = corpo
+        recebido.cadernoTentado = true
+        if (caderno409) return r.writeHead(409).end()
+      }
       if (/\/resultado$/.test(q.url)) {
         recebido.resultado = JSON.parse(corpo.toString('utf8')).resultado
         recebido.cadernoAntes = recebido.caderno !== null
@@ -263,12 +267,16 @@ const aguardar = async (condicao, ms) => {
 }
 
 /** Programa copiado, "claude" de mentira (JavaScript) e um servidor do sistema que responde o que o teste mandar. */
-async function ambienteDeParar(t, { codigoDoClaude, responder }) {
+async function ambienteDeParar(t, { codigoDoClaude, responder, agente = 'arquitetura', navegador = null }) {
   const pasta = mkdtempSync(join(tmpdir(), 'estudio-'))
   for (const f of ['ligar.mjs', 'trabalho.mjs', 'fotos.mjs', 'caderno.mjs', 'processos.mjs', 'cena.md']) cpSync(fileURLToPath(new URL(f, import.meta.url)), join(pasta, f))
   writeFileSync(join(pasta, 'claude-falso.js'), `const fs = require('fs')
 if (process.argv.includes('--version')) { console.log('teste'); process.exit(0) }
 ${codigoDoClaude}`)
+  if (navegador) {
+    writeFileSync(join(pasta, 'navegador'), `#!${process.execPath}\n${navegador}`)
+    chmodSync(join(pasta, 'navegador'), 0o755)
+  }
   const claude = join(pasta, 'claude-falso.js')
   if (windows) writeFileSync(join(pasta, 'claude.cmd'), `@"${process.execPath}" "${claude}" %*\r\n`)
   else {
@@ -284,7 +292,7 @@ ${codigoDoClaude}`)
         visto.proximo++
         if (visto.proximo > 1) return r.writeHead(204).end()
         return r.writeHead(200, { 'Content-Type': 'application/json' }).end(
-          JSON.stringify({ id: 't1', vez: 'v1', agente: 'arquitetura', agenteNome: 'Agente', pedido: 'Sala', rodada: 1, comentario: null, anterior: null, projeto: { nome: 'Casa', etapa: 'ANTEPROJETO' }, arquivos: [], entregas: [] }),
+          JSON.stringify({ id: 't1', vez: 'v1', agente, agenteNome: 'Agente', pedido: 'Sala', rodada: 1, comentario: null, anterior: null, projeto: { nome: 'Casa', etapa: 'ANTEPROJETO' }, arquivos: [], entregas: [] }),
         )
       }
       if (q.url.endsWith('/resultado')) visto.resultado++
@@ -296,6 +304,7 @@ ${codigoDoClaude}`)
   const endereco = `http://127.0.0.1:${servidor.address().port}`
   const caminho = Object.keys(process.env).find((k) => k.toUpperCase() === 'PATH') ?? 'PATH'
   const env = { ...process.env, [caminho]: `${pasta}${windows ? ';' : ':'}${process.env[caminho]}`, ARCHMIND_URL: endereco, ARCHMIND_TELA: endereco }
+  if (navegador) env.ARCHMIND_NAVEGADOR = join(pasta, 'navegador')
   const p = spawn(process.execPath, [join(pasta, 'ligar.mjs')], { env, stdio: 'ignore' })
   t.after(async () => {
     const saiu = new Promise((r) => p.once('close', r))
@@ -337,4 +346,36 @@ console.log(JSON.stringify({ type: 'result', is_error: false, result: 'fim' }))`
   assert.ok(await aguardar(() => !existsSync(join(a.pasta, 'trabalhos', 't1')), 8000), 'a pasta do trabalho foi apagada')
   assert.ok(await aguardar(() => a.visto.proximo >= 2, 8000))
   assert.equal(a.visto.falha, 0)
+})
+
+test('parar durante o 3D: o navegador falso e o processo que ele abriu são encerrados', { timeout: 60_000, skip: windows && 'o navegador falso é um script com shebang' }, async (t) => {
+  const pasta0 = mkdtempSync(join(tmpdir(), 'pids-'))
+  t.after(() => rmSync(pasta0, { recursive: true, force: true }))
+  const pids = join(pasta0, 'pids')
+  const a = await ambienteDeParar(t, {
+    agente: 'design-3d',
+    codigoDoClaude: `fs.writeFileSync('resultado.json', JSON.stringify({ resumo: 'Sala' }))
+fs.writeFileSync('cena.js', 'export default function montar(k) { /* boa */ }')
+console.log(JSON.stringify({ type: 'result', is_error: false, result: 'fim' }))`,
+    navegador: `const fs = require('fs')
+const neto = require('child_process').spawn(process.execPath, ['-e', 'setTimeout(() => {}, 60000)'], { stdio: 'ignore' })
+fs.writeFileSync(${JSON.stringify(pids)}, process.pid + ',' + neto.pid)
+setTimeout(() => {}, 60000)`,
+    responder: (url) => (url.endsWith('/passo') ? 409 : 204),
+  })
+  assert.ok(await aguardar(() => existsSync(pids), 20_000), 'o navegador falso subiu')
+  const [navegador, neto] = readFileSync(pids, 'utf8').split(',').map(Number)
+  assert.ok(await aguardar(() => !vivoPid(navegador) && !vivoPid(neto), 8000), 'o navegador e o processo dele saíram')
+  assert.ok(await aguardar(() => !existsSync(join(a.pasta, 'trabalhos', 't1')), 8000), 'a pasta do trabalho foi apagada')
+  assert.equal(a.visto.resultado, 0)
+  assert.equal(a.visto.falha, 0)
+})
+
+test('parar durante o envio do caderno: 409 no PDF não vira falha e a pasta é apagada', { timeout: 180_000, skip: !acharNavegador() && 'sem Edge nem Chrome' }, async (t) => {
+  const a = await ambienteDoCaderno(t, { caderno409: true })
+  assert.ok(await aguardar(() => a.recebido.cadernoTentado, 150_000), 'o PDF foi enviado')
+  assert.ok(await aguardar(() => !existsSync(join(a.pasta, 'trabalhos', 't1')), 10_000), 'a pasta do trabalho foi apagada')
+  await new Promise((r) => setTimeout(r, 1000))
+  assert.equal(a.recebido.falha, null)
+  assert.equal(a.recebido.resultado, null)
 })

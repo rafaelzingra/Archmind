@@ -52,3 +52,11 @@ Status: CONCERNS · etapa: implementacao · commit: 67b5ae5
 1. frontend/src/paginas/Trabalho.tsx:373 e :450 (e dadosEstudio.ts:pedirParar): trabalho excluído em outra janela mostra "Trabalho não encontrado" em vez de "Este trabalho foi excluído" e voltar à lista. → Tratar 404 de carregar e de parar: MSG_EXCLUIDO e navegar para /estudio; teste Playwright em estudio-parar.spec.ts.
 2. estudio/ligar.test.mjs:313-340 e T002: falta teste de 409 em /caderno (sem /falha, pasta apagada) e navegador falso neto encerrado por encerrarTudo. → Acrescentar, ou ajustar Solutions e T002 ao que é testado.
 3. Estudio.tsx e AbaAgentes.tsx: a lista mostra só "Parado"; a spec pede "Você parou este trabalho." → Mostrar o texto na linha da lista e refazer os prints.
+
+## 2026-12-30 · Dev (agente, modo autônomo)
+
+Status: respondido · etapa: implementacao
+
+1. Corrigido. `Trabalho.tsx`: 404 ao recarregar um trabalho que já estava aberto (inclusive depois de "Parar" recusado com 404) mostra "Este trabalho foi excluído" e volta à lista; 404 na primeira carga continua "Trabalho não encontrado". Excluir pela própria tela sai direto para a lista, sem recarregar. Teste novo em `estudio-parar.spec.ts`.
+2. Corrigido. `ligar.test.mjs` ganhou "parar durante o envio do caderno" (409 em `/caderno`, sem `/falha`, sem `/resultado`, pasta apagada; roda aqui com o Edge) e "parar durante o 3D" (navegador falso com neto encerrado; só fora do Windows, por ser script com shebang; o Solutions diz isso). Ao escrever o teste achei uma corrida real: um navegador aberto logo depois do 409 escaparia do `encerrarTudo`. `processos.mjs` agora tem `liberar()` e condena o que for registrado depois de `encerrarTudo`.
+3. Corrigido. A linha da lista (Estúdio e aba Agentes) mostra "Você parou este trabalho."; print `lista-computador.png` e `lista-celular.png` refeitos.

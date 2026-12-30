@@ -8,7 +8,7 @@ import { createInterface } from 'node:readline'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { gerarCaderno, lerCaderno } from './caderno.mjs'
 import { acharNavegador, fotografar } from './fotos.mjs'
-import { encerrar, encerrarTudo, grupo, registrar } from './processos.mjs'
+import { encerrar, encerrarTudo, grupo, liberar, registrar } from './processos.mjs'
 import {
   FOTOS_MAXIMO_BYTES,
   montarPedido,
@@ -208,6 +208,7 @@ function apagarPasta(pasta) {
 }
 
 async function trabalhar(t) {
+  liberar()
   const pasta = join(aqui, 'trabalhos', t.id)
   rmSync(pasta, { recursive: true, force: true })
   mkdirSync(pasta, { recursive: true })
