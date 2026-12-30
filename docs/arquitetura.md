@@ -54,7 +54,7 @@ Não há. O dono cancelou a publicação na AWS (Feature 010) em 30/12/2026: o s
 
 - **AWS:** não crie recurso nem configure conta. `infra/`, `scripts/deploy/`, os workflows de deploy e o guia `docs/deploy.md` ficam guardados e desligados: sem as variáveis no GitHub, nada é publicado.
 - **Segredos:** no `.env` do computador. Nunca no repositório.
-- **Backup:** não é automático. Copie o banco com `pg_dump` antes de cada atualização.
+- **Backup:** não é automático, porque os dados ainda são de teste. Quando o uso real começar, passa a ser semanal (Feature 043).
 
 ## Fora desta fase
 
