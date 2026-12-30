@@ -1,15 +1,15 @@
 // Caderno executivo: confere o caderno.html do agente, monta no modelo e gera o PDF A3 e uma imagem por prancha
 // no Edge ou Chrome deste computador. O HTML é conteúdo de agente: nada dele roda (ver lerCaderno e a CSP).
-import { spawn, spawnSync } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { randomBytes, randomUUID } from 'node:crypto'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { encerrar, grupo, registrar } from './processos.mjs'
 
 const aqui = dirname(fileURLToPath(import.meta.url))
-const windows = process.platform === 'win32'
 
 export const TIPOS = ['capa', 'retirada', 'planta', 'paredes', 'pintura', 'teto', 'marcenaria', 'compras', 'montagem', 'aparelhos']
 export const PRANCHAS_MINIMO = 3
@@ -134,14 +134,13 @@ export function contarPaginas(pdf) {
 
 function rodarNavegador(navegador, args, { aguardar, limiteMs }) {
   return new Promise((resolver, rejeitar) => {
-    const p = spawn(navegador, args, { stdio: 'ignore', windowsHide: true })
+    const p = registrar(spawn(navegador, args, { stdio: 'ignore', windowsHide: true, ...grupo }))
     let fim = false
     const terminar = (v, erro) => {
       if (fim) return
       fim = true
       clearTimeout(limite)
-      if (windows) spawnSync('taskkill', ['/pid', String(p.pid), '/T', '/F'], { stdio: 'ignore' })
-      else p.kill('SIGKILL')
+      encerrar(p.pid)
       erro ? rejeitar(erro) : resolver(v)
     }
     const limite = setTimeout(() => terminar(null, new Error('O navegador demorou demais para montar o caderno.')), limiteMs)

@@ -1,11 +1,12 @@
 // Monta a cena 3D do agente em um navegador invisível deste computador e devolve fotos, para ele ver o que fez.
 // A cena é código que não escrevemos: ela roda dentro do palco, em um quadro isolado e sem rede.
-import { spawn, spawnSync } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { encerrar, grupo, registrar } from './processos.mjs'
 
 const windows = process.platform === 'win32'
 
@@ -74,7 +75,7 @@ export async function fotografar(cena, palco, navegador, { limiteMs = 180_000 } 
     ...(process.getuid?.() === 0 ? ['--no-sandbox'] : []),
     `http://127.0.0.1:${servidor.address().port}/${chave}/`,
   ]
-  const p = spawn(navegador, args, { stdio: 'ignore', windowsHide: true })
+  const p = registrar(spawn(navegador, args, { stdio: 'ignore', windowsHide: true, ...grupo }))
   p.on('error', (e) => responder({ falha: `O navegador não abriu: ${e.message}` }))
   p.on('close', () => responder({ falha: 'O navegador fechou antes da hora' }))
   const limite = setTimeout(() => responder({ erro: 'A cena demorou demais para montar. Deixe mais leve: menos peças e menos segmentos.' }), limiteMs)
@@ -85,8 +86,7 @@ export async function fotografar(cena, palco, navegador, { limiteMs = 180_000 } 
     return { avisos: r.avisos ?? [], versoes: r.versoes ?? [], fotos: r.fotos.map((f) => ({ nome: f.nome, versao: f.versao ?? null, noturna: f.noturna === true, jpeg: Buffer.from(f.dados.split(',')[1], 'base64') })) }
   } finally {
     clearTimeout(limite)
-    if (windows) spawnSync('taskkill', ['/pid', String(p.pid), '/T', '/F'], { stdio: 'ignore' })
-    else p.kill('SIGKILL')
+    encerrar(p.pid)
     servidor.close()
     servidor.closeAllConnections?.()
     try {
