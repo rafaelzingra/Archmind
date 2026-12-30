@@ -2,17 +2,21 @@
 // Liga a tela Estúdio aos agentes do Claude neste computador. Deixe rodando enquanto o Archmind estiver em uso.
 // O sistema roda no Docker e não alcança o Claude do computador, por isso é este programa que busca os pedidos.
 import { spawn, spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { montarPedido, nomeSeguro, passoDoEvento, prepararEntregas, vincularArquivos, verificar } from './trabalho.mjs'
+import { acharNavegador, fotografar } from './fotos.mjs'
+import { montarPedido, nomeSeguro, passoDoEvento, prepararEntregas, vincularArquivos, verificar, verificarCena } from './trabalho.mjs'
 
 const aqui = dirname(fileURLToPath(import.meta.url))
 const windows = process.platform === 'win32'
 const ESPERA_MS = 3000
 const SINAL_MS = 20_000
 const LIMITE_MS = 45 * 60_000
+const CONSERTOS = 2
+/** Quantas vezes o agente olha as fotos do próprio 3D e melhora, antes de entregar. */
+const OLHADAS = 2
 
 function lerEnv() {
   const arquivo = join(aqui, '..', '.env')
@@ -28,6 +32,7 @@ function lerEnv() {
 
 const env = { ...lerEnv(), ...process.env }
 const servidor = env.ARCHMIND_URL ?? `http://localhost:${env.SERVER_PORT || 8080}`
+const tela = env.ARCHMIND_TELA ?? `http://localhost:${env.FRONTEND_PORT || 5173}`
 const token = env.ESTUDIO_TOKEN || 'estudio-so-neste-computador'
 
 async function chamar(caminho, corpo) {
@@ -103,6 +108,40 @@ function rodarAgente(agente, pasta, mensagem, aoAndar) {
   })
 }
 
+/** Fotografa o 3D do trabalho em fotos/. Sem navegador ou sem a tela no ar, segue sem as fotos. */
+async function verCena(pasta, cena) {
+  const navegador = acharNavegador(env)
+  if (!navegador) return dizer('Não achei o Edge nem o Chrome. O 3D vai sem a conferência das fotos.')
+  let r
+  try {
+    const palco = await fetch(`${tela}/palco.html`, { signal: AbortSignal.timeout(30_000) })
+    if (!palco.ok) throw new Error(`a tela respondeu ${palco.status}`)
+    r = await fotografar(cena, Buffer.from(await palco.arrayBuffer()), navegador)
+  } catch (e) {
+    return dizer(`Não consegui fotografar o 3D: ${e.message}`)
+  }
+  if (r.erro) return r
+  rmSync(join(pasta, 'fotos'), { recursive: true, force: true })
+  mkdirSync(join(pasta, 'fotos'))
+  const usados = new Set()
+  const nomes = r.fotos.map((f, i) => {
+    const nome = nomeSeguro(`${String(i + 1).padStart(2, '0')} ${f.nome}.jpg`, usados)
+    writeFileSync(join(pasta, 'fotos', nome), f.jpeg)
+    return nome
+  })
+  return { nomes, avisos: r.avisos }
+}
+
+const mensagemDasFotos = ({ nomes, avisos }) =>
+  [
+    'O seu 3D montou. Agora veja como ele ficou: leia o pedido.md, abra todas as fotos e confira a cena.js.',
+    ...nomes.map((n) => `- fotos/${n}`),
+    ...(avisos.length > 0 ? ['A conferência automática avisou:', ...avisos.map((a) => `- ${a}`)] : []),
+    'Olhe como a arquiteta olharia, com exigência: medida e lugar errados, móvel que parece caixa, peça que flutua ou atravessa, vista tapada, luz ou cor ruim, o que ela pediu e não aparece. Corrija a cena.js. Se mudar algo que o resultado.json descreve, corrija nele também. Se estiver bom, não mude nada.',
+  ].join('\n')
+
+const lerSeExiste = (arquivo) => (existsSync(arquivo) ? readFileSync(arquivo, 'utf8').replace(/^\uFEFF/, '') : null)
+
 function lerResultado(pasta) {
   const arquivo = join(pasta, 'resultado.json')
   if (!existsSync(arquivo)) return { erros: ['O arquivo resultado.json não foi criado.'] }
@@ -155,20 +194,44 @@ async function trabalhar(t) {
     for (const a of entregas.flatMap((e) => e.arquivos)) writeFileSync(join(pasta, 'entregas', a.nome), a.conteudo)
     writeFileSync(join(pasta, 'pedido.md'), montarPedido(t, arquivos, entregas))
 
-    let mensagem = 'Leia o pedido.md desta pasta e faça o trabalho. Entregue só o arquivo resultado.json.'
-    let saida
-    for (let tentativa = 1; tentativa <= 2 && !perdido; tentativa++) {
+    copyFileSync(join(aqui, 'cena.md'), join(pasta, 'cena.md'))
+    if (t.comentario && t.anterior?.cena) writeFileSync(join(pasta, 'cena.js'), t.anterior.cena.codigo)
+
+    let mensagem = 'Leia o pedido.md desta pasta e faça o trabalho. Entregue o arquivo resultado.json e, se o trabalho tiver 3D, também o cena.js.'
+    let boa = null // última entrega que passou em tudo
+    let consertos = 0
+    let olhadas = 0
+    while (!perdido) {
       const fim = await rodarAgente(t.agente, pasta, mensagem, andar)
-      saida = lerResultado(pasta)
-      if (saida.erros.length === 0) break
-      if (!fim.ok) throw new Error(fim.detalhe || 'O Claude parou antes de terminar')
-      if (tentativa === 1) dizer(`${t.agenteNome} vai corrigir a entrega: ${saida.erros.join(' ')}`)
-      mensagem = `O resultado.json desta pasta tem problemas. Leia o pedido.md, corrija só o que está errado e grave de novo:\n- ${saida.erros.join('\n- ')}`
+      if (perdido) break
+      const { resultado, erros } = lerResultado(pasta)
+      const cena = lerSeExiste(join(pasta, 'cena.js'))
+      if (cena !== null) erros.push(...verificarCena(cena))
+      let fotos = null
+      if (erros.length === 0 && cena !== null && cena !== boa?.cena) {
+        andar('Conferindo o 3D')
+        fotos = await verCena(pasta, cena)
+        if (fotos?.erro) erros.push(`O cena.js não montou: ${fotos.erro}`)
+      }
+      if (erros.length === 0) {
+        boa = { resultado, cena }
+        if (!fim.ok || !fotos || olhadas === OLHADAS) break
+        olhadas++
+        mensagem = mensagemDasFotos(fotos)
+        continue
+      }
+      if (!fim.ok || consertos === CONSERTOS) {
+        // Uma melhoria que não deu certo não joga fora a entrega que já estava boa
+        if (boa) break
+        throw new Error(fim.ok ? 'O agente não conseguiu montar a entrega' : fim.detalhe || 'O Claude parou antes de terminar')
+      }
+      consertos++
+      dizer(`${t.agenteNome} vai corrigir a entrega: ${erros.join(' ')}`)
+      mensagem = `A entrega desta pasta tem problemas. Leia o pedido.md, corrija só o que está errado e grave de novo:\n- ${erros.join('\n- ')}`
     }
     if (perdido) return dizer('Trabalho cancelado ou assumido por outro computador')
-    if (saida.erros.length > 0) throw new Error('O agente não conseguiu montar a entrega')
 
-    const r = await chamar(`/trabalhos/${t.id}/resultado`, { vez: t.vez, resultado: vincularArquivos(saida.resultado, arquivos) })
+    const r = await chamar(`/trabalhos/${t.id}/resultado`, { vez: t.vez, resultado: vincularArquivos(boa.resultado, arquivos, boa.cena) })
     if (!r.ok) throw new Error('O sistema recusou a entrega do agente')
     dizer(`${t.agenteNome} terminou. Confira na tela Estúdio.`)
     rmSync(pasta, { recursive: true, force: true })
@@ -184,7 +247,7 @@ async function trabalhar(t) {
 /** Muda quando uma atualização do Archmind troca este programa. */
 function versaoDoPrograma() {
   try {
-    return ['ligar.mjs', 'trabalho.mjs'].map((f) => readFileSync(join(aqui, f), 'utf8')).join('\0')
+    return ['ligar.mjs', 'trabalho.mjs', 'fotos.mjs'].map((f) => readFileSync(join(aqui, f), 'utf8')).join('\0')
   } catch {
     return null // atualização no meio da troca dos arquivos
   }

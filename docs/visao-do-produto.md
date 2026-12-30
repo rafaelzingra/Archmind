@@ -104,6 +104,9 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 036 | Agentes com acesso a todas as entregas | ✅ Concluída | Pedido direto do dono |
 | 037 | Sequência dos agentes | ✅ Concluída | Pedido direto do dono |
 | 038 | Parar agente e excluir trabalho | ⬜ | Pedido do dono em 29/12/2026 |
+| 039 | 3D navegável do ambiente | ✅ Concluída | Pedido direto do dono |
+| 040 | Ambiente atual e propostas | ⬜ | Pedido do dono em 30/12/2026 |
+| 041 | Caderno executivo em PDF | ⬜ | Pedido do dono em 30/12/2026 |
 
 ## Próximas features
 
@@ -136,6 +139,8 @@ Uma linha por feature. O bloco completo é escrito quando ela se aproximar.
 | 019 Instagram: ideias e roteiros | Receber sugestões de pauta e roteiros baseados nos números e nos projetos, para aprovar | 011, 018 |
 | 034 Agentes dentro do Docker | Os agentes do Estúdio funcionam sem o `Archmind.cmd` aberto: ela só abre o Archmind no navegador | 011 |
 | 038 Parar agente e excluir trabalho | No Estúdio, parar um agente que está trabalhando e excluir um trabalho pedido, com confirmação. Parar não apaga o trabalho nem chama o próximo agente. Excluir some com o trabalho e as entregas dele, também para os outros agentes **(suposição)** | 011, 037 |
+| 040 Ambiente atual e propostas | O Design 3D monta o ambiente como está, ela corrige e aprova, ele faz duas propostas diferentes e ela escolhe uma | 039 |
+| 041 Caderno executivo em PDF | O Projeto executivo entrega pranchas A3 em PDF: o que sai, fica e entra, planta, vistas, pintura, luz, marcenaria, compras com link e preço, montagem e medidas a confirmar | 040 |
 
 ## Limites externos conhecidos
 

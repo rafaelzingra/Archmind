@@ -53,9 +53,15 @@ public class EstudioController {
     private static final String SELECT =
             """
             select t.id, t.agente, t.pedido, t.estado, t.rodada, t.comentario, t.passo, t.erro, t.criado_em,
-                   t.resultado::text as resultado, t.decisoes::text as decisoes, p.id as p_id, p.nome as p_nome
+                   t.resultado is not null as tem_resultado, p.id as p_id, p.nome as p_nome%s
             from trabalho_agente t join projeto p on p.id = t.projeto_id
             """;
+
+    /** A lista é consultada a cada poucos segundos e não leva as entregas, que têm o 3D inteiro. */
+    private static final String LISTA = SELECT.formatted("");
+
+    private static final String COMPLETO =
+            SELECT.formatted(", t.resultado::text as resultado, t.decisoes::text as decisoes");
 
     private final JdbcTemplate jdbc;
     private final Clock clock;
@@ -77,7 +83,7 @@ public class EstudioController {
         m.put("estado", rs.getString("estado"));
         m.put("passo", rs.getString("passo"));
         m.put("erro", rs.getString("erro"));
-        m.put("temResultado", rs.getString("resultado") != null);
+        m.put("temResultado", rs.getBoolean("tem_resultado"));
         m.put("projeto", Map.of("id", rs.getObject("p_id", UUID.class), "nome", rs.getString("p_nome")));
         return m;
     }
@@ -103,7 +109,7 @@ public class EstudioController {
     private Map<String, Object> buscar(UUID id, UUID escritorio, boolean travar) {
         return jdbc
                 .query(
-                        SELECT + " where t.id = ? and t.escritorio_id = ?" + (travar ? " for update of t" : ""),
+                        COMPLETO + " where t.id = ? and t.escritorio_id = ?" + (travar ? " for update of t" : ""),
                         (rs, n) -> completo(rs),
                         id,
                         escritorio)
@@ -135,7 +141,7 @@ public class EstudioController {
         r.put(
                 "trabalhos",
                 jdbc.query(
-                        SELECT + " where t.escritorio_id = ? order by t.criado_em desc, t.id",
+                        LISTA + " where t.escritorio_id = ? order by t.criado_em desc, t.id",
                         (rs, n) -> resumo(rs),
                         u.escritorioId()));
         r.put("sugestoes", sugestoes(u.escritorioId()));

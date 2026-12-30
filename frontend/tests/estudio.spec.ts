@@ -1,3 +1,5 @@
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { expect, test, type Page } from "@playwright/test";
 
 const TITULAR = {
@@ -122,6 +124,24 @@ const ESTANTE = trabalho(
     },
   },
 );
+
+const SALA = trabalho("t7", "design-3d", "3D da sala", CASA, "PRONTO", {
+  rodada: 1,
+  comentario: null,
+  decisoes: {},
+  resultado: {
+    resumo: "Sala com estante.",
+    cena: {
+      codigo: `
+        try { parent.document.title = 'invadiu' } catch { /* esperado */ }
+        export const vistas = [{ nome: 'Porta', de: [3, 1.6, 3], para: [0, 1, 0] }]
+        export default function montar(k) {
+          k.ambiente({ largura: 4, profundidade: 3.5, paredes: { fundo: { vaos: [{ tipo: 'janela', de: 1, ate: 2 }] } } })
+          k.caixa([0, 0.4], [0, 2], [0.5, 2], k.madeira(), { nome: 'estante' })
+        }`,
+    },
+  },
+});
 
 const setorizacao = (jaPedido: boolean) =>
   trabalho("t6", "arquitetura", "Setorização da casa", CASA, "PRONTO", {
@@ -403,6 +423,46 @@ for (const [nome, viewport] of [
       await page.getByRole("button", { name: "Aprovar" }).click();
       await expect(page.getByText("Aprovado por você.")).toBeVisible();
       expect(enviados[0].corpo).toEqual({ seguir: false, comentario: "" });
+    });
+
+    test("anda pelo 3D do agente, que fica isolado do sistema", async ({
+      page,
+    }) => {
+      const saiu: (string | undefined)[] = [];
+      const fora = createServer((pedido, r) => {
+        saiu.push(pedido.url);
+        r.end();
+      });
+      await new Promise<void>((r) => fora.listen(0, "127.0.0.1", r));
+      const endereco = `http://127.0.0.1:${(fora.address() as AddressInfo).port}`;
+      await preparar(page, { trabalhos: [SALA] });
+      await page.goto("/estudio/t7");
+      const quadro = page.frameLocator('iframe[title="3D do ambiente"]');
+      await expect(quadro.getByRole("button", { name: "Porta" })).toBeVisible({
+        timeout: 20000,
+      });
+      for (const nome of ["Planta", "Noite", "Medidas"]) {
+        await quadro.getByRole("button", { name: nome }).click();
+        await expect(
+          quadro.getByRole("button", { name: nome }),
+        ).toHaveAttribute("aria-pressed", "true");
+      }
+      await page.getByRole("button", { name: "Tela cheia" }).click();
+      await page.getByRole("button", { name: "Sair da tela cheia" }).click();
+      await expect(page).not.toHaveTitle("invadiu");
+      // O quadro não fala com ninguém nem leva a tela para outro endereço
+      const f = page.frames().find((x) => x.url().endsWith("/palco.html"))!;
+      const chegou = await f.evaluate(
+        (u) => fetch(`${u}/busca`, { mode: "no-cors" }).then(() => true, () => false),
+        endereco,
+      );
+      expect(chegou).toBe(false);
+      await f.evaluate((u) => {
+        location.href = `${u}/pagina`;
+      }, endereco);
+      await page.waitForTimeout(500);
+      expect(saiu).toEqual([]);
+      fora.close();
     });
 
     test("confere a entrega e exige comentário para devolver", async ({

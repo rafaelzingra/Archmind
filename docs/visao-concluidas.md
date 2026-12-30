@@ -221,3 +221,12 @@ As Features 011 a 016 foram feitas juntas, por pedido do dono em 28/12/2026: os 
 - **Depende de:** 011, 036.
 - **Decisões tomadas:** ela pode pedir o próximo agente à parte, antes de aprovar, e nesse caso a aprovação não repete o pedido. Uma caixa na conferência mostra o que vai começar e deixa aprovar sem seguir. O comentário ao aprovar vai para o próximo agente.
 - **Interface:** `specs/037-sequencia-dos-agentes/`.
+
+### Feature 039 - 3D navegável do ambiente
+
+- **Problema:** o Design 3D só entregava caixas de cor lisa, muito abaixo do que o dono conseguiu em uma conversa livre com o Claude. O formato da entrega não aceitava mais do que isso, e o agente não via o que tinha feito.
+- **Resultado esperado:** um ambiente em medida real para andar por dentro, com móveis detalhados, materiais, dia e noite, medidas, maquete, planta e tela cheia. O agente recebe fotos do próprio 3D e corrige antes de entregar.
+- **Fora de escopo:** imagem fotorrealista; duas propostas e escolha (040); caderno em PDF (041).
+- **Depende de:** 011, 036.
+- **Decisões tomadas:** o agente escreve a cena em código e o palco cuida de luz, câmera, passeio e botões. A cena roda isolada, sem rede. As fotos usam o Edge ou o Chrome do computador; sem eles, a entrega segue sem essa conferência. Entregas antigas com volumes continuam abrindo. O agente passa a usar o Opus.
+- **Interface:** sem protótipo. Referência de qualidade enviada pelo dono em 30/12/2026.

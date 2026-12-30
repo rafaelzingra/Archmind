@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useState, type FormEvent } from
 import { Link, useNavigate, useParams } from 'react-router'
 import { chamar, MSG_ERRO_GERAL } from '../api'
 import { agente, useEstudio, type Achado, type Decisao, type Resultado, type TrabalhoCompleto } from './dadosEstudio'
+import Cena from './Cena'
 import Janela from './Janela'
 import { dizer } from './Recado'
 
@@ -348,6 +349,8 @@ export default function Trabalho() {
           )}
         </>
       )}
+
+      {r?.cena && <Cena key={t.rodada} codigo={r.cena.codigo} />}
 
       {r && achados.length === 0 && (
         <div className={visual ? 'conferencia' : undefined}>

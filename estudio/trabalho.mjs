@@ -18,12 +18,17 @@ const SITUACAO = { APROVADO: 'aprovada por ela', PRONTO: 'ainda não conferida p
 export function prepararEntregas(entregas) {
   return entregas.map((e, i) => {
     const base = `${String(i + 1).padStart(2, '0')}-${e.agente}`
-    const { desenho, achados, ...resto } = e.resultado
+    const { desenho, achados, cena, ...resto } = e.resultado
     const resultado = { ...resto }
     if (desenho) resultado.desenho = { arquivo: `${base}.svg`, legenda: desenho.legenda }
     if (achados) resultado.achados = achados.map((a) => ({ ...a, decisaoDela: e.decisoes?.[a.n] ?? null }))
     const arquivos = [{ nome: `${base}.json`, conteudo: JSON.stringify(resultado, null, 1) }]
     if (desenho) arquivos.push({ nome: `${base}.svg`, conteudo: desenho.svg })
+    if (cena) {
+      resultado.cena = { arquivo: `${base}.cena.js` }
+      arquivos[0].conteudo = JSON.stringify(resultado, null, 1)
+      arquivos.push({ nome: `${base}.cena.js`, conteudo: cena.codigo })
+    }
     const situacao = SITUACAO[e.estado] ?? `devolvida, sendo refeita. Ela pediu: ${umaLinha(e.comentario)}`
     const linha = `- ${arquivos.map((a) => a.nome).join(' e ')}: ${e.agenteNome}, pedida em ${e.criadoEm.slice(0, 10)}, ${situacao}. Pedido: ${umaLinha(e.pedido)}`
     return { arquivos, linha }
@@ -58,7 +63,9 @@ export function montarPedido(t, arquivos, entregas = []) {
   ]
   if (t.comentario) {
     linhas.push('', `## Rodada ${t.rodada}: o que ela pediu para mudar`, '', t.comentario)
-    linhas.push('', '## Entrega anterior', '', '```json', JSON.stringify(t.anterior ?? {}, null, 1), '```')
+    const { cena, ...anterior } = t.anterior ?? {}
+    if (cena) linhas.push('', 'O 3D da entrega anterior já está em `cena.js`. Mude nele só o que ela pediu.')
+    linhas.push('', '## Entrega anterior', '', '```json', JSON.stringify(anterior, null, 1), '```')
   }
   return linhas.join('\n') + '\n'
 }
@@ -72,6 +79,8 @@ export function passoDoEvento(evento) {
   const nome = caminho.split(/[\\/]/).at(-1)
   if (uso.name === 'Read' && /[\\/]recebido[\\/]/.test(caminho)) return `Lendo ${nome}`.slice(0, 120)
   if (uso.name === 'Read' && /[\\/]entregas[\\/]/.test(caminho)) return 'Lendo o que os outros agentes fizeram'
+  if (uso.name === 'Read' && /[\\/]fotos[\\/]/.test(caminho)) return 'Conferindo o 3D'
+  if ((uso.name === 'Write' || uso.name === 'Edit') && nome === 'cena.js') return 'Montando o 3D'
   if (uso.name === 'WebSearch') return 'Pesquisando referências'
   if ((uso.name === 'Write' || uso.name === 'Edit') && nome === 'resultado.json') return 'Preparando a entrega'
   return null
@@ -146,9 +155,19 @@ export function verificar(r) {
   return erros
 }
 
+const CENA_MAXIMA = 400_000
+
+/** O 3D vem em um arquivo à parte. Se ele monta mesmo, quem diz é o navegador (fotos.mjs). */
+export function verificarCena(codigo) {
+  if (codigo.length > CENA_MAXIMA) return ['`cena.js` passou de 400 mil caracteres. Use repetir() e funções para o que se repete.']
+  if (!/export\s+default\s+(async\s+)?function/.test(codigo)) return ['`cena.js` precisa ter `export default function montar(k)`.']
+  return []
+}
+
 /** Só os campos conhecidos vão para o sistema, e cada achado aponta para a versão do arquivo que o agente leu. */
-export function vincularArquivos(r, arquivos) {
+export function vincularArquivos(r, arquivos, cena = null) {
   const saida = {}
+  if (cena) saida.cena = { codigo: cena }
   for (const k of ['resumo', 'observacao', 'secoes', 'tabelas', 'desenho', 'volumes', 'perguntas']) if (r[k] != null) saida[k] = r[k]
   if (r.achados != null) {
     saida.achados = r.achados.map((a, i) => {

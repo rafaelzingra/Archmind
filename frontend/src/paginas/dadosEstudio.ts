@@ -42,6 +42,8 @@ export type Resultado = {
   secoes?: { titulo: string; texto: string }[]
   tabelas?: { titulo: string; colunas: string[]; linhas: string[][] }[]
   desenho?: { svg: string; legenda: string }
+  /** Código do 3D navegável. Só roda dentro do quadro isolado de Cena.tsx */
+  cena?: { codigo: string }
   volumes?: Volume[]
   achados?: Achado[]
   perguntas?: string[]
@@ -70,9 +72,9 @@ export const AGENTES = [
     id: 'design-3d',
     nome: 'Design 3D',
     trabalho: 'Agente de design 3D',
-    faz: 'Cria estudos de volume, a descrição pronta para imagens conceituais e o detalhe dos móveis: peças, ferragens e plano de corte.',
-    precisa: 'planta e referências, ou as medidas do móvel',
-    exemplo: 'Ex.: volume da sala com a estante, e a lista de peças dela em MDF 18 mm',
+    faz: 'Monta o ambiente em 3D para você andar por dentro, com móveis, materiais e luz, e detalha os móveis: peças, ferragens e plano de corte.',
+    precisa: 'medidas e fotos do ambiente, ou as medidas do móvel',
+    exemplo: 'Ex.: 3D da sala com a estante em freijó, e a lista de peças dela em MDF 18 mm',
   },
   {
     id: 'projeto-executivo',

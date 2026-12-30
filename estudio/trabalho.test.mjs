@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import test from 'node:test'
-import { montarPedido, nomeSeguro, passoDoEvento, prepararEntregas, verificar, vincularArquivos } from './trabalho.mjs'
+import { montarPedido, nomeSeguro, passoDoEvento, prepararEntregas, verificar, verificarCena, vincularArquivos } from './trabalho.mjs'
 
 const raiz = new URL('..', import.meta.url)
 const ler = (caminho) => readFileSync(new URL(caminho, raiz), 'utf8')
@@ -77,4 +77,27 @@ test('os agentes da pasta, do servidor e da tela são os mesmos', () => {
     assert.match(texto, /## Preferências da arquiteta/)
   }
   assert.ok(existsSync(new URL('estudio/.claude/trabalho.json', raiz)))
+})
+
+test('o 3D vai em arquivo próprio, para o próximo agente e na devolução', () => {
+  const cena = { codigo: 'export default function montar(k) {}' }
+  assert.deepEqual(verificarCena(cena.codigo), [])
+  assert.equal(verificarCena('const x = 1').length, 1)
+  assert.deepEqual(vincularArquivos({ resumo: 'x', cena: 'do agente não vale' }, [], cena.codigo), { cena, resumo: 'x' })
+  const [e] = prepararEntregas([
+    { agente: 'design-3d', agenteNome: 'Agente de design 3D', pedido: 'Sala', criadoEm: '2026-12-30', estado: 'APROVADO', resultado: { resumo: 'x', cena } },
+  ])
+  assert.deepEqual(e.arquivos.map((a) => a.nome), ['01-design-3d.json', '01-design-3d.cena.js'])
+  assert.deepEqual(JSON.parse(e.arquivos[0].conteudo).cena, { arquivo: '01-design-3d.cena.js' })
+  const t = { pedido: 'Sala', projeto: { nome: 'Casa', etapa: 'EXECUTIVO' }, rodada: 2, comentario: 'Mais claro', anterior: { resumo: 'Antes', cena } }
+  const pedido = montarPedido(t, [])
+  assert.match(pedido, /já está em `cena\.js`/)
+  assert.doesNotMatch(pedido, /export default/)
+})
+
+test('o cena.md ensina tudo o que o palco oferece', () => {
+  const kit = ler('frontend/palco/kit.js').match(/const kit = \{([\s\S]*?)\}/)[1]
+  const guia = ler('estudio/cena.md')
+  const nomes = kit.split(/[,\s]+/).map((n) => n.replace(/:.*/, '')).filter((n) => n && !['posicionarSol', 'cena'].includes(n))
+  for (const n of nomes) assert.match(guia, new RegExp(`\\b${n}\\b`), n)
 })
