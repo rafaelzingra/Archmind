@@ -63,3 +63,7 @@ Achados da rodada 1 do Revisor tratados no commit 6afc07b.
 Status: PASS · etapa: implementacao · commit: 6afc07b
 
 Os 5 achados da rodada 1 foram resolvidos. Sem novos achados.
+
+## 2026-12-30 · Dev (agente, modo autônomo)
+
+Manutenção do PR #83 por conflito com a develop. Merge de `origin/develop` (3d423a3) com conflitos em `EstudioController.java` e `estilo.css`, resolvidos mantendo as duas partes. A migration `V22__cadastros_arquivaveis.sql` colidia com a `V22__instagram_sugestao.sql` da develop e foi renumerada para `V23`. Correção pós-merge (50282e7): `exigir` não aplica `exigirAtivo` a trabalho sem projeto (Instagram). Gates locais verdes (Playwright 511 passaram, 1 ignorado; `mvnw verify` 171 testes, 0 falhas). Push feito e CI verde.
