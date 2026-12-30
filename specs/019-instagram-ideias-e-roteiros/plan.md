@@ -1,0 +1,6 @@
+# Plan: 019 - Instagram: ideias e roteiros
+
+- **Ordem:** (1) servidor: migration, `projeto_id` nulo e a regressão do Estúdio, porque tudo depende de aceitar trabalho sem projeto; (2) endpoints do Instagram e da ponte; (3) `ligar.mjs`/`trabalho.mjs` e o agente; (4) tela; (5) teste real com o Claude e ajuste das instruções.
+- **Integração:** o pedido da tela vira trabalho do agente `instagram`; o `ligar.mjs` o pega pela ponte com projetos anônimos e números informados, confere a entrega e a devolve como rascunho; a aprovação cria roteiros da 032 com origem `AGENTE`. Contrato no [Solutions](solutions.md).
+- **Riscos técnicos:** os pontos que assumem projeto (`join projeto` em `EstudioController`, `PonteController` e `EntregaEmArquivo`, e `sugestoes()` com agente sem etapa) quebram em silêncio se um escapar: a regressão dos testes do Estúdio roda antes de seguir; a migration precisa achar os nomes dos `check` de `fonte`; dado de cliente em texto livre (conferência mecânica e teste real).
+- **Validação:** testes de unidade, Java e Playwright passando; percurso no computador com Docker: sugerir, ler, devolver, aprovar duas ideias, achar em Roteiros, criar a tarefa de gravação; `node estudio/testar.mjs` com e sem números (C5).
