@@ -111,4 +111,106 @@ class CadastrosTest extends AcessoBase {
         mvc.perform(getCom("/api/clientes", c)).andExpect(jsonPath("$.length()").value(1));
         assertEquals(1, jdbc.queryForObject("select count(*) from cliente where arquivado_em is null", Integer.class));
     }
+
+    private void trabalho(String projeto, String estado) {
+        jdbc.update(
+                "insert into trabalho_agente (id, escritorio_id, projeto_id, agente, pedido, estado, criado_por, criado_em)"
+                        + " select gen_random_uuid(), p.escritorio_id, p.id, 'arquitetura', 'x', ?, (select id from usuario limit 1), now()"
+                        + " from projeto p where p.id = ?::uuid",
+                estado,
+                projeto);
+    }
+
+    @Test
+    void voltaEtapaComAsMesmasChecagensDoAvancar() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String p = criar(c, "Casa", Map.of("nome", "Maria"));
+        mvc.perform(postJson("/api/projetos/" + p + "/voltar", Map.of("etapaAtual", "BRIEFING"), c))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.erro").value("primeira_etapa"));
+        mvc.perform(postJson("/api/projetos/" + p + "/avancar", Map.of("etapaAtual", "BRIEFING"), c))
+                .andExpect(status().isOk());
+        mvc.perform(postJson("/api/projetos/" + p + "/voltar", Map.of("etapaAtual", "ANTEPROJETO"), c))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.erro").value("etapa_desatualizada"));
+        mvc.perform(postJson("/api/projetos/" + p + "/voltar", Map.of("etapaAtual", "XIS"), c))
+                .andExpect(status().isBadRequest());
+        mvc.perform(postJson("/api/projetos/" + p + "/voltar", Map.of("etapaAtual", "ESTUDO_PRELIMINAR"), outroEscritorio()))
+                .andExpect(status().isNotFound());
+        mvc.perform(postJson("/api/projetos/" + p + "/voltar", Map.of("etapaAtual", "ESTUDO_PRELIMINAR"), c))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.etapa").value("BRIEFING"));
+    }
+
+    @Test
+    void arquivaERestauraProjetoTrazendoOCliente() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String p = criar(c, "Casa", Map.of("nome", "Maria"));
+        String cli = clienteDe(c, p);
+        mvc.perform(postJson("/api/projetos/" + p + "/arquivar", Map.of(), outroEscritorio()))
+                .andExpect(status().isNotFound());
+        trabalho(p, "ANDANDO");
+        mvc.perform(postJson("/api/projetos/" + p + "/arquivar", Map.of(), c))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.erro").value("agente_trabalhando"));
+        jdbc.update("update trabalho_agente set estado = 'DEVOLVIDO'");
+        mvc.perform(postJson("/api/projetos/" + p + "/arquivar", Map.of(), c)).andExpect(status().isConflict());
+        jdbc.update("update trabalho_agente set estado = 'PRONTO'");
+        mvc.perform(postJson("/api/projetos/" + p + "/arquivar", Map.of(), c))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.arquivadoEm").isNotEmpty());
+        mvc.perform(getCom("/api/projetos", c)).andExpect(jsonPath("$.length()").value(0));
+        mvc.perform(getCom("/api/projetos?arquivados=true", c))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].arquivadoEm").isNotEmpty());
+        mvc.perform(getCom("/api/projetos/" + p, c)).andExpect(status().isOk());
+        mvc.perform(postJson("/api/clientes/" + cli + "/arquivar", Map.of(), c)).andExpect(status().isOk());
+        mvc.perform(postJson("/api/projetos/" + p + "/restaurar", Map.of(), c))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.arquivadoEm").doesNotExist());
+        mvc.perform(getCom("/api/clientes", c)).andExpect(jsonPath("$.length()").value(1));
+        mvc.perform(getCom("/api/projetos", c)).andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    void projetoArquivadoNaoEditaNemAvancaNemVolta() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String p = criar(c, "Casa", Map.of("nome", "Maria"));
+        mvc.perform(putJson("/api/projetos/" + p, Map.of("nome", " Casa Nova "), c))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.nome").value("Casa Nova"));
+        mvc.perform(putJson("/api/projetos/" + p, Map.of("nome", " "), c))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.campos.nome").exists());
+        mvc.perform(postJson("/api/projetos/" + p + "/arquivar", Map.of(), c)).andExpect(status().isOk());
+        mvc.perform(putJson("/api/projetos/" + p, Map.of("nome", "Z"), c))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.erro").value("projeto_arquivado"));
+        mvc.perform(postJson("/api/projetos/" + p + "/avancar", Map.of("etapaAtual", "BRIEFING"), c))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.erro").value("projeto_arquivado"));
+        mvc.perform(postJson("/api/projetos/" + p + "/voltar", Map.of("etapaAtual", "BRIEFING"), c))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.erro").value("projeto_arquivado"));
+    }
+
+    @Test
+    void agendaESugestaoIgnoramProjetoArquivado() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String p = criar(c, "Casa", Map.of("nome", "Maria"));
+        mvc.perform(getCom("/api/agenda?de=2027-03-01&ate=2027-03-31", c))
+                .andExpect(jsonPath("$.prazos.length()").value(1));
+        mvc.perform(getCom("/api/estudio", c)).andExpect(jsonPath("$.sugestoes.arquitetura").exists());
+        mvc.perform(postJson("/api/projetos/" + p + "/arquivar", Map.of(), c)).andExpect(status().isOk());
+        mvc.perform(getCom("/api/agenda?de=2027-03-01&ate=2027-03-31", c))
+                .andExpect(jsonPath("$.prazos.length()").value(0));
+        mvc.perform(getCom("/api/estudio", c))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sugestoes.arquitetura").doesNotExist())
+                .andExpect(jsonPath("$.trabalhos.length()").value(0));
+        trabalho(p, "PRONTO");
+        mvc.perform(getCom("/api/estudio", c)).andExpect(jsonPath("$.trabalhos.length()").value(0));
+        mvc.perform(postJson("/api/projetos/" + p + "/restaurar", Map.of(), c)).andExpect(status().isOk());
+        mvc.perform(getCom("/api/estudio", c)).andExpect(jsonPath("$.trabalhos.length()").value(1));
+    }
 }

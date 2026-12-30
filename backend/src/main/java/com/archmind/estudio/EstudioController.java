@@ -146,7 +146,8 @@ public class EstudioController {
         r.put(
                 "trabalhos",
                 jdbc.query(
-                        LISTA + " where t.escritorio_id = ? order by t.criado_em desc, t.id",
+                        LISTA + " where t.escritorio_id = ? and not (t.estado = 'PRONTO' and p.arquivado_em is not null)"
+                                + " order by t.criado_em desc, t.id",
                         (rs, n) -> resumo(rs),
                         u.escritorioId()));
         r.put("sugestoes", sugestoes(u.escritorioId()));
@@ -171,7 +172,7 @@ public class EstudioController {
                             + " where q.projeto_id = p.id and v.extensao = 'pdf' and v.trabalho_id is null)"
                     : "";
             jdbc.query(
-                    "select p.id, p.nome, p.etapa from projeto p where p.escritorio_id = ? and p.etapa in (" + marcas
+                    "select p.id, p.nome, p.etapa from projeto p where p.escritorio_id = ? and p.arquivado_em is null and p.etapa in (" + marcas
                             + ") and not exists (select 1 from trabalho_agente t where t.projeto_id = p.id"
                             + " and t.agente = ?)" + pdf + " order by p.prazo, p.nome limit 1",
                     rs -> {

@@ -135,7 +135,7 @@ public class AgendaController {
         List<Map<String, Object>> prazos = jdbc.query(
                 """
                 select id, nome, etapa, prazo from projeto
-                where escritorio_id = ? and prazo between ? and ? order by prazo, nome
+                where escritorio_id = ? and arquivado_em is null and prazo between ? and ? order by prazo, nome
                 """,
                 (rs, n) -> {
                     Map<String, Object> m = new LinkedHashMap<>();
