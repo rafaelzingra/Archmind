@@ -49,6 +49,8 @@ export type Resultado = {
   /** Código do 3D navegável. Só roda dentro do quadro isolado de Cena.tsx */
   cena?: { codigo: string; versoes?: string[]; fotos?: { nome: string; versao?: string | null; jpeg: string }[] }
   volumes?: Volume[]
+  /** Só no Projeto executivo: o PDF fica em /api/estudio/trabalhos/{id}/caderno */
+  caderno?: { paginas: number; pranchas: { tipo: string; titulo: string }[]; total?: string | null }
   achados?: Achado[]
   perguntas?: string[]
 }

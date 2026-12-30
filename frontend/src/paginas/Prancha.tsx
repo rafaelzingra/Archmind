@@ -8,7 +8,7 @@ pdfjs.GlobalWorkerOptions.workerSrc = worker
 
 const LARGURA_PX = 1800
 
-function PaginaDePdf({ url, pagina, aoFalhar }: { url: string; pagina: number; aoFalhar: () => void }) {
+function PaginaDePdf({ url, pagina, aoFalhar, aoPronto }: { url: string; pagina: number; aoFalhar: () => void; aoPronto?: () => void }) {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     let ativo = true
@@ -24,6 +24,7 @@ function PaginaDePdf({ url, pagina, aoFalhar }: { url: string; pagina: number; a
         canvas.width = viewport.width
         canvas.height = viewport.height
         await p.render({ canvas, viewport }).promise
+        if (ativo) aoPronto?.()
       } catch {
         if (ativo) aoFalhar()
       }
@@ -37,20 +38,48 @@ function PaginaDePdf({ url, pagina, aoFalhar }: { url: string; pagina: number; a
   return <canvas ref={ref} />
 }
 
-/** A prancha do achado escolhido, com o número de cada achado em cima do ponto. */
-export default function Prancha({
-  trabalhoId,
-  achados,
-  foco,
-  decisoes,
-  aoFocar,
-}: {
+type PropsDoAchado = {
+  url?: undefined
   trabalhoId: string
   achados: Achado[]
   foco: Achado
   decisoes: Record<string, Decisao>
   aoFocar: (n: number) => void
-}) {
+}
+/** O caderno do trabalho: um PDF inteiro, sem achados, uma página por vez. */
+type PropsDoCaderno = { url: string; pagina: number; legenda: string; textoFalha: string }
+
+/** A prancha do achado escolhido, com o número de cada achado em cima do ponto, ou uma página do caderno. */
+export default function Prancha(props: PropsDoAchado | PropsDoCaderno) {
+  if (props.url !== undefined) return <PaginaDoCaderno {...props} />
+  return <PranchaDoAchado {...props} />
+}
+
+function PaginaDoCaderno({ url, pagina, legenda, textoFalha }: PropsDoCaderno) {
+  const [falhou, setFalhou] = useState(false)
+  const [pronta, setPronta] = useState(false)
+  return (
+    <figure className="prancha">
+      {falhou ? (
+        <p className="secundario prancha-aviso" role="alert">
+          {textoFalha}
+        </p>
+      ) : (
+        <div className={pronta ? 'prancha-folha' : 'prancha-folha prancha-carregando'} role="group" aria-label={legenda}>
+          {!pronta && (
+            <p role="status" className="secundario prancha-aviso">
+              Carregando o caderno...
+            </p>
+          )}
+          <PaginaDePdf key={`${url}#${pagina}`} url={url} pagina={pagina} aoFalhar={() => setFalhou(true)} aoPronto={() => setPronta(true)} />
+        </div>
+      )}
+      <figcaption className="secundario">{legenda}</figcaption>
+    </figure>
+  )
+}
+
+function PranchaDoAchado({ trabalhoId, achados, foco, decisoes, aoFocar }: PropsDoAchado) {
   const [falhou, setFalhou] = useState('')
   const f = foco.arquivo
   if (!f) return <p className="secundario prancha-aviso">Este ponto não está ligado a uma prancha.</p>
