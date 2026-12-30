@@ -1719,6 +1719,19 @@ textarea {
   top: 12px;
   right: 12px;
 }
+/* No celular, as abas do 3D usam a largura toda: o botão fica acima do quadro, e não por cima delas */
+@media (max-width: 600px) {
+  .cena-3d:not(:fullscreen) {
+    display: flex;
+    flex-direction: column;
+  }
+  .cena-3d:not(:fullscreen) .cena-ampliar {
+    position: static;
+    order: -1;
+    width: calc(100% - 24px);
+    margin: 12px;
+  }
+}
 .conferencia-visual {
   flex: 1 1 360px;
   padding: 24px;

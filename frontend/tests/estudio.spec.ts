@@ -149,6 +149,10 @@ const CENA_FASES = `
     k.ambiente({ largura: 4, profundidade: 3.5 })
     k.caixa([0, 0.4], [0, 2], [0.5, 2], k.madeira(), { nome: 'estante' })
   }`;
+const CENA_ATUAL = CENA_FASES.replace(
+  /export const versoes = .*\n/,
+  "export const versoes = [{ id: 'atual', nome: 'Atual' }]\n",
+);
 const AMBIENTE_ATUAL = trabalho("t10", "design-3d", "3D da sala", CASA, "PRONTO", {
   rodada: 1,
   comentario: null,
@@ -156,7 +160,7 @@ const AMBIENTE_ATUAL = trabalho("t10", "design-3d", "3D da sala", CASA, "PRONTO"
   resultado: {
     resumo: "A sala como está hoje, com 4,00 × 3,50 m. Confira as medidas.",
     fase: "atual",
-    cena: { codigo: CENA_FASES, versoes: ["atual"] },
+    cena: { codigo: CENA_ATUAL, versoes: ["atual"] },
   },
 });
 const proposta = (id: string, nome: string, ideia: string) => ({
@@ -517,9 +521,13 @@ for (const [nome, viewport] of [
       await expect(page.getByRole("radio")).toHaveCount(0);
       const quadro = page.frameLocator('iframe[title="3D do ambiente"]');
       await expect(quadro.getByRole("button", { name: "Atual" })).toBeVisible({ timeout: 20000 });
+      // Só a versão que o ambiente atual tem
+      await expect(quadro.getByRole("button", { name: "Sala aberta" })).toHaveCount(0);
+      await page.waitForTimeout(1500);
       await page.getByRole("button", { name: "Está certo, fazer as propostas" }).scrollIntoViewIfNeeded();
       if (process.env.PRINTS) {
         await page.evaluate(() => window.scrollTo(0, 0));
+        await page.waitForTimeout(1500);
         await page.screenshot({ path: `${process.env.PRINTS}/${nome}-fase-atual-topo.png` });
         await page.getByRole("button", { name: /Está certo|Aprovar/ }).first().scrollIntoViewIfNeeded();
       }
@@ -528,6 +536,36 @@ for (const [nome, viewport] of [
       await expect(page.getByText("Propostas pedidas ao agente")).toBeVisible();
       await expect(page).toHaveURL(/\/estudio$/);
       expect(enviados).toEqual([{ acao: "devolver", corpo: { propostas: true } }]);
+    });
+
+    test("ambiente atual: fazer as propostas leva o comentário, e devolver só o comentário", async ({
+      page,
+    }) => {
+      const enviados = await preparar(page, { trabalhos: [structuredClone(AMBIENTE_ATUAL), structuredClone({ ...AMBIENTE_ATUAL, id: "t12" })] });
+      await page.goto("/estudio/t10");
+      await page.getByLabel("Comentário para o agente").fill("Pé-direito é 2,70");
+      await page.getByRole("button", { name: "Está certo, fazer as propostas" }).click();
+      await expect(page.getByText("Propostas pedidas ao agente")).toBeVisible();
+      await page.goto("/estudio/t12");
+      await page.getByLabel("Comentário para o agente").fill("A porta é mais à direita");
+      await page.getByRole("button", { name: "Devolver com comentário" }).click();
+      await expect(page).toHaveURL(/\/estudio$/);
+      expect(enviados).toEqual([
+        { acao: "devolver", corpo: { propostas: true, comentario: "Pé-direito é 2,70" } },
+        { acao: "devolver", corpo: { comentario: "A porta é mais à direita" } },
+      ]);
+    });
+
+    test("propostas: devolver com comentário não leva escolha nem pede propostas", async ({
+      page,
+    }) => {
+      const enviados = await preparar(page, { trabalhos: [PROPOSTAS] });
+      await page.goto("/estudio/t11");
+      await page.getByRole("radio", { name: "Escolher esta proposta" }).first().check();
+      await page.getByLabel("Comentário para o agente").fill("Mais luz");
+      await page.getByRole("button", { name: "Devolver com comentário" }).click();
+      await expect(page).toHaveURL(/\/estudio$/);
+      expect(enviados).toEqual([{ acao: "devolver", corpo: { comentario: "Mais luz" } }]);
     });
 
     test("propostas: Aprovar só habilita com a escolha, que vai junto", async ({
@@ -544,12 +582,14 @@ for (const [nome, viewport] of [
       await expect(aprovar).toBeDisabled();
       const quadro = page.frameLocator('iframe[title="3D do ambiente"]');
       await expect(quadro.getByRole("button", { name: "Sala em L" })).toBeVisible({ timeout: 20000 });
+      await page.waitForTimeout(1500);
       await cartoes.nth(1).check();
       await expect(aprovar).toBeEnabled();
       await page.getByLabel("Comentário para o agente").fill("Mais luz na leitura");
       await aprovar.scrollIntoViewIfNeeded();
       if (process.env.PRINTS) {
         await page.evaluate(() => window.scrollTo(0, 0));
+        await page.waitForTimeout(1500);
         await page.screenshot({ path: `${process.env.PRINTS}/${nome}-fase-propostas-topo.png` });
         await page.getByRole("button", { name: /Está certo|Aprovar/ }).first().scrollIntoViewIfNeeded();
       }
