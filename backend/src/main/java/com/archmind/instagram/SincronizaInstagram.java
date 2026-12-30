@@ -71,7 +71,7 @@ public class SincronizaInstagram {
         Long seguidores;
         List<MetaClient.Publicacao> pubs;
         try {
-            renovarSeNecessario(esc, p.conta(), token);
+            token = renovarSeNecessario(esc, p.conta(), token);
             for (int i = 3; i >= 0; i--) {
                 LocalDate ini = atual.minusWeeks(i);
                 LocalDate fim = ini.plusDays(6).isAfter(hoje) ? hoje : ini.plusDays(6);
@@ -91,11 +91,11 @@ public class SincronizaInstagram {
     }
 
     /** Renova o token quando faltam 15 dias ou menos (R4); o novo vale daqui para frente. */
-    private void renovarSeNecessario(UUID esc, String conta, String token) {
+    private String renovarSeNecessario(UUID esc, String conta, String token) {
         OffsetDateTime vence = jdbc.queryForObject(
                 "select vence_em from instagram_conexao where escritorio_id = ?", OffsetDateTime.class, esc);
         if (vence == null || vence.isAfter(OffsetDateTime.now(clock).plusDays(15))) {
-            return;
+            return token;
         }
         String novo = meta.alongar(token);
         OffsetDateTime novoVence =
@@ -107,6 +107,7 @@ public class SincronizaInstagram {
                 novoVence,
                 esc,
                 conta);
+        return novo;
     }
 
     private Pegou pegarTrava(UUID esc) {

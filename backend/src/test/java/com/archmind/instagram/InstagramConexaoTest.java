@@ -23,6 +23,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.ResultActions;
 
 @Import(InstagramConexaoTest.ConfigMeta.class)
 @TestPropertySource(
@@ -45,6 +46,9 @@ class InstagramConexaoTest extends AcessoBase {
 
     @Autowired
     MetaSimulada meta;
+
+    @Autowired
+    AtualizacaoAgendada agendada;
 
     /** Quarta-feira 30/12/2026, 12:00 em São Paulo. */
     @BeforeEach
@@ -73,15 +77,21 @@ class InstagramConexaoTest extends AcessoBase {
     }
 
     private Cookie outroEscritorio() {
-        jdbc.update("insert into escritorio (id, nome, criado_em) values (gen_random_uuid(), 'Outro', now())");
+        return outroEscritorio("ze@outro.com", "Outro");
+    }
+
+    private Cookie outroEscritorio(String email, String nome) {
+        jdbc.update("insert into escritorio (id, nome, criado_em) values (gen_random_uuid(), ?, now())", nome);
         jdbc.update(
                 """
                 insert into usuario (id, escritorio_id, nome, email, senha_hash, papel, criado_em)
-                select gen_random_uuid(), id, 'Ze', 'ze@outro.com', 'x', 'TITULAR', now()
-                from escritorio where nome = 'Outro'
-                """);
+                select gen_random_uuid(), id, 'Ze', ?, 'x', 'TITULAR', now()
+                from escritorio where nome = ?
+                """,
+                email,
+                nome);
         return cookieParaUsuario(
-                jdbc.queryForObject("select id::text from usuario where email = 'ze@outro.com'", String.class));
+                jdbc.queryForObject("select id::text from usuario where email = ?", String.class, email));
     }
 
     private Cookie conectado(String email) throws Exception {
@@ -321,5 +331,152 @@ class InstagramConexaoTest extends AcessoBase {
                 .andExpect(header().string("Location", "/instagram?conexao=erro&motivo=state"))
                 .andReturn();
         assertNotNull(r);
+    }
+
+    private ResultActions atualizar(Cookie c) throws Exception {
+        return mvc.perform(postJson("/api/instagram/conexao/atualizar", Map.of(), c));
+    }
+
+    @Test
+    void atualizarAgoraTrazNumerosNovosEAHora() throws Exception {
+        Cookie c = conectado("ana@studio.com");
+        meta.semana = new MetaClient.Semana(2000L, 90L, 40L);
+        relogio.fixar(Instant.parse("2026-12-30T15:05:00Z"));
+        atualizar(c)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.situacao").value("CONECTADA"))
+                .andExpect(jsonPath("$.atualizadaEm").value("2026-12-30T15:05:00Z"));
+        mvc.perform(getCom("/api/instagram", c)).andExpect(jsonPath("$.semanas[3].visualizacoes").value(2000));
+        assertEquals(4, jdbc.queryForObject("select count(*) from instagram_semana", Integer.class));
+        assertEquals(1, jdbc.queryForObject("select count(*) from instagram_publicacao", Integer.class));
+    }
+
+    @Test
+    void atualizarComMenosDeUmMinutoDaUltimaManualEhRecusadoSemChamarAMeta() throws Exception {
+        Cookie c = conectado("ana@studio.com");
+        atualizar(c).andExpect(status().isOk());
+        int antes = meta.chamadasDeBusca.get();
+        relogio.fixar(Instant.parse("2026-12-30T15:00:30Z"));
+        atualizar(c).andExpect(status().isTooManyRequests()).andExpect(jsonPath("$.erro").value("aguarde"));
+        assertEquals(antes, meta.chamadasDeBusca.get());
+        relogio.fixar(Instant.parse("2026-12-30T15:01:01Z"));
+        atualizar(c).andExpect(status().isOk());
+    }
+
+    @Test
+    void atualizarSoComContaConectada() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        atualizar(c).andExpect(status().isConflict()).andExpect(jsonPath("$.erro").value("nao_conectada"));
+        meta.contas = new java.util.ArrayList<>(
+                java.util.List.of(new MetaClient.Conta("ig-1", "@studio"), new MetaClient.Conta("ig-2", "@outra")));
+        retorno("abc", stateDe(c));
+        atualizar(c).andExpect(status().isConflict()).andExpect(jsonPath("$.erro").value("nao_conectada"));
+    }
+
+    @Test
+    void metaForaDoArMantemOsDadosEGuardaOErro() throws Exception {
+        Cookie c = conectado("ana@studio.com");
+        meta.fora = true;
+        relogio.fixar(Instant.parse("2026-12-30T16:00:00Z"));
+        atualizar(c).andExpect(status().isBadGateway()).andExpect(jsonPath("$.erro").value("meta_indisponivel"));
+        mvc.perform(getCom("/api/instagram", c))
+                .andExpect(jsonPath("$.conexao.situacao").value("CONECTADA"))
+                .andExpect(jsonPath("$.conexao.atualizadaEm").value("2026-12-30T15:00:00Z"))
+                .andExpect(jsonPath("$.conexao.ultimoErro").value("Não foi possível atualizar agora"))
+                .andExpect(jsonPath("$.semanas[3].visualizacoes").value(1000));
+        // A trava foi solta: a próxima tentativa, depois do intervalo, funciona e limpa o erro
+        meta.fora = false;
+        relogio.fixar(Instant.parse("2026-12-30T16:02:00Z"));
+        atualizar(c).andExpect(status().isOk());
+        mvc.perform(getCom("/api/instagram", c)).andExpect(jsonPath("$.conexao.ultimoErro").value((Object) null));
+    }
+
+    @Test
+    void autorizacaoRecusadaMarcaVencidaEMantemOsDados() throws Exception {
+        Cookie c = conectado("ana@studio.com");
+        meta.autorizacaoRecusadaNaBusca = true;
+        relogio.fixar(Instant.parse("2026-12-30T16:00:00Z"));
+        atualizar(c).andExpect(status().isConflict()).andExpect(jsonPath("$.erro").value("conexao_vencida"));
+        mvc.perform(getCom("/api/instagram", c))
+                .andExpect(jsonPath("$.conexao.situacao").value("VENCIDA"))
+                .andExpect(jsonPath("$.conexao.conta").value("@studio"))
+                .andExpect(jsonPath("$.semanas[3].visualizacoes").value(1000));
+        relogio.fixar(Instant.parse("2026-12-30T16:05:00Z"));
+        atualizar(c).andExpect(status().isConflict()).andExpect(jsonPath("$.erro").value("conexao_vencida"));
+        // Conectar de novo troca a conexão e os dados antigos continuam
+        meta.autorizacaoRecusadaNaBusca = false;
+        retorno("abc", stateDe(c));
+        mvc.perform(getCom("/api/instagram", c)).andExpect(jsonPath("$.conexao.situacao").value("CONECTADA"));
+    }
+
+    @Test
+    void tokenQueVenceEmQuinzeDiasOuMenosEhRenovadoAntesDeBuscar() throws Exception {
+        Cookie c = conectado("ana@studio.com");
+        assertEquals(0, meta.renovacoes.get());
+        // 20 dias para vencer: não renova
+        jdbc.update("update instagram_conexao set vence_em = ?", java.time.OffsetDateTime.now(relogio).plusDays(20));
+        relogio.fixar(Instant.parse("2026-12-30T15:02:00Z"));
+        atualizar(c).andExpect(status().isOk());
+        assertEquals(0, meta.renovacoes.get());
+        // 15 dias: renova, guarda o token novo cifrado e o novo vencimento
+        jdbc.update("update instagram_conexao set vence_em = ?", java.time.OffsetDateTime.now(relogio).plusDays(15));
+        meta.vencimento = Instant.parse("2027-03-01T12:00:00Z");
+        relogio.fixar(Instant.parse("2026-12-30T15:04:00Z"));
+        atualizar(c).andExpect(status().isOk());
+        assertEquals(1, meta.renovacoes.get());
+        assertEquals("longo-renovado-1", meta.ultimoTokenUsado);
+        assertEquals(
+                Instant.parse("2027-03-01T12:00:00Z").getEpochSecond(),
+                jdbc.queryForObject("select extract(epoch from vence_em)::bigint from instagram_conexao", Long.class));
+    }
+
+    @Test
+    void renovacaoRecusadaComTokenVencidoMarcaVencida() throws Exception {
+        Cookie c = conectado("ana@studio.com");
+        jdbc.update("update instagram_conexao set vence_em = ?", java.time.OffsetDateTime.now(relogio).plusDays(2));
+        meta.recusarLogin = true;
+        relogio.fixar(Instant.parse("2026-12-30T15:02:00Z"));
+        atualizar(c).andExpect(status().isConflict()).andExpect(jsonPath("$.erro").value("conexao_vencida"));
+        mvc.perform(getCom("/api/instagram", c)).andExpect(jsonPath("$.conexao.situacao").value("VENCIDA"));
+    }
+
+    @Test
+    void agendadorAtualizaSoConectadasComMaisDeSeisHorasEUmErroNaoParaOsOutros() throws Exception {
+        Cookie ana = conectado("ana@studio.com");
+        Cookie ze = outroEscritorio();
+        retorno("abc", stateDe(ze));
+        // Um terceiro desconectado nunca entra
+        Cookie desconectada = outroEscritorio("lu@lu.com", "Lu");
+        retorno("abc", stateDe(desconectada));
+        mvc.perform(deleteCom("/api/instagram/conexao", desconectada)).andExpect(status().isNoContent());
+
+        // Menos de 6 horas: ninguém roda
+        relogio.fixar(Instant.parse("2026-12-30T20:59:00Z"));
+        int antes = meta.chamadasDeBusca.get();
+        agendada.rodar();
+        assertEquals(antes, meta.chamadasDeBusca.get());
+
+        // Mais de 6 horas: os dois conectados rodam, e o desconectado não
+        meta.semana = new MetaClient.Semana(3000L, 1L, 1L);
+        relogio.fixar(Instant.parse("2026-12-30T21:01:00Z"));
+        agendada.rodar();
+        assertEquals(antes + 8, meta.chamadasDeBusca.get());
+        mvc.perform(getCom("/api/instagram", ana))
+                .andExpect(jsonPath("$.conexao.atualizadaEm").value("2026-12-30T21:01:00Z"))
+                .andExpect(jsonPath("$.semanas[3].visualizacoes").value(3000));
+
+        // Um escritório com erro não impede o outro
+        relogio.fixar(Instant.parse("2026-12-31T03:02:00Z"));
+        meta.semana = new MetaClient.Semana(4000L, 1L, 1L);
+        jdbc.update(
+                "update instagram_conexao set token_cifrado = 'lixo'::bytea where escritorio_id ="
+                        + " (select escritorio_id from usuario where email = 'ana@studio.com')");
+        agendada.rodar();
+        assertEquals(
+                1,
+                jdbc.queryForObject(
+                        "select count(*) from instagram_semana where visualizacoes = 4000 and fonte = 'API'"
+                                + " and inicio = '2026-12-28'",
+                        Integer.class));
     }
 }
