@@ -85,7 +85,7 @@ O sistema roda só no computador, com Docker. A publicação na AWS (010) foi ca
 | 017 | Emissão de nota fiscal | ⬜ | Precisa de dados fiscais e do município |
 | 018 | Instagram: conta e estatísticas | ⬜ | Pedido do dono em 30/12/2026: deixar pronto. O teste com conta real fica para quando ele conectar |
 | 019 | Instagram: ideias e roteiros | ✅ Concluída | PR #84. |
-| 020 | Corrigir cadastros | ⬜ | Ficou fora da 003. O dono liberou em 30/12/2026 |
+| 020 | Corrigir cadastros | ✅ Concluída | PR #83. |
 | 021 | Gerir a equipe | ⬜ | Só faz sentido se houver equipe. O login está desligado (023) |
 | 022 | Pedidos do formulário do Google | ⬜ | Precisa do link do formulário e de acesso às respostas |
 | 023 | Uso local sem login | ✅ Concluída | PR #30. Pedido direto do dono |
@@ -157,20 +157,6 @@ Pedido do dono em 28/12/2026: o sistema funciona igual ao protótipo, "sem tirar
   - Excluir um trabalho não apaga os que nasceram dele.
 - **Como conferir:** além dos testes, parar um agente real com o `ligar.mjs` e ver que nenhum processo do Claude daquele trabalho ficou aberto. No Windows também.
 - **Interface:** sem protótipo. Ações discretas na tela do trabalho e na lista. No celular também.
-
-### Feature 020 - Corrigir cadastros
-
-- **Problema:** um cliente digitado errado não pode ser corrigido, um projeto que terminou continua na lista e uma etapa avançada sem querer não volta.
-- **Resultado esperado:** ela edita os dados do cliente e do projeto, arquiva projeto e cliente que não usa mais, encontra os arquivados e os traz de volta, e volta um projeto para a etapa anterior, com confirmação.
-- **Fora de escopo:** excluir projeto ou cliente de vez; juntar clientes repetidos.
-- **Depende de:** 003, 025, 042.
-- **Decisões tomadas:**
-  - Arquivar não apaga nada. O projeto arquivado sai das listas, do painel e das escolhas em formulários, e continua abrindo pela lista de arquivados.
-  - As contas de um projeto arquivado continuam no Financeiro, porque o dinheiro continua a receber.
-  - Projeto com agente trabalhando não é arquivado: a tela diz o motivo.
-  - Cliente com projeto ativo não é arquivado: a tela diz qual projeto.
-  - Reaproveitar a edição de projeto que já existe (025). A novidade é o cliente, o arquivo e a volta de etapa.
-- **Interface:** sem protótipo próprio. Ações discretas dentro do projeto e do cliente, sem mudar o desenho das telas do protótipo. No celular também.
 
 ## Depois
 
