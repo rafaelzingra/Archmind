@@ -2922,3 +2922,77 @@ textarea {
     width: 100%;
   }
 }
+
+/* Caderno executivo do trabalho */
+.prancha-carregando canvas {
+  display: none;
+}
+.caderno {
+  padding: 16px;
+  margin-bottom: 16px;
+}
+.caderno h2 {
+  margin: 0 0 4px;
+}
+.caderno-corpo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+}
+.caderno-leitor {
+  flex: 999 1 520px;
+  min-width: 0;
+}
+.caderno-lado {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.caderno-lado ol {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+.caderno-lado li button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 0;
+  border-bottom: 1px solid var(--linha);
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.caderno-lado li button[aria-current='true'] {
+  font-weight: 700;
+  background: var(--fundo);
+}
+.caderno-total {
+  margin: 0 0 12px;
+}
+.caderno > p {
+  margin: 0 0 12px;
+  padding: 0;
+}
+.caderno .prancha {
+  margin: 0;
+}
+.caderno .prancha-folha {
+  border: 1px solid var(--linha);
+}
+.caderno .prancha figcaption {
+  margin-top: 6px;
+}
+
+.prancha-link {
+  position: absolute;
+  display: block;
+  border-radius: 2px;
+}
+.prancha-link:hover,
+.prancha-link:focus-visible {
+  outline: 2px solid var(--acao);
+  background: rgba(11, 90, 74, 0.12);
+}

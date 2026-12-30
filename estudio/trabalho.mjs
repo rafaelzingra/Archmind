@@ -68,6 +68,16 @@ export function montarPedido(t, arquivos, entregas = []) {
     `- Área: ${t.projeto.areaM2 == null ? "a definir" : `${t.projeto.areaM2} m²`}`,
     `- Prazo: ${t.projeto.prazo ?? "sem prazo definido"}`,
     '',
+    ...(t.agente === 'projeto-executivo'
+      ? [
+          '## O que entregar',
+          '',
+          '- `resultado.json`, sempre.',
+          '- `cena.js`, se o trabalho tiver 3D (o `cena.md` ensina).',
+          '- `caderno.html`: o caderno executivo em PDF, uma prancha por página (o `caderno.md` ensina). O programa gera o PDF e devolve as páginas em imagem para você conferir.',
+          '',
+        ]
+      : []),
     '## Arquivos em recebido/',
     '',
     ...(arquivos.length > 0 ? arquivos.map((a) => `- ${a.local} (versão ${a.numero})`) : ['Nenhum arquivo no projeto.']),
@@ -100,6 +110,8 @@ export function passoDoEvento(evento) {
   if (uso.name === 'Read' && /[\\/]entregas[\\/]/.test(caminho)) return 'Lendo o que os outros agentes fizeram'
   if (uso.name === 'Read' && /[\\/]fotos[\\/]/.test(caminho)) return 'Conferindo o 3D'
   if ((uso.name === 'Write' || uso.name === 'Edit') && nome === 'cena.js') return 'Montando o 3D'
+  if ((uso.name === 'Write' || uso.name === 'Edit') && nome === 'caderno.html') return 'Montando o caderno'
+  if (uso.name === 'Read' && /[\\/]caderno-paginas[\\/]/.test(caminho)) return 'Conferindo o caderno'
   if (uso.name === 'WebSearch') return 'Pesquisando referências'
   if ((uso.name === 'Write' || uso.name === 'Edit') && nome === 'resultado.json') return 'Preparando a entrega'
   return null
@@ -262,10 +274,11 @@ export function selecionarFotos(fotos, maximo = FOTOS_MAXIMO_BYTES) {
 }
 
 /** Só os campos conhecidos vão para o sistema, e cada achado aponta para a versão do arquivo que o agente leu. */
-/** `cena`: { codigo, versoes, fotos: [{ nome, versao, jpeg em base64 }] }. */
-export function vincularArquivos(r, arquivos, cena = null) {
+/** `cena`: { codigo, versoes, fotos: [{ nome, versao, jpeg em base64 }] }. `caderno`: { paginas, pranchas, total }, só do programa: o que o agente escrever em `caderno` é descartado. */
+export function vincularArquivos(r, arquivos, cena = null, caderno = null) {
   const saida = {}
   if (cena) saida.cena = cena
+  if (caderno) saida.caderno = caderno
   for (const k of ['fase', 'propostas', 'resumo', 'observacao', 'secoes', 'tabelas', 'desenho', 'volumes', 'perguntas']) if (r[k] != null) saida[k] = r[k]
   if (r.achados != null) {
     saida.achados = r.achados.map((a, i) => {

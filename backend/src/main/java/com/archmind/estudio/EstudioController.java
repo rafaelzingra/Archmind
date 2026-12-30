@@ -28,6 +28,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -434,6 +435,33 @@ public class EstudioController {
                 """,
                 t.get("id"));
         return buscar((UUID) t.get("id"), u.escritorioId(), false);
+    }
+
+    /** PDF do caderno executivo do trabalho; com baixar=1 sai como anexo, com o nome que ele tem em Arquivos. */
+    @GetMapping("/api/estudio/trabalhos/{id}/caderno")
+    public ResponseEntity<InputStreamResource> caderno(
+            @AuthenticationPrincipal UsuarioLogado u,
+            @PathVariable String id,
+            @RequestParam(required = false) String baixar) {
+        UUID trabalho = uuidOu404(id, "caderno_nao_encontrado");
+        String[] t = jdbc
+                .query(
+                        "select caderno_chave, agente, pedido from trabalho_agente"
+                                + " where id = ? and escritorio_id = ? and caderno_chave is not null",
+                        (rs, n) -> new String[] {rs.getString(1), rs.getString(2), rs.getString(3)},
+                        trabalho,
+                        u.escritorioId())
+                .stream()
+                .findFirst()
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "caderno_nao_encontrado"));
+        String nome = EntregaEmArquivo.nome(Agente.de(t[1]), t[2]);
+        String disposicao = "1".equals(baixar) ? TiposDeArquivo.anexo(nome) : "inline";
+        return ResponseEntity.ok()
+                .header("Content-Type", "application/pdf")
+                .header("Content-Disposition", disposicao)
+                .header("X-Content-Type-Options", "nosniff")
+                .header("Cache-Control", "private")
+                .body(new InputStreamResource(armazenamento.ler(t[0])));
     }
 
     /** Prancha que o achado aponta, servida pelo próprio sistema para a tela poder desenhar por cima. */

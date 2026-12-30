@@ -6,6 +6,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -14,6 +15,7 @@ import jakarta.servlet.http.Cookie;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +36,9 @@ class EstudioTest extends AcessoBase {
 
     @Autowired
     private EntregaEmArquivo entregaEmArquivo;
+
+    @Autowired
+    private com.archmind.arquivos.ArmazenamentoFalso armazenamento;
 
     @BeforeEach
     void semSinal() {
@@ -356,6 +361,106 @@ class EstudioTest extends AcessoBase {
         jdbc.update("update projeto set etapa = 'EXECUTIVO'");
         mvc.perform(getCom("/api/estudio", c))
                 .andExpect(jsonPath("$.sugestoes['revisao-de-executivos']").doesNotExist());
+    }
+
+    private ResultActions caderno(String id, String vez, byte[] corpo) throws Exception {
+        return mvc.perform(post("/api/ponte/trabalhos/" + id + "/caderno")
+                .param("vez", vez)
+                .header("X-Estudio-Token", "segredo-de-teste")
+                .contentType("application/pdf")
+                .content(corpo));
+    }
+
+    private static final byte[] PDF = "%PDF-1.4\n%caderno de teste\n".getBytes(java.nio.charset.StandardCharsets.ISO_8859_1);
+
+    private static final Map<String, Object> RESULTADO_COM_CADERNO = Map.of(
+            "resumo", "Caderno pronto.",
+            "caderno", Map.of("paginas", 1, "pranchas", List.of(Map.of("tipo", "capa", "titulo", "Capa")), "total", "R$ 10"));
+
+    @Test
+    void cadernoChegaPelaPonteEAprovarGuardaEleNosArquivos() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String p = projeto(c, "Casa");
+        String id = pedir(c, p, "projeto-executivo");
+        JsonNode t = assumir();
+        String vez = t.get("vez").asString();
+        // Envio recusado: sem token, vez antiga, assinatura, agente errado
+        mvc.perform(post("/api/ponte/trabalhos/" + id + "/caderno").param("vez", vez).contentType("application/pdf").content(PDF))
+                .andExpect(status().isForbidden());
+        caderno(id, UUID.randomUUID().toString(), PDF).andExpect(status().isConflict());
+        caderno(id, vez, "nao e pdf".getBytes()).andExpect(status().isBadRequest());
+        byte[] grande = new byte[(int) PonteController.CADERNO_MAXIMO + 1];
+        System.arraycopy(PDF, 0, grande, 0, 5);
+        caderno(id, vez, grande).andExpect(status().isBadRequest());
+        // Resultado dizendo que tem caderno, sem ele enviado
+        ponte("/trabalhos/" + id + "/resultado", Map.of("vez", vez, "resultado", RESULTADO_COM_CADERNO))
+                .andExpect(status().isUnprocessableEntity());
+
+        caderno(id, vez, PDF).andExpect(status().isNoContent());
+        String primeira = jdbc.queryForObject("select caderno_chave from trabalho_agente where id = ?::uuid", String.class, id);
+        assertTrue(armazenamento.objetos.containsKey(primeira));
+        caderno(id, vez, PDF).andExpect(status().isNoContent());
+        assertTrue(!armazenamento.objetos.containsKey(primeira), "o rascunho anterior é apagado");
+        ponte("/trabalhos/" + id + "/resultado", Map.of("vez", vez, "resultado", RESULTADO_COM_CADERNO))
+                .andExpect(status().isNoContent());
+
+        mvc.perform(getCom("/api/estudio/trabalhos/" + id, c))
+                .andExpect(jsonPath("$.resultado.caderno.paginas").value(1))
+                .andExpect(jsonPath("$.resultado.caderno.total").value("R$ 10"));
+        mvc.perform(getCom("/api/estudio/trabalhos/" + id + "/caderno", c))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", "application/pdf"))
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"))
+                .andExpect(header().string("Cache-Control", "private"))
+                .andExpect(header().string("Content-Disposition", "inline"))
+                .andExpect(content().bytes(PDF));
+        mvc.perform(getCom("/api/estudio/trabalhos/" + id + "/caderno?baixar=1", c))
+                .andExpect(header().string("Content-Disposition", org.hamcrest.Matchers.startsWith("attachment")));
+        Cookie ze = outroEscritorio();
+        mvc.perform(getCom("/api/estudio/trabalhos/" + id + "/caderno", ze)).andExpect(status().isNotFound());
+
+        // Fora de ANDANDO/DEVOLVIDO o envio é recusado
+        caderno(id, vez, PDF).andExpect(status().isConflict());
+
+        // Aprovar guarda o caderno em Arquivos, no lugar do PDF simples
+        acao(c, id, "aprovar", Map.of("seguir", false)).andExpect(status().isOk());
+        mvc.perform(getCom("/api/projetos/" + p + "/arquivos", c))
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].nome").value("Projeto executivo - Conferir as pranchas.pdf"))
+                .andExpect(jsonPath("$[0].versoes[0].tamanho").value(PDF.length));
+        mvc.perform(getCom("/api/estudio/trabalhos/" + id + "/caderno", c)).andExpect(status().isOk());
+    }
+
+    @Test
+    void cadernoSoParaOExecutivoEDevolverERefazerTrocaORascunho() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        String p = projeto(c, "Casa");
+        String outro = pedir(c, p, "arquitetura");
+        JsonNode a = assumir();
+        caderno(outro, a.get("vez").asString(), PDF).andExpect(status().isBadRequest());
+        ponte("/trabalhos/" + outro + "/resultado", Map.of("vez", a.get("vez").asString(), "resultado", Map.of("resumo", "x")))
+                .andExpect(status().isNoContent());
+
+        String id = pedir(c, p, "projeto-executivo");
+        JsonNode t = assumir();
+        caderno(id, t.get("vez").asString(), PDF).andExpect(status().isNoContent());
+        ponte("/trabalhos/" + id + "/resultado", Map.of("vez", t.get("vez").asString(), "resultado", RESULTADO_COM_CADERNO))
+                .andExpect(status().isNoContent());
+        String velha = jdbc.queryForObject("select caderno_chave from trabalho_agente where id = ?::uuid", String.class, id);
+
+        acao(c, id, "devolver", Map.of("comentario", "Mais uma prancha")).andExpect(status().isOk());
+        JsonNode de2 = assumir();
+        // Novo resultado sem caderno apaga o rascunho antigo
+        ponte("/trabalhos/" + id + "/resultado", Map.of("vez", de2.get("vez").asString(), "resultado", Map.of("resumo", "Sem caderno")))
+                .andExpect(status().isNoContent());
+        assertTrue(!armazenamento.objetos.containsKey(velha));
+        mvc.perform(getCom("/api/estudio/trabalhos/" + id + "/caderno", c)).andExpect(status().isNotFound());
+
+        // Sem caderno, aprovar guarda o PDF simples de antes
+        acao(c, id, "aprovar", Map.of("seguir", false)).andExpect(status().isOk());
+        mvc.perform(getCom("/api/projetos/" + p + "/arquivos", c))
+                .andExpect(jsonPath("$[0].nome").value("Projeto executivo - Conferir as pranchas.pdf"))
+                .andExpect(jsonPath("$[0].versoes[0].tamanho").value(org.hamcrest.Matchers.not((int) PDF.length)));
     }
 
     @Test

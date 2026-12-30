@@ -1,7 +1,37 @@
 {
-  "claudeMdExcludes": ["**/[Aa]rchmind*/CLAUDE.md"],
+  "claudeMdExcludes": [
+    "**/[Aa]rchmind*/CLAUDE.md"
+  ],
   "permissions": {
-    "allow": ["Edit(./resultado.json)", "Edit(./cena.js)", "WebSearch"],
-    "deny": ["Bash", "PowerShell", "WebFetch", "Edit(./pedido.md)", "Edit(./cena.md)", "Edit(./fotos/**)", "Edit(./recebido/**)", "Edit(./entregas/**)"]
+    "allow": [
+      "Edit(./resultado.json)",
+      "Edit(./cena.js)",
+      "Edit(./caderno.html)",
+      "WebSearch",
+      "WebFetch(domain:tokstok.com.br)",
+      "WebFetch(domain:www.tokstok.com.br)",
+      "WebFetch(domain:madeiramadeira.com.br)",
+      "WebFetch(domain:www.madeiramadeira.com.br)",
+      "WebFetch(domain:mobly.com.br)",
+      "WebFetch(domain:www.mobly.com.br)",
+      "WebFetch(domain:leroymerlin.com.br)",
+      "WebFetch(domain:www.leroymerlin.com.br)",
+      "WebFetch(domain:leomadeiras.com.br)",
+      "WebFetch(domain:www.leomadeiras.com.br)",
+      "WebFetch(domain:coral.com.br)",
+      "WebFetch(domain:www.coral.com.br)",
+      "WebFetch(domain:suvinil.com.br)",
+      "WebFetch(domain:www.suvinil.com.br)"
+    ],
+    "deny": [
+      "Bash",
+      "PowerShell",
+      "Edit(./pedido.md)",
+      "Edit(./cena.md)",
+      "Edit(./caderno.md)",
+      "Edit(./fotos/**)",
+      "Edit(./recebido/**)",
+      "Edit(./entregas/**)"
+    ]
   }
 }

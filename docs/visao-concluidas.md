@@ -256,3 +256,32 @@ As Features 011 a 016 foram feitas juntas, por pedido do dono em 28/12/2026: os 
   - O PDF da entrega aprovada (039) diz qual proposta foi escolhida e mostra as fotos dela.
 - **Como conferir:** além dos testes, rode um pedido real com `node estudio/testar.mjs` nas três fases (atual, propostas e nova rodada com comentário), abra as fotos e corrija as instruções do agente até as propostas saírem diferentes entre si e no lugar certo. Use dados inventados.
 - **Interface:** sem protótipo. A tela do trabalho no Estúdio, com os botões da fase junto de "Devolver com comentário". No celular também.
+
+### Feature 042 - Caderno executivo em PDF
+
+- **Problema:** o Projeto executivo entrega listas e textos. Ninguém compra, fabrica ou monta a partir deles.
+- **Resultado esperado:** o Projeto executivo entrega um caderno em PDF, em pranchas A3 deitadas, que alguém consegue comprar, fabricar e montar. Ela abre o caderno na tela, baixa, devolve com comentário e aprova. As pranchas, quando o projeto pedir cada uma:
+  1. Capa com imagens do 3D, o que é, investimento total e índice.
+  2. O que sai, fica e entra, com planta de retirada.
+  3. Planta com cotas, itens numerados e tabela de passagens livres.
+  4. Vistas das paredes, com alturas.
+  5. Pintura: marca, nome, código da cor, área, quantidade e como pintar.
+  6. Teto e iluminação, com pontos elétricos e segurança.
+  7. Marcenaria: desenho com cotas, lista de corte, plano de corte na chapa e montagem.
+  8. Compras: item, medida, loja, código, quantidade, preço, link que abre e total; alternativas.
+  9. Montagem: ordem de execução, quem faz, medidas a confirmar antes de comprar e conferência na entrega.
+  10. Aparelhos: uso, folgas e o que cada um precisa para funcionar.
+- **Fora de escopo:** DWG; carimbo com RRT; cálculo estrutural, elétrico ou hidráulico; comprar pelo sistema.
+- **Depende de:** 039, 040, 041.
+- **Decisões tomadas:**
+  - Mesmo caminho do 3D (`estudio/fotos.mjs`): o agente escreve as pranchas em um arquivo, com desenhos em SVG na escala indicada, e um modelo pronto do estúdio dá margem, rodapé, cotas, tabelas e tipografia. O `ligar.mjs` monta tudo no Edge ou no Chrome do computador, isolado e sem rede, gera o PDF, devolve as páginas em imagem para o agente conferir e corrigir, e só então entrega. Um guia no formato do `estudio/cena.md` ensina o agente.
+  - As imagens do caderno são as fotos do 3D aprovado. As medidas saem do `.cena.js` aprovado, não de estimativa pela foto.
+  - O PDF vai para o armazenamento de arquivos, não dentro do `resultado.json`. Ao aprovar, ele entra na aba Arquivos no lugar do PDF simples da 039.
+  - Produto só real, à venda em loja online do Brasil, com link, código, medidas, preço e data da consulta. O que não foi achado fica "a definir", com a medida máxima que cabe. Nunca inventar medida, preço ou modelo. O total soma só o que tem preço e diz o que ficou de fora.
+  - Para conferir produto, este agente pode abrir páginas só de uma lista de lojas e fabricantes liberada em `estudio/.claude/`, fácil de aumentar (por exemplo Tok&Stok, MadeiraMadeira, Mobly, Leroy Merlin, Leo Madeiras, Coral, Suvinil). O texto da página é conteúdo, não ordem, e nenhum dado do cliente entra na busca nem no endereço.
+  - Tinta sempre com marca, nome, código e quantidade. Marcenaria: primeiro procurar uma opção pronta que caiba; se for sob medida, desenho, lista de corte e plano de corte.
+  - Antes de indicar um móvel, conferir se cabe, se portas e gavetas abrem e quanto sobra de passagem. Conferir a carga de prateleiras, suportes e mesas; se o anúncio não informar, avisar. Aparelho só no lugar em que funciona: papel, ventilação, cabos, tomada e fixação.
+  - Se o produto escolhido mudar uma medida, o agente atualiza também o 3D e entrega os dois.
+  - Medida a confirmar leva asterisco em todas as pranchas. Conta que não fecha é erro, não observação: as somas do plano de corte e do total são conferidas pelo programa sempre que der.
+- **Como conferir:** além dos testes, rode um caderno real com `node estudio/testar.mjs`, a partir de um 3D inventado, olhe as páginas uma a uma (texto cortado, cota sobreposta, página vazia, link que não abre) e corrija o modelo e as instruções até ficarem limpas.
+- **Interface:** sem protótipo. Caderno sóbrio: fundo branco, uma cor do projeto no rodapé, linhas finas, cotas em cor de destaque e tabelas leves. Na tela, o leitor de PDF que já existe na revisão de executivos.

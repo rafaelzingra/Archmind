@@ -2,6 +2,8 @@ package com.archmind.estudio;
 
 import com.archmind.acesso.ApiException;
 import com.archmind.arquivos.Armazenamento;
+import jakarta.servlet.http.HttpServletRequest;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.time.Clock;
@@ -23,6 +25,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -45,6 +48,8 @@ public class PonteController {
 
     /** Cabe a entrega com as fotos do 3D. */
     static final int RESULTADO_MAXIMO = 8_000_000;
+
+    static final long CADERNO_MAXIMO = 30L * 1024 * 1024;
 
     private final JdbcTemplate jdbc;
     private final Clock clock;
@@ -222,15 +227,73 @@ public class PonteController {
         if (texto.isEmpty() || texto.length() > RESULTADO_MAXIMO || !r.path("resumo").isString()) {
             throw ApiException.invalido(Map.of("resultado", "Resultado inválido"));
         }
+        // O ligar.mjs só grava "caderno" depois de enviar o PDF
+        boolean comCaderno = r.has("caderno") && !r.get("caderno").isNull();
+        List<String> atuais = jdbc.query(
+                "select coalesce(caderno_chave, '') from trabalho_agente where id = ? and vez = ?",
+                (rs, n) -> rs.getString(1),
+                id,
+                corpo.vez());
+        String chaveAtual = atuais.isEmpty() || atuais.get(0).isEmpty() ? null : atuais.get(0);
+        if (comCaderno && !atuais.isEmpty() && chaveAtual == null) {
+            throw new ApiException(
+                    HttpStatus.UNPROCESSABLE_ENTITY, "invalido", Map.of("caderno", "O PDF do caderno não foi enviado"));
+        }
         exigirVez(jdbc.update(
                 """
                 update trabalho_agente set estado = 'PRONTO', resultado = ?::jsonb, decisoes = '{}'::jsonb,
-                       passo = null, erro = null, vez = null, visto_em = null
+                       passo = null, erro = null, vez = null, visto_em = null%s
                 where id = ? and vez = ? and estado in ('ANDANDO', 'DEVOLVIDO')
-                """,
+                """
+                        .formatted(comCaderno ? "" : ", caderno_chave = null, caderno_tamanho = null"),
                 texto,
                 id,
                 corpo.vez()));
+        if (!comCaderno && chaveAtual != null) {
+            armazenamento.apagar(chaveAtual);
+        }
+        return ResponseEntity.noContent().build();
+    }
+
+    /** PDF do caderno executivo, guardado como rascunho do trabalho até ele ser aprovado. */
+    @PostMapping(value = "/api/ponte/trabalhos/{id}/caderno", consumes = "application/pdf")
+    public ResponseEntity<Void> caderno(
+            @RequestHeader(name = "X-Estudio-Token", required = false) String enviado,
+            @PathVariable UUID id,
+            @RequestParam UUID vez,
+            HttpServletRequest pedido)
+            throws IOException {
+        conferir(enviado);
+        List<String[]> t = jdbc.query(
+                """
+                select escritorio_id::text, projeto_id::text, agente, caderno_chave from trabalho_agente
+                where id = ? and vez = ? and estado in ('ANDANDO', 'DEVOLVIDO')
+                """,
+                (rs, n) -> new String[] {rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4)},
+                id,
+                vez);
+        if (t.isEmpty()) {
+            throw new ApiException(HttpStatus.CONFLICT, "trabalho_de_outro");
+        }
+        if (!Agente.PROJETO_EXECUTIVO.id().equals(t.get(0)[2])) {
+            throw ApiException.invalido(Map.of("caderno", "Só o projeto executivo entrega caderno"));
+        }
+        if (pedido.getContentLengthLong() > CADERNO_MAXIMO) {
+            throw ApiException.invalido(Map.of("caderno", "O caderno passa de 30 MB"));
+        }
+        byte[] pdf = pedido.getInputStream().readNBytes((int) CADERNO_MAXIMO + 1);
+        if (pdf.length > CADERNO_MAXIMO) {
+            throw ApiException.invalido(Map.of("caderno", "O caderno passa de 30 MB"));
+        }
+        if (pdf.length < 5 || !new String(pdf, 0, 5, StandardCharsets.ISO_8859_1).equals("%PDF-")) {
+            throw ApiException.invalido(Map.of("caderno", "O arquivo não é um PDF"));
+        }
+        String chave = t.get(0)[0] + "/" + t.get(0)[1] + "/caderno-" + id + "-" + UUID.randomUUID();
+        armazenamento.gravar(chave, () -> new java.io.ByteArrayInputStream(pdf), pdf.length, "application/pdf", "inline");
+        jdbc.update("update trabalho_agente set caderno_chave = ?, caderno_tamanho = ? where id = ?", chave, pdf.length, id);
+        if (t.get(0)[3] != null) {
+            armazenamento.apagar(t.get(0)[3]);
+        }
         return ResponseEntity.noContent().build();
     }
 

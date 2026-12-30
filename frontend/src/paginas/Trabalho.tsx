@@ -147,6 +147,51 @@ function Propostas({
   )
 }
 
+function Caderno({ id, caderno }: { id: string; caderno: NonNullable<Resultado['caderno']> }) {
+  const [pagina, setPagina] = useState(1)
+  const url = `/api/estudio/trabalhos/${id}/caderno`
+  const atual = caderno.pranchas[pagina - 1]
+  return (
+    <section className="quadro caderno" aria-labelledby="t-caderno">
+      <h2 id="t-caderno">Caderno</h2>
+      <p className="secundario">
+        {caderno.paginas === 1 ? '1 prancha' : `${caderno.paginas} pranchas`}, em A3 deitado.
+      </p>
+      <div className="caderno-corpo">
+        <div className="caderno-leitor">
+          <Suspense fallback={<p role="status">Carregando o caderno...</p>}>
+            <Prancha
+              url={url}
+              pagina={pagina}
+              legenda={`Prancha ${pagina} de ${caderno.paginas}${atual ? ': ' + atual.titulo : ''}`}
+              textoFalha="Não consegui abrir o caderno. Tente baixar."
+            />
+          </Suspense>
+        </div>
+        <div className="caderno-lado">
+          <ol aria-label="Pranchas do caderno">
+            {caderno.pranchas.map((p, i) => (
+              <li key={i}>
+                <button type="button" aria-current={pagina === i + 1} onClick={() => setPagina(i + 1)}>
+                  {i + 1}. {p.titulo}
+                </button>
+              </li>
+            ))}
+          </ol>
+          {caderno.total && (
+            <p className="caderno-total">
+              <strong>Total das compras:</strong> {caderno.total}
+            </p>
+          )}
+          <a className="botao" href={`${url}?baixar=1`} download>
+            Baixar o caderno (PDF)
+          </a>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 const enderecoDoSvg = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 
 function Devolver({ aoFechar, aoDevolver }: { aoFechar: () => void; aoDevolver: (comentario: string) => Promise<void> }) {
@@ -403,6 +448,8 @@ export default function Trabalho() {
           )}
         </>
       )}
+
+      {r?.caderno && <Caderno id={t.id} caderno={r.caderno} />}
 
       {r?.cena && <Cena key={t.rodada} codigo={r.cena.codigo} />}
 

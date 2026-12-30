@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Roda um pedido de verdade com o Claude deste computador, sem o sistema no ar e sem tocar nos dados dela.
-// Uso: node estudio/testar.mjs pedido.json pasta-de-saida
+// Uso: node estudio/testar.mjs pedido.json pasta-de-saida (o caderno executivo sai em caderno.pdf)
 // O pedido.json tem o que o sistema mandaria: { "agente", "pedido", "projeto": { "nome", "etapa", "areaM2" } } e,
 // se precisar, "entregas", "rodada", "comentario" e "anterior". Antes, gere o palco: npm --prefix frontend run palco
 import { spawn } from 'node:child_process'
@@ -35,6 +35,11 @@ const servidor = createServer((q, r) => {
   q.on('end', () => {
     const corpo = () => JSON.parse(Buffer.concat(partes).toString('utf8'))
     if (q.url === '/palco.html') return r.writeHead(200).end(readFileSync(palco))
+    if (/\/caderno(\?|$)/.test(q.url)) {
+      // O PDF do caderno executivo vai para a pasta de saída
+      writeFileSync(join(saida, 'caderno.pdf'), Buffer.concat(partes))
+      return r.writeHead(204).end()
+    }
     if (q.url.endsWith('/passo')) console.log(`${Math.round((Date.now() - inicio) / 1000)} s  ${corpo().passo}`)
     if (q.url.endsWith('/proximo') && !dado) {
       dado = true

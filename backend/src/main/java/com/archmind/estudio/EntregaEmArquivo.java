@@ -1,5 +1,6 @@
 package com.archmind.estudio;
 
+import com.archmind.arquivos.Armazenamento;
 import com.archmind.arquivos.GuardaArquivos;
 import com.archmind.cotacoes.Hoje;
 import java.io.ByteArrayInputStream;
@@ -31,7 +32,8 @@ public class EntregaEmArquivo {
             String pedido,
             JsonNode resultado,
             JsonNode decisoes,
-            String escolha) {}
+            String escolha,
+            String cadernoChave) {}
 
     private static final Logger LOG = LoggerFactory.getLogger(EntregaEmArquivo.class);
     private static final int TITULO_MAXIMO = 70;
@@ -39,8 +41,10 @@ public class EntregaEmArquivo {
     private final JdbcTemplate jdbc;
     private final JsonMapper json;
     private final GuardaArquivos guarda;
+    private final Armazenamento armazenamento;
 
-    public EntregaEmArquivo(JdbcTemplate jdbc, JsonMapper json, GuardaArquivos guarda) {
+    public EntregaEmArquivo(JdbcTemplate jdbc, JsonMapper json, GuardaArquivos guarda, Armazenamento armazenamento) {
+        this.armazenamento = armazenamento;
         this.jdbc = jdbc;
         this.json = json;
         this.guarda = guarda;
@@ -75,7 +79,7 @@ public class EntregaEmArquivo {
             Entrega e = jdbc.queryForObject(
                     """
                     select t.escritorio_id, t.criado_por, t.projeto_id, p.nome, t.agente, t.pedido,
-                           t.resultado::text as resultado, t.decisoes::text as decisoes, t.escolha
+                           t.resultado::text as resultado, t.decisoes::text as decisoes, t.escolha, t.caderno_chave
                     from trabalho_agente t join projeto p on p.id = t.projeto_id where t.id = ?
                     """,
                     (rs, n) -> new Entrega(
@@ -87,16 +91,20 @@ public class EntregaEmArquivo {
                             rs.getString("pedido"),
                             json.readTree(rs.getString("resultado")),
                             json.readTree(rs.getString("decisoes")),
-                            rs.getString("escolha")),
+                            rs.getString("escolha"),
+                            rs.getString("caderno_chave")),
                     trabalho);
-            byte[] pdf = PdfDaEntrega.gerar(
-                    e.projetoNome(),
-                    e.agente(),
-                    e.pedido(),
-                    e.resultado(),
-                    e.decisoes(),
-                    OffsetDateTime.now(Hoje.FUSO).toLocalDate(),
-                    e.escolha());
+            // O caderno que a arquiteta aprovou vale no lugar do PDF simples
+            byte[] pdf = e.cadernoChave() != null
+                    ? lerTudo(e.cadernoChave())
+                    : PdfDaEntrega.gerar(
+                            e.projetoNome(),
+                            e.agente(),
+                            e.pedido(),
+                            e.resultado(),
+                            e.decisoes(),
+                            OffsetDateTime.now(Hoje.FUSO).toLocalDate(),
+                            e.escolha());
             guarda.guardar(
                     e.escritorio(),
                     e.usuario(),
@@ -107,6 +115,12 @@ public class EntregaEmArquivo {
                     trabalho);
         } catch (Exception ex) {
             LOG.error("A entrega {} foi aprovada, mas o PDF não foi para os arquivos", trabalho, ex);
+        }
+    }
+
+    private byte[] lerTudo(String chave) throws java.io.IOException {
+        try (var in = armazenamento.ler(chave)) {
+            return in.readAllBytes();
         }
     }
 
