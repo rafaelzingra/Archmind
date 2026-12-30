@@ -48,7 +48,7 @@ public class EstudioController {
 
     static final int TEXTO_MAXIMO = 4000;
     static final int TITULO_NO_PEDIDO = 200;
-    static final Duration SINAL_VALIDO = Duration.ofSeconds(60);
+    public static final Duration SINAL_VALIDO = Duration.ofSeconds(60);
     static final String CORRIGIR = "CORRIGIR";
     static final String NAO_PROCEDE = "NAO_PROCEDE";
 
@@ -435,6 +435,12 @@ public class EstudioController {
         if (propostas && !"atual".equals(faseDe(t))) {
             throw new ApiException(HttpStatus.CONFLICT, "fase_errada");
         }
+        devolverTrabalho(jdbc, t.get("id"), comentario, propostas ? "propostas" : null);
+        return buscar((UUID) t.get("id"), u.escritorioId(), false);
+    }
+
+    /** Volta o trabalho para o agente refazer com o comentário. Vale também para o do Instagram. */
+    public static void devolverTrabalho(JdbcTemplate jdbc, Object id, String comentario, String fasePedida) {
         jdbc.update(
                 """
                 update trabalho_agente set estado = 'DEVOLVIDO', comentario = ?, rodada = rodada + 1,
@@ -443,9 +449,8 @@ public class EstudioController {
                 where id = ?
                 """,
                 comentario,
-                propostas ? "propostas" : null,
-                t.get("id"));
-        return buscar((UUID) t.get("id"), u.escritorioId(), false);
+                fasePedida,
+                id);
     }
 
     @Transactional
