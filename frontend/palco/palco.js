@@ -28,6 +28,7 @@ addEventListener('error', (e) => falhar(e.error ?? e.message))
 addEventListener('unhandledrejection', (e) => falhar(e.reason))
 
 let renderer
+let semPlaca = false // sem placa de vídeo, o processador desenha: a tela usa sombra menor, e as fotos continuam na melhor
 try {
   renderer = new THREE.WebGLRenderer({ canvas: tela, antialias: true })
 } catch {
@@ -56,7 +57,9 @@ let destino = null
 let ocupado = null // mapa de onde há móvel, para não atravessar
 
 if (renderer) {
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2))
+  const gl = renderer.getContext()
+  semPlaca = /swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER))
+  renderer.setPixelRatio(semPlaca ? 1 : Math.min(devicePixelRatio || 1, 2))
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFShadowMap
   renderer.shadowMap.autoUpdate = false
@@ -175,7 +178,7 @@ function acenderLuzes() {
     sol.position.copy(centro).add(new THREE.Vector3(raio * 1.1, raio * 1.9, raio * 1.3))
   }
   sol.castShadow = true
-  sol.shadow.mapSize.set(4096, 4096)
+  sol.shadow.mapSize.setScalar(semPlaca && !fotografando ? 1024 : 4096)
   Object.assign(sol.shadow.camera, { left: -raio * 1.4, right: raio * 1.4, top: raio * 1.4, bottom: -raio * 1.4, near: 0.1, far: raio * 6 })
   sol.shadow.bias = -0.0005
   sol.shadow.normalBias = 0.02
@@ -389,6 +392,12 @@ async function fotografar() {
   const [l, a] = [1200, 800]
   renderer.setPixelRatio(1)
   renderer.setSize(l, a, false)
+  if (sol.shadow.mapSize.x < 4096) {
+    sol.shadow.mapSize.setScalar(4096)
+    sol.shadow.map?.dispose()
+    sol.shadow.map = null
+    renderer.shadowMap.needsUpdate = true
+  }
   let idDaVersao = null
   const tirar = (nome, noturna = false) => {
     desenhar()
