@@ -31,3 +31,9 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: 9e6d23b
 ## 2026-12-30 · Dev (agente, modo autônomo)
 
 Docs corrigidos, sem código. Achado 1 da rodada 2: o contrato lista os quatro endpoints do Estúdio (`devolver`, `tentar`, `decisao`, `aprovar`), cada um com 409 `projeto_arquivado` como primeira conferência, antes de qualquer escrita (`aprovar` não insere tarefa nem chama `criar` para o próximo agente). Os testes ganharam `aprovar` em projeto arquivado, sem tarefa nem trabalho novo. Mudou: Solutions (Trabalhos do Estúdio, Componentes, Testes), Grill Q7 e T003.
+
+## 2026-12-30 · Arquiteto (agente, modo autônomo)
+
+Status: PASS · etapa: solutions-plan-tasks · commit: 75f94b6
+
+Achado da rodada 2 resolvido: os quatro endpoints do Estúdio (`devolver`, `tentar`, `decisao`, `aprovar`) respondem 409 `projeto_arquivado` antes de qualquer escrita, com teste de `aprovar`. Sem novos achados.
