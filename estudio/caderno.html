@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Caderno executivo</title>
+<style>
+@page { size: A3 landscape; margin: 0 }
+:root { --cor-estudio: #0b5a4a; --destaque: #c0392b; --linha: #222; --fina: #bbb; --texto: #111 }
+* { box-sizing: border-box }
+html, body { margin: 0; padding: 0; background: #fff; color: var(--texto); font: 10pt/1.35 Arial, Helvetica, sans-serif }
+.prancha { width: 420mm; height: 296mm; padding: 12mm 14mm 0; display: flex; flex-direction: column; overflow: hidden; background: #fff; break-after: page; page-break-after: always; position: relative }
+main > .prancha:last-child { break-after: auto; page-break-after: auto }
+.prancha > header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 0.3mm solid var(--linha); padding-bottom: 3mm; margin-bottom: 5mm }
+.prancha > header h1 { margin: 0; font-size: 20pt; font-weight: 600; letter-spacing: 0.02em }
+.prancha > header .numero { font-size: 11pt; color: #555 }
+.prancha > .corpo { flex: 1 1 0; min-height: 0; overflow: hidden }
+.prancha > footer { flex: none; display: flex; justify-content: space-between; align-items: center; height: 14mm; margin: 4mm -14mm 0; padding: 0 14mm; border-top: 0.3mm solid var(--linha); font-size: 9pt }
+.prancha > footer::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3mm; background: var(--cor-estudio) }
+.prancha > footer { padding-bottom: 3mm }
+h2 { font-size: 13pt; font-weight: 600; margin: 0 0 2mm }
+h3 { font-size: 11pt; font-weight: 600; margin: 0 0 1mm }
+p { margin: 0 0 2mm }
+.colunas { display: flex; gap: 8mm }
+.colunas > * { flex: 1 1 0; min-width: 0 }
+.nota { font-size: 9pt; color: #444 }
+.pequeno { font-size: 8.5pt }
+table { border-collapse: collapse; width: 100% }
+th, td { text-align: left; padding: 1.2mm 2mm; border-bottom: 0.2mm solid var(--fina); vertical-align: top }
+th { font-weight: 600; border-bottom: 0.3mm solid var(--linha) }
+td.num, th.num { text-align: right; white-space: nowrap }
+tr[data-total] td, tr[data-total] th { font-weight: 700; border-top: 0.3mm solid var(--linha) }
+svg { display: block; max-width: 100% }
+svg .linha { stroke: var(--linha); stroke-width: 0.3mm; fill: none; vector-effect: non-scaling-stroke }
+svg .fina { stroke: #888; stroke-width: 0.15mm; fill: none; vector-effect: non-scaling-stroke }
+svg .cota { stroke: var(--destaque); stroke-width: 0.2mm; fill: none; vector-effect: non-scaling-stroke }
+svg .cota-texto { fill: var(--destaque); font: 2.4mm Arial, Helvetica, sans-serif }
+svg text { font-family: Arial, Helvetica, sans-serif }
+img { display: block; max-width: 100%; max-height: 100% }
+.destaque { color: var(--destaque) }
+.confirmar { color: var(--destaque); font-weight: 600 }
+.capa-titulo { font-size: 34pt; font-weight: 600; margin: 40mm 0 4mm }
+a { color: #0b4a8a }
+</style>
+</head>
+<body data-projeto="{{PROJETO}}">
+<main>
+{{PRANCHAS}}
+</main>
+<script type="application/json" id="dados">{{DADOS}}</script>
+<script nonce="{{NONCE}}">
+(() => {
+  const modo = new URLSearchParams(location.search).get('modo') || 'pdf'
+  const dados = JSON.parse(document.getElementById('dados').textContent)
+  const folhas = [...document.querySelectorAll('main > section.prancha')]
+  const total = folhas.length
+
+  // Cabeçalho com título e número, e rodapé com o nome do projeto, em cada prancha
+  folhas.forEach((f, i) => {
+    const corpo = document.createElement('div')
+    corpo.className = 'corpo'
+    while (f.firstChild) corpo.appendChild(f.firstChild)
+    const cab = document.createElement('header')
+    const h1 = document.createElement('h1')
+    h1.textContent = f.dataset.titulo || ''
+    const n = document.createElement('span')
+    n.className = 'numero'
+    n.textContent = `Prancha ${i + 1} de ${total}`
+    cab.append(h1, n)
+    const rod = document.createElement('footer')
+    const a = document.createElement('span')
+    a.textContent = dados.projeto
+    const b = document.createElement('span')
+    b.textContent = `${f.dataset.titulo || ''}  ${i + 1}/${total}`
+    rod.append(a, b)
+    f.append(cab, corpo, rod)
+  })
+
+  // Desenho em escala: 1 mm no papel vale o que a escala diz. O viewBox está em milímetros reais.
+  const erros = []
+  const escalas = []
+  document.querySelectorAll('svg[data-escala]').forEach((svg) => {
+    const m = /^1:(\d+(?:\.\d+)?)$/.exec(svg.dataset.escala)
+    const vb = svg.viewBox && svg.viewBox.baseVal
+    if (!m || !vb || !vb.width || !vb.height) {
+      erros.push(`O desenho com data-escala="${svg.dataset.escala}" precisa de escala como 1:50 e de viewBox em milímetros.`)
+      return
+    }
+    const den = parseFloat(m[1])
+    svg.style.width = `${vb.width / den}mm`
+    svg.style.height = `${vb.height / den}mm`
+    svg.style.maxWidth = 'none'
+  })
+
+  if (modo === 'imagem') {
+    const p = parseInt(new URLSearchParams(location.search).get('p') || '1', 10)
+    folhas.forEach((f, i) => { if (i + 1 !== p) f.style.display = 'none' })
+  }
+  if (modo !== 'conferir') return
+
+  const numero = (v) => Number.parseFloat(String(v).replace(',', '.'))
+  const rotulo = (f, i) => `Prancha ${i + 1} (${f.dataset.titulo})`
+
+  addEventListener('load', async () => {
+    const avisos = []
+    document.querySelectorAll('svg[data-escala]').forEach((svg) => {
+      const vb = svg.viewBox.baseVal
+      if (!vb || !vb.width) return
+      escalas.push({ escala: svg.dataset.escala, pxPorMetro: svg.getBoundingClientRect().width / (vb.width / 1000) })
+    })
+    document.querySelectorAll('img').forEach((img) => {
+      if (!img.complete || img.naturalWidth === 0) erros.push(`A imagem ${img.getAttribute('src')} não abriu. Use só imagens de entregas/ e fotos/.`)
+    })
+    folhas.forEach((f, i) => {
+      const corpo = f.querySelector(':scope > .corpo')
+      if (corpo.scrollHeight > corpo.clientHeight + 1 || corpo.scrollWidth > corpo.clientWidth + 1) {
+        erros.push(`${rotulo(f, i)} passa da área útil: tire conteúdo, diminua ou divida em outra prancha.`)
+      }
+      if (corpo.innerText.trim() === '' && !corpo.querySelector('img, svg')) {
+        erros.push(`${rotulo(f, i)} está vazia: tire a prancha ou ponha o conteúdo.`)
+      }
+      for (const el of corpo.querySelectorAll('*')) {
+        if (el.closest('svg')) continue
+        const e = getComputedStyle(el)
+        const corta = (e.overflowX !== 'visible' || e.overflowY !== 'visible') && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)
+        if (corta && el.clientWidth > 0) {
+          erros.push(`${rotulo(f, i)} tem texto cortado em "${(el.innerText || '').trim().slice(0, 40)}": tire o overflow ou dê mais espaço.`)
+          break
+        }
+      }
+    })
+
+    // Somas: cada grupo tem linhas com data-valor e uma linha data-total com o valor da soma
+    const grupos = new Map()
+    document.querySelectorAll('[data-soma]').forEach((el) => {
+      const g = el.dataset.soma
+      if (!grupos.has(g)) grupos.set(g, { itens: [], total: null })
+      if (el.hasAttribute('data-total')) grupos.get(g).total = el
+      else grupos.get(g).itens.push(el)
+    })
+    for (const [g, { itens, total: linha }] of grupos) {
+      if (!linha) { erros.push(`A soma "${g}" não tem a linha de total (data-total).`); continue }
+      const soma = itens.reduce((s, el) => s + numero(el.dataset.valor), 0)
+      const dito = numero(linha.dataset.valor)
+      if (!Number.isFinite(soma) || !Number.isFinite(dito) || Math.abs(soma - dito) > 0.01) {
+        erros.push(`A soma "${g}" não fecha: as linhas somam ${soma.toFixed(2)} e o total diz ${Number.isFinite(dito) ? dito.toFixed(2) : 'nada'}.`)
+      }
+      if (linha.dataset.limite != null && soma > numero(linha.dataset.limite) + 1e-9) {
+        erros.push(`A soma "${g}" (${soma.toFixed(2)}) passa do limite de ${linha.dataset.limite}.`)
+      }
+    }
+
+    // Medida a confirmar: asterisco no texto e na lista da prancha Montagem
+    const confirmar = [...document.querySelectorAll('[data-confirmar]')]
+    confirmar.forEach((el) => {
+      if (!el.textContent.includes('*')) erros.push(`A medida a confirmar "${el.dataset.confirmar}" precisa de asterisco (*) no texto.`)
+    })
+    if (confirmar.length > 0) {
+      const montagem = folhas.find((f) => f.dataset.tipo === 'montagem')
+      const lista = montagem && montagem.querySelector('[data-lista-confirmar]')
+      if (!lista || !lista.textContent.includes('*')) erros.push('A prancha Montagem precisa da lista de medidas a confirmar, com asterisco (*), em um elemento data-lista-confirmar.')
+      else confirmar.forEach((el) => { if (!lista.textContent.includes(el.dataset.confirmar)) erros.push(`A lista de medidas a confirmar da Montagem não traz "${el.dataset.confirmar}".`) })
+    }
+
+    const compras = document.querySelector('[data-soma="compras"][data-total]')
+    const nota = document.querySelector('.fora-do-total')
+    const resultado = {
+      erros,
+      avisos,
+      pranchas: folhas.map((f) => ({ tipo: f.dataset.tipo, titulo: f.dataset.titulo })),
+      total: compras ? (compras.lastElementChild || compras).innerText.replace(/\s+/g, ' ').trim() : null,
+      foraDoTotal: nota ? nota.innerText.replace(/\s+/g, ' ').trim() : null,
+      escalas,
+    }
+    await fetch(`/${dados.chave}/fim`, { method: 'POST', body: JSON.stringify(resultado) })
+  })
+})()
+</script>
+</body>
+</html>
