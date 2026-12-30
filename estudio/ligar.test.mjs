@@ -101,7 +101,7 @@ setTimeout(() => {}, 5000)`,
   const { url, corpo } = await entrega
   assert.match(url, /resultado$/)
   assert.match(corpo.resultado.cena.codigo, /\/\* boa \*\//)
-  assert.deepEqual(corpo.resultado.cena.fotos, [{ nome: 'Entrada', jpeg: 'AAAA' }])
+  assert.deepEqual(corpo.resultado.cena.fotos, [{ nome: 'Entrada', versao: null, jpeg: 'AAAA' }])
   const mensagens = readFileSync(join(pasta, 'mensagens'), 'utf8').split('\n===\n')
   assert.match(mensagens[1], /não montou: x is not defined \(linha 1 da cena\.js\)/)
   assert.match(mensagens[2], /fotos\/01 Entrada\.jpg[\s\S]*"mesa" passa 0\.20 m/)

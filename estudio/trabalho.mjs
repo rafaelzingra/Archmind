@@ -20,6 +20,11 @@ export function prepararEntregas(entregas) {
     const base = `${String(i + 1).padStart(2, '0')}-${e.agente}`
     const { desenho, achados, cena, ...resto } = e.resultado
     const resultado = { ...resto }
+    if (e.escolha) {
+      resultado.escolha = e.escolha
+      const p = (resto.propostas ?? []).find((x) => x.id === e.escolha)
+      if (p) resultado.propostaEscolhida = p
+    }
     if (desenho) resultado.desenho = { arquivo: `${base}.svg`, legenda: desenho.legenda }
     if (achados) resultado.achados = achados.map((a) => ({ ...a, decisaoDela: e.decisoes?.[a.n] ?? null }))
     const arquivos = [{ nome: `${base}.json`, conteudo: JSON.stringify(resultado, null, 1) }]
@@ -32,8 +37,9 @@ export function prepararEntregas(entregas) {
         arquivos.push({ nome: `${base}-foto-${String(n + 1).padStart(2, '0')}.jpg`, conteudo: Buffer.from(f.jpeg, 'base64'), foto: f.nome }),
       )
     }
+    const situacao0 = e.escolha ? `, proposta escolhida por ela: ${e.escolha}` : ''
     const situacao = SITUACAO[e.estado] ?? `devolvida, sendo refeita. Ela pediu: ${umaLinha(e.comentario)}`
-    const linha = `- ${arquivos.map((a) => (a.foto ? `${a.nome} (${umaLinha(a.foto)})` : a.nome)).join(' e ')}: ${e.agenteNome}, pedida em ${e.criadoEm.slice(0, 10)}, ${situacao}. Pedido: ${umaLinha(e.pedido)}`
+    const linha = `- ${arquivos.map((a) => (a.foto ? `${a.nome} (${umaLinha(a.foto)})` : a.nome)).join(' e ')}: ${e.agenteNome}, pedida em ${e.criadoEm.slice(0, 10)}, ${situacao}${situacao0}. Pedido: ${umaLinha(e.pedido)}`
     return { arquivos, linha }
   })
 }
@@ -41,6 +47,12 @@ export function prepararEntregas(entregas) {
 const umaLinha = (s) => {
   const limpo = String(s ?? '').replace(/\s+/g, ' ').trim()
   return limpo.length > 300 ? `${limpo.slice(0, 300)}...` : limpo
+}
+
+const FRASE_FASE = {
+  propostas: 'Ela confirmou o ambiente atual: entregue agora as duas propostas, sobre o 3D confirmado (fase "propostas").',
+  atual: 'Corrija o ambiente atual e entregue de novo, ainda na fase "atual".',
+  devolvidaPropostas: 'Ela devolveu as propostas: entregue de novo as duas propostas, com o comentário aplicado (fase "propostas").',
 }
 
 export function montarPedido(t, arquivos, entregas = []) {
@@ -64,10 +76,14 @@ export function montarPedido(t, arquivos, entregas = []) {
     '',
     ...(entregas.length > 0 ? entregas.map((e) => e.linha) : ['Nenhuma entrega ainda.']),
   ]
-  if (t.comentario) {
-    linhas.push('', `## Rodada ${t.rodada}: o que ela pediu para mudar`, '', t.comentario)
+  if (t.fasePedida === 'propostas') linhas.push('', '## Fase', '', FRASE_FASE.propostas)
+  else if (t.comentario && t.anterior?.fase === 'atual') linhas.push('', '## Fase', '', FRASE_FASE.atual)
+  else if (t.comentario && t.anterior?.fase === 'propostas') linhas.push('', '## Fase', '', FRASE_FASE.devolvidaPropostas)
+  if (t.comentario || t.fasePedida) {
+    linhas.push('', `## Rodada ${t.rodada}: ${t.comentario ? 'o que ela pediu para mudar' : 'ela confirmou o ambiente atual'}`)
+    if (t.comentario) linhas.push('', t.comentario)
     const { cena, ...anterior } = t.anterior ?? {}
-    if (cena) linhas.push('', 'O 3D da entrega anterior já está em `cena.js`. Mude nele só o que ela pediu.')
+    if (cena) linhas.push('', 'O 3D da entrega anterior já está em `cena.js`. ' + (t.comentario ? 'Mude nele só o que ela pediu.' : 'Mantenha o ambiente atual como uma versão "atual" e acrescente as propostas.'))
     linhas.push('', '## Entrega anterior', '', '```json', JSON.stringify(anterior, null, 1), '```')
   }
   return linhas.join('\n') + '\n'
@@ -154,6 +170,24 @@ export function verificar(r) {
         ),
       '`achados` precisa ter no máximo 20 itens com titulo (até 150 caracteres), texto, arquivo, pagina (inteiro a partir de 1) e x e y de 0 a 100.',
     )
+  if (r.fase != null) exigir(r.fase === 'atual' || r.fase === 'propostas', '`fase` precisa ser "atual" ou "propostas".')
+  if (r.fase === 'propostas') {
+    const ids = (r.propostas ?? []).map((p) => p?.id)
+    exigir(
+      lista(r.propostas, 2) &&
+        r.propostas.length === 2 &&
+        r.propostas.every(
+          (p) =>
+            typeof p?.id === 'string' &&
+            /^[a-z0-9_-]+$/.test(p.id) &&
+            p.id !== 'atual' &&
+            texto(p.nome, 60) &&
+            ['ideia', 'porque', 'ganha', 'perde'].every((k) => texto(p[k], 1500)),
+        ) &&
+        ids[0] !== ids[1],
+      '`propostas` precisa ter exatamente 2 itens {"id", "nome", "ideia", "porque", "ganha", "perde"}: id minúsculo, sem espaço, diferente de "atual" e do outro; nome até 60 caracteres e textos até 1500.',
+    )
+  } else if (r.propostas != null) erros.push('`propostas` só existe na fase "propostas".')
   if (r.perguntas != null) exigir(lista(r.perguntas, 10) && r.perguntas.every((p) => texto(p, 500)), '`perguntas` precisa ser uma lista de textos.')
   return erros
 }
@@ -167,12 +201,72 @@ export function verificarCena(codigo) {
   return []
 }
 
+/** A fase da entrega bate com o que foi pedido. `t`: { fasePedida, comentario, anterior }. */
+export function verificarFase(r, t, temCena = true) {
+  if (r === null || typeof r !== 'object') return []
+  const erros = []
+  if (r.fase != null && !temCena) erros.push('A entrega com `fase` precisa ter 3D: grave também o cena.js.')
+  if (t.fasePedida === 'propostas') {
+    if (r.fase !== 'propostas') erros.push('Ela confirmou o ambiente atual: a entrega precisa ser da fase "propostas", com as duas propostas.')
+  } else if (t.comentario && t.anterior?.fase && r.fase !== t.anterior.fase) {
+    erros.push(`Esta rodada continua na fase "${t.anterior.fase}": mantenha \`"fase": "${t.anterior.fase}"\` no resultado.json.`)
+  }
+  return erros
+}
+
+/** As propostas apontam para versões que existem no cena.js, e o "atual" não some. `versoes`: ids vindos do palco, ou nulo se não deu para conferir. */
+export function verificarVersoes(r, versoes, t) {
+  if (r === null || typeof r !== 'object' || !Array.isArray(versoes)) return []
+  const erros = []
+  if (r.fase === 'propostas') {
+    for (const p of r.propostas ?? []) {
+      if (!versoes.includes(p?.id)) erros.push(`A proposta "${p?.id}" não tem versão no 3D: a lista \`versoes\` do cena.js precisa ter um item com id "${p?.id}".`)
+    }
+    const eraAtual = t.anterior?.fase === 'atual' || t.anterior?.cena?.versoes?.includes('atual')
+    if (eraAtual && !versoes.includes('atual')) erros.push('A versão "atual" precisa continuar na lista `versoes` do cena.js, ao lado das propostas.')
+  }
+  return erros
+}
+
+const MB = 1024 * 1024
+export const FOTOS_MAXIMO_BYTES = 5 * MB
+
+const emBase64 = (f) => Math.ceil(f.jpeg.length / 3) * 4
+
+/**
+ * Fotos que vão na entrega: por versão, as primeiras `vistas` vistas mais a noturna. Se passar de 5 MB, reduz as vistas
+ * por versão (5, 4, 3, 2, 1), sempre com a primeira vista e a noturna. `fotos`: [{ nome, versao, noturna, jpeg: Buffer }].
+ */
+export function selecionarFotos(fotos, maximo = FOTOS_MAXIMO_BYTES) {
+  const monta = (vistas) => {
+    const contagem = new Map()
+    const noite = new Set()
+    return fotos.filter((f) => {
+      const v = f.versao ?? null
+      if (f.noturna) {
+        if (noite.has(v)) return false
+        noite.add(v)
+        return true
+      }
+      const n = (contagem.get(v) ?? 0) + 1
+      contagem.set(v, n)
+      return n <= vistas
+    })
+  }
+  let escolhidas = monta(5)
+  for (let vistas = 5; vistas >= 1; vistas--) {
+    escolhidas = monta(vistas)
+    if (escolhidas.reduce((s, f) => s + emBase64(f), 0) <= maximo) break
+  }
+  return { fotos: escolhidas, bytes: escolhidas.reduce((s, f) => s + emBase64(f), 0) }
+}
+
 /** Só os campos conhecidos vão para o sistema, e cada achado aponta para a versão do arquivo que o agente leu. */
-/** `cena`: { codigo, fotos: [{ nome, jpeg em base64 }] }. */
+/** `cena`: { codigo, versoes, fotos: [{ nome, versao, jpeg em base64 }] }. */
 export function vincularArquivos(r, arquivos, cena = null) {
   const saida = {}
   if (cena) saida.cena = cena
-  for (const k of ['resumo', 'observacao', 'secoes', 'tabelas', 'desenho', 'volumes', 'perguntas']) if (r[k] != null) saida[k] = r[k]
+  for (const k of ['fase', 'propostas', 'resumo', 'observacao', 'secoes', 'tabelas', 'desenho', 'volumes', 'perguntas']) if (r[k] != null) saida[k] = r[k]
   if (r.achados != null) {
     saida.achados = r.achados.map((a, i) => {
       const nome = a.arquivo.split(/[\\/]/).at(-1).toLowerCase()

@@ -7,7 +7,19 @@ import { dirname, join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { acharNavegador, fotografar } from './fotos.mjs'
-import { montarPedido, nomeSeguro, passoDoEvento, prepararEntregas, vincularArquivos, verificar, verificarCena } from './trabalho.mjs'
+import {
+  FOTOS_MAXIMO_BYTES,
+  montarPedido,
+  nomeSeguro,
+  passoDoEvento,
+  prepararEntregas,
+  selecionarFotos,
+  vincularArquivos,
+  verificar,
+  verificarCena,
+  verificarFase,
+  verificarVersoes,
+} from './trabalho.mjs'
 
 const aqui = dirname(fileURLToPath(import.meta.url))
 const windows = process.platform === 'win32'
@@ -17,7 +29,8 @@ const LIMITE_MS = 45 * 60_000
 const CONSERTOS = 2
 /** Quantas vezes o agente olha as fotos do próprio 3D e melhora, antes de entregar. */
 const OLHADAS = 2
-const FOTOS_NA_ENTREGA = 16
+/** O sistema recusa a entrega acima de 8 MB, com a cena e o resto do resultado. */
+const FOTOS_LIMITE_DURO = 7 * 1024 * 1024
 
 function lerEnv() {
   const arquivo = join(aqui, '..', '.env')
@@ -130,7 +143,10 @@ async function verCena(pasta, cena) {
     writeFileSync(join(pasta, 'fotos', nome), f.jpeg)
     return nome
   })
-  return { nomes, avisos: r.avisos, fotos: r.fotos.slice(0, FOTOS_NA_ENTREGA).map((f) => ({ nome: f.nome, jpeg: f.jpeg.toString('base64') })) }
+  const { fotos, bytes } = selecionarFotos(r.fotos)
+  if (bytes > FOTOS_LIMITE_DURO) throw new Error(`As fotos do 3D somam ${(bytes / 1048576).toFixed(1)} MB mesmo com o mínimo de 2 por versão. Deixe a cena mais simples ou com menos versões.`)
+  if (bytes > FOTOS_MAXIMO_BYTES) dizer(`Aviso: as fotos do 3D somam ${(bytes / 1048576).toFixed(1)} MB mesmo com o mínimo de 2 por versão.`)
+  return { nomes, avisos: r.avisos, versoes: r.versoes, fotos: fotos.map((f) => ({ nome: f.nome, versao: f.versao, jpeg: f.jpeg.toString('base64') })) }
 }
 
 const mensagemDasFotos = ({ nomes, avisos }) =>
@@ -196,7 +212,7 @@ async function trabalhar(t) {
     writeFileSync(join(pasta, 'pedido.md'), montarPedido(t, arquivos, entregas))
 
     copyFileSync(join(aqui, 'cena.md'), join(pasta, 'cena.md'))
-    if (t.comentario && t.anterior?.cena) writeFileSync(join(pasta, 'cena.js'), t.anterior.cena.codigo)
+    if ((t.comentario || t.fasePedida) && t.anterior?.cena) writeFileSync(join(pasta, 'cena.js'), t.anterior.cena.codigo)
 
     let mensagem = 'Leia o pedido.md desta pasta e faça o trabalho. Entregue o arquivo resultado.json e, se o trabalho tiver 3D, também o cena.js.'
     let boa = null // última entrega que passou em tudo
@@ -208,14 +224,17 @@ async function trabalhar(t) {
       const { resultado, erros } = lerResultado(pasta)
       const cena = lerSeExiste(join(pasta, 'cena.js'))
       if (cena !== null) erros.push(...verificarCena(cena))
+      if (erros.length === 0) erros.push(...verificarFase(resultado, t, cena !== null))
       let fotos = null
       if (erros.length === 0 && cena !== null && cena !== boa?.cena) {
         andar('Conferindo o 3D')
         fotos = await verCena(pasta, cena)
         if (fotos?.erro) erros.push(`O cena.js não montou: ${fotos.erro}`)
       }
+      const versoes = cena === boa?.cena ? boa?.versoes : fotos?.versoes
+      if (erros.length === 0) erros.push(...verificarVersoes(resultado, versoes, t))
       if (erros.length === 0) {
-        boa = { resultado, cena, fotos: cena === boa?.cena ? boa?.fotos : fotos?.fotos }
+        boa = { resultado, cena, versoes, fotos: cena === boa?.cena ? boa?.fotos : fotos?.fotos }
         if (!fim.ok || !fotos || olhadas === OLHADAS) break
         olhadas++
         mensagem = mensagemDasFotos(fotos)
@@ -232,7 +251,7 @@ async function trabalhar(t) {
     }
     if (perdido) return dizer('Trabalho cancelado ou assumido por outro computador')
 
-    const r = await chamar(`/trabalhos/${t.id}/resultado`, { vez: t.vez, resultado: vincularArquivos(boa.resultado, arquivos, boa.cena && { codigo: boa.cena, fotos: boa.fotos ?? [] }) })
+    const r = await chamar(`/trabalhos/${t.id}/resultado`, { vez: t.vez, resultado: vincularArquivos(boa.resultado, arquivos, boa.cena && { codigo: boa.cena, versoes: boa.versoes ?? [], fotos: boa.fotos ?? [] }) })
     if (!r.ok) throw new Error('O sistema recusou a entrega do agente')
     dizer(`${t.agenteNome} terminou. Confira na tela Estúdio.`)
     rmSync(pasta, { recursive: true, force: true })
