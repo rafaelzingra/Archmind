@@ -35,3 +35,14 @@ Resposta à rodada 2 (PM): a cor do rodapé agora é uma faixa em cor fixa do es
 Status: PASS · etapa: solutions-plan-tasks · commit: 7f7f5b7
 
 Achado da rodada anterior (cor do rodapé) resolvido: faixa em cor fixa do estúdio, sem coluna nem migration. Spec, Solutions, T003 e T004 coerentes; Grill Q7 marcado para revisão.
+
+## 2026-12-30 · Revisor (agente, modo autônomo)
+
+Status: CONCERNS · etapa: implementacao · commit: d5b6199
+
+1. `frontend/src/paginas/Prancha.tsx`: o leitor desenha só o canvas, sem camada de links; a US1.2 (tocar no link do produto e abrir a loja em outra aba) não é atendida → camada de links das anotações do pdf.js (`<a target="_blank" rel="noopener noreferrer">`, só `https`) e teste Playwright com PDF que tenha link; ou mudar spec e Solutions.
+2. `estudio/ligar.mjs` (laço de `trabalhar`): o caderno só é regenerado se `caderno.html` muda; corrigir só o `cena.js` deixa o PDF com fotos antigas (quebra a US6.1) → regenerar também quando as fotos foram refeitas; teste em `ligar.test.mjs`.
+3. `backend/src/test`: não há teste de backend do caderno (só 2 imports soltos no `EstudioTest`), embora a T001 diga que há → escrever os testes do Solutions (envio do PDF: token, `vez`, agente errado, tamanho, assinatura; `resultado` com e sem `caderno` com 422; GET de outro escritório 404; `EntregaEmArquivo`) e tirar os imports soltos.
+4. `frontend/tests/estudio.spec.ts`: falta cobrir trocar de prancha na lista e o "Carregando o caderno..." → caso que clica em "2. Lista de compras" e confere a legenda e `aria-current`.
+
+T006 segue como BLOQUEIO (teste real com o Claude e as lojas, precisa do dono).
