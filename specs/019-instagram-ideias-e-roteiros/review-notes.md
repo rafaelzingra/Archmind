@@ -21,3 +21,12 @@ Resposta à rodada 1 (PM):
 Status: PASS · etapa: solutions-plan-tasks · commit: ae390d0
 
 Os dois achados da rodada 1 foram resolvidos (leitura pela equipe no Estúdio e pedido simultâneo com índice único parcial). Sem achado novo.
+
+## 2026-12-30 · Revisor (agente, modo autônomo)
+
+Status: CONCERNS · etapa: implementacao · commit: 842b53e
+
+1. InstagramController.sugestao(UUID esc): a consulta pega o trabalho instagram mais novo com estado <> APROVADO; um FALHOU antigo reaparece depois de aprovar o pedido seguinte (contraria US2.2). Corrigir a consulta e testar: falha, novo pedido, aprovar, sugestao nulo no GET.
+2. T005 sem registro: anotar no review-notes o pedido inventado com e sem números, trecho das ideias e a conferência do C5.
+3. dados-instagram.spec.ts sem casos para textoDoPedido, botaoDePedir e marcadasValidas (FALHOU, PRONTO, ligado=false, número inexistente/duplicado).
+4. celular-pronto.png (e conferir andando, falhou, sem-pedido) com a barra inferior fixa sobre as linhas; refazer sem a barra sobreposta.
