@@ -7,7 +7,7 @@ Feitas na `feat/041-ambiente-atual-e-propostas`, criada a partir da `spec/041-am
 - [x] T003 [US1, US2, US4] **Tela do trabalho com as fases**: etiqueta, botão "Está certo, fazer as propostas", cartões com escolha e "Aprovar" condicionado; prints de computador e celular e teste Playwright ([Solutions](solutions.md))
 - [x] T004 [US3] **PDF com a proposta escolhida**: seção e fotos só da versão escolhida; teste do PDF ([Solutions](solutions.md))
 - [x] T005 [US1, US2, US3, US4] **Agentes ensinados**: `design-3d.md`, `projeto-executivo.md`, `estudio/CLAUDE.md` e `estudio/cena.md` com as fases, as propostas, o método e a escolha ([Solutions](solutions.md))
-- [ ] T006 [US1, US2, US3] **Teste real com o Claude**: três fases com `node estudio/testar.mjs` e dados inventados; fotos abertas e instruções do agente corrigidas até as propostas saírem diferentes e no lugar certo (C6)
+- [x] T006 [US1, US2, US3] **Teste real com o Claude**: três fases com `node estudio/testar.mjs` e dados inventados; fotos abertas e instruções do agente corrigidas até as propostas saírem diferentes e no lugar certo (C6)
 
 ## Ordem
 
