@@ -135,6 +135,30 @@ for (const [nome, viewport] of [
       expect(e.posts.filter((p) => p.url === 'token')).toHaveLength(2)
     })
 
+    test('token colado com duas contas: a janela segue aberta para escolher', async ({ page }) => {
+      const e = await preparar(page, DESCONECTADA)
+      await page.goto('/instagram')
+      await page.getByRole('button', { name: 'Conectar Instagram' }).click()
+      await page.getByRole('button', { name: 'Prefiro colar um token' }).click()
+      e.conexao = {
+        ...DESCONECTADA,
+        situacao: 'ESCOLHER',
+        contas: [
+          { id: 'ig-1', nome: '@studio.arquitetura' },
+          { id: 'ig-2', nome: '@casa.de.praia' },
+        ],
+      }
+      e.respostas.token = { status: 200, json: e.conexao }
+      await page.getByLabel('Token de acesso').fill('abc')
+      await page.getByRole('button', { name: 'Conectar', exact: true }).click()
+      const janela = page.getByRole('dialog', { name: 'Conectar Instagram' })
+      await expect(janela.getByRole('button', { name: '@casa.de.praia' })).toBeVisible()
+      e.conexao = CONECTADA
+      await janela.getByRole('button', { name: '@casa.de.praia' }).click()
+      await expect(page.getByRole('dialog')).toHaveCount(0)
+      await expect(page.getByText('@studio.arquitetura')).toBeVisible()
+    })
+
     test('sem configuração: a janela explica o que falta e nada é chamado', async ({ page }) => {
       const e = await preparar(page, {
         ...DESCONECTADA,

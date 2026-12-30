@@ -102,6 +102,7 @@ export default function Instagram() {
       setFalhou(false);
     } else setFalhou(true);
     setCarregando(false);
+    return r.status === 200 ? (r.corpo as DadosInstagram) : null;
   }, []);
 
   useEffect(() => {
@@ -147,9 +148,10 @@ export default function Instagram() {
   }
 
   async function aposConexao(recado: string) {
-    setConectando(null);
     setAviso("");
-    await carregar();
+    const novos = await carregar();
+    // Token colado com várias contas: a janela segue aberta, agora para escolher
+    setConectando(novos?.conexao?.situacao === "ESCOLHER" ? "conectar" : null);
     if (recado) dizer(recado);
   }
 
