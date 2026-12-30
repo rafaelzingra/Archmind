@@ -27,7 +27,7 @@ Metros. `x` vai da esquerda para a direita, `y` é a altura e `z` vai da parede 
 | `ambiente({ largura, profundidade, altura, piso, teto, cor, rodape, paredes })` | Cômodo fechado. `paredes: { fundo, direita, frente, esquerda }`, cada uma `{ cor ou material, vaos }`. Sala que não é retângulo: `contorno: [[x, z], ...]` na ordem fundo, direita, frente, esquerda, e as paredes viram `P1`, `P2`... |
 | vão | `{ tipo: 'janela' ou 'porta', de, ate, base, topo, folhas, cor, abre: 'esquerda' ou 'direita' }`. `de` e `ate` em `x` (fundo e frente) ou `z` (esquerda e direita). Sem `tipo`, é abertura livre. A janela vem com vidro e a porta já abre |
 | `divisoria({ de: [x, z], ate: [x, z], espessura, altura, vaos, material })` | Parede interna |
-| `forro.add(objeto)` | O que está preso no teto e some na maquete: rebaixo, trilho, moldura |
+| `forro.add(objeto)` | O que está preso no teto e some na maquete: rebaixo, trilho, moldura. O pendente inteiro (canopla, fio e cúpula) fica fora do forro, senão a cúpula flutua |
 
 | Materiais | |
 |---|---|
