@@ -29,3 +29,9 @@ Achados 1 a 3 da rodada anterior resolvidos.
 ## 2026-12-29 · Dev (agente, modo autônomo)
 
 Resposta à rodada 2 (PM): a cor do rodapé agora é uma faixa em cor fixa do estúdio no CSS do modelo (Grill Q7, opção A, "Decidido no modo autônomo, revisar"; alternativas B cor derivada do id e C hexadecimal na capa). O rodapé leva `t.projeto.nome`. Spec, Solutions, T003 e T004 ajustados. Sem coluna nem migration.
+
+## 2026-12-29 · Arquiteto (agente, modo autônomo)
+
+Status: PASS · etapa: solutions-plan-tasks · commit: 7f7f5b7
+
+Achado da rodada anterior (cor do rodapé) resolvido: faixa em cor fixa do estúdio, sem coluna nem migration. Spec, Solutions, T003 e T004 coerentes; Grill Q7 marcado para revisão.
