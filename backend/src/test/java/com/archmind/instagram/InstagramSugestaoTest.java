@@ -146,6 +146,16 @@ class InstagramSugestaoTest extends AcessoBase {
     }
 
     @Test
+    void falhaAntigaNaoVoltaDepoisDeAprovarOPedidoSeguinte() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        UUID falhou = trabalho("ana@studio.com", "FALHOU", null);
+        jdbc.update("update trabalho_agente set criado_em = now() - interval '1 hour' where id = ?", falhou);
+        UUID novo = pronto("ana@studio.com");
+        acao(c, novo, "aprovar", Map.of("ideias", List.of(1))).andExpect(status().isOk());
+        mvc.perform(getCom("/api/instagram", c)).andExpect(jsonPath("$.sugestao").value((Object) null));
+    }
+
+    @Test
     void doisPedidosJuntosCriamUmSo() throws Exception {
         Cookie c = criarContaTitular("ana@studio.com");
         CountDownLatch largada = new CountDownLatch(1);

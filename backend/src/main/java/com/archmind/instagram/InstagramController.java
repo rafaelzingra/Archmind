@@ -236,14 +236,15 @@ public class InstagramController {
             from trabalho_agente where escritorio_id = ? and agente = 'instagram'
             """;
 
-    /** O pedido mais novo que ainda não virou roteiro, ou nulo. */
+    /** O pedido mais novo, ou nulo se não há nenhum ou se o mais novo já virou roteiro (falha antiga não volta). */
     private Map<String, Object> sugestao(UUID esc) {
         return jdbc
                 .query(
-                        SELECT_SUGESTAO + " and estado <> 'APROVADO' order by criado_em desc, id limit 1",
-                        (rs, n) -> sugestao(rs),
+                        SELECT_SUGESTAO + " order by criado_em desc, id limit 1",
+                        (rs, n) -> "APROVADO".equals(rs.getString("estado")) ? Map.<String, Object>of() : sugestao(rs),
                         esc)
                 .stream()
+                .filter(m -> !m.isEmpty())
                 .findFirst()
                 .orElse(null);
     }
