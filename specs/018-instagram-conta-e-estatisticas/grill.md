@@ -66,6 +66,12 @@ Pelo que se sabe da Meta, em aplicativo em modo de desenvolvimento o Facebook Lo
 - **B:** falhar a atualização inteira.
 - **Resposta:** Decidido no modo autônomo (2026-12-30), revisar: opção A. Alternativas: B.
 
+### Q10 - Qual `fonte` tem uma semana com campos de origens diferentes?
+
+- **A (recomendada):** `fonte` em texto por semana (`API` se ao menos um campo veio da Meta, senão `MANUAL`), mais `fontes` por campo ao lado. Mantém a forma que a ponte da 019 já espera.
+- **B:** só `fontes` por campo, mudando a forma da ponte.
+- **Resposta:** Decidido no modo autônomo (2026-12-30), revisar: opção A. Alternativas: B (quebraria o consumo da 019).
+
 ## Riscos
 
 - **K1:** a Meta mudar nome de métrica ou versão. Mitigação: nomes e versão num só arquivo; teste real é do dono (C8).

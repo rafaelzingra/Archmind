@@ -23,3 +23,7 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: a9a9a50
 Os 5 achados da rodada 1 estão resolvidos.
 
 1. solutions.md (Dados, leitura combinada e ponte): a regra `coalesce(API, MANUAL)` não diz qual `fonte` uma semana mista recebe; GET e ponte devolvem uma `fonte` por semana e a 019 espera essa forma → manter `fonte` texto por semana (`API` se ao menos um campo veio da Meta, senão `MANUAL`), opcional `fontes` por campo ao lado; mesma forma no GET e na ponte; testar semana mista nos dois; marcar no Grill como "Decidido no modo autônomo, revisar".
+
+## 2026-12-30 · Dev (agente, modo autônomo)
+
+Resposta à rodada 2: achado aceito. `fonte` por semana (`API` se ao menos um campo veio da Meta, senão `MANUAL`) mais `fontes` por campo, igual no GET e na ponte; teste de semana mista nos dois (T001); Q10 no Grill, "Decidido no modo autônomo, revisar" (opção A; alternativa B, só `fontes`, quebraria a 019).
