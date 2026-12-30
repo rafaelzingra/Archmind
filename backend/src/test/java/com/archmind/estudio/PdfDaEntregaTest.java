@@ -100,6 +100,34 @@ class PdfDaEntregaTest {
     }
 
     @Test
+    void comEscolhaTrazAPropostaESoAsFotosDela() throws Exception {
+        var imagem = new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(
+                new java.awt.image.BufferedImage(12, 8, java.awt.image.BufferedImage.TYPE_INT_RGB), "jpg", imagem);
+        String jpeg = java.util.Base64.getEncoder().encodeToString(imagem.toByteArray());
+        String entrega = "{\"resumo\": \"x\", \"fase\": \"propostas\", \"propostas\": ["
+                + "{\"id\": \"a\", \"nome\": \"Sala aberta\", \"ideia\": \"Derruba o balcão.\"},"
+                + "{\"id\": \"b\", \"nome\": \"Sala em L\", \"ideia\": \"Mantém o balcão e cria um canto.\"}],"
+                + " \"cena\": {\"codigo\": \"nada\", \"fotos\": ["
+                + foto("Atual - Entrada", "atual", jpeg) + "," + foto("Sala aberta - Entrada", "a", jpeg) + ","
+                + foto("Sala em L - Entrada", "b", jpeg) + "]}}";
+        byte[] pdf = PdfDaEntrega.gerar(
+                "Casa", Agente.DESIGN_3D, "3D", json.readTree(entrega), json.readTree("{}"), LocalDate.of(2026, 12, 29), "b");
+        try (PDDocument d = Loader.loadPDF(pdf)) {
+            String t = new PDFTextStripper().getText(d).replaceAll("\\s+", " ");
+            assertTrue(t.contains("Proposta escolhida: Sala em L"), t);
+            assertTrue(t.contains("Mantém o balcão e cria um canto."), t);
+            assertTrue(t.contains("Sala em L - Entrada"), t);
+            assertFalse(t.contains("Sala aberta - Entrada"), t);
+            assertFalse(t.contains("Atual - Entrada"), t);
+        }
+    }
+
+    private static String foto(String nome, String versao, String jpeg) {
+        return "{\"nome\": \"" + nome + "\", \"versao\": \"" + versao + "\", \"jpeg\": \"" + jpeg + "\"}";
+    }
+
+    @Test
     void nomeDoArquivoSaiDoPedido() {
         assertEquals("Design 3D - Volume da sala.pdf", EntregaEmArquivo.nome(Agente.DESIGN_3D, "Volume da sala.\nCom luz"));
         assertEquals("Arquitetura - a b c.pdf", EntregaEmArquivo.nome(Agente.ARQUITETURA, "a/b: \"c\""));
