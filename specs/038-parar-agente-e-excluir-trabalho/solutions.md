@@ -22,7 +22,7 @@ Um estado novo, `PARADO`, e dois comandos no servidor: parar e excluir. O servid
 
 ## Dados
 
-Migration com o próximo número livre depois de trazer a `develop` (hoje V24):
+Migration com o próximo número livre depois de trazer a `develop` (V25):
 
 ```sql
 alter table trabalho_agente add column caderno_pendente_chave text, add column caderno_pendente_tamanho bigint;
