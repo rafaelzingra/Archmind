@@ -46,7 +46,8 @@ Como arquiteta, quero editar nome, e-mail e telefone de um cliente, para corrigi
 - Projeto arquivado é só leitura: não edita, não avança, não volta, não recebe pedido a agente, arquivo, tarefa, compromisso nem conta nova. O servidor recusa mesmo que a tela seja burlada.
 - Cliente arquivado é só leitura: não edita; trazê-lo de volta antes é o caminho.
 - Arquivar ou trazer de volta o que já está nesse estado não dá erro e devolve o item como está.
-- Trabalho de agente já pronto, esperando aprovação, não impede arquivar; o agente em andamento ou refazendo, sim.
+- Trabalho de agente já pronto, esperando aprovação, não impede arquivar; o agente em andamento ou refazendo, sim. Enquanto o projeto está arquivado, esse trabalho não pode ser devolvido, refeito nem decidido e some das pendências do Estúdio e do Painel; volta a aparecer com o projeto.
+- Projeto novo não nasce de cliente arquivado, e item existente não se move para projeto arquivado (o que já está nele continua editável).
 - Tarefas e compromissos já criados em projeto arquivado continuam onde estão e mostram o nome do projeto; o prazo do projeto sai da agenda e do painel.
 - Voltar etapa não desfaz aprovação, entrega nem trabalho de agente. O Estúdio passa a sugerir de novo os agentes da etapa a que voltou só se eles ainda não trabalharam nela, como hoje.
 

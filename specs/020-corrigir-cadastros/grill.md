@@ -46,7 +46,25 @@
 - **B:** o servidor exige `confirmado: true`.
 - **Resposta:** Decidido no modo autônomo (2026-12-30), revisar: opção A. Alternativas: B (campo que o cliente de API mandaria sempre, sem proteger nada).
 
+### Q7 - O que fazer com os trabalhos do Estúdio de um projeto arquivado?
+
+- **A (recomendada):** recusar `devolver`, `tentar` e a decisão com 409 `projeto_arquivado`; trabalho `PRONTO` não impede arquivar, mas some das pendências do Estúdio e do Painel até o projeto voltar.
+- **B:** só arquivar quando não houver `PRONTO` pendente.
+- **Resposta:** Decidido no modo autônomo (2026-12-30), revisar: opção A. Alternativas: B (obriga a aprovar ou recusar algo só para arquivar, e contraria a Q1).
+
+### Q8 - Projeto novo com cliente arquivado?
+
+- **A (recomendada):** recusar com 409 `cliente_arquivado`, mesmo por chamada direta.
+- **B:** aceitar e desarquivar o cliente.
+- **Resposta:** Decidido no modo autônomo (2026-12-30), revisar: opção A. Alternativas: B (traz de volta, sem ela pedir, um cliente que ela tirou da lista).
+
+### Q9 - Mover item existente para projeto arquivado?
+
+- **A (recomendada):** recusar só quando o projeto informado é arquivado e diferente do atual; o item que já está nele segue editável.
+- **B:** recusar qualquer edição de item de projeto arquivado.
+- **Resposta:** Decidido no modo autônomo (2026-12-30), revisar: opção A. Alternativas: B (impede receber ou ajustar uma conta, contra R3).
+
 ## Riscos
 
 - **K1:** esquecer algum lugar que lista projeto ou cliente e mostrar arquivado. Mitigação: filtro único nas consultas de listagem e escolha, e teste que cria um arquivado e confere Projetos, painel, agenda, escolhas e Estúdio (Solutions).
-- **K2:** corrida entre arquivar e um agente começar. Mitigação: o arquivamento e a criação de trabalho conferem na mesma instrução SQL.
+- **K2:** corrida entre arquivar e um agente começar. Mitigação: trava de linha (`for update` ao arquivar, `for share` ao pôr agente para trabalhar) e teste de concorrência (Solutions).

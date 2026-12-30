@@ -25,6 +25,12 @@ Erros usam o formato de sempre (`ApiException`). Todas as chamadas filtram pelo 
 
 **Recusa em itens novos.** Estas criações respondem 409 `projeto_arquivado` quando o projeto informado está arquivado: pedido de trabalho ao agente (`POST /api/estudio/trabalhos`), envio de arquivo, tarefa, compromisso e conta. O aceite de cotação não é afetado, porque cria projeto novo. Editar ou receber conta existente continua permitido (R3).
 
+**Itens existentes.** A regra é: recusa 409 `projeto_arquivado` quando o `projetoId` informado está arquivado **e é diferente do atual** do item. Vale para a edição de compromisso (`AgendaController.validar` é compartilhado por criar e `PUT`, então o guarda recebe o projeto atual), tarefa (`PATCH`) e conta. Item que já aponta para o arquivado continua editável sem mudar o projeto; mover para um arquivado é recusado.
+
+**Trabalhos do Estúdio.** `devolver`, `tentar` e a decisão (aprovar, revisão) sobre trabalho de projeto arquivado respondem 409 `projeto_arquivado`, para nenhum agente voltar a trabalhar nele (R4). Trabalho `PRONTO` pendente não impede arquivar; a lista do Estúdio e o Painel deixam de mostrá-lo como pendência enquanto o projeto estiver arquivado e voltam a mostrá-lo ao trazer o projeto de volta.
+
+**Cliente arquivado.** `POST /api/projetos` (e `ProjetoServico.criar`) com `clienteId` de cliente arquivado responde 409 `cliente_arquivado`.
+
 **Sugestão do Estúdio.** A consulta de "próximo agente" (`EstudioController`, projetos na etapa do agente) e o `prazos` da agenda ignoram projeto arquivado.
 
 ## Dados
@@ -40,7 +46,7 @@ Relógio: o `Clock` injetado, como em `ProjetoServico`.
 ## Segurança
 
 - Toda consulta e `update` leva `escritorio_id` da sessão; id de outro escritório responde 404, igual a inexistente.
-- A conferência do agente e a gravação de `arquivado_em` ficam em um só `update ... where not exists (select 1 from trabalho_agente ...)`, e o número de linhas afetadas decide entre 200 e 409 (sem corrida com a criação de trabalho, que confere `arquivado_em is null` na própria instrução de `insert ... select`).
+- **Corrida (READ COMMITTED não basta):** `arquivar` roda em transação, trava a linha do projeto com `select ... for update`, confere os trabalhos `ANDANDO`/`DEVOLVIDO` e só então grava `arquivado_em`. Todo caminho que põe ou recoloca agente para trabalhar (`criar`, `devolver`, `tentar` do Estúdio) lê o projeto com `for share` na mesma transação e confere `arquivado_em is null`. Assim um espera o outro e o resultado é sempre coerente. Teste de concorrência com duas threads (arquivar e pedir trabalho ao mesmo tempo): no fim ou há trabalho e o projeto não está arquivado, ou está arquivado e o pedido recebeu 409.
 - Os textos de erro de `projetos` mostram só nomes do mesmo escritório.
 
 ## Componentes
@@ -48,7 +54,7 @@ Relógio: o `Clock` injetado, como em `ProjetoServico`.
 - **Backend:**
   - `ClienteController`: filtro por arquivados, `PUT`, `arquivar`, `restaurar`.
   - `ProjetoController`: `SELECT` com `arquivado_em` e filtro, `voltar` (método de `Etapa.anterior()` ao lado de `proxima()`), `arquivar`, `restaurar`, `nome` no `PUT`, guarda `projeto_arquivado` em editar e avançar.
-  - Guardas de criação em `EstudioController`, `ArquivoController`, `TarefaController`, `AgendaController` e `ContasController`: onde hoje conferem que o projeto existe no escritório, conferem também que não está arquivado (um ponto comum, método `ProjetoServico.exigirAtivo(id, escritorio)`).
+  - Guardas de criação em `EstudioController`, `ArquivoController`, `TarefaController`, `AgendaController` e `ContasController`: onde hoje conferem que o projeto existe no escritório, conferem também que não está arquivado (método `ProjetoServico.exigirAtivo(id, escritorio, projetoAtualOuNulo)`). Na criação o projeto atual é nulo; na edição de compromisso, tarefa e conta, o guarda só recusa o projeto novo e diferente do atual (regra em "Itens existentes"). `EstudioController` aplica o mesmo em `devolver`, `tentar` e decisão.
   - `AgendaController` (prazos) e `EstudioController` (sugestão): `arquivado_em is null`.
 - **Frontend:**
   - `Projeto.tsx`: "Voltar para <etapa>" e "Arquivar" (cada um com `Janela` de confirmação), faixa de arquivado e "Trazer de volta"; `EditarDados` ganha nome do projeto e os campos do cliente (a gravação do cliente usa `PUT /api/clientes/{id}`; se o cliente falhar, nada do projeto é perdido e o erro aparece no campo).
@@ -59,6 +65,6 @@ Relógio: o `Clock` injetado, como em `ProjetoServico`.
 
 ## Testes
 
-- **Integração (JUnit):** editar cliente (válido, inválido, outro escritório, arquivado); arquivar e restaurar projeto e cliente; recusa por agente `ANDANDO` e `DEVOLVIDO` e aceite com `PRONTO`; recusa de cliente com projeto ativo listando os nomes; restaurar projeto traz o cliente; `voltar` (anda, Briefing, desatualizada); `projeto_arquivado` em editar, avançar, voltar, pedido ao agente, arquivo, tarefa, compromisso e conta nova; conta existente segue editável e aparece no Financeiro; listagens, agenda e sugestão do Estúdio sem arquivados; migration nos dados existentes.
+- **Integração (JUnit):** editar cliente (válido, inválido, outro escritório, arquivado); arquivar e restaurar projeto e cliente; recusa por agente `ANDANDO` e `DEVOLVIDO` e aceite com `PRONTO`; recusa de cliente com projeto ativo listando os nomes; restaurar projeto traz o cliente; `voltar` (anda, Briefing, desatualizada); `projeto_arquivado` em editar, avançar, voltar, pedido ao agente, arquivo, tarefa, compromisso e conta nova; conta existente segue editável e aparece no Financeiro; listagens, agenda e sugestão do Estúdio sem arquivados; migration nos dados existentes; criar projeto com cliente arquivado (409 `cliente_arquivado`); `devolver`, `tentar` e decisão em projeto arquivado (409); mover compromisso, tarefa e conta para projeto arquivado (409) e editar item que já está nele (200); `GET /api/agenda` (prazos) e os dados de projetos do Painel sem arquivados; concorrência entre arquivar e pedir trabalho, com duas threads.
 - **Unidade (frontend):** `etapaAnterior`.
 - **Tela (Playwright):** fluxos de US1 a US4 com o servidor falso do projeto, nos dois tamanhos (computador e 390 px), recusas com a mensagem do motivo, confirmação com cancelar, sem rolagem horizontal; prints em `screenshots/`.

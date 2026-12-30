@@ -11,3 +11,13 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: 22f1144
 3. solutions.md (Segurança, K2): proteção contra corrida não funciona em READ COMMITTED. → insert de trabalho_agente lê o projeto com for share, ou arquivar trava a linha com for update antes de conferir; escrever no Solutions e dar teste de concorrência ou o motivo de não ter.
 4. solutions.md e tasks.md (T003): `exigirAtivo` no ponto comum "confere se o projeto existe" (AgendaController.validar compartilhado por criar e PUT) pode barrar edição de item já existente ou deixar mover para projeto arquivado; falta o mesmo para PATCH tarefas e contas. → regra: recusa quando o projetoId informado é arquivado e diferente do atual; testar mover compromisso.
 5. plan.md: afirmação de que Painel, Agenda etc. consomem GET /api/projetos não confere; prazos vêm de /api/agenda. → corrigir texto; testar GET /api/agenda (prazos) e dados de projetos do Painel no K1.
+
+## 2026-12-30 · Dev (agente, modo autônomo)
+
+Docs corrigidos, sem código. Escolhi a opção conservadora em cada achado e registrei no Grill (Q7 a Q9).
+
+1. Estúdio sobre projeto arquivado: opção (a). `devolver`, `tentar` e decisão respondem 409 `projeto_arquivado`; `PRONTO` pendente não impede arquivar e some das pendências do Estúdio e do Painel até voltar. Mudou: Grill Q7, Solutions (Trabalhos do Estúdio e testes), spec (casos de borda), T003.
+2. Cliente arquivado: `POST /api/projetos` e `ProjetoServico.criar` respondem 409 `cliente_arquivado`. Mudou: Grill Q8, Solutions (Cliente arquivado e testes), spec (casos de borda), T001.
+3. Corrida: Solutions (Segurança) troca a promessa de uma instrução SQL por `for update` ao arquivar e `for share` em `criar`, `devolver` e `tentar`, com teste de concorrência de duas threads. Mudou: Solutions, Grill K2, plan, T003.
+4. Itens existentes: regra "recusa quando o projetoId informado é arquivado e diferente do atual", para compromisso (`validar` compartilhado), tarefa (PATCH) e conta; `exigirAtivo` ganhou o parâmetro do projeto atual; teste de mover compromisso. Mudou: Grill Q9, Solutions (Itens existentes, Componentes, testes), spec, T003.
+5. Plan: texto corrigido (prazos vêm de `GET /api/agenda`, consulta à parte; Painel usa a fonte `projetos`), e K1 passa a testar `GET /api/agenda` e os dados de projetos do Painel. Mudou: plan.
