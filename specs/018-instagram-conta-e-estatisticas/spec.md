@@ -18,9 +18,9 @@ Como arquiteta, quero ligar meu Instagram, para não digitar mais os números.
 
 1. **Dado** o aplicativo da Meta configurado e a conta desconectada, **então** o cabeçalho da tela mostra "Conectar Instagram".
 2. **Quando** clica, **então** abre uma janela (024) com "Entrar com o Facebook" e, abaixo, "Prefiro colar um token". Entrar leva à Meta, ela autoriza e volta para a tela Instagram já conectada, com "Instagram conectado".
-3. **Dado** que ela colou um token válido, **então** a conexão fica igual à do login (R6).
+3. **Dado** que ela colou um token válido, **então** a conexão fica igual à do login (R6). Se a Meta recusar o retorno local (Grill Q1), a janela deixa só "Prefiro colar um token" e o guia explica como gerar o token.
 4. **Dado** que a Meta trouxe mais de uma conta profissional, **então** a janela lista as contas e ela escolhe uma (R7).
-5. **Dado** o aplicativo da Meta não configurado, **então** o botão aparece e a janela explica o que falta e aponta o guia `docs/guia-meta.md`, sem erro e sem chamar a Meta.
+5. **Dado** o aplicativo da Meta não configurado, **então** o botão aparece e a janela explica o que falta (aplicativo da Meta e chave de cifra do token) e aponta o guia `docs/guia-meta.md`, sem erro e sem chamar a Meta.
 6. **Dado** login recusado, token inválido ou conta sem perfil profissional, **então** a janela diz o motivo em palavras simples e nada é gravado.
 
 ### US2 - Ver a conta conectada e os números (P1)
@@ -67,7 +67,7 @@ Como arquiteta, quero ligar meu Instagram, para não digitar mais os números.
 - **R5:** o token fica cifrado, só no servidor, e nunca chega à tela, a logs ou ao agente. A tela vê só conta, estado e datas.
 - **R6:** o token colado é trocado por um de longa duração (e o vencimento é lido na Meta); sem isso, é recusado.
 - **R7:** um escritório tem uma conta. Se a Meta traz mais de uma, a titular escolhe.
-- **R8:** sem `META_APP_ID` e `META_APP_SECRET` no `.env`, nada é chamado na Meta e a janela explica o que falta.
+- **R8:** sem `META_APP_ID`, `META_APP_SECRET` e `INSTAGRAM_TOKEN_CHAVE` no `.env`, nada é chamado na Meta e a janela explica o que falta.
 
 ## Interface
 
@@ -79,7 +79,7 @@ Como arquiteta, quero ligar meu Instagram, para não digitar mais os números.
 ## Como saber que ficou certo
 
 - **C1:** com a Meta simulada, conectar pelo login e pelo token grava a conta, mostra "@conta" e os números chegam à tela.
-- **C2:** sem `.env` da Meta, o botão explica o que falta, sem erro e sem chamada externa.
+- **C2:** sem as três variáveis da Meta no `.env` (inclusive a chave), o botão explica o que falta, sem erro e sem chamada externa.
 - **C3:** a atualização manual e a automática atualizam os números e a hora; a Meta com erro mantém os números guardados.
 - **C4:** o digitado continua guardado; vale o da Meta onde existe; ao desconectar, o digitado e o histórico continuam.
 - **C5:** desconectar apaga o token e mantém os dados; token vencido mostra o pedido para conectar de novo.

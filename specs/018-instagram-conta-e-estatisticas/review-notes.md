@@ -11,3 +11,7 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: 94713ed
 3. solutions (Segurança): `SegurancaConfig` linha 64 tem `/api/instagram/**` hasRole(TITULAR) depois do bloco público → o permitAll do retorno vem antes, só GET nesse caminho exato; teste de 401 sem sessão nas outras rotas de conexão.
 4. solutions/spec: (a) semana sem nenhuma métrica não gera linha (check da V15); (b) sincronização em andamento confere conta e situação antes de gravar (ou desconectar espera a trava), com teste.
 5. grill/spec/solutions/T005: se o retorno local for recusado, a janela deixa só "Prefiro colar um token"; Q1 e nomes das métricas da Q8 conferidos na doc da Meta durante T002.
+
+## 2026-12-30 · Dev (agente, modo autônomo)
+
+Resposta à rodada 1: os 5 achados foram aceitos e corrigidos em spec, grill, solutions, plan e tasks. (1) ponte lê com a mesma regra do GET + teste na T001; (2) compose sem valor padrão da chave, `.env.example` vazio, chave na R8/US1.5/C2; (3) permitAll só GET no caminho exato, antes do hasRole, teste de 401 nas demais; (4) semana sem métrica não grava linha, sincronização confere conta e situação antes de gravar; (5) fallback "Prefiro colar um token" e conferência da doc da Meta no início da T002.

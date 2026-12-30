@@ -4,7 +4,7 @@
 
 ## Perguntas obrigatórias
 
-- **Dependências reais:** 019 e 032 constam como concluídas em `docs/visao-do-produto.md`. A 032 deixou `fonte` (`MANUAL`/`API`) em semana, publicação, roteiro e cena; a 019 lê semanas e publicações com a `fonte`, então a 018 entra sem mudar a ponte.
+- **Dependências reais:** 019 e 032 constam como concluídas em `docs/visao-do-produto.md`. A 032 deixou `fonte` (`MANUAL`/`API`) em semana, publicação, roteiro e cena; a 019 lê semanas e publicações com a `fonte`, então a ponte (`PonteController`) lê `instagram_semana` direto, então a 018 a ajusta para a mesma leitura combinada do `GET` (R1 da spec).
 - **Insumos externos:** conta do Instagram profissional, Página do Facebook ligada a ela e cadastro do aplicativo na Meta são do dono, e só são necessários para o teste real. Para construir e testar, a Meta é simulada (cliente trocável nos testes). Não bloqueia a feature; a entrega diz que falta o teste real (C8 da spec). Este PM não tinha acesso à internet para conferir a documentação da Meta: a Q1 e os nomes das métricas da Q8 precisam ser conferidos na hora de codar e no teste real.
 
 ## Perguntas
@@ -13,7 +13,7 @@
 
 Pelo que se sabe da Meta, em aplicativo em modo de desenvolvimento o Facebook Login aceita `http://localhost` como "URI de redirecionamento OAuth válido" (HTTPS só é exigido em modo ativo). O login com o Instagram direto (sem Página) costuma exigir HTTPS, por isso fica fora.
 
-- **A (recomendada):** Facebook Login em modo de desenvolvimento, com retorno em `http://localhost:<porta>/api/instagram/conexao/retorno`, e a mesma janela aceita um token colado como alternativa. Se a conferência da documentação ou o teste real mostrar que o retorno local não funciona, o token colado já cobre, sem refazer nada.
+- **A (recomendada):** Facebook Login em modo de desenvolvimento, com retorno em `http://localhost:<porta>/api/instagram/conexao/retorno`, e a mesma janela aceita um token colado como alternativa. Se a conferência da documentação ou o teste real mostrar que o retorno local não funciona, o token colado já cobre: a janela deixa só "Prefiro colar um token". Durante a T002 o Dev confere a Q1 e os nomes das métricas da Q8 na documentação da Meta e registra o resultado no `review-notes.md`.
 - **B:** só o token colado.
 - **Resposta:** Decidido no modo autônomo (2026-12-30), revisar: opção A. Alternativas: B (pior para a titular, que teria de gerar o token no painel a cada 60 dias).
 
@@ -50,7 +50,7 @@ Pelo que se sabe da Meta, em aplicativo em modo de desenvolvimento o Facebook Lo
 
 ### Q7 - Onde guardar a chave que cifra o token?
 
-- **A (recomendada):** variável própria `INSTAGRAM_TOKEN_CHAVE` no `.env` (com valor de desenvolvimento no `docker-compose.yml`, como o `ESTUDIO_TOKEN`), AES-GCM. Sem a chave, a conexão não é oferecida e a janela diz o que falta.
+- **A (recomendada):** variável própria `INSTAGRAM_TOKEN_CHAVE` no `.env` , AES-GCM, sem valor padrão no repositório (chave fixa pública anularia a cifra); o guia ensina a gerar. Sem a chave, a conexão não é oferecida e a janela diz o que falta.
 - **B:** derivar do `JWT_SECRET`. Trocar o segredo da sessão invalidaria os tokens.
 - **Resposta:** Decidido no modo autônomo (2026-12-30), revisar: opção A. Alternativas: B.
 
