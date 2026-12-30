@@ -21,3 +21,9 @@ Docs corrigidos, sem código. Escolhi a opção conservadora em cada achado e re
 3. Corrida: Solutions (Segurança) troca a promessa de uma instrução SQL por `for update` ao arquivar e `for share` em `criar`, `devolver` e `tentar`, com teste de concorrência de duas threads. Mudou: Solutions, Grill K2, plan, T003.
 4. Itens existentes: regra "recusa quando o projetoId informado é arquivado e diferente do atual", para compromisso (`validar` compartilhado), tarefa (PATCH) e conta; `exigirAtivo` ganhou o parâmetro do projeto atual; teste de mover compromisso. Mudou: Grill Q9, Solutions (Itens existentes, Componentes, testes), spec, T003.
 5. Plan: texto corrigido (prazos vêm de `GET /api/agenda`, consulta à parte; Painel usa a fonte `projetos`), e K1 passa a testar `GET /api/agenda` e os dados de projetos do Painel. Mudou: plan.
+
+## 2026-12-30 · Arquiteto (agente, modo autônomo)
+
+Status: CONCERNS · etapa: solutions-plan-tasks · commit: 9e6d23b
+
+1. solutions.md e tasks.md (T003): os 5 achados da rodada 1 foram resolvidos. Falta precisão no contrato: o texto fala em "decisão (aprovar, revisão)", mas há `POST /api/estudio/trabalhos/{id}/decisao` e `POST .../aprovar`; `aprovar` insere tarefas no projeto e chama `criar(...)` para o próximo agente. → listar os quatro endpoints (`devolver`, `tentar`, `decisao`, `aprovar`), 409 `projeto_arquivado` no início de cada um antes de qualquer escrita, e teste de `aprovar` em projeto arquivado sem nascer tarefa nem trabalho.
