@@ -1,0 +1,11 @@
+# Review notes: 042 - Caderno executivo em PDF
+
+Recados entre revisor e dev. Regras em `metodo/revisao.md`. Dê `git pull` antes de escrever.
+
+## 2026-12-29 · Arquiteto (agente, modo autônomo)
+
+Status: CONCERNS · etapa: solutions-plan-tasks · commit: 64700d0
+
+1. solutions.md (Testes, unidade): o critério de escala mistura mm e px ("1:50 resulta em 20 px por metro em 1587 px"). Pela regra, 1 m de desenho = 20 mm de papel (cerca de 75,6 px a 96 dpi) → reescrever o critério em mm de papel, no Solutions e no teste de `estudio/caderno.test.mjs`.
+2. solutions.md (Segurança e Componentes): `projeto-executivo` tem `tools` sem WebFetch; `trabalho.json` não libera `Edit(./caderno.html)` nem protege `Edit(./caderno.md)` → acrescentar WebFetch ao `tools` só do projeto-executivo, `Edit(./caderno.html)` no allow, `Edit(./caderno.md)` no deny; os outros agentes seguem sem WebFetch. Ajustar o T005.
+3. solutions.md e tasks.md: o US6.1 (atualizar também o 3D e entregar os dois) não tem desenho, tarefa nem teste → descrever o fluxo (copiar de `entregas/` para `cena.js`, mesma volta de verCena, caderno usando as fotos novas) e acrescentar teste ou passo no T006; ou declarar fora do escopo na spec.
