@@ -56,4 +56,4 @@ O Archmind troca o token por um de longa duração (60 dias) e o renova sozinho 
 
 ## Ainda não testado com a Meta de verdade
 
-A conexão real (login, retorno em `http://localhost`, nomes das métricas e versão da API) foi construída e testada com uma Meta simulada. Falta o teste com uma conta real, que acontece quando o dono conectar pela primeira vez. A versão da API e os nomes das métricas ficam em um só lugar do código (`MetaClientHttp`), para ajustar sem mexer no resto.
+A conexão real foi construída e testada com uma Meta simulada. Na documentação da Meta, conferida em 30/12/2026, a versão v23.0 da API vale até 08/10/2027, e as métricas usadas existem. A documentação consultada não diz se `http://localhost` é aceito como retorno: se não for, use o token colado. Falta o teste com uma conta real, que acontece quando o dono conectar pela primeira vez. A versão da API e os nomes das métricas ficam em um só lugar do código (`MetaClientHttp`), para ajustar sem mexer no resto.

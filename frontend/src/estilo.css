@@ -2853,6 +2853,9 @@ textarea {
     align-items: flex-start;
     text-align: left;
   }
+  .titulo-linha > .ig-conexao {
+    margin-left: 0;
+  }
   .ig-conexao-botoes .botao,
   .ig-conexao-botoes .botao-claro {
     flex: 1 1 0;
