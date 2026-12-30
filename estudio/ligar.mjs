@@ -274,7 +274,8 @@ async function trabalhar(t) {
       if (erros.length === 0) erros.push(...verificarVersoes(resultado, versoes, t))
       // A ordem é cena, fotos, caderno: o caderno usa as fotos novas e só segue se a cena montou
       let caderno = null
-      if (erros.length === 0 && html !== null && html !== boa?.html) {
+      // Fotos refeitas também pedem o caderno de novo: ele leva as imagens e as medidas do 3D
+      if (erros.length === 0 && html !== null && (html !== boa?.html || fotos !== null)) {
         andar('Montando o caderno')
         caderno = await verCaderno(pasta, t)
         erros.push(...caderno.erros)

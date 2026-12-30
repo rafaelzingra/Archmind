@@ -115,7 +115,7 @@ const CADERNO = ['capa', 'compras', 'montagem']
   .join('')
 
 /** Pasta com o programa copiado, um "claude" de mentira em JavaScript e o servidor do sistema, que guarda o que recebe. */
-async function ambienteDoCaderno(t, { navegador = null, agente = 'projeto-executivo' } = {}) {
+async function ambienteDoCaderno(t, { navegador = null, agente = 'projeto-executivo', cenas = ['quebrada', 'boa'] } = {}) {
   const pasta = mkdtempSync(join(tmpdir(), 'estudio-'))
   for (const f of ['ligar.mjs', 'trabalho.mjs', 'fotos.mjs', 'caderno.mjs', 'caderno.html', 'caderno.md', 'cena.md']) cpSync(fileURLToPath(new URL(f, import.meta.url)), join(pasta, f))
   cpSync(fileURLToPath(new URL('.claude', import.meta.url)), join(pasta, '.claude'), { recursive: true })
@@ -130,7 +130,7 @@ fs.writeFileSync(${JSON.stringify(join(pasta, 'conta'))}, String(n))
 fs.appendFileSync(${JSON.stringify(join(pasta, 'mensagens'))}, fs.readFileSync(0, 'utf8') + '\\n===\\n')
 fs.writeFileSync('resultado.json', JSON.stringify({ resumo: 'Caderno', caderno: { paginas: 99, pranchas: [], total: 'inventado' } }))
 fs.writeFileSync('caderno.html', ${JSON.stringify(CADERNO)})
-if (${JSON.stringify(navegador !== null)}) fs.writeFileSync('cena.js', 'export default function montar(k) { /* ' + (n === 1 ? 'quebrada' : 'boa') + ' */ }')
+if (${JSON.stringify(navegador !== null)}) fs.writeFileSync('cena.js', 'export default function montar(k) { /* ' + ${JSON.stringify(cenas)}[Math.min(n, ${cenas.length}) - 1] + ' */ }')
 console.log(JSON.stringify({ type: 'result', is_error: false, result: 'fim' }))`)
   if (windows) writeFileSync(join(pasta, 'claude.cmd'), `@"${process.execPath}" "${claude}" %*\r\n`)
   else {
@@ -206,9 +206,7 @@ test('o caderno.html em outro agente é erro', { timeout: 60_000 }, async (t) =>
   assert.equal(a.recebido.caderno, null)
 })
 
-test('ordem: cena, fotos, caderno, e o caderno só segue se a cena montou', { timeout: 120_000, skip: windows }, async (t) => {
-  const a = await ambienteDoCaderno(t, {
-    navegador: (pasta) => `const fs = require('fs')
+const NAVEGADOR_FALSO = (pasta) => `const fs = require('fs')
 const args = process.argv.slice(2)
 const url = args.at(-1)
 const log = (x) => fs.appendFileSync(${JSON.stringify(join(pasta, 'ordem'))}, x + '\\n')
@@ -223,7 +221,11 @@ else {
   fetch(url + 'cena').then((r) => r.text()).then((cena) => fetch(url + 'fim', { method: 'POST', body: JSON.stringify(
     cena.includes('quebrada') ? { erro: 'x is not defined' } : { avisos: [], fotos: [{ nome: 'Entrada', dados: 'data:image/jpeg;base64,AAAA' }] }) }))
 }
-setTimeout(() => {}, 5000)`,
+setTimeout(() => {}, 5000)`
+
+test('ordem: cena, fotos, caderno, e o caderno só segue se a cena montou', { timeout: 120_000, skip: windows }, async (t) => {
+  const a = await ambienteDoCaderno(t, {
+    navegador: NAVEGADOR_FALSO,
   })
   await a.fim
   assert.equal(a.recebido.falha, null)
@@ -231,4 +233,12 @@ setTimeout(() => {}, 5000)`,
   assert.deepEqual(ordem.slice(0, 4), ['fotos', 'fotos', 'caderno', 'pdf'])
   assert.equal(a.recebido.resultado.caderno.paginas, 3)
   assert.match(a.mensagens()[2], /fotos\/01 Entrada\.jpg[\s\S]*O seu caderno montou/)
+})
+
+test('fotos refeitas pedem o caderno de novo, mesmo com o caderno.html igual', { timeout: 120_000, skip: windows }, async (t) => {
+  const a = await ambienteDoCaderno(t, { cenas: ['boa', 'boa2'], navegador: NAVEGADOR_FALSO })
+  await a.fim
+  assert.equal(a.recebido.falha, null)
+  const ordem = readFileSync(join(a.pasta, 'ordem'), 'utf8').trim().split('\n')
+  assert.deepEqual(ordem.slice(0, 6), ['fotos', 'caderno', 'pdf', 'fotos', 'caderno', 'pdf'])
 })
