@@ -203,7 +203,10 @@ const PROPOSTAS = trabalho("t11", "design-3d", "3D da sala", CASA, "PRONTO", {
 });
 
 /** PDF mínimo, com uma página A3 deitada por texto dado. */
-function pdfDeTeste(textos: string[]): Buffer {
+function pdfDeTeste(
+  textos: string[],
+  link?: { pagina: number; url: string },
+): Buffer {
   const objs: string[] = [];
   const n = textos.length;
   objs.push("<< /Type /Catalog /Pages 2 0 R >>");
@@ -214,10 +217,14 @@ function pdfDeTeste(textos: string[]): Buffer {
   textos.forEach((t, i) => {
     const fluxo = `BT /F1 60 Tf 80 700 Td (${t}) Tj ET`;
     objs.push(
-      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 1191 842] /Contents ${5 + i * 2} 0 R /Resources << /Font << /F1 3 0 R >> >> >>`,
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 1191 842] /Contents ${5 + i * 2} 0 R ${link?.pagina === i ? `/Annots [${4 + 2 * n} 0 R] ` : ""}/Resources << /Font << /F1 3 0 R >> >> >>`,
     );
     objs.push(`<< /Length ${fluxo.length} >>\nstream\n${fluxo}\nendstream`);
   });
+  if (link)
+    objs.push(
+      `<< /Type /Annot /Subtype /Link /Rect [100 600 600 700] /Border [0 0 0] /A << /S /URI /URI (${link.url}) >> >>`,
+    );
   let pdf = "%PDF-1.4\n";
   const posicoes: number[] = [];
   objs.forEach((o, i) => {
@@ -230,6 +237,7 @@ function pdfDeTeste(textos: string[]): Buffer {
   pdf += `trailer << /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
   return Buffer.from(pdf, "latin1");
 }
+const LINK_DA_LOJA = "https://www.leroymerlin.com.br/produto";
 const CADERNO = trabalho(
   "t12",
   "projeto-executivo",
@@ -334,7 +342,10 @@ async function preparar(
       return route.fulfill({
         status: 200,
         contentType: "application/pdf",
-        body: pdfDeTeste(["Capa", "Lista de compras", "Montagem"]),
+        body: pdfDeTeste(["Capa", "Lista de compras", "Montagem"], {
+          pagina: 1,
+          url: LINK_DA_LOJA,
+        }),
       });
     if (acao === "arquivos")
       return route.fulfill({
@@ -526,6 +537,65 @@ for (const [nome, viewport] of [
       ).toBe(true);
       await page.getByRole("button", { name: "Aprovar" }).click();
       await expect(page.getByText("Aprovado por você.")).toBeVisible();
+    });
+
+    test("caderno: troca de prancha pela lista e mostra o carregando", async ({
+      page,
+    }) => {
+      await preparar(page, { trabalhos: [CADERNO] });
+      await page.route(
+        "**/api/estudio/trabalhos/t12/caderno",
+        async (route) => {
+          await new Promise((r) => setTimeout(r, 700));
+          await route.fulfill({
+            status: 200,
+            contentType: "application/pdf",
+            body: pdfDeTeste(["Capa", "Lista de compras", "Montagem"]),
+          });
+        },
+      );
+      await page.goto("/estudio/t12");
+      const caderno = page.locator("section.caderno");
+      await expect(caderno.getByText("Carregando o caderno...")).toBeVisible();
+      await expect(caderno.getByText("Carregando o caderno...")).toHaveCount(0);
+      const primeira = caderno.getByRole("button", { name: "1. Capa" });
+      const segunda = caderno.getByRole("button", {
+        name: "2. Lista de compras",
+      });
+      await expect(primeira).toHaveAttribute("aria-current", "true");
+      await segunda.click();
+      await expect(segunda).toHaveAttribute("aria-current", "true");
+      await expect(primeira).toHaveAttribute("aria-current", "false");
+      await expect(
+        caderno.getByRole("group", {
+          name: "Prancha 2 de 3: Lista de compras",
+        }),
+      ).toBeVisible();
+      await expect(
+        caderno.getByText("Prancha 2 de 3: Lista de compras"),
+      ).toBeVisible();
+    });
+
+    test("caderno: o link do produto abre a loja em outra aba, só https", async ({
+      page,
+    }) => {
+      await preparar(page, { trabalhos: [CADERNO] });
+      await page.goto("/estudio/t12");
+      const caderno = page.locator("section.caderno");
+      await caderno
+        .getByRole("button", { name: "2. Lista de compras" })
+        .click();
+      const link = caderno.getByRole("link", {
+        name: "Abrir www.leroymerlin.com.br em outra aba",
+      });
+      await expect(link).toHaveAttribute("href", LINK_DA_LOJA);
+      await expect(link).toHaveAttribute("target", "_blank");
+      await expect(link).toHaveAttribute("rel", /noopener/);
+      // A primeira prancha não tem link
+      await caderno.getByRole("button", { name: "1. Capa" }).click();
+      await expect(
+        caderno.getByRole("link", { name: /em outra aba/ }),
+      ).toHaveCount(0);
     });
 
     test("caderno: se o PDF não abre, diz e deixa baixar", async ({ page }) => {

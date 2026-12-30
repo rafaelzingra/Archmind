@@ -2985,3 +2985,14 @@ textarea {
 .caderno .prancha figcaption {
   margin-top: 6px;
 }
+
+.prancha-link {
+  position: absolute;
+  display: block;
+  border-radius: 2px;
+}
+.prancha-link:hover,
+.prancha-link:focus-visible {
+  outline: 2px solid var(--acao);
+  background: rgba(11, 90, 74, 0.12);
+}

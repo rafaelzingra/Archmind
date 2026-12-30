@@ -8,8 +8,11 @@ pdfjs.GlobalWorkerOptions.workerSrc = worker
 
 const LARGURA_PX = 1800
 
-function PaginaDePdf({ url, pagina, aoFalhar, aoPronto }: { url: string; pagina: number; aoFalhar: () => void; aoPronto?: () => void }) {
+type Ligacao = { url: string; esquerda: number; topo: number; largura: number; altura: number }
+
+function PaginaDePdf({ url, pagina, aoFalhar, aoPronto, comLinks }: { url: string; pagina: number; aoFalhar: () => void; aoPronto?: () => void; comLinks?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
+  const [links, setLinks] = useState<Ligacao[]>([])
   useEffect(() => {
     let ativo = true
     const carga = pdfjs.getDocument({ url })
@@ -24,6 +27,29 @@ function PaginaDePdf({ url, pagina, aoFalhar, aoPronto }: { url: string; pagina:
         canvas.width = viewport.width
         canvas.height = viewport.height
         await p.render({ canvas, viewport }).promise
+        if (comLinks && ativo) {
+          // Só https vira link: o PDF é do agente e não pode levar a outro lugar
+          const notas = await p.getAnnotations()
+          setLinks(
+            notas
+              .filter((a) => a.subtype === 'Link' && typeof a.url === 'string' && a.url.startsWith('https://') && a.rect)
+              .map((a) => {
+                const [ra, rb, rc, rd] = a.rect
+                const [m0, m1, m2, m3, m4, m5] = viewport.transform
+                const x1 = m0 * ra + m2 * rb + m4
+                const y1 = m1 * ra + m3 * rb + m5
+                const x2 = m0 * rc + m2 * rd + m4
+                const y2 = m1 * rc + m3 * rd + m5
+                return {
+                  url: a.url as string,
+                  esquerda: (Math.min(x1, x2) / viewport.width) * 100,
+                  topo: (Math.min(y1, y2) / viewport.height) * 100,
+                  largura: (Math.abs(x2 - x1) / viewport.width) * 100,
+                  altura: (Math.abs(y2 - y1) / viewport.height) * 100,
+                }
+              }),
+          )
+        }
         if (ativo) aoPronto?.()
       } catch {
         if (ativo) aoFalhar()
@@ -35,7 +61,22 @@ function PaginaDePdf({ url, pagina, aoFalhar, aoPronto }: { url: string; pagina:
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url, pagina])
-  return <canvas ref={ref} />
+  return (
+    <>
+      <canvas ref={ref} />
+      {links.map((l, i) => (
+        <a
+          key={i}
+          className="prancha-link"
+          href={l.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Abrir ${new URL(l.url).hostname} em outra aba`}
+          style={{ left: `${l.esquerda}%`, top: `${l.topo}%`, width: `${l.largura}%`, height: `${l.altura}%` }}
+        />
+      ))}
+    </>
+  )
 }
 
 type PropsDoAchado = {
@@ -71,7 +112,7 @@ function PaginaDoCaderno({ url, pagina, legenda, textoFalha }: PropsDoCaderno) {
               Carregando o caderno...
             </p>
           )}
-          <PaginaDePdf key={`${url}#${pagina}`} url={url} pagina={pagina} aoFalhar={() => setFalhou(true)} aoPronto={() => setPronta(true)} />
+          <PaginaDePdf key={`${url}#${pagina}`} url={url} pagina={pagina} aoFalhar={() => setFalhou(true)} aoPronto={() => setPronta(true)} comLinks />
         </div>
       )}
       <figcaption className="secundario">{legenda}</figcaption>
