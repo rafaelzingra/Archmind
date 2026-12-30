@@ -1,5 +1,7 @@
 # Deploy na AWS
 
+> **Desligado.** O dono cancelou a publicação em 30/12/2026, e o Archmind roda só no computador. Este guia fica guardado, sem uso.
+
 Como o Archmind é publicado. A infraestrutura está em Terraform (`infra/`): S3 e CloudFront para a tela, Lambda para o servidor, SSM para os segredos e um bucket para o backup. O banco é um PostgreSQL no Neon, criado à mão. Região `us-east-1`.
 
 Enquanto a variável `AWS_DEPLOY_ROLE_ARN` não existir no GitHub, o merge na `main` não publica nada.
