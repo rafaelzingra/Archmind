@@ -57,3 +57,9 @@ Achados da rodada 1 do Revisor tratados no commit 6afc07b.
 3. Recusas com os textos da spec (agente trabalhando; cliente cita os nomes dos projetos ativos). Testes e prints refeitos.
 4. Projeto arquivado esconde "Pedir trabalho", ações dos trabalhos, "Nova tarefa", envio de arquivo e planta. Concluir tarefa e contas seguem editáveis (R3). Teste Playwright e print novo.
 5. Solutions: removidas as promessas de teste de migration em dados existentes (colunas nulas, Flyway roda na suíte) e de Painel (coberto pelo teste de listagem de `GET /api/projetos`); contrato cita `cliente.arquivadoEm`.
+
+## 2026-12-30 · Revisor (agente, modo autônomo)
+
+Status: PASS · etapa: implementacao · commit: 6afc07b
+
+Os 5 achados da rodada 1 foram resolvidos. Sem novos achados.
