@@ -9,6 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.event.TransactionalEventListener;
@@ -50,18 +51,22 @@ public class EntregaEmArquivo {
         guardar(a.trabalho());
     }
 
-    /** Ao ligar, completa o que foi aprovado antes de isto existir ou falhou na hora. */
+    /** Ao ligar, completa o que foi aprovado antes de isto existir ou falhou na hora. Nada aqui impede o início. */
     @EventListener(ApplicationReadyEvent.class)
     public void completar() {
-        jdbc.queryForList(
-                        """
-                        select t.id from trabalho_agente t
-                        where t.estado = 'APROVADO' and t.resultado is not null
-                          and not exists (select 1 from arquivo_versao v where v.trabalho_id = t.id)
-                        order by t.criado_em
-                        """,
-                        UUID.class)
-                .forEach(this::guardar);
+        try {
+            jdbc.queryForList(
+                            """
+                            select t.id from trabalho_agente t
+                            where t.estado = 'APROVADO' and t.resultado is not null
+                              and not exists (select 1 from arquivo_versao v where v.trabalho_id = t.id)
+                            order by t.criado_em
+                            """,
+                            UUID.class)
+                    .forEach(this::guardar);
+        } catch (DataAccessException ex) {
+            LOG.error("Não deu para procurar entregas aprovadas sem PDF", ex);
+        }
     }
 
     private void guardar(UUID trabalho) {

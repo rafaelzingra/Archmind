@@ -18,6 +18,16 @@
 		<openhtmltopdf.version>1.1.37</openhtmltopdf.version>
 		<awssdk.version>2.61.5</awssdk.version>
 	</properties>
+	<dependencyManagement>
+		<dependencies>
+			<!-- O openhtmltopdf traz a 2.11, antiga demais para o Testcontainers -->
+			<dependency>
+				<groupId>commons-io</groupId>
+				<artifactId>commons-io</artifactId>
+				<version>2.20.0</version>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
