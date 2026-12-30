@@ -25,7 +25,7 @@ Um estado novo, `PARADO`, e dois comandos no servidor: parar e excluir. O servid
 Migration com o próximo número livre depois de trazer a `develop` (hoje V24):
 
 ```sql
-alter table trabalho_agente add column caderno_pendente_chave text;
+alter table trabalho_agente add column caderno_pendente_chave text, add column caderno_pendente_tamanho bigint;
 alter table arquivo_versao add column entrega_agente text;
 update arquivo_versao v set entrega_agente = t.agente from trabalho_agente t where t.id = v.trabalho_id;
 alter table trabalho_agente drop constraint trabalho_agente_estado_check;

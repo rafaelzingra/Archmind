@@ -153,7 +153,7 @@ public class PonteController {
                         join arquivo a on a.projeto_id = t.projeto_id and a.escritorio_id = t.escritorio_id
                         join arquivo_versao v on v.arquivo_id = a.id
                         -- O PDF de uma entrega repete o que já vai em "entregas"
-                        where t.id = ? and v.trabalho_id is null order by a.id, v.numero desc
+                        where t.id = ? and v.entrega_agente is null order by a.id, v.numero desc
                         """,
                         (rs, n) -> Map.<String, Object>of(
                                 "id", rs.getObject("id", UUID.class),
@@ -409,13 +409,15 @@ public class PonteController {
         }
         // O ligar.mjs só grava "caderno" depois de enviar o PDF
         boolean comCaderno = r.has("caderno") && !r.get("caderno").isNull();
-        List<String> atuais = jdbc.query(
-                "select coalesce(caderno_chave, '') from trabalho_agente where id = ? and vez = ?",
-                (rs, n) -> rs.getString(1),
+        List<String[]> atuais = jdbc.query(
+                "select coalesce(caderno_chave, ''), coalesce(caderno_pendente_chave, '') from trabalho_agente"
+                        + " where id = ? and vez = ?",
+                (rs, n) -> new String[] {rs.getString(1), rs.getString(2)},
                 id,
                 corpo.vez());
-        String chaveAtual = atuais.isEmpty() || atuais.get(0).isEmpty() ? null : atuais.get(0);
-        if (comCaderno && !atuais.isEmpty() && chaveAtual == null) {
+        String chaveAtual = atuais.isEmpty() || atuais.get(0)[0].isEmpty() ? null : atuais.get(0)[0];
+        String pendente = atuais.isEmpty() || atuais.get(0)[1].isEmpty() ? null : atuais.get(0)[1];
+        if (comCaderno && !atuais.isEmpty() && pendente == null) {
             throw new ApiException(
                     HttpStatus.UNPROCESSABLE_ENTITY, "invalido", Map.of("caderno", "O PDF do caderno não foi enviado"));
         }
@@ -425,12 +427,21 @@ public class PonteController {
                        passo = null, erro = null, vez = null, visto_em = null%s
                 where id = ? and vez = ? and estado in ('ANDANDO', 'DEVOLVIDO')
                 """
-                        .formatted(comCaderno ? "" : ", caderno_chave = null, caderno_tamanho = null"),
+                        .formatted(
+                        comCaderno
+                                ? ", caderno_chave = caderno_pendente_chave, caderno_tamanho = caderno_pendente_tamanho,"
+                                        + " caderno_pendente_chave = null, caderno_pendente_tamanho = null"
+                                : ", caderno_chave = null, caderno_tamanho = null,"
+                                        + " caderno_pendente_chave = null, caderno_pendente_tamanho = null"),
                 texto,
                 id,
                 corpo.vez()));
-        if (!comCaderno && chaveAtual != null) {
+        // O caderno da rodada anterior só sai quando o desta rodada (ou a falta dele) é entregue
+        if (chaveAtual != null) {
             armazenamento.apagar(chaveAtual);
+        }
+        if (!comCaderno && pendente != null) {
+            armazenamento.apagar(pendente);
         }
         return ResponseEntity.noContent().build();
     }
@@ -446,7 +457,7 @@ public class PonteController {
         conferir(enviado);
         List<String[]> t = jdbc.query(
                 """
-                select escritorio_id::text, projeto_id::text, agente, caderno_chave from trabalho_agente
+                select escritorio_id::text, projeto_id::text, agente, caderno_pendente_chave from trabalho_agente
                 where id = ? and vez = ? and estado in ('ANDANDO', 'DEVOLVIDO')
                 """,
                 (rs, n) -> new String[] {rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4)},
@@ -470,7 +481,20 @@ public class PonteController {
         }
         String chave = t.get(0)[0] + "/" + t.get(0)[1] + "/caderno-" + id + "-" + UUID.randomUUID();
         armazenamento.gravar(chave, () -> new java.io.ByteArrayInputStream(pdf), pdf.length, "application/pdf", "inline");
-        jdbc.update("update trabalho_agente set caderno_chave = ?, caderno_tamanho = ? where id = ?", chave, pdf.length, id);
+        // Condicionado à vez e ao estado: PDF que chega depois de parar ou excluir não fica órfão
+        int gravado = jdbc.update(
+                """
+                update trabalho_agente set caderno_pendente_chave = ?, caderno_pendente_tamanho = ?
+                where id = ? and vez = ? and estado in ('ANDANDO', 'DEVOLVIDO')
+                """,
+                chave,
+                pdf.length,
+                id,
+                vez);
+        if (gravado == 0) {
+            armazenamento.apagar(chave);
+            throw new ApiException(HttpStatus.CONFLICT, "trabalho_de_outro");
+        }
         if (t.get(0)[3] != null) {
             armazenamento.apagar(t.get(0)[3]);
         }

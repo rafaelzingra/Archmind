@@ -16,6 +16,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpStatus;
@@ -24,6 +26,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -45,6 +50,8 @@ public class EstudioController {
     public record Aprovacao(Boolean seguir, String comentario, String escolha) {}
 
     public record Decisao(Integer achado, String decisao) {}
+
+    private static final Logger LOG = LoggerFactory.getLogger(EstudioController.class);
 
     static final int TEXTO_MAXIMO = 4000;
     static final int TITULO_NO_PEDIDO = 200;
@@ -144,7 +151,7 @@ public class EstudioController {
     }
 
     /** Trava a linha e confere o estado, para dois cliques seguidos não valerem duas vezes. */
-    private Map<String, Object> exigir(String id, UsuarioLogado u, String estado) {
+    private Map<String, Object> exigir(String id, UsuarioLogado u, String... estados) {
         Map<String, Object> t = buscar(uuidOu404(id, "trabalho_nao_encontrado"), u.escritorioId(), true, false);
         // projeto arquivado e so leitura: nada escreve nele, nem volta agente a trabalhar (R4)
         if (t.get("projeto") instanceof Map<?, ?> p) {
@@ -154,10 +161,62 @@ public class EstudioController {
             // A tela Instagram decide; o "tentar" daqui reativaria um FALHOU e furaria o pedido único
             throw new ApiException(HttpStatus.CONFLICT, "use_instagram");
         }
-        if (!estado.equals(t.get("estado"))) {
+        if (!List.of(estados).contains(t.get("estado"))) {
             throw new ApiException(HttpStatus.CONFLICT, "estado_mudou");
         }
         return t;
+    }
+
+    /**
+     * Para parar e excluir: trava a linha e, no trabalho do Instagram, só o titular passa (403 antes de qualquer
+     * outra coisa, sem conteúdo na resposta). Trabalho de outro escritório é 404.
+     */
+    private Map<String, Object> exigirParaParar(String id, UsuarioLogado u) {
+        Map<String, Object> t = buscar(uuidOu404(id, "trabalho_nao_encontrado"), u.escritorioId(), true, titular(u));
+        if (Agente.INSTAGRAM.id().equals(t.get("agente")) && !titular(u)) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "sem_permissao");
+        }
+        if (t.get("projeto") instanceof Map<?, ?> p) {
+            projetos.exigirAtivo((UUID) p.get("id"), u.escritorioId(), null);
+        }
+        return t;
+    }
+
+    private static boolean andando(Object estado) {
+        return "ANDANDO".equals(estado) || "DEVOLVIDO".equals(estado);
+    }
+
+    /** Apaga do armazenamento depois do commit; falha ao apagar só vai ao log. */
+    private void apagarDepois(String... chaves) {
+        Runnable apagar = () -> {
+            for (String chave : chaves) {
+                if (chave == null) {
+                    continue;
+                }
+                try {
+                    armazenamento.apagar(chave);
+                } catch (RuntimeException e) {
+                    LOG.warn("Não consegui apagar {} do armazenamento", chave, e);
+                }
+            }
+        };
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    apagar.run();
+                }
+            });
+        } else {
+            apagar.run();
+        }
+    }
+
+    private String[] cadernos(Object id) {
+        return jdbc.queryForObject(
+                "select caderno_chave, caderno_pendente_chave from trabalho_agente where id = ?",
+                (rs, n) -> new String[] {rs.getString(1), rs.getString(2)},
+                id);
     }
 
     private static String texto(String valor, String campo, String mensagem) {
@@ -200,7 +259,7 @@ public class EstudioController {
             args.add(a.id());
             String pdf = a == Agente.REVISAO
                     ? " and exists (select 1 from arquivo q join arquivo_versao v on v.arquivo_id = q.id"
-                            + " where q.projeto_id = p.id and v.extensao = 'pdf' and v.trabalho_id is null)"
+                            + " where q.projeto_id = p.id and v.extensao = 'pdf' and v.entrega_agente is null)"
                     : "";
             jdbc.query(
                     "select p.id, p.nome, p.etapa from projeto p where p.escritorio_id = ? and p.arquivado_em is null and p.etapa in (" + marcas
@@ -465,7 +524,7 @@ public class EstudioController {
     @Transactional
     @PostMapping("/api/estudio/trabalhos/{id}/tentar")
     public Map<String, Object> tentar(@AuthenticationPrincipal UsuarioLogado u, @PathVariable String id) {
-        Map<String, Object> t = exigir(id, u, "FALHOU");
+        Map<String, Object> t = exigir(id, u, "FALHOU", "PARADO");
         jdbc.update(
                 """
                 update trabalho_agente set estado = case when rodada > 1 then 'DEVOLVIDO' else 'ANDANDO' end,
@@ -474,6 +533,42 @@ public class EstudioController {
                 """,
                 t.get("id"));
         return buscar((UUID) t.get("id"), u.escritorioId(), false);
+    }
+
+    /** Para o trabalho na fila ou em andamento. O ligar.mjs descobre pelo 409 do próximo sinal. */
+    @Transactional
+    @PostMapping("/api/estudio/trabalhos/{id}/parar")
+    public Map<String, Object> parar(@AuthenticationPrincipal UsuarioLogado u, @PathVariable String id) {
+        Map<String, Object> t = exigirParaParar(id, u);
+        if (!andando(t.get("estado"))) {
+            throw new ApiException(HttpStatus.CONFLICT, "estado_mudou");
+        }
+        String[] chaves = cadernos(t.get("id"));
+        jdbc.update(
+                """
+                update trabalho_agente set estado = 'PARADO', passo = null, vez = null, visto_em = null, erro = null,
+                       caderno_pendente_chave = null, caderno_pendente_tamanho = null
+                where id = ?
+                """,
+                t.get("id"));
+        apagarDepois(chaves[1]);
+        return buscar((UUID) t.get("id"), u.escritorioId(), false, titular(u));
+    }
+
+    /** Exclui o trabalho; o PDF dele continua em Arquivos como arquivo comum. */
+    @Transactional
+    @DeleteMapping("/api/estudio/trabalhos/{id}")
+    public ResponseEntity<Void> excluir(
+            @AuthenticationPrincipal UsuarioLogado u, @PathVariable String id, @RequestParam(required = false) String parar) {
+        Map<String, Object> t = exigirParaParar(id, u);
+        if (andando(t.get("estado")) && !"1".equals(parar)) {
+            throw new ApiException(HttpStatus.CONFLICT, "em_andamento");
+        }
+        String[] chaves = cadernos(t.get("id"));
+        jdbc.update("update arquivo_versao set trabalho_id = null where trabalho_id = ?", t.get("id"));
+        jdbc.update("delete from trabalho_agente where id = ?", t.get("id"));
+        apagarDepois(chaves[0], chaves[1]);
+        return ResponseEntity.noContent().build();
     }
 
     /** PDF do caderno executivo do trabalho; com baixar=1 sai como anexo, com o nome que ele tem em Arquivos. */
