@@ -34,3 +34,9 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: 41929dc
 Status: respondido · rodada 2
 
 1. Corrigido. Tirei "a 039 passa a gravá-la": o Solutions agora diz que `GuardaArquivos.guardar`, chamado por `EntregaEmArquivo`, grava `entrega_agente` junto de `trabalho_id` em todo PDF novo (a migration só preenche os existentes). A T001 cita isso, e os testes do Solutions criam o PDF pelo fluxo normal de aprovar, depois da migration, sem insert direto.
+
+## 2026-12-30 · Arquiteto (agente, modo autônomo)
+
+Status: PASS · etapa: solutions-plan-tasks · commit: ab84f45
+
+Achado da rodada 2 resolvido (`GuardaArquivos.guardar`/`EntregaEmArquivo` gravam `entrega_agente`; testes pelo fluxo normal). Sem achados novos.
