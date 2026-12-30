@@ -2844,3 +2844,68 @@ textarea {
 .conta-acoes .botao-claro {
   white-space: nowrap;
 }
+
+/* Ambiente atual e propostas */
+.etiqueta-fase {
+  display: inline-block;
+  margin: 8px 0 0;
+  font-weight: 600;
+}
+.propostas {
+  margin: 16px 20px 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.propostas legend {
+  padding: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+.propostas-cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 12px;
+  margin-top: 8px;
+}
+.proposta {
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  padding: 12px 14px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.proposta-escolhida {
+  border-width: 2px;
+  padding: 11px 13px;
+}
+.proposta h3 {
+  margin: 0 0 6px;
+}
+.proposta p,
+.proposta dd {
+  margin: 0 0 6px;
+}
+.proposta dt {
+  font-weight: 600;
+}
+.proposta-escolher {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-weight: 600;
+  min-height: 44px;
+}
+.proposta-escolher input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+@media (max-width: 600px) {
+  .conferencia-fim .acoes .botao,
+  .conferencia-fim .acoes .botao-claro {
+    width: 100%;
+  }
+}
