@@ -24,5 +24,8 @@ test-results/
 playwright-report/
 *.tsbuildinfo
 
+# Palco do 3D, gerado por frontend/palco/gerar.mjs
+frontend/public/palco.html
+
 # Estúdio: pedidos e arquivos dos projetos em uso pelos agentes (dados de cliente)
 estudio/trabalhos/

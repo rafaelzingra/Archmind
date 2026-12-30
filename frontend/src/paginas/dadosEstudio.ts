@@ -36,13 +36,21 @@ export type Volume = {
   altura: number
   cor: string
 }
+export type Proposta = { id: string; nome: string; ideia: string; porque: string; ganha: string; perde: string }
 export type Resultado = {
   resumo: string
+  /** Só no Design 3D: o ambiente como está, ou as duas propostas */
+  fase?: 'atual' | 'propostas'
+  propostas?: Proposta[]
   observacao?: string
   secoes?: { titulo: string; texto: string }[]
   tabelas?: { titulo: string; colunas: string[]; linhas: string[][] }[]
   desenho?: { svg: string; legenda: string }
+  /** Código do 3D navegável. Só roda dentro do quadro isolado de Cena.tsx */
+  cena?: { codigo: string; versoes?: string[]; fotos?: { nome: string; versao?: string | null; jpeg: string }[] }
   volumes?: Volume[]
+  /** Só no Projeto executivo: o PDF fica em /api/estudio/trabalhos/{id}/caderno */
+  caderno?: { paginas: number; pranchas: { tipo: string; titulo: string }[]; total?: string | null }
   achados?: Achado[]
   perguntas?: string[]
 }
@@ -52,6 +60,10 @@ export type TrabalhoCompleto = Trabalho & {
   comentario: string | null
   resultado: Resultado | null
   decisoes: Record<string, Decisao>
+  /** Id da proposta que ela escolheu ao aprovar */
+  escolha?: string | null
+  /** Só enquanto espera a aprovação e há um agente depois deste */
+  proximo?: { agente: string; jaPedido: boolean }
 }
 
 // Mesmos ids dos arquivos em estudio/.claude/agents/ e do enum Agente do servidor.
@@ -68,17 +80,9 @@ export const AGENTES = [
     id: 'design-3d',
     nome: 'Design 3D',
     trabalho: 'Agente de design 3D',
-    faz: 'Cria estudos de volume e a descrição pronta para gerar imagens conceituais.',
-    precisa: 'planta e referências',
-    exemplo: 'Ex.: volume da sala com pé-direito duplo e luz do fim da tarde',
-  },
-  {
-    id: 'marcenaria',
-    nome: 'Marcenaria',
-    trabalho: 'Agente de marcenaria',
-    faz: 'Lista as peças de cada móvel, com medidas e material, pronta para o corte.',
-    precisa: 'desenho ou descrição com medidas',
-    exemplo: 'Ex.: lista de peças do armário do quarto, em MDF 18 mm',
+    faz: 'Monta o ambiente em 3D para você andar por dentro, com móveis, materiais e luz, e detalha os móveis: peças, ferragens e plano de corte.',
+    precisa: 'medidas e fotos do ambiente, ou as medidas do móvel',
+    exemplo: 'Ex.: 3D da sala com a estante em freijó, e a lista de peças dela em MDF 18 mm',
   },
   {
     id: 'projeto-executivo',

@@ -1,7 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { chamar, MSG_ERRO_GERAL } from '../api'
-import { agente, useEstudio, type Achado, type Decisao, type Resultado, type TrabalhoCompleto } from './dadosEstudio'
+import { agente, useEstudio, type Achado, type Decisao, type Proposta, type Resultado, type TrabalhoCompleto } from './dadosEstudio'
+import Cena from './Cena'
 import Janela from './Janela'
 import { dizer } from './Recado'
 
@@ -103,6 +104,91 @@ function Observacoes({ r }: { r: Resultado }) {
         </div>
       )}
     </>
+  )
+}
+
+const ROTULO_FASE = { atual: 'Ambiente atual', propostas: 'Duas propostas' }
+
+function Propostas({
+  propostas,
+  escolha,
+  aberto,
+  aoEscolher,
+}: {
+  propostas: Proposta[]
+  escolha: string | null
+  aberto: boolean
+  aoEscolher: (id: string) => void
+}) {
+  return (
+    <fieldset className="propostas" disabled={!aberto}>
+      <legend>Propostas</legend>
+      <div className="propostas-cartoes">
+        {propostas.map((p) => (
+          <div key={p.id} className={escolha === p.id ? 'proposta proposta-escolhida' : 'proposta'}>
+            <h3>{p.nome}</h3>
+            <p>{rico(p.ideia)}</p>
+            <dl>
+              <dt>Por que</dt>
+              <dd>{rico(p.porque)}</dd>
+              <dt>O que ganha</dt>
+              <dd>{rico(p.ganha)}</dd>
+              <dt>O que perde</dt>
+              <dd>{rico(p.perde)}</dd>
+            </dl>
+            <label className="proposta-escolher">
+              <input type="radio" name="proposta" checked={escolha === p.id} onChange={() => aoEscolher(p.id)} />
+              <span>Escolher esta proposta</span>
+            </label>
+          </div>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
+function Caderno({ id, caderno }: { id: string; caderno: NonNullable<Resultado['caderno']> }) {
+  const [pagina, setPagina] = useState(1)
+  const url = `/api/estudio/trabalhos/${id}/caderno`
+  const atual = caderno.pranchas[pagina - 1]
+  return (
+    <section className="quadro caderno" aria-labelledby="t-caderno">
+      <h2 id="t-caderno">Caderno</h2>
+      <p className="secundario">
+        {caderno.paginas === 1 ? '1 prancha' : `${caderno.paginas} pranchas`}, em A3 deitado.
+      </p>
+      <div className="caderno-corpo">
+        <div className="caderno-leitor">
+          <Suspense fallback={<p role="status">Carregando o caderno...</p>}>
+            <Prancha
+              url={url}
+              pagina={pagina}
+              legenda={`Prancha ${pagina} de ${caderno.paginas}${atual ? ': ' + atual.titulo : ''}`}
+              textoFalha="Não consegui abrir o caderno. Tente baixar."
+            />
+          </Suspense>
+        </div>
+        <div className="caderno-lado">
+          <ol aria-label="Pranchas do caderno">
+            {caderno.pranchas.map((p, i) => (
+              <li key={i}>
+                <button type="button" aria-current={pagina === i + 1} onClick={() => setPagina(i + 1)}>
+                  {i + 1}. {p.titulo}
+                </button>
+              </li>
+            ))}
+          </ol>
+          {caderno.total && (
+            <p className="caderno-total">
+              <strong>Total das compras:</strong> {caderno.total}
+            </p>
+          )}
+          <a className="botao" href={`${url}?baixar=1`} download>
+            Baixar o caderno (PDF)
+          </a>
+        </div>
+      </div>
+    </section>
   )
 }
 
@@ -248,6 +334,9 @@ export default function Trabalho() {
   const [ampliado, setAmpliado] = useState(false)
   const [comentario, setComentario] = useState('')
   const [ocupado, setOcupado] = useState(false)
+  // Sem escolha dela, o próximo agente começa, a não ser que já tenha sido chamado
+  const [escolha, setEscolha] = useState<boolean | null>(null)
+  const [proposta, setProposta] = useState<string | null>(null)
 
   const carregar = useCallback(async () => {
     const r = await chamar(`/api/estudio/trabalhos/${encodeURIComponent(id ?? '')}`)
@@ -262,7 +351,7 @@ export default function Trabalho() {
     void carregar()
   }, [carregar])
 
-  async function agir(acao: string, corpo?: unknown): Promise<TrabalhoCompleto | null> {
+  async function agir(acao: string, corpo?: unknown): Promise<(TrabalhoCompleto & { comecou?: string | null }) | null> {
     setOcupado(true)
     const r = await chamar(`/api/estudio/trabalhos/${id}/${acao}`, 'POST', corpo)
     setOcupado(false)
@@ -280,6 +369,22 @@ export default function Trabalho() {
     if (!texto.trim()) return dizer('Escreva o que o agente deve mudar')
     if (await agir('devolver', { comentario: texto })) {
       dizer('Devolvido ao agente')
+      navegar('/estudio')
+    }
+  }
+
+  async function aprovar(seguir: boolean) {
+    const nomeEscolhido = t?.resultado?.propostas?.find((p) => p.id === proposta)?.nome
+    const feito = await agir('aprovar', { seguir, comentario, ...(proposta ? { escolha: proposta } : {}) })
+    if (!feito) return
+    const seguinte = feito.comecou && agente(feito.comecou)
+    const base = nomeEscolhido ? `Trabalho aprovado, proposta escolhida: ${nomeEscolhido}` : 'Trabalho aprovado'
+    dizer(seguinte ? `${base}. ${seguinte.nome} é o próximo e já recebeu o pedido` : base)
+  }
+
+  async function fazerPropostas() {
+    if (await agir('devolver', { propostas: true, ...(comentario.trim() ? { comentario } : {}) })) {
+      dizer('Propostas pedidas ao agente')
       navegar('/estudio')
     }
   }
@@ -307,7 +412,12 @@ export default function Trabalho() {
 
   const r = t.estado === 'PRONTO' || t.estado === 'APROVADO' ? t.resultado : null
   const achados = r?.achados ?? []
+  const seguinte = t.proximo && agente(t.proximo.agente)
+  const seguir = !!t.proximo && (escolha ?? !t.proximo.jaPedido)
   const visual = r?.desenho || r?.volumes?.length
+  const fase = r?.fase
+  const propostas = fase === 'propostas' ? (r?.propostas ?? []) : []
+  const escolhida = t.estado === 'APROVADO' ? (t.escolha ?? null) : proposta
   return (
     <div className="estudio">
       <header>
@@ -315,6 +425,7 @@ export default function Trabalho() {
         <h1 className="trabalho-h1">
           {t.titulo.replace(/[\s.,;:]+$/, '')}, {t.projeto.nome}
         </h1>
+        {r?.fase && <p className="etiqueta etiqueta-fase">{ROTULO_FASE[r.fase]}</p>}
         <p className="secundario">{subtitulo(t)}</p>
         {r && <p className="entrega-resumo">{rico(r.resumo)}</p>}
       </header>
@@ -338,6 +449,10 @@ export default function Trabalho() {
         </>
       )}
 
+      {r?.caderno && <Caderno id={t.id} caderno={r.caderno} />}
+
+      {r?.cena && <Cena key={t.rodada} codigo={r.cena.codigo} />}
+
       {r && achados.length === 0 && (
         <div className={visual ? 'conferencia' : undefined}>
           {visual && (
@@ -359,6 +474,7 @@ export default function Trabalho() {
             </div>
           )}
           <div className="quadro entrega">
+            {propostas.length > 0 && <Propostas propostas={propostas} escolha={escolhida} aberto={t.estado === 'PRONTO'} aoEscolher={setProposta} />}
             <Entrega r={r} />
             <Observacoes r={r} />
             {t.estado === 'PRONTO' && (
@@ -373,17 +489,29 @@ export default function Trabalho() {
                     placeholder="Ex.: deixe o vão do meio mais alto para a TV"
                   />
                 </label>
+                {seguinte && fase !== 'atual' && (
+                  <label className="aprovar-seguir">
+                    <input type="checkbox" checked={seguir} onChange={(e) => setEscolha(e.target.checked)} />
+                    <span>
+                      Ao aprovar, começar {seguinte.nome} com esta entrega
+                      <span className="secundario">
+                        {t.proximo?.jaPedido
+                          ? 'Você já chamou este agente depois deste trabalho. Marque para ele fazer outro.'
+                          : 'O comentário acima, se houver, vai junto.'}
+                      </span>
+                    </span>
+                  </label>
+                )}
                 <div className="acoes">
-                  <button
-                    type="button"
-                    className="botao"
-                    disabled={ocupado}
-                    onClick={async () => {
-                      if (await agir('aprovar')) dizer('Trabalho aprovado')
-                    }}
-                  >
-                    Aprovar
-                  </button>
+                  {fase === 'atual' ? (
+                    <button type="button" className="botao" disabled={ocupado} onClick={() => void fazerPropostas()}>
+                      Está certo, fazer as propostas
+                    </button>
+                  ) : (
+                    <button type="button" className="botao" disabled={ocupado || (fase === 'propostas' && !proposta)} onClick={() => void aprovar(seguir)}>
+                      Aprovar
+                    </button>
+                  )}
                   <button type="button" className="botao-claro" disabled={ocupado} onClick={() => void devolver(comentario)}>
                     Devolver com comentário
                   </button>

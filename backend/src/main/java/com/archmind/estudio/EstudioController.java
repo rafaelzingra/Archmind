@@ -16,6 +16,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -27,6 +28,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -37,11 +39,15 @@ public class EstudioController {
 
     public record NovoTrabalho(String agente, String projetoId, String pedido) {}
 
-    public record Devolucao(String comentario) {}
+    public record Devolucao(String comentario, Boolean propostas) {}
+
+    /** Sem "seguir", vale o padrão: o próximo agente começa, a não ser que já tenha sido chamado. */
+    public record Aprovacao(Boolean seguir, String comentario, String escolha) {}
 
     public record Decisao(Integer achado, String decisao) {}
 
     static final int TEXTO_MAXIMO = 4000;
+    static final int TITULO_NO_PEDIDO = 200;
     static final Duration SINAL_VALIDO = Duration.ofSeconds(60);
     static final String CORRIGIR = "CORRIGIR";
     static final String NAO_PROCEDE = "NAO_PROCEDE";
@@ -49,20 +55,28 @@ public class EstudioController {
     private static final String SELECT =
             """
             select t.id, t.agente, t.pedido, t.estado, t.rodada, t.comentario, t.passo, t.erro, t.criado_em,
-                   t.resultado::text as resultado, t.decisoes::text as decisoes, p.id as p_id, p.nome as p_nome
+                   t.resultado is not null as tem_resultado, p.id as p_id, p.nome as p_nome%s
             from trabalho_agente t join projeto p on p.id = t.projeto_id
             """;
+
+    /** A lista é consultada a cada poucos segundos e não leva as entregas, que têm o 3D inteiro. */
+    private static final String LISTA = SELECT.formatted("");
+
+    private static final String COMPLETO =
+            SELECT.formatted(", t.resultado::text as resultado, t.decisoes::text as decisoes, t.escolha");
 
     private final JdbcTemplate jdbc;
     private final Clock clock;
     private final Armazenamento armazenamento;
     private final JsonMapper json;
+    private final ApplicationEventPublisher eventos;
 
-    public EstudioController(JdbcTemplate jdbc, Clock clock, Armazenamento armazenamento, JsonMapper json) {
+    public EstudioController(JdbcTemplate jdbc, Clock clock, Armazenamento armazenamento, JsonMapper json, ApplicationEventPublisher eventos) {
         this.jdbc = jdbc;
         this.clock = clock;
         this.armazenamento = armazenamento;
         this.json = json;
+        this.eventos = eventos;
     }
 
     private Map<String, Object> resumo(java.sql.ResultSet rs) throws java.sql.SQLException {
@@ -73,7 +87,7 @@ public class EstudioController {
         m.put("estado", rs.getString("estado"));
         m.put("passo", rs.getString("passo"));
         m.put("erro", rs.getString("erro"));
-        m.put("temResultado", rs.getString("resultado") != null);
+        m.put("temResultado", rs.getBoolean("tem_resultado"));
         m.put("projeto", Map.of("id", rs.getObject("p_id", UUID.class), "nome", rs.getString("p_nome")));
         return m;
     }
@@ -85,6 +99,7 @@ public class EstudioController {
         String resultado = rs.getString("resultado");
         m.put("resultado", resultado == null ? null : json.readTree(resultado));
         m.put("decisoes", json.readTree(rs.getString("decisoes")));
+        m.put("escolha", rs.getString("escolha"));
         return m;
     }
 
@@ -99,7 +114,7 @@ public class EstudioController {
     private Map<String, Object> buscar(UUID id, UUID escritorio, boolean travar) {
         return jdbc
                 .query(
-                        SELECT + " where t.id = ? and t.escritorio_id = ?" + (travar ? " for update of t" : ""),
+                        COMPLETO + " where t.id = ? and t.escritorio_id = ?" + (travar ? " for update of t" : ""),
                         (rs, n) -> completo(rs),
                         id,
                         escritorio)
@@ -131,7 +146,7 @@ public class EstudioController {
         r.put(
                 "trabalhos",
                 jdbc.query(
-                        SELECT + " where t.escritorio_id = ? order by t.criado_em desc, t.id",
+                        LISTA + " where t.escritorio_id = ? order by t.criado_em desc, t.id",
                         (rs, n) -> resumo(rs),
                         u.escritorioId()));
         r.put("sugestoes", sugestoes(u.escritorioId()));
@@ -153,7 +168,7 @@ public class EstudioController {
             args.add(a.id());
             String pdf = a == Agente.REVISAO
                     ? " and exists (select 1 from arquivo q join arquivo_versao v on v.arquivo_id = q.id"
-                            + " where q.projeto_id = p.id and v.extensao = 'pdf')"
+                            + " where q.projeto_id = p.id and v.extensao = 'pdf' and v.trabalho_id is null)"
                     : "";
             jdbc.query(
                     "select p.id, p.nome, p.etapa from projeto p where p.escritorio_id = ? and p.etapa in (" + marcas
@@ -174,7 +189,44 @@ public class EstudioController {
 
     @GetMapping("/api/estudio/trabalhos/{id}")
     public Map<String, Object> abrir(@AuthenticationPrincipal UsuarioLogado u, @PathVariable String id) {
-        return buscar(uuidOu404(id, "trabalho_nao_encontrado"), u.escritorioId(), false);
+        Map<String, Object> t = buscar(uuidOu404(id, "trabalho_nao_encontrado"), u.escritorioId(), false);
+        Agente proximo = Agente.de((String) t.get("agente")).proximo();
+        if (proximo != null && "PRONTO".equals(t.get("estado"))) {
+            t.put("proximo", Map.of("agente", proximo.id(), "jaPedido", jaPedido(t, proximo)));
+        }
+        return t;
+    }
+
+    /** Ela já chamou o próximo agente neste projeto depois deste trabalho, sem esperar a aprovação. */
+    private boolean jaPedido(Map<String, Object> t, Agente proximo) {
+        return jdbc.queryForObject(
+                """
+                select exists (select 1 from trabalho_agente n join trabalho_agente t on t.projeto_id = n.projeto_id
+                               where t.id = ? and n.agente = ? and n.criado_em > t.criado_em)
+                """,
+                Boolean.class,
+                t.get("id"),
+                proximo.id());
+    }
+
+    /** Põe o trabalho na fila do agente. Devolve falso quando o projeto não é deste escritório. */
+    private boolean criar(UUID id, UsuarioLogado u, UUID projeto, String agente, String pedido, String instrucoes) {
+        return jdbc.update(
+                        """
+                        insert into trabalho_agente
+                               (id, escritorio_id, projeto_id, agente, pedido, instrucoes, passo, criado_por, criado_em)
+                        select ?, p.escritorio_id, p.id, ?, ?, ?, 'Lendo os dados do projeto', ?, ?
+                        from projeto p where p.id = ? and p.escritorio_id = ?
+                        """,
+                        id,
+                        agente,
+                        pedido,
+                        instrucoes,
+                        u.id(),
+                        OffsetDateTime.now(clock),
+                        projeto,
+                        u.escritorioId())
+                == 1;
     }
 
     @PostMapping(value = "/api/estudio/trabalhos", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -191,20 +243,7 @@ public class EstudioController {
         Validacao.falharSeHouver(erros);
         UUID projeto = uuidOu404(corpo.projetoId(), "projeto_nao_encontrado");
         UUID id = UUID.randomUUID();
-        int criados = jdbc.update(
-                """
-                insert into trabalho_agente (id, escritorio_id, projeto_id, agente, pedido, passo, criado_por, criado_em)
-                select ?, p.escritorio_id, p.id, ?, ?, 'Lendo os dados do projeto', ?, ?
-                from projeto p where p.id = ? and p.escritorio_id = ?
-                """,
-                id,
-                corpo.agente(),
-                pedido,
-                u.id(),
-                OffsetDateTime.now(clock),
-                projeto,
-                u.escritorioId());
-        if (criados == 0) {
+        if (!criar(id, u, projeto, corpo.agente(), pedido, null)) {
             throw new ApiException(HttpStatus.NOT_FOUND, "projeto_nao_encontrado");
         }
         return ResponseEntity.status(HttpStatus.CREATED).body(buscar(id, u.escritorioId(), false));
@@ -247,8 +286,28 @@ public class EstudioController {
     /** Aprova. Na revisão, exige uma decisão por achado, e o que vai para correção vira tarefa do projeto. */
     @Transactional
     @PostMapping("/api/estudio/trabalhos/{id}/aprovar")
-    public Map<String, Object> aprovar(@AuthenticationPrincipal UsuarioLogado u, @PathVariable String id) {
+    public Map<String, Object> aprovar(
+            @AuthenticationPrincipal UsuarioLogado u,
+            @PathVariable String id,
+            @RequestBody(required = false) Aprovacao corpo) {
+        String comentario = corpo == null || corpo.comentario() == null ? "" : corpo.comentario().trim();
+        if (comentario.length() > TEXTO_MAXIMO) {
+            throw ApiException.invalido(Map.of("comentario", "Escreva até 4.000 caracteres"));
+        }
         Map<String, Object> t = exigir(id, u, "PRONTO");
+        String fase = faseDe(t);
+        String escolha = corpo == null || corpo.escolha() == null ? null : corpo.escolha().trim();
+        JsonNode proposta = null;
+        if ("atual".equals(fase)) {
+            throw new ApiException(HttpStatus.CONFLICT, "fase_atual");
+        } else if ("propostas".equals(fase)) {
+            proposta = propostaDe(t, escolha);
+            if (proposta == null) {
+                throw ApiException.invalido(Map.of("escolha", "Escolha uma proposta"));
+            }
+        } else if (escolha != null) {
+            throw ApiException.invalido(Map.of("escolha", "Este trabalho não tem propostas"));
+        }
         JsonNode decisoes = (JsonNode) t.get("decisoes");
         List<String> corrigir = new ArrayList<>();
         for (JsonNode a : achados(t)) {
@@ -279,8 +338,51 @@ public class EstudioController {
                     projeto,
                     titulo);
         }
-        jdbc.update("update trabalho_agente set estado = 'APROVADO' where id = ?", t.get("id"));
-        return buscar((UUID) t.get("id"), u.escritorioId(), false);
+        jdbc.update("update trabalho_agente set estado = 'APROVADO', escolha = ? where id = ?", escolha, t.get("id"));
+        eventos.publishEvent(new EntregaEmArquivo.Aprovada((UUID) t.get("id")));
+        Agente proximo = Agente.de((String) t.get("agente")).proximo();
+        Boolean seguir = corpo == null ? null : corpo.seguir();
+        boolean comecou = proximo != null && (seguir == null ? !jaPedido(t, proximo) : seguir);
+        if (comecou) {
+            criar(UUID.randomUUID(), u, projeto, proximo.id(), proximo.pedidoAutomatico(), instrucoes(t, comentario, proposta));
+        }
+        Map<String, Object> aprovado = buscar((UUID) t.get("id"), u.escritorioId(), false);
+        aprovado.put("comecou", comecou ? proximo.id() : null);
+        return aprovado;
+    }
+
+    /** Diz ao próximo agente em qual entrega se basear. */
+    static String instrucoes(Map<String, Object> aprovado, String comentario, JsonNode proposta) {
+        String titulo = ((String) aprovado.get("titulo")).lines().findFirst().orElse("");
+        if (titulo.length() > TITULO_NO_PEDIDO) {
+            titulo = titulo.substring(0, TITULO_NO_PEDIDO);
+        }
+        String base = "Baseie-se na entrega que ela aprovou, do "
+                + Agente.de((String) aprovado.get("agente")).nome().replace("Agente", "agente")
+                + ": \"" + titulo + "\". Se a entrega tiver alternativas e ela não disser qual, siga a recomendada.";
+        if (proposta != null) {
+            base += "\n\nEla escolheu a proposta \"" + proposta.path("nome").asString("") + "\" (versão "
+                    + proposta.path("id").asString("") + " do 3D): " + proposta.path("ideia").asString("")
+                    + ". Siga só ela; a outra proposta e a versão Atual servem de referência.";
+        }
+        return comentario.isEmpty() ? base : base + "\n\nComentário dela ao aprovar: " + comentario;
+    }
+
+    static String faseDe(Map<String, Object> t) {
+        return t.get("resultado") instanceof JsonNode r && r.path("fase").isString() ? r.path("fase").asString() : null;
+    }
+
+    /** A proposta do resultado guardado com este id, ou nulo. */
+    static JsonNode propostaDe(Map<String, Object> t, String id) {
+        if (id == null || !(t.get("resultado") instanceof JsonNode r) || !r.path("propostas").isArray()) {
+            return null;
+        }
+        for (JsonNode p : r.get("propostas")) {
+            if (id.equals(p.path("id").asString(null))) {
+                return p;
+            }
+        }
+        return null;
     }
 
     static String tituloDaTarefa(String achado) {
@@ -300,15 +402,23 @@ public class EstudioController {
     @PostMapping(value = "/api/estudio/trabalhos/{id}/devolver", consumes = MediaType.APPLICATION_JSON_VALUE)
     public Map<String, Object> devolver(
             @AuthenticationPrincipal UsuarioLogado u, @PathVariable String id, @RequestBody Devolucao corpo) {
-        String comentario = texto(corpo.comentario(), "comentario", "Escreva o que o agente deve mudar");
+        boolean propostas = Boolean.TRUE.equals(corpo.propostas());
+        String comentario = propostas && (corpo.comentario() == null || corpo.comentario().isBlank())
+                ? null
+                : texto(corpo.comentario(), "comentario", "Escreva o que o agente deve mudar");
         Map<String, Object> t = exigir(id, u, "PRONTO");
+        if (propostas && !"atual".equals(faseDe(t))) {
+            throw new ApiException(HttpStatus.CONFLICT, "fase_errada");
+        }
         jdbc.update(
                 """
                 update trabalho_agente set estado = 'DEVOLVIDO', comentario = ?, rodada = rodada + 1,
-                       decisoes = '{}'::jsonb, passo = null, vez = null, visto_em = null
+                       decisoes = '{}'::jsonb, passo = null, vez = null, visto_em = null,
+                       escolha = null, fase_pedida = ?
                 where id = ?
                 """,
                 comentario,
+                propostas ? "propostas" : null,
                 t.get("id"));
         return buscar((UUID) t.get("id"), u.escritorioId(), false);
     }
@@ -325,6 +435,33 @@ public class EstudioController {
                 """,
                 t.get("id"));
         return buscar((UUID) t.get("id"), u.escritorioId(), false);
+    }
+
+    /** PDF do caderno executivo do trabalho; com baixar=1 sai como anexo, com o nome que ele tem em Arquivos. */
+    @GetMapping("/api/estudio/trabalhos/{id}/caderno")
+    public ResponseEntity<InputStreamResource> caderno(
+            @AuthenticationPrincipal UsuarioLogado u,
+            @PathVariable String id,
+            @RequestParam(required = false) String baixar) {
+        UUID trabalho = uuidOu404(id, "caderno_nao_encontrado");
+        String[] t = jdbc
+                .query(
+                        "select caderno_chave, agente, pedido from trabalho_agente"
+                                + " where id = ? and escritorio_id = ? and caderno_chave is not null",
+                        (rs, n) -> new String[] {rs.getString(1), rs.getString(2), rs.getString(3)},
+                        trabalho,
+                        u.escritorioId())
+                .stream()
+                .findFirst()
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "caderno_nao_encontrado"));
+        String nome = EntregaEmArquivo.nome(Agente.de(t[1]), t[2]);
+        String disposicao = "1".equals(baixar) ? TiposDeArquivo.anexo(nome) : "inline";
+        return ResponseEntity.ok()
+                .header("Content-Type", "application/pdf")
+                .header("Content-Disposition", disposicao)
+                .header("X-Content-Type-Options", "nosniff")
+                .header("Cache-Control", "private")
+                .body(new InputStreamResource(armazenamento.ler(t[0])));
     }
 
     /** Prancha que o achado aponta, servida pelo próprio sistema para a tela poder desenhar por cima. */

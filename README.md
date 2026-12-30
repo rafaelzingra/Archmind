@@ -19,7 +19,7 @@ Hoje essas informações costumam ficar espalhadas, e responder a uma cotação 
 Estas são as áreas do produto:
 
 - 📊 **Painel:** o que decidir hoje e, depois, os números do escritório
-- 📅 **Agenda:** reuniões, visitas e prazos da semana, com arrastar de um dia para outro
+- 📅 **Agenda:** reuniões, visitas e prazos da semana, com arrastar para mudar o dia e o horário
 - ✅ **Tarefas:** a lista de afazeres e o planner da semana
 - 📨 **Cotações:** os pedidos que chegam, o prazo de cada orçamento e o aviso antes de vencer
 - 🏠 **Projetos:** um espaço para cada um, com etapa, prazo e arquivos atualizados em tempo real
@@ -42,8 +42,7 @@ Cada agente é especialista em uma parte do projeto:
 | Agente | O que entrega |
 |---|---|
 | **Arquitetura** | Programa de necessidades, setorização e alternativas de partido, a partir do briefing |
-| **Design 3D** | Estudos de volume e a descrição pronta para gerar imagens conceituais, a partir de planta e referências |
-| **Marcenaria** | Lista de peças, ferragens e plano de corte de um móvel |
+| **Design 3D** | Estudos de volume, a descrição pronta para gerar imagens conceituais e a marcenaria: lista de peças, ferragens e plano de corte de um móvel |
 | **Projeto executivo** | Lista de pranchas, memorial descritivo e quadros de esquadrias e acabamentos |
 | **Revisão de executivos** | Apontamentos nas pranchas: cota ausente, divergência, item sem especificação |
 
@@ -53,6 +52,10 @@ flowchart LR
     D -->|aprova| E([Entra no projeto])
     D -->|devolve com<br/>comentário| B
 ```
+
+Aprovar já chama o próximo: a **Arquitetura** aprovada começa o **Design 3D**, e o **Design 3D** aprovado começa o **Projeto executivo**. Ela pode desmarcar isso ao aprovar e pode pedir qualquer agente à parte, sem esperar a aprovação.
+
+Todo agente recebe os arquivos do projeto e o que os outros agentes já entregaram nele, em qualquer etapa. A entrega aprovada também vira um PDF na aba **Arquivos** do projeto, com versões.
 
 **O agente propõe, a arquiteta decide.** Nada feito por agente é enviado, publicado ou tratado como final sem a aprovação dela. O desenho final continua no programa que ela já usa, e a responsabilidade técnica é sempre dela.
 
@@ -76,7 +79,7 @@ Para usar os agentes do Estúdio, instale o Node 24 e o [Claude Code](https://co
 node estudio/ligar.mjs
 ```
 
-No Windows, abrir o arquivo `Archmind.cmd` faz tudo isso de uma vez: sobe o sistema, abre a tela e liga os agentes.
+No Windows, abrir o arquivo `Archmind.cmd` faz tudo isso de uma vez: sobe o sistema, abre a tela e liga os agentes. Se o Archmind for atualizado com essa janela aberta, os agentes recarregam sozinhos antes do próximo trabalho.
 
 Os dados ficam guardados mesmo depois de `docker compose down`. Só `docker compose down -v` apaga tudo.
 
@@ -142,9 +145,9 @@ flowchart LR
 | Servidor | Java 21, Spring Boot 4 e Spring JDBC |
 | Banco | PostgreSQL, com migrations Flyway |
 | Testes | JUnit, Testcontainers e Playwright |
-| Infraestrutura | AWS sem servidor ligado o tempo todo, com Terraform e GitHub Actions |
+| Onde roda | No computador, com Docker |
 
-Por enquanto, o sistema roda só no computador: a [publicação na AWS](docs/deploy.md) fica para uma etapa posterior.
+O sistema roda só no computador. A [publicação na AWS](docs/deploy.md) foi cancelada e está desligada.
 
 **Privacidade:** cada escritório só acessa os próprios dados, e só quem é titular vê financeiro, notas fiscais e Instagram. A regra completa e os motivos de cada escolha estão em [arquitetura](docs/arquitetura.md).
 
@@ -155,11 +158,11 @@ Por enquanto, o sistema roda só no computador: a [publicação na AWS](docs/dep
 | [`frontend/`](frontend) | A tela e os testes Playwright |
 | [`backend/`](backend) | O servidor, as migrations e os testes |
 | [`estudio/`](estudio) | Os agentes da arquiteta e o programa que os liga à tela |
-| [`infra/`](infra) | Terraform da AWS |
+| [`infra/`](infra) | Terraform da AWS, sem uso |
 | [`specs/`](specs) | Os documentos de cada feature |
 | [`docs/`](docs) | Produto, arquitetura, telas e deploy |
 | [`metodo/`](metodo/README.md) | O método de trabalho, igual em todos os projetos |
-| [`scripts/`](scripts) | Apoio ao deploy |
+| [`scripts/`](scripts) | Apoio ao deploy, sem uso |
 
 ## 🧭 Como é construído
 
@@ -185,5 +188,4 @@ O método vem do [Omphalos](https://github.com/rafaelzingra/omphalos), o reposit
 | O que já foi entregue | [Features concluídas](docs/visao-concluidas.md) |
 | Como o sistema é feito e por quê | [Arquitetura](docs/arquitetura.md) e [decisões](docs/adr) |
 | Como as telas devem ser | [Regras de tela](docs/regras-de-tela.md) |
-| Como o sistema é publicado | [Deploy na AWS](docs/deploy.md) |
 | Como o trabalho é feito | [Método](metodo/README.md) |

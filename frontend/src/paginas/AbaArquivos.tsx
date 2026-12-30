@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { chamar, enviarArquivo, MSG_ERRO_GERAL } from '../api'
+import { agente } from './dadosEstudio'
 import type { Projeto } from './etapas'
 import Janela from './Janela'
 import { useSessao } from '../sessao'
@@ -114,7 +115,7 @@ export default function AbaArquivos({
     a.remove()
   }
 
-  const quem = (v: Versao) => (v.enviadoPor.id === euId ? 'Você' : v.enviadoPor.nome)
+  const quem = (v: Versao) => (v.agente && agente(v.agente)?.trabalho) || (v.enviadoPor.id === euId ? 'Você' : v.enviadoPor.nome)
   const aberta = visualizacao && {
     ...visualizacao,
     // a lista muda sozinha: o histórico da janela acompanha

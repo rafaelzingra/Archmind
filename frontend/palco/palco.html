@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <!-- Sem rede nenhuma: a cena é código escrito por um agente -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>3D do projeto</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #dfe2df; color: #15201c; font: 500 15px/1.3 system-ui, sans-serif; }
+      #tela { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+      #tela:focus-visible { box-shadow: inset 0 0 0 3px #0f5c4d; }
+      button { font: inherit; color: inherit; background: #fffffff2; border: 0; min-height: 44px; padding: 0 14px; border-radius: 8px; cursor: pointer; white-space: nowrap; box-shadow: 0 1px 5px #0003; flex: none; }
+      button[aria-pressed='true'] { background: #15201c; color: #fff; }
+      button:focus-visible { outline: 3px solid #0f5c4d; outline-offset: 2px; }
+      .faixa { position: fixed; left: 0; right: 0; display: flex; gap: 6px; padding: 0 12px; overflow-x: auto; scrollbar-width: none; pointer-events: none; }
+      .faixa > * { pointer-events: auto; }
+      .faixa > div { display: flex; gap: 6px; }
+      .em-cima { top: 12px; padding-right: 150px; }
+      .embaixo { bottom: 12px; padding-block: 3px; }
+      #alavanca { position: fixed; left: 18px; bottom: 76px; width: 104px; height: 104px; border-radius: 50%; background: #ffffff66; border: 2px solid #ffffffb8; touch-action: none; }
+      #alavanca i { position: absolute; left: 27px; top: 27px; width: 46px; height: 46px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px #0004; }
+      #dica { position: fixed; left: 50%; transform: translateX(-50%); bottom: 74px; width: max-content; max-width: calc(100vw - 32px); margin: 0; background: #15201ce0; color: #fff; padding: 9px 14px; border-radius: 8px; text-align: center; pointer-events: none; }
+      #aviso { position: fixed; inset: 0; display: grid; place-items: center; margin: 0; background: #dfe2df; padding: 24px; text-align: center; }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <canvas id="tela" tabindex="0" aria-label="3D do projeto. Arraste para olhar em volta e use as setas do teclado para andar."></canvas>
+    <div id="controles" hidden>
+      <div class="faixa em-cima">
+        <div id="versoes" role="group" aria-label="Versões"></div>
+        <button type="button" id="hora" aria-pressed="false">Noite</button>
+        <button type="button" id="medidas" aria-pressed="false">Medidas</button>
+      </div>
+      <p id="dica">Arraste para olhar. Toque no piso para andar e nas portas e gavetas para abrir.</p>
+      <div id="alavanca" aria-hidden="true" hidden><i></i></div>
+      <div class="faixa embaixo" id="vistas" role="group" aria-label="Vistas"></div>
+    </div>
+    <p id="aviso" role="status">Montando o 3D...</p>
+    <!-- palco.js -->
+  </body>
+</html>

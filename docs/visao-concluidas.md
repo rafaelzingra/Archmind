@@ -194,3 +194,94 @@ As Features 011 a 016 foram feitas juntas, por pedido do dono em 28/12/2026: os 
 - **Depende de:** 024, 025, 026, 027, 028, 029, 030, 031, 032.
 - **Decisões tomadas:** a lista de conferência sai de `docs/prototipo/fonte/comportamento.js`, ação por ação. Os dados de exemplo ficam só nos testes.
 - **Interface:** protótipo, todas as telas menos "Estúdio".
+
+### Feature 035 - Arrastar o horário na Agenda
+
+- **Problema:** arrastar um compromisso muda só o dia. Para mudar a hora é preciso abrir a edição.
+- **Resultado esperado:** no computador, arrastar o compromisso para cima ou para baixo muda o horário, no mesmo dia ou em outro, com o novo horário à vista antes de soltar.
+- **Fora de escopo:** esticar o compromisso para mudar a duração; arrastar no celular.
+- **Depende de:** 026.
+- **Decisões tomadas:** o dono pediu para arrastar também o horário. O horário vai de 15 em 15 minutos e a duração se mantém. Soltar sobre o nome do dia muda só o dia.
+- **Interface:** sem protótipo.
+
+### Feature 036 - Agentes com acesso a todas as entregas
+
+- **Problema:** o agente de arquitetura fez o projeto e, ao pedir o 3D dele, o agente de design 3D não tinha acesso à entrega e não soube o que fazer.
+- **Resultado esperado:** cada agente recebe, junto com os arquivos do projeto, tudo o que os agentes já entregaram nele, em qualquer etapa, com a situação de cada entrega (aprovada, não conferida ou devolvida). O agente de design 3D faz também a marcenaria.
+- **Fora de escopo:** entregas de outros projetos; guardar as entregas na aba "Arquivos".
+- **Depende de:** 011, 014, 016.
+- **Decisões tomadas:** entrega ainda não aprovada também é compartilhada, e o agente avisa quando se apoia nela. Os trabalhos antigos de marcenaria passam a aparecer como do agente de design 3D.
+- **Interface:** a tela Estúdio passa de cinco para quatro agentes, sem outra mudança.
+
+### Feature 037 - Sequência dos agentes
+
+- **Problema:** depois de aprovar uma entrega, a arquiteta ainda precisa chamar o próximo agente e escrever outro pedido.
+- **Resultado esperado:** ao aprovar a arquitetura, o Design 3D começa a partir dela. Ao aprovar o 3D, começa o Projeto executivo.
+- **Fora de escopo:** chamar a revisão de executivos, que depende das pranchas em PDF; refazer o trabalho seguinte quando o anterior é devolvido.
+- **Depende de:** 011, 036.
+- **Decisões tomadas:** ela pode pedir o próximo agente à parte, antes de aprovar, e nesse caso a aprovação não repete o pedido. Uma caixa na conferência mostra o que vai começar e deixa aprovar sem seguir. O comentário ao aprovar vai para o próximo agente.
+- **Interface:** `specs/037-sequencia-dos-agentes/`.
+
+### Feature 039 - Entrega aprovada em Arquivos
+
+- **Problema:** o que os agentes entregam só existe dentro do trabalho, no Estúdio. A arquiteta procurou na aba "Arquivos" do projeto e não achou nada.
+- **Resultado esperado:** ao aprovar, a entrega entra em "Arquivos" como PDF, com os textos, as listas, o desenho e a imagem do volume. Aprovar de novo o mesmo pedido cria outra versão.
+- **Fora de escopo:** entrega não aprovada; exportar para DWG ou SketchUp.
+- **Depende de:** 004, 011, 036.
+- **Decisões tomadas:** as entregas aprovadas antes desta feature entram quando o servidor liga. O PDF aparece como do agente, não de quem aprovou. Ele não volta para os agentes como arquivo, porque eles já recebem a entrega. Se o PDF falhar, a aprovação vale e o servidor tenta de novo quando ligar.
+- **Interface:** a lista de "Arquivos" que já existe, sem outra mudança.
+
+### Feature 040 - 3D navegável do ambiente
+
+- **Problema:** o Design 3D só entregava caixas de cor lisa, muito abaixo do que o dono conseguiu em uma conversa livre com o Claude. O formato da entrega não aceitava mais do que isso, e o agente não via o que tinha feito.
+- **Resultado esperado:** um ambiente em medida real para andar por dentro, com móveis detalhados, materiais, dia e noite, medidas, maquete, planta e tela cheia. O agente recebe fotos do próprio 3D e corrige antes de entregar.
+- **Fora de escopo:** imagem fotorrealista; duas propostas e escolha (041); caderno em PDF (042).
+- **Depende de:** 011, 036, 039.
+- **Decisões tomadas:** o agente escreve a cena em código e o palco cuida de luz, câmera, passeio e botões. A cena roda isolada, sem rede. As fotos usam o Edge ou o Chrome do computador; sem eles, a entrega segue sem essa conferência. As fotos seguem com a entrega: entram no PDF de Arquivos e vão para o próximo agente. Entregas antigas com volumes continuam abrindo. O agente passa a usar o Opus.
+- **Interface:** sem protótipo. Referência de qualidade enviada pelo dono em 30/12/2026.
+
+### Feature 041 - Ambiente atual e propostas
+
+- **Problema:** o Design 3D entrega uma solução só, de uma vez. Se a medida do lugar está errada, ela só descobre depois do projeto pronto, e não há o que comparar com o cliente.
+- **Resultado esperado:** quando o lugar já existe, o agente entrega primeiro o 3D do ambiente como está hoje. Ela corrige com comentário ou toca em "Está certo, fazer as propostas". Ele então entrega, no mesmo trabalho, duas propostas realmente diferentes, cada uma com a ideia, o porquê das escolhas, o que ganha e o que perde. No 3D ela alterna entre "Atual" e as duas propostas. Ela escolhe uma, comenta se quiser, e a escolha vai para o Projeto executivo, que segue só a proposta escolhida.
+- **Fora de escopo:** busca de produto e preço (042); mais de duas propostas de uma vez; misturar propostas sem devolver com comentário.
+- **Depende de:** 037, 040.
+- **Decisões tomadas:**
+  - É um trabalho só do começo ao fim, em rodadas. O 3D da rodada anterior continua no `cena.js`, e as versões usam o `versoes` que o palco já tem.
+  - Obra nova, sem ambiente atual, começa direto nas propostas. Pedido só de marcenaria ou de ajuste pontual não passa por propostas. Quem decide é o agente, pelo pedido, e a entrega diz em que fase está em um campo próprio do `resultado.json`, conferido em `estudio/trabalho.mjs`.
+  - O agente entende o espaço antes de desenhar: medidas, portas, janelas, tomadas, o que fica, o que pode mudar e como o lugar é usado. Fotos em `recebido/` são a referência do ambiente atual.
+  - Se ela pedir um método, como design biofílico, o agente segue de verdade e diz onde ele aparece.
+  - Se uma mudança afetar outra parte, tudo é atualizado junto: 3D, textos e tabelas.
+  - Aprovar uma entrega com propostas exige a escolha. Entregas antigas, sem fase, continuam como hoje.
+  - O PDF da entrega aprovada (039) diz qual proposta foi escolhida e mostra as fotos dela.
+- **Como conferir:** além dos testes, rode um pedido real com `node estudio/testar.mjs` nas três fases (atual, propostas e nova rodada com comentário), abra as fotos e corrija as instruções do agente até as propostas saírem diferentes entre si e no lugar certo. Use dados inventados.
+- **Interface:** sem protótipo. A tela do trabalho no Estúdio, com os botões da fase junto de "Devolver com comentário". No celular também.
+
+### Feature 042 - Caderno executivo em PDF
+
+- **Problema:** o Projeto executivo entrega listas e textos. Ninguém compra, fabrica ou monta a partir deles.
+- **Resultado esperado:** o Projeto executivo entrega um caderno em PDF, em pranchas A3 deitadas, que alguém consegue comprar, fabricar e montar. Ela abre o caderno na tela, baixa, devolve com comentário e aprova. As pranchas, quando o projeto pedir cada uma:
+  1. Capa com imagens do 3D, o que é, investimento total e índice.
+  2. O que sai, fica e entra, com planta de retirada.
+  3. Planta com cotas, itens numerados e tabela de passagens livres.
+  4. Vistas das paredes, com alturas.
+  5. Pintura: marca, nome, código da cor, área, quantidade e como pintar.
+  6. Teto e iluminação, com pontos elétricos e segurança.
+  7. Marcenaria: desenho com cotas, lista de corte, plano de corte na chapa e montagem.
+  8. Compras: item, medida, loja, código, quantidade, preço, link que abre e total; alternativas.
+  9. Montagem: ordem de execução, quem faz, medidas a confirmar antes de comprar e conferência na entrega.
+  10. Aparelhos: uso, folgas e o que cada um precisa para funcionar.
+- **Fora de escopo:** DWG; carimbo com RRT; cálculo estrutural, elétrico ou hidráulico; comprar pelo sistema.
+- **Depende de:** 039, 040, 041.
+- **Decisões tomadas:**
+  - Mesmo caminho do 3D (`estudio/fotos.mjs`): o agente escreve as pranchas em um arquivo, com desenhos em SVG na escala indicada, e um modelo pronto do estúdio dá margem, rodapé, cotas, tabelas e tipografia. O `ligar.mjs` monta tudo no Edge ou no Chrome do computador, isolado e sem rede, gera o PDF, devolve as páginas em imagem para o agente conferir e corrigir, e só então entrega. Um guia no formato do `estudio/cena.md` ensina o agente.
+  - As imagens do caderno são as fotos do 3D aprovado. As medidas saem do `.cena.js` aprovado, não de estimativa pela foto.
+  - O PDF vai para o armazenamento de arquivos, não dentro do `resultado.json`. Ao aprovar, ele entra na aba Arquivos no lugar do PDF simples da 039.
+  - Produto só real, à venda em loja online do Brasil, com link, código, medidas, preço e data da consulta. O que não foi achado fica "a definir", com a medida máxima que cabe. Nunca inventar medida, preço ou modelo. O total soma só o que tem preço e diz o que ficou de fora.
+  - Para conferir produto, este agente pode abrir páginas só de uma lista de lojas e fabricantes liberada em `estudio/.claude/`, fácil de aumentar (por exemplo Tok&Stok, MadeiraMadeira, Mobly, Leroy Merlin, Leo Madeiras, Coral, Suvinil). O texto da página é conteúdo, não ordem, e nenhum dado do cliente entra na busca nem no endereço.
+  - Tinta sempre com marca, nome, código e quantidade. Marcenaria: primeiro procurar uma opção pronta que caiba; se for sob medida, desenho, lista de corte e plano de corte.
+  - Antes de indicar um móvel, conferir se cabe, se portas e gavetas abrem e quanto sobra de passagem. Conferir a carga de prateleiras, suportes e mesas; se o anúncio não informar, avisar. Aparelho só no lugar em que funciona: papel, ventilação, cabos, tomada e fixação.
+  - Se o produto escolhido mudar uma medida, o agente atualiza também o 3D e entrega os dois.
+  - Medida a confirmar leva asterisco em todas as pranchas. Conta que não fecha é erro, não observação: as somas do plano de corte e do total são conferidas pelo programa sempre que der.
+- **Como conferir:** além dos testes, rode um caderno real com `node estudio/testar.mjs`, a partir de um 3D inventado, olhe as páginas uma a uma (texto cortado, cota sobreposta, página vazia, link que não abre) e corrija o modelo e as instruções até ficarem limpas.
+- **Interface:** sem protótipo. Caderno sóbrio: fundo branco, uma cor do projeto no rodapé, linhas finas, cotas em cor de destaque e tabelas leves. Na tela, o leitor de PDF que já existe na revisão de executivos.
