@@ -35,7 +35,7 @@ export type IdeiaIg = { n: number; titulo: string; formato: string; motivo: stri
 
 export type SugestaoIg = {
   id: string
-  estado: 'ANDANDO' | 'PRONTO' | 'DEVOLVIDO' | 'FALHOU'
+  estado: 'ANDANDO' | 'PRONTO' | 'DEVOLVIDO' | 'FALHOU' | 'PARADO'
   passo: string | null
   erro: string | null
   rodada: number
@@ -120,6 +120,7 @@ export function lerNumero(texto: string): number | null | 'invalido' {
 // Texto do estado do pedido ao agente, para o painel "Roteiros sugeridos"
 export function textoDoPedido(s: SugestaoIg): string {
   if (s.estado === 'FALHOU') return 'O agente não conseguiu terminar.'
+  if (s.estado === 'PARADO') return 'Você parou este pedido.'
   if (s.estado === 'PRONTO') return 'Três ideias esperando você.'
   if (!s.ligado) return 'O programa do Estúdio não está ligado neste computador. O pedido espera.'
   return s.estado === 'DEVOLVIDO' ? 'O agente está refazendo com o seu comentário.' : 'O agente está pensando.'
@@ -128,7 +129,7 @@ export function textoDoPedido(s: SugestaoIg): string {
 // "Sugerir roteiros" só vale sem pedido aberto; depois de falhar, vira "Pedir de novo"
 export function botaoDePedir(s: SugestaoIg | null): { rotulo: string; motivo: string | null } {
   if (s === null) return { rotulo: 'Sugerir roteiros', motivo: null }
-  if (s.estado === 'FALHOU') return { rotulo: 'Pedir de novo', motivo: null }
+  if (s.estado === 'FALHOU' || s.estado === 'PARADO') return { rotulo: 'Pedir de novo', motivo: null }
   return {
     rotulo: 'Sugerir roteiros',
     motivo: s.estado === 'PRONTO' ? 'Aprove ou devolva as ideias abaixo antes de pedir outras.' : 'Já há um pedido em andamento.',

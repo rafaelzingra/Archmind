@@ -84,6 +84,38 @@ for (const [nome, viewport] of [
       expect(e.pedidos).toHaveLength(1)
     })
 
+    test('parar o pedido que está andando, pedir de novo e excluir', async ({ page }) => {
+      const e = await preparar(page, { sugestao: sugestao('ANDANDO') })
+      await page.goto('/instagram')
+      const painel = page.getByRole('region', { name: 'Roteiros sugeridos' })
+      await expect(painel.getByRole('button', { name: /Parar e excluir/ })).toHaveCount(0)
+      await painel.getByRole('button', { name: /^Parar:/ }).click()
+      await expect(painel.getByText('Você parou este pedido.')).toBeVisible()
+      expect(e.parados).toEqual(['s1'])
+      await expect(painel.getByRole('button', { name: 'Pedir de novo' })).toBeEnabled()
+      await painel.getByRole('button', { name: /^Excluir:/ }).click()
+      const janela = page.getByRole('dialog')
+      await expect(janela).toContainText('Não dá para desfazer.')
+      await expect(janela.getByRole('button', { name: 'Cancelar' })).toBeFocused()
+      await janela.getByRole('button', { name: 'Cancelar' }).click()
+      expect(e.excluidos).toEqual([])
+      await painel.getByRole('button', { name: /^Excluir:/ }).click()
+      await page.getByRole('dialog').getByRole('button', { name: 'Excluir', exact: true }).click()
+      expect(e.excluidos).toEqual(['s1'])
+      await expect(painel.getByText('O agente lê os seus projetos')).toBeVisible()
+      await expect(painel.getByRole('button', { name: 'Sugerir roteiros' })).toBeEnabled()
+    })
+
+    test('sugestão esperando conferência pode ser excluída', async ({ page }) => {
+      const e = await preparar(page, { sugestao: sugestao('PRONTO') })
+      await page.goto('/instagram')
+      const painel = page.getByRole('region', { name: 'Roteiros sugeridos' })
+      await painel.getByRole('button', { name: /^Excluir:/ }).click()
+      await page.getByRole('dialog').getByRole('button', { name: 'Excluir', exact: true }).click()
+      expect(e.excluidos).toEqual(['s1'])
+      await expect(painel.locator('.ig-ideia')).toHaveCount(0)
+    })
+
     test('C4: a equipe vê só o aviso no Estúdio, sem conteúdo', async ({ page }) => {
       await preparar(page, { usuario: EQUIPE })
       const trabalho = { id: 't1', agente: 'instagram', titulo: 'Sugestão de roteiros para o Instagram', estado: 'PRONTO', passo: null, erro: null, temResultado: false, projeto: null }
