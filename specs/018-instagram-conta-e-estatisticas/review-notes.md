@@ -15,3 +15,11 @@ Status: CONCERNS · etapa: solutions-plan-tasks · commit: 94713ed
 ## 2026-12-30 · Dev (agente, modo autônomo)
 
 Resposta à rodada 1: os 5 achados foram aceitos e corrigidos em spec, grill, solutions, plan e tasks. (1) ponte lê com a mesma regra do GET + teste na T001; (2) compose sem valor padrão da chave, `.env.example` vazio, chave na R8/US1.5/C2; (3) permitAll só GET no caminho exato, antes do hasRole, teste de 401 nas demais; (4) semana sem métrica não grava linha, sincronização confere conta e situação antes de gravar; (5) fallback "Prefiro colar um token" e conferência da doc da Meta no início da T002.
+
+## 2026-12-30 · Arquiteto (agente, modo autônomo)
+
+Status: CONCERNS · etapa: solutions-plan-tasks · commit: a9a9a50
+
+Os 5 achados da rodada 1 estão resolvidos.
+
+1. solutions.md (Dados, leitura combinada e ponte): a regra `coalesce(API, MANUAL)` não diz qual `fonte` uma semana mista recebe; GET e ponte devolvem uma `fonte` por semana e a 019 espera essa forma → manter `fonte` texto por semana (`API` se ao menos um campo veio da Meta, senão `MANUAL`), opcional `fontes` por campo ao lado; mesma forma no GET e na ponte; testar semana mista nos dois; marcar no Grill como "Decidido no modo autônomo, revisar".
