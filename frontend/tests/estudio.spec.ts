@@ -278,6 +278,14 @@ const setorizacao = (jaPedido: boolean) =>
     },
   });
 
+/** Sem placa de vídeo, como no CI, montar o 3D ocupa a página por segundos: espera antes de tocar nela. */
+async function esperar3D(page: Page) {
+  test.slow();
+  await expect(
+    page.frameLocator('iframe[title="3D do ambiente"]').locator("#hora"),
+  ).toBeVisible({ timeout: 40000 });
+}
+
 async function preparar(
   page: Page,
   { ligado = true, trabalhos }: { ligado?: boolean; trabalhos?: T[] } = {},
@@ -852,6 +860,7 @@ for (const [nome, viewport] of [
         ],
       });
       await page.goto("/estudio/t10");
+      await esperar3D(page);
       await page
         .getByLabel("Comentário para o agente")
         .fill("Pé-direito é 2,70");
@@ -861,6 +870,7 @@ for (const [nome, viewport] of [
       await expect(page.getByText("Propostas pedidas ao agente")).toBeVisible();
       await expect(page).toHaveURL(/\/estudio$/);
       await page.goto("/estudio/t12");
+      await esperar3D(page);
       const comentario = page.getByLabel("Comentário para o agente");
       await comentario.fill("A porta é mais à direita");
       await expect(comentario).toHaveValue("A porta é mais à direita");
@@ -882,6 +892,7 @@ for (const [nome, viewport] of [
     }) => {
       const enviados = await preparar(page, { trabalhos: [PROPOSTAS] });
       await page.goto("/estudio/t11");
+      await esperar3D(page);
       const primeira = page
         .getByRole("radio", { name: "Escolher esta proposta" })
         .first();
