@@ -44,7 +44,8 @@ Trabalhe nesta ordem: tire todas as medidas do `cena.js` aprovado; decida o que 
 - **Folga:** vão de porta, gaveta e passagem levam a folga de funcionamento (dobradiça, corrediça, giro da porta). Cote em milímetros.
 - **Aparelho:** geladeira, forno, cooktop, lava-louças e ar-condicionado com o modelo real, as medidas do nicho e a folga de ventilação que o fabricante pede, citando o manual.
 - **Medida a confirmar:** o que depende de conferência no local ou de produto ainda não comprado leva a marca de "medida a confirmar" do `caderno.md`, com asterisco.
-- **Produto que muda uma medida:** se o produto escolhido muda a medida de um móvel, atualize o 3D e o caderno juntos, na mesma volta. Copie `entregas/<base>.cena.js`, a entrega aprovada do 3D, para `cena.js`, ajuste a medida lá e grave os dois (`cena.js` e `caderno.html`). O programa fotografa o 3D antes de montar o caderno; o 3D e o caderno nunca podem ficar com medidas diferentes.
+- **O 3D mostra o que será comprado:** copie `entregas/<base>.cena.js`, a entrega aprovada do 3D, para `cena.js` e troque os móveis pelos escolhidos: medida, forma e cor. Grave os dois (`cena.js` e `caderno.html`) e use as fotos novas na capa. O cliente compara a capa com o que chega em casa. Só dispense isso se nenhum móvel visível mudou. O 3D e o caderno nunca podem ficar com medidas diferentes.
+- **Preço conferido:** prefira produto de loja cuja página você conseguiu abrir, com preço, medida e estoque à vista. Algumas lojas recusam a leitura: aí o preço veio da busca, e a linha diz "preço da busca, conferir". Produto sem estoque não entra, nem como alternativa. O link abre a página do produto, não a da categoria nem a da cor.
 
 ## Como trabalha
 

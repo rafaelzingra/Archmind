@@ -174,7 +174,10 @@ async function verCaderno(pasta, t) {
   const navegador = acharNavegador(env)
   if (!navegador) throw new Error('Não achei o Edge nem o Chrome neste computador, e o caderno precisa de um deles para virar PDF. Instale um dos dois e peça de novo.')
   const r = await gerarCaderno(pasta, navegador, { projeto: t.projeto.nome })
-  if (r.erros.length > 0) return { erros: r.erros.map((e) => `No caderno: ${e}`) }
+  if (r.erros.length > 0) {
+    const ver = r.imagens.length > 0 ? ['As páginas, como estão agora, ficaram em caderno-paginas/, com o número da prancha: abra as que têm problema antes de corrigir.'] : []
+    return { erros: [...r.erros.map((e) => `No caderno: ${e}`), ...ver] }
+  }
   return {
     erros: [],
     avisos: r.avisos,
@@ -299,6 +302,7 @@ async function trabalhar(t) {
       if (!fim.ok || consertos === (html === null ? CONSERTOS : CONSERTOS_DO_CADERNO)) {
         // Uma melhoria que não deu certo não joga fora a entrega que já estava boa
         if (boa) break
+        if (fim.ok) dizer(`O que ficou sem corrigir: ${erros.join(' ')}`)
         throw new Error(fim.ok ? 'O agente não conseguiu montar a entrega' : fim.detalhe || 'O Claude parou antes de terminar')
       }
       consertos++

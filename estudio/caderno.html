@@ -18,11 +18,14 @@ main > .prancha:last-child { break-after: auto; page-break-after: auto }
 h2 { font-size: 12pt; font-weight: 700; margin: 0 0 2.5mm }
 h2 small, h3 small { font-size: 8.5pt; font-weight: 400; color: #666; margin-left: 1mm }
 h3 { font-size: 10pt; font-weight: 700; margin: 0 0 1.5mm }
+table + p, table + ol, table + ul { margin-top: 4mm }
+* + h2, * + h3 { margin-top: 7mm }
 p { margin: 0 0 2.5mm }
 ol, ul { margin: 0 0 3mm; padding-left: 5mm }
 li { margin: 0 0 0.8mm }
 figure { margin: 0 }
 figcaption { font-size: 8.5pt; color: #555; margin-top: 1.5mm }
+* + .colunas { margin-top: 7mm }
 .colunas { display: flex; gap: 10mm; align-items: flex-start }
 .colunas > * { flex: 1 1 0; min-width: 0 }
 .colunas > .larga { flex-grow: 2 }
@@ -51,27 +54,42 @@ tr[data-total] td, tr[data-total] th { font-weight: 700; font-size: 11pt; border
 .amostra.escura { color: #fff }
 svg { display: block; max-width: 100% }
 svg[data-escala] { max-width: none; overflow: visible }
-svg .linha { stroke: var(--linha); stroke-width: 0.3mm; fill: none; vector-effect: non-scaling-stroke }
-svg .fina { stroke: #777; stroke-width: 0.15mm; fill: none; vector-effect: non-scaling-stroke }
-svg .tracejada { stroke: #555; stroke-width: 0.2mm; stroke-dasharray: 1.4mm 0.9mm; fill: none; vector-effect: non-scaling-stroke }
-svg .parede { fill: #2f312e; stroke: none }
-svg .piso { fill: #f6f4ef; stroke: none }
-svg .movel { fill: #ece7dd; stroke: #333; stroke-width: 0.2mm; vector-effect: non-scaling-stroke }
-svg .madeira { fill: #d3a873; stroke: #5b4026; stroke-width: 0.2mm; vector-effect: non-scaling-stroke }
-svg .tecido { fill: #d9ddd0; stroke: #555; stroke-width: 0.2mm; vector-effect: non-scaling-stroke }
-svg .metal { fill: #55585a; stroke: #222; stroke-width: 0.15mm; vector-effect: non-scaling-stroke }
-svg .vidro { fill: #e3edf2; stroke: #567; stroke-width: 0.2mm; vector-effect: non-scaling-stroke }
-svg .planta { fill: #b9cbab; stroke: #56704a; stroke-width: 0.2mm; vector-effect: non-scaling-stroke }
-svg .luz { fill: #fbe7b2; stroke: #a9822b; stroke-width: 0.2mm; vector-effect: non-scaling-stroke }
+svg .linha { stroke: var(--linha); stroke-width: 0.3mm; vector-effect: non-scaling-stroke }
+svg .linha:not([fill]) { fill: none }
+svg .fina { stroke: #777; stroke-width: 0.15mm; vector-effect: non-scaling-stroke }
+svg .fina:not([fill]) { fill: none }
+svg .tracejada { stroke: #555; stroke-width: 0.2mm; stroke-dasharray: 1.4mm 0.9mm; vector-effect: non-scaling-stroke }
+svg .tracejada:not([fill]) { fill: none }
+svg .parede { stroke: none }
+svg .parede:not([fill]) { fill: #2f312e }
+svg .piso { stroke: none }
+svg .piso:not([fill]) { fill: #f6f4ef }
+svg .movel { stroke: #333; stroke-width: 0.2mm; vector-effect: non-scaling-stroke }
+svg .movel:not([fill]) { fill: #ece7dd }
+svg .madeira { stroke: #5b4026; stroke-width: 0.2mm; vector-effect: non-scaling-stroke }
+svg .madeira:not([fill]) { fill: #d3a873 }
+svg .tecido { stroke: #555; stroke-width: 0.2mm; vector-effect: non-scaling-stroke }
+svg .tecido:not([fill]) { fill: #d9ddd0 }
+svg .metal { stroke: #222; stroke-width: 0.15mm; vector-effect: non-scaling-stroke }
+svg .metal:not([fill]) { fill: #55585a }
+svg .vidro { stroke: #567; stroke-width: 0.2mm; vector-effect: non-scaling-stroke }
+svg .vidro:not([fill]) { fill: #e3edf2 }
+svg .planta { stroke: #56704a; stroke-width: 0.2mm; vector-effect: non-scaling-stroke }
+svg .planta:not([fill]) { fill: #b9cbab }
+svg .vaso { stroke: #444; stroke-width: 0.2mm; vector-effect: non-scaling-stroke }
+svg .vaso:not([fill]) { fill: #8b8d88 }
+svg .luz { stroke: #a9822b; stroke-width: 0.2mm; vector-effect: non-scaling-stroke }
+svg .luz:not([fill]) { fill: #fbe7b2 }
 svg .sai { fill: #f3c9c1; stroke: var(--destaque); stroke-width: 0.25mm; stroke-dasharray: 1.4mm 0.9mm; vector-effect: non-scaling-stroke }
-svg .sobra { fill: #f0f0ec; stroke: #999; stroke-width: 0.15mm; vector-effect: non-scaling-stroke }
+svg .sobra { stroke: #999; stroke-width: 0.15mm; vector-effect: non-scaling-stroke }
+svg .sobra:not([fill]) { fill: #f0f0ec }
 svg .cota { stroke: var(--destaque); stroke-width: 0.18mm; fill: none; vector-effect: non-scaling-stroke }
 svg text { font-family: Barlow, 'Segoe UI', Arial, sans-serif; fill: var(--texto) }
-svg[data-escala] text { font-size: calc(var(--papel) * 2.9px); text-anchor: middle; dominant-baseline: central }
+svg[data-escala] text { font-size: calc(var(--papel) * 2.9px); text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: rgb(255 255 255 / 0.75); stroke-width: calc(var(--papel) * 0.8px) }
 svg[data-escala] text.esquerda { text-anchor: start }
 svg[data-escala] .cota-texto { fill: var(--destaque); font-weight: 600; font-size: calc(var(--papel) * 2.8px); paint-order: stroke; stroke: #fff; stroke-width: calc(var(--papel) * 0.9px) }
 svg .bolha { fill: var(--cor); stroke: #fff; stroke-width: 0.3mm; vector-effect: non-scaling-stroke }
-svg[data-escala] .bolha-texto { fill: #fff; font-weight: 700; font-size: calc(var(--papel) * 2.6px) }
+svg[data-escala] .bolha-texto { fill: #fff; stroke: none; font-weight: 700; font-size: calc(var(--papel) * 2.6px) }
 img { display: block; max-width: 100%; max-height: 100% }
 .destaque { color: var(--destaque) }
 [data-confirmar] { color: var(--destaque); font-weight: 600 }
@@ -144,12 +162,40 @@ a { color: var(--destaque) }
     svg.style.setProperty('--papel', papel)
     svg.removeAttribute('width')
     svg.removeAttribute('height')
+    // Folhagem: de cima (largura) ou de frente (largura e altura, com o vaso apoiado em y)
+    svg.querySelectorAll('[data-folhagem]').forEach((g) => {
+      const [x, y, larg] = ['x', 'y', 'largura'].map((k) => lerNumero(g, k))
+      const alt = lerNumero(g, 'altura')
+      const frente = g.dataset.folhagem === 'frente'
+      if (![x, y, larg].every(Number.isFinite) || (frente && !Number.isFinite(alt))) return void erros.push('A folhagem precisa de data-x, data-y e data-largura, e de data-altura quando é de frente, em milímetros reais.')
+      const folha = (px, py, comp, ang) =>
+        criar(g, 'path', { d: `M0 0Q${comp * 0.45} ${-comp * 0.2} ${comp} 0Q${comp * 0.45} ${comp * 0.2} 0 0`, transform: `translate(${px} ${py}) rotate(${ang})`, class: 'planta' })
+      if (!frente) for (let i = 0; i < 11; i++) folha(x, y, (larg / 2) * (i % 2 ? 0.8 : 1), (i * 360) / 11)
+      else {
+        const v = Math.min(alt * 0.35, larg * 0.6)
+        for (let i = 0; i < 9; i++) {
+          const a = -90 + (i - 4) * 17
+          const rad = (a * Math.PI) / 180
+          const comp = Math.min((alt - v) / Math.abs(Math.sin(rad)), larg / 2 / Math.max(0.01, Math.abs(Math.cos(rad))))
+          folha(x, y - v, comp, a)
+        }
+        const l = v * 0.45
+        criar(g, 'path', { d: `M${x - l} ${y - v}H${x + l}L${x + l * 0.75} ${y}H${x - l * 0.75}Z`, class: 'vaso' })
+      }
+    })
+    const desenho = svg.getBBox()
     svg.querySelectorAll('[data-cota]').forEach((g) => {
-      const [de, ate, em] = ['de', 'ate', 'em'].map((k) => lerNumero(g, k))
+      let [de, ate, em] = ['de', 'ate', 'em'].map((k) => lerNumero(g, k))
       const h = g.dataset.cota === 'h'
       if ((!h && g.dataset.cota !== 'v') || ![de, ate, em].every(Number.isFinite) || de === ate) {
         return void erros.push('Cada cota precisa de data-cota="h" ou "v", data-de, data-ate e data-em, em milímetros reais.')
       }
+      // Altura escrita positiva em uma vista (onde o piso é 0 e subir é negativo): a cota acompanha o desenho
+      const [ini, fim] = h ? [desenho.x, desenho.x + desenho.width] : [desenho.y, desenho.y + desenho.height]
+      const cobre = (a, b) => Math.min(Math.max(a, b), fim) - Math.max(Math.min(a, b), ini)
+      const toca = lerNumero(g, 'toca')
+      if (!h && cobre(-de, -ate) > cobre(de, ate)) [de, ate] = [-de, -ate]
+      if (cobre(de, ate) < 0.1 * Math.abs(ate - de)) erros.push(`A cota de ${g.dataset.de} a ${g.dataset.ate} fica fora do desenho 1:${papel}, que vai de ${Math.round(ini)} a ${Math.round(fim)}. Confira o sinal e a origem.`)
       const p = (a, b) => (h ? [a, b] : [b, a])
       const linha = (a, b, c, d) => {
         const [x1, y1] = p(a, b)
@@ -161,7 +207,6 @@ a { color: var(--destaque) }
       for (const x of [de, ate]) {
         const [cx, cy] = p(x, em)
         criar(g, 'line', { x1: cx - t, y1: cy + t, x2: cx + t, y2: cy - t, class: 'cota' })
-        const toca = lerNumero(g, 'toca')
         const sinal = Number.isFinite(toca) ? Math.sign(toca - em) : 0
         linha(x, em - (sinal || 1) * t, x, sinal ? toca - sinal * papel : em + t)
       }
@@ -306,7 +351,7 @@ a { color: var(--destaque) }
       erros,
       avisos,
       pranchas: folhas.map((f) => ({ tipo: f.dataset.tipo, titulo: f.dataset.titulo })),
-      total: compras ? (compras.lastElementChild || compras).innerText.replace(/\s+/g, ' ').trim() : null,
+      total: compras ? numero(compras.dataset.valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }).replace(/\s+/g, ' ') : null,
       foraDoTotal: nota ? nota.innerText.replace(/\s+/g, ' ').trim() : null,
       escalas,
     }

@@ -101,7 +101,7 @@ comNavegador('gera o PDF A3 com uma página por prancha e uma imagem por prancha
     assert.deepEqual(r.erros, [])
     assert.equal(r.paginas, 3)
     assert.equal(r.imagens.length, 3)
-    assert.equal(r.total, 'R$ 150.5')
+    assert.equal(r.total, 'R$ 150,50')
   } finally {
     rmSync(pasta, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
   }
@@ -151,4 +151,17 @@ comNavegador('acusa texto por cima de texto no desenho e letra pequena', async (
   assert.match((await gerar(desenho('<text x="900" y="500">mesa</text><text x="920" y="510">cadeira</text>'))).erros.join(), /"mesa" e "cadeira"/)
   assert.match((await gerar('<p style="font-size:4pt">miúdo</p>')).erros.join(), /letra pequena demais em "miúdo"/)
   assert.deepEqual((await gerar(desenho('<text x="500" y="500">mesa</text><text x="1500" y="500">cadeira</text>'))).erros, [])
+})
+
+comNavegador('altura escrita com o sinal trocado acompanha o desenho, e cota longe dele é acusada', async () => {
+  const vista = (de, ate) => `<svg data-escala="1:20"><rect class="madeira" x="0" y="-3000" width="2000" height="3000"/><g data-cota="v" data-de="${de}" data-ate="${ate}" data-em="-300"></g></svg>`
+  assert.deepEqual((await gerar(vista(0, 3000))).erros, [])
+  assert.deepEqual((await gerar(vista(0, -3000))).erros, [])
+  assert.match((await gerar(vista(5000, 6000))).erros.join(), /fica fora do desenho/)
+})
+
+comNavegador('com erro no caderno, as imagens saem mesmo assim, para o agente ver o que houve', async () => {
+  const r = await gerar('<div style="height:400mm">Grande</div>')
+  assert.equal(r.pdf, null)
+  assert.equal(r.imagens.length, 3)
 })

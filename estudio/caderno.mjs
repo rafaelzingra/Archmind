@@ -212,20 +212,7 @@ export async function gerarCaderno(pasta, navegador, { projeto = '', modelo = jo
       paginas: 0,
       imagens: [],
     }
-    if (saida.erros.length > 0) return saida
-    const pdf = join(pasta, 'caderno.pdf')
-    rmSync(pdf, { force: true })
-    await rodarNavegador(navegador, [...argsBase(), '--no-pdf-header-footer', '--virtual-time-budget=10000', `--print-to-pdf=${pdf}`, `${base}?modo=pdf`], { limiteMs })
-    if (!existsSync(pdf)) {
-      saida.erros.push('O navegador não gerou o PDF do caderno.')
-      return saida
-    }
-    saida.paginas = contarPaginas(readFileSync(pdf))
-    if (saida.paginas !== saida.pranchas.length) {
-      saida.erros.push(`O PDF saiu com ${saida.paginas} páginas e o caderno tem ${saida.pranchas.length} pranchas: alguma prancha passou da página ou sobrou espaço. Confira as alturas.`)
-      return saida
-    }
-    saida.pdf = pdf
+    // As imagens saem mesmo com erro: o agente corrige vendo a página
     const pastaImagens = join(pasta, 'caderno-paginas')
     rmSync(pastaImagens, { recursive: true, force: true })
     mkdirSync(pastaImagens)
@@ -241,6 +228,20 @@ export async function gerarCaderno(pasta, navegador, { projeto = '', modelo = jo
     )
     saida.imagens = todas.filter((a) => existsSync(a))
     if (saida.imagens.length !== todas.length) saida.avisos.push(`Só ${saida.imagens.length} de ${todas.length} imagens das pranchas saíram.`)
+    if (saida.erros.length > 0) return saida
+    const pdf = join(pasta, 'caderno.pdf')
+    rmSync(pdf, { force: true })
+    await rodarNavegador(navegador, [...argsBase(), '--no-pdf-header-footer', '--virtual-time-budget=10000', `--print-to-pdf=${pdf}`, `${base}?modo=pdf`], { limiteMs })
+    if (!existsSync(pdf)) {
+      saida.erros.push('O navegador não gerou o PDF do caderno.')
+      return saida
+    }
+    saida.paginas = contarPaginas(readFileSync(pdf))
+    if (saida.paginas !== saida.pranchas.length) {
+      saida.erros.push(`O PDF saiu com ${saida.paginas} páginas e o caderno tem ${saida.pranchas.length} pranchas: alguma prancha passou da página ou sobrou espaço. Confira as alturas.`)
+      return saida
+    }
+    saida.pdf = pdf
     return saida
   } finally {
     servidor.close()
