@@ -143,6 +143,50 @@ const SALA = trabalho("t7", "design-3d", "3D da sala", CASA, "PRONTO", {
   },
 });
 
+const CENA_FASES = `
+  export const versoes = [{ id: 'atual', nome: 'Atual' }, { id: 'a', nome: 'Sala aberta' }, { id: 'b', nome: 'Sala em L' }]
+  export default function montar(k) {
+    k.ambiente({ largura: 4, profundidade: 3.5 })
+    k.caixa([0, 0.4], [0, 2], [0.5, 2], k.madeira(), { nome: 'estante' })
+  }`;
+const CENA_ATUAL = CENA_FASES.replace(
+  /export const versoes = .*\n/,
+  "export const versoes = [{ id: 'atual', nome: 'Atual' }]\n",
+);
+const AMBIENTE_ATUAL = trabalho("t10", "design-3d", "3D da sala", CASA, "PRONTO", {
+  rodada: 1,
+  comentario: null,
+  decisoes: {},
+  resultado: {
+    resumo: "A sala como está hoje, com 4,00 × 3,50 m. Confira as medidas.",
+    fase: "atual",
+    cena: { codigo: CENA_ATUAL, versoes: ["atual"] },
+  },
+});
+const proposta = (id: string, nome: string, ideia: string) => ({
+  id,
+  nome,
+  ideia,
+  porque: "Liga a sala à varanda e abre a circulação até a janela.",
+  ganha: "Mais luz e um corredor livre de 1,10 m.",
+  perde: "Uma parede inteira para encostar móveis.",
+});
+const PROPOSTAS = trabalho("t11", "design-3d", "3D da sala", CASA, "PRONTO", {
+  rodada: 2,
+  comentario: null,
+  decisoes: {},
+  proximo: { agente: "projeto-executivo", jaPedido: false },
+  resultado: {
+    resumo: "Duas propostas para a sala. Escolha uma para o executivo.",
+    fase: "propostas",
+    propostas: [
+      proposta("a", "Sala aberta", "Derruba o balcão e junta cozinha e sala em um só ambiente."),
+      proposta("b", "Sala em L", "Mantém o balcão e cria um canto de leitura junto da janela."),
+    ],
+    cena: { codigo: CENA_FASES, versoes: ["atual", "a", "b"] },
+  },
+});
+
 const setorizacao = (jaPedido: boolean) =>
   trabalho("t6", "arquitetura", "Setorização da casa", CASA, "PRONTO", {
     rodada: 1,
@@ -233,6 +277,7 @@ async function preparar(
       enviados.push({ acao, corpo });
       const decisoes = t.decisoes as Record<string, string>;
       if (acao === "aprovar") {
+        if (corpo.escolha) t.escolha = corpo.escolha;
         const proximo = t.proximo as { agente: string } | undefined;
         const comecou = corpo.seguir && proximo ? proximo.agente : null;
         delete t.proximo;
@@ -463,6 +508,106 @@ for (const [nome, viewport] of [
       await page.waitForTimeout(500);
       expect(saiu).toEqual([]);
       fora.close();
+    });
+
+    test("ambiente atual: sem Aprovar, e fazer as propostas devolve o mesmo trabalho", async ({
+      page,
+    }) => {
+      const enviados = await preparar(page, { trabalhos: [AMBIENTE_ATUAL] });
+      await page.goto("/estudio/t10");
+      await expect(page.getByText("Ambiente atual", { exact: true })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Aprovar" })).toHaveCount(0);
+      await expect(page.getByRole("button", { name: "Devolver com comentário" })).toBeVisible();
+      await expect(page.getByRole("radio")).toHaveCount(0);
+      const quadro = page.frameLocator('iframe[title="3D do ambiente"]');
+      await expect(quadro.getByRole("button", { name: "Atual" })).toBeVisible({ timeout: 20000 });
+      // Só a versão que o ambiente atual tem
+      await expect(quadro.getByRole("button", { name: "Sala aberta" })).toHaveCount(0);
+      await page.waitForTimeout(1500);
+      await page.getByRole("button", { name: "Está certo, fazer as propostas" }).scrollIntoViewIfNeeded();
+      if (process.env.PRINTS) {
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.waitForTimeout(1500);
+        await page.screenshot({ path: `${process.env.PRINTS}/${nome}-fase-atual-topo.png` });
+        await page.getByRole("button", { name: /Está certo|Aprovar/ }).first().scrollIntoViewIfNeeded();
+      }
+      if (process.env.PRINTS) await page.screenshot({ path: `${process.env.PRINTS}/${nome}-fase-atual.png` });
+      await page.getByRole("button", { name: "Está certo, fazer as propostas" }).click();
+      await expect(page.getByText("Propostas pedidas ao agente")).toBeVisible();
+      await expect(page).toHaveURL(/\/estudio$/);
+      expect(enviados).toEqual([{ acao: "devolver", corpo: { propostas: true } }]);
+    });
+
+    test("ambiente atual: fazer as propostas leva o comentário, e devolver só o comentário", async ({
+      page,
+    }) => {
+      const enviados = await preparar(page, { trabalhos: [structuredClone(AMBIENTE_ATUAL), structuredClone({ ...AMBIENTE_ATUAL, id: "t12" })] });
+      await page.goto("/estudio/t10");
+      await page.getByLabel("Comentário para o agente").fill("Pé-direito é 2,70");
+      await page.getByRole("button", { name: "Está certo, fazer as propostas" }).click();
+      await expect(page.getByText("Propostas pedidas ao agente")).toBeVisible();
+      await expect(page).toHaveURL(/\/estudio$/);
+      await page.goto("/estudio/t12");
+      const comentario = page.getByLabel("Comentário para o agente");
+      await comentario.fill("A porta é mais à direita");
+      await expect(comentario).toHaveValue("A porta é mais à direita");
+      await page.getByRole("button", { name: "Devolver com comentário" }).click();
+      await expect(page).toHaveURL(/\/estudio$/);
+      expect(enviados).toEqual([
+        { acao: "devolver", corpo: { propostas: true, comentario: "Pé-direito é 2,70" } },
+        { acao: "devolver", corpo: { comentario: "A porta é mais à direita" } },
+      ]);
+    });
+
+    test("propostas: devolver com comentário não leva escolha nem pede propostas", async ({
+      page,
+    }) => {
+      const enviados = await preparar(page, { trabalhos: [PROPOSTAS] });
+      await page.goto("/estudio/t11");
+      const primeira = page.getByRole("radio", { name: "Escolher esta proposta" }).first();
+      await primeira.check();
+      await expect(primeira).toBeChecked();
+      const comentario = page.getByLabel("Comentário para o agente");
+      await comentario.fill("Mais luz");
+      await expect(comentario).toHaveValue("Mais luz");
+      await page.getByRole("button", { name: "Devolver com comentário" }).click();
+      await expect(page).toHaveURL(/\/estudio$/);
+      expect(enviados).toEqual([{ acao: "devolver", corpo: { comentario: "Mais luz" } }]);
+    });
+
+    test("propostas: Aprovar só habilita com a escolha, que vai junto", async ({
+      page,
+    }) => {
+      const enviados = await preparar(page, { trabalhos: [PROPOSTAS] });
+      await page.goto("/estudio/t11");
+      await expect(page.getByText("Duas propostas", { exact: true })).toBeVisible();
+      const cartoes = page.getByRole("radio", { name: "Escolher esta proposta" });
+      await expect(cartoes).toHaveCount(2);
+      await expect(page.getByRole("heading", { name: "Sala em L" })).toBeVisible();
+      await expect(page.getByText("O que perde").first()).toBeVisible();
+      const aprovar = page.getByRole("button", { name: "Aprovar" });
+      await expect(aprovar).toBeDisabled();
+      const quadro = page.frameLocator('iframe[title="3D do ambiente"]');
+      await expect(quadro.getByRole("button", { name: "Sala em L" })).toBeVisible({ timeout: 20000 });
+      await page.waitForTimeout(1500);
+      await cartoes.nth(1).check();
+      await expect(aprovar).toBeEnabled();
+      await page.getByLabel("Comentário para o agente").fill("Mais luz na leitura");
+      await aprovar.scrollIntoViewIfNeeded();
+      if (process.env.PRINTS) {
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.waitForTimeout(1500);
+        await page.screenshot({ path: `${process.env.PRINTS}/${nome}-fase-propostas-topo.png` });
+        await page.getByRole("button", { name: /Está certo|Aprovar/ }).first().scrollIntoViewIfNeeded();
+      }
+      if (process.env.PRINTS) await page.screenshot({ path: `${process.env.PRINTS}/${nome}-fase-propostas.png` });
+      const [largura, janela] = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth]);
+      expect(largura).toBeLessThanOrEqual(janela);
+      await aprovar.click();
+      await expect(page.getByText("Trabalho aprovado, proposta escolhida: Sala em L")).toBeVisible();
+      expect(enviados).toEqual([
+        { acao: "aprovar", corpo: { seguir: true, comentario: "Mais luz na leitura", escolha: "b" } },
+      ]);
     });
 
     test("confere a entrega e exige comentário para devolver", async ({

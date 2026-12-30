@@ -1,7 +1,18 @@
 import assert from 'node:assert/strict'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import test from 'node:test'
-import { montarPedido, nomeSeguro, passoDoEvento, prepararEntregas, verificar, verificarCena, vincularArquivos } from './trabalho.mjs'
+import {
+  montarPedido,
+  nomeSeguro,
+  passoDoEvento,
+  prepararEntregas,
+  selecionarFotos,
+  verificar,
+  verificarCena,
+  verificarFase,
+  verificarVersoes,
+  vincularArquivos,
+} from './trabalho.mjs'
 
 const raiz = new URL('..', import.meta.url)
 const ler = (caminho) => readFileSync(new URL(caminho, raiz), 'utf8')
@@ -95,6 +106,89 @@ test('o 3D vai em arquivo próprio, para o próximo agente e na devolução', ()
   const pedido = montarPedido(t, [])
   assert.match(pedido, /já está em `cena\.js`/)
   assert.doesNotMatch(pedido, /export default/)
+})
+
+const proposta = (id) => ({ id, nome: `Proposta ${id}`, ideia: 'i', porque: 'p', ganha: 'g', perde: 'x' })
+const propostas = { resumo: 'x', fase: 'propostas', propostas: [proposta('a'), proposta('b')] }
+
+test('fase e propostas fora do formato voltam com o que corrigir', () => {
+  assert.deepEqual(verificar({ resumo: 'x', fase: 'atual' }), [])
+  assert.deepEqual(verificar(propostas), [])
+  assert.equal(verificar({ resumo: 'x', fase: 'depois' }).length, 1)
+  assert.equal(verificar({ resumo: 'x', fase: 'propostas' }).length, 1)
+  assert.equal(verificar({ ...propostas, propostas: [proposta('a')] }).length, 1)
+  assert.equal(verificar({ ...propostas, propostas: [proposta('a'), proposta('a')] }).length, 1)
+  assert.equal(verificar({ ...propostas, propostas: [proposta('a'), proposta('atual')] }).length, 1)
+  assert.equal(verificar({ ...propostas, propostas: [proposta('a'), proposta('B c')] }).length, 1)
+  assert.equal(verificar({ ...propostas, propostas: [proposta('a'), { ...proposta('b'), nome: 'n'.repeat(61) }] }).length, 1)
+  assert.equal(verificar({ resumo: 'x', fase: 'atual', propostas: [proposta('a'), proposta('b')] }).length, 1)
+})
+
+test('a fase entregue bate com a pedida', () => {
+  const t = { rodada: 1 }
+  assert.deepEqual(verificarFase({ resumo: 'x', fase: 'atual' }, t), [])
+  assert.deepEqual(verificarFase({ resumo: 'x' }, t), [])
+  assert.equal(verificarFase({ resumo: 'x', fase: 'atual' }, t, false).length, 1)
+  const pedida = { rodada: 2, fasePedida: 'propostas', anterior: { fase: 'atual' } }
+  assert.deepEqual(verificarFase(propostas, pedida), [])
+  assert.equal(verificarFase({ resumo: 'x', fase: 'atual' }, pedida).length, 1)
+  const comentadaAtual = { rodada: 2, comentario: 'Porta', anterior: { fase: 'atual' } }
+  assert.deepEqual(verificarFase({ resumo: 'x', fase: 'atual' }, comentadaAtual), [])
+  assert.equal(verificarFase(propostas, comentadaAtual).length, 1)
+  const comentadaPropostas = { rodada: 3, comentario: 'Mais luz', anterior: propostas }
+  assert.deepEqual(verificarFase(propostas, comentadaPropostas), [])
+  assert.equal(verificarFase({ resumo: 'x', fase: 'atual' }, comentadaPropostas).length, 1)
+})
+
+test('as propostas apontam para versões do 3D e o atual não some', () => {
+  const primeira = { rodada: 1 }
+  assert.deepEqual(verificarVersoes(propostas, ['a', 'b'], primeira), [])
+  assert.equal(verificarVersoes(propostas, ['a'], primeira).length, 1)
+  assert.deepEqual(verificarVersoes(propostas, null, primeira), [])
+  const depoisDoAtual = { rodada: 2, fasePedida: 'propostas', anterior: { fase: 'atual' } }
+  assert.equal(verificarVersoes(propostas, ['a', 'b'], depoisDoAtual).length, 1)
+  assert.deepEqual(verificarVersoes(propostas, ['atual', 'a', 'b'], depoisDoAtual), [])
+  // rodada de propostas devolvida com comentário: o "atual" que já estava no 3D continua
+  const devolvida = { rodada: 3, comentario: 'x', anterior: { ...propostas, cena: { versoes: ['atual', 'a', 'b'] } } }
+  assert.equal(verificarVersoes(propostas, ['a', 'b'], devolvida).length, 1)
+  assert.deepEqual(verificarVersoes(propostas, ['atual', 'a', 'b'], devolvida), [])
+})
+
+test('o pedido diz a fase e a entrega aprovada diz a proposta escolhida', () => {
+  const t = { pedido: 'Sala', projeto: { nome: 'Casa', etapa: 'E' }, rodada: 2, fasePedida: 'propostas', comentario: null, anterior: { fase: 'atual', resumo: 'Atual', cena: { codigo: 'c' } } }
+  const pedido = montarPedido(t, [])
+  assert.match(pedido, /confirmou o ambiente atual: entregue agora as duas propostas/)
+  assert.match(pedido, /já está em `cena\.js`/)
+  assert.match(pedido, /Entrega anterior/)
+  assert.match(montarPedido({ ...t, fasePedida: null, comentario: 'Porta' }, []), /Corrija o ambiente atual/)
+  assert.match(montarPedido({ ...t, fasePedida: null, comentario: 'Luz', anterior: { fase: 'propostas' } }, []), /entregue de novo as duas propostas/)
+  const [e] = prepararEntregas([
+    { agente: 'design-3d', agenteNome: 'Agente de design 3D', pedido: 'Sala', criadoEm: '2026-12-30', estado: 'APROVADO', escolha: 'b', resultado: propostas },
+  ])
+  const json = JSON.parse(e.arquivos[0].conteudo)
+  assert.equal(json.escolha, 'b')
+  assert.equal(json.propostaEscolhida.nome, 'Proposta b')
+  assert.match(e.linha, /proposta escolhida por ela: b/)
+})
+
+test('as fotos da entrega ficam por versão, com a noturna, e cabem em 5 MB', () => {
+  const foto = (versao, i, tamanho = 10, noturna = false) => ({ nome: `${versao} ${i}`, versao, noturna, jpeg: Buffer.alloc(tamanho) })
+  const versao = (v, tamanho) => [...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => foto(v, i, tamanho)), foto(v, 'noite', tamanho, true)]
+  const tudo = ['atual', 'a', 'b'].flatMap((v) => versao(v, 10))
+  const leve = selecionarFotos(tudo).fotos
+  assert.equal(leve.length, 18)
+  assert.equal(leve.filter((f) => f.noturna).length, 3)
+  assert.deepEqual(leve.slice(0, 6).map((f) => f.nome), ['atual 1', 'atual 2', 'atual 3', 'atual 4', 'atual 5', 'atual noite'])
+  // 27 fotos de 400 KB passam de 5 MB: reduz as vistas, sem perder a primeira nem a noturna
+  const pesado = ['atual', 'a', 'b'].flatMap((v) => versao(v, 400_000))
+  const { fotos, bytes } = selecionarFotos(pesado)
+  assert.ok(bytes <= 5 * 1024 * 1024, String(bytes))
+  for (const v of ['atual', 'a', 'b']) {
+    assert.ok(fotos.some((f) => f.versao === v && f.nome === `${v} 1`))
+    assert.ok(fotos.some((f) => f.versao === v && f.noturna))
+  }
+  // sem versões, a noturna também fica
+  assert.equal(selecionarFotos(versao(null, 10)).fotos.length, 6)
 })
 
 test('o cena.md ensina tudo o que o palco oferece', () => {

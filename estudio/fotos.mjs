@@ -31,17 +31,18 @@ const pagina = (chave) => `<!doctype html><meta charset="utf-8"><meta http-equiv
 const q = document.getElementById('q')
 const contar = (r) => fetch('/${chave}/fim', { method: 'POST', body: JSON.stringify(r) })
 let avisos = []
+let versoes = []
 addEventListener('message', async (e) => {
   if (e.source !== q.contentWindow) return
   const m = e.data
   if (m.tipo === 'pronto') q.contentWindow.postMessage({ tipo: 'cena', codigo: await (await fetch('/${chave}/cena')).text() }, '*')
-  if (m.tipo === 'montada') { avisos = m.avisos; q.contentWindow.postMessage({ tipo: 'fotografar' }, '*') }
-  if (m.tipo === 'fotos') contar({ fotos: m.fotos, avisos })
+  if (m.tipo === 'montada') { avisos = m.avisos; versoes = m.versoes ?? []; q.contentWindow.postMessage({ tipo: 'fotografar' }, '*') }
+  if (m.tipo === 'fotos') contar({ fotos: m.fotos, avisos, versoes })
   if (m.tipo === 'erro') contar({ erro: m.mensagem })
 })
 </script>`
 
-/** Devolve { fotos: [{ nome, jpeg }], avisos } ou { erro }, com a frase para o agente corrigir. */
+/** Devolve { fotos: [{ nome, jpeg, versao, noturna }], versoes, avisos } ou { erro }, com a frase para o agente corrigir. */
 export async function fotografar(cena, palco, navegador, { limiteMs = 180_000 } = {}) {
   const chave = randomUUID()
   const perfil = mkdtempSync(join(tmpdir(), 'archmind-3d-'))
@@ -81,7 +82,7 @@ export async function fotografar(cena, palco, navegador, { limiteMs = 180_000 } 
     const r = await resposta
     if (r.falha) throw new Error(r.falha)
     if (r.erro) return { erro: r.erro }
-    return { avisos: r.avisos ?? [], fotos: r.fotos.map((f) => ({ nome: f.nome, jpeg: Buffer.from(f.dados.split(',')[1], 'base64') })) }
+    return { avisos: r.avisos ?? [], versoes: r.versoes ?? [], fotos: r.fotos.map((f) => ({ nome: f.nome, versao: f.versao ?? null, noturna: f.noturna === true, jpeg: Buffer.from(f.dados.split(',')[1], 'base64') })) }
   } finally {
     clearTimeout(limite)
     if (windows) spawnSync('taskkill', ['/pid', String(p.pid), '/T', '/F'], { stdio: 'ignore' })
