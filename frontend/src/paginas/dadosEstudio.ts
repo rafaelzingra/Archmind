@@ -36,14 +36,18 @@ export type Volume = {
   altura: number
   cor: string
 }
+export type Proposta = { id: string; nome: string; ideia: string; porque: string; ganha: string; perde: string }
 export type Resultado = {
   resumo: string
+  /** Só no Design 3D: o ambiente como está, ou as duas propostas */
+  fase?: 'atual' | 'propostas'
+  propostas?: Proposta[]
   observacao?: string
   secoes?: { titulo: string; texto: string }[]
   tabelas?: { titulo: string; colunas: string[]; linhas: string[][] }[]
   desenho?: { svg: string; legenda: string }
   /** Código do 3D navegável. Só roda dentro do quadro isolado de Cena.tsx */
-  cena?: { codigo: string; fotos?: { nome: string; jpeg: string }[] }
+  cena?: { codigo: string; versoes?: string[]; fotos?: { nome: string; versao?: string | null; jpeg: string }[] }
   volumes?: Volume[]
   achados?: Achado[]
   perguntas?: string[]
@@ -54,6 +58,8 @@ export type TrabalhoCompleto = Trabalho & {
   comentario: string | null
   resultado: Resultado | null
   decisoes: Record<string, Decisao>
+  /** Id da proposta que ela escolheu ao aprovar */
+  escolha?: string | null
   /** Só enquanto espera a aprovação e há um agente depois deste */
   proximo?: { agente: string; jaPedido: boolean }
 }

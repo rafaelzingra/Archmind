@@ -378,7 +378,7 @@ async function receber(codigo) {
   aviso.hidden = true
   $('controles').hidden = false
   setTimeout(() => ($('dica').hidden = true), 8000)
-  avisar({ tipo: 'montada', avisos })
+  avisar({ tipo: 'montada', avisos, versoes: versoes.map((v) => v.id) })
 }
 
 let fotografando = false
@@ -389,13 +389,15 @@ async function fotografar() {
   const [l, a] = [1200, 800]
   renderer.setPixelRatio(1)
   renderer.setSize(l, a, false)
-  const tirar = (nome) => {
+  let idDaVersao = null
+  const tirar = (nome, noturna = false) => {
     desenhar()
-    fotos.push({ nome, dados: tela.toDataURL('image/jpeg', 0.86) })
+    fotos.push({ nome, versao: idDaVersao, noturna, dados: tela.toDataURL('image/jpeg', 0.86) })
   }
   const versoes = modulo.versoes?.length ? modulo.versoes : [null]
   for (const v of versoes) {
     if (v && v.id !== versao) await montar(v.id)
+    idDaVersao = v?.id ?? null
     const p = v ? `${v.nome} - ` : ''
     for (let i = 0; i < vistas.length; i++) {
       irPara(i, true)
@@ -406,7 +408,7 @@ async function fotografar() {
     irPara(0, true)
     noite = true
     hora()
-    tirar(`${p}${vistas[0].nome} à noite`)
+    tirar(`${p}${vistas[0].nome} à noite`, true)
     noite = false
     hora()
   }

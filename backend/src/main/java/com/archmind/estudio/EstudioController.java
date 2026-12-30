@@ -38,10 +38,10 @@ public class EstudioController {
 
     public record NovoTrabalho(String agente, String projetoId, String pedido) {}
 
-    public record Devolucao(String comentario) {}
+    public record Devolucao(String comentario, Boolean propostas) {}
 
     /** Sem "seguir", vale o padrão: o próximo agente começa, a não ser que já tenha sido chamado. */
-    public record Aprovacao(Boolean seguir, String comentario) {}
+    public record Aprovacao(Boolean seguir, String comentario, String escolha) {}
 
     public record Decisao(Integer achado, String decisao) {}
 
@@ -62,7 +62,7 @@ public class EstudioController {
     private static final String LISTA = SELECT.formatted("");
 
     private static final String COMPLETO =
-            SELECT.formatted(", t.resultado::text as resultado, t.decisoes::text as decisoes");
+            SELECT.formatted(", t.resultado::text as resultado, t.decisoes::text as decisoes, t.escolha");
 
     private final JdbcTemplate jdbc;
     private final Clock clock;
@@ -98,6 +98,7 @@ public class EstudioController {
         String resultado = rs.getString("resultado");
         m.put("resultado", resultado == null ? null : json.readTree(resultado));
         m.put("decisoes", json.readTree(rs.getString("decisoes")));
+        m.put("escolha", rs.getString("escolha"));
         return m;
     }
 
@@ -293,6 +294,19 @@ public class EstudioController {
             throw ApiException.invalido(Map.of("comentario", "Escreva até 4.000 caracteres"));
         }
         Map<String, Object> t = exigir(id, u, "PRONTO");
+        String fase = faseDe(t);
+        String escolha = corpo == null || corpo.escolha() == null ? null : corpo.escolha().trim();
+        JsonNode proposta = null;
+        if ("atual".equals(fase)) {
+            throw new ApiException(HttpStatus.CONFLICT, "fase_atual");
+        } else if ("propostas".equals(fase)) {
+            proposta = propostaDe(t, escolha);
+            if (proposta == null) {
+                throw ApiException.invalido(Map.of("escolha", "Escolha uma proposta"));
+            }
+        } else if (escolha != null) {
+            throw ApiException.invalido(Map.of("escolha", "Este trabalho não tem propostas"));
+        }
         JsonNode decisoes = (JsonNode) t.get("decisoes");
         List<String> corrigir = new ArrayList<>();
         for (JsonNode a : achados(t)) {
@@ -323,13 +337,13 @@ public class EstudioController {
                     projeto,
                     titulo);
         }
-        jdbc.update("update trabalho_agente set estado = 'APROVADO' where id = ?", t.get("id"));
+        jdbc.update("update trabalho_agente set estado = 'APROVADO', escolha = ? where id = ?", escolha, t.get("id"));
         eventos.publishEvent(new EntregaEmArquivo.Aprovada((UUID) t.get("id")));
         Agente proximo = Agente.de((String) t.get("agente")).proximo();
         Boolean seguir = corpo == null ? null : corpo.seguir();
         boolean comecou = proximo != null && (seguir == null ? !jaPedido(t, proximo) : seguir);
         if (comecou) {
-            criar(UUID.randomUUID(), u, projeto, proximo.id(), proximo.pedidoAutomatico(), instrucoes(t, comentario));
+            criar(UUID.randomUUID(), u, projeto, proximo.id(), proximo.pedidoAutomatico(), instrucoes(t, comentario, proposta));
         }
         Map<String, Object> aprovado = buscar((UUID) t.get("id"), u.escritorioId(), false);
         aprovado.put("comecou", comecou ? proximo.id() : null);
@@ -337,7 +351,7 @@ public class EstudioController {
     }
 
     /** Diz ao próximo agente em qual entrega se basear. */
-    static String instrucoes(Map<String, Object> aprovado, String comentario) {
+    static String instrucoes(Map<String, Object> aprovado, String comentario, JsonNode proposta) {
         String titulo = ((String) aprovado.get("titulo")).lines().findFirst().orElse("");
         if (titulo.length() > TITULO_NO_PEDIDO) {
             titulo = titulo.substring(0, TITULO_NO_PEDIDO);
@@ -345,7 +359,29 @@ public class EstudioController {
         String base = "Baseie-se na entrega que ela aprovou, do "
                 + Agente.de((String) aprovado.get("agente")).nome().replace("Agente", "agente")
                 + ": \"" + titulo + "\". Se a entrega tiver alternativas e ela não disser qual, siga a recomendada.";
+        if (proposta != null) {
+            base += "\n\nEla escolheu a proposta \"" + proposta.path("nome").asString("") + "\" (versão "
+                    + proposta.path("id").asString("") + " do 3D): " + proposta.path("ideia").asString("")
+                    + ". Siga só ela; a outra proposta e a versão Atual servem de referência.";
+        }
         return comentario.isEmpty() ? base : base + "\n\nComentário dela ao aprovar: " + comentario;
+    }
+
+    static String faseDe(Map<String, Object> t) {
+        return t.get("resultado") instanceof JsonNode r && r.path("fase").isString() ? r.path("fase").asString() : null;
+    }
+
+    /** A proposta do resultado guardado com este id, ou nulo. */
+    static JsonNode propostaDe(Map<String, Object> t, String id) {
+        if (id == null || !(t.get("resultado") instanceof JsonNode r) || !r.path("propostas").isArray()) {
+            return null;
+        }
+        for (JsonNode p : r.get("propostas")) {
+            if (id.equals(p.path("id").asString(null))) {
+                return p;
+            }
+        }
+        return null;
     }
 
     static String tituloDaTarefa(String achado) {
@@ -365,15 +401,23 @@ public class EstudioController {
     @PostMapping(value = "/api/estudio/trabalhos/{id}/devolver", consumes = MediaType.APPLICATION_JSON_VALUE)
     public Map<String, Object> devolver(
             @AuthenticationPrincipal UsuarioLogado u, @PathVariable String id, @RequestBody Devolucao corpo) {
-        String comentario = texto(corpo.comentario(), "comentario", "Escreva o que o agente deve mudar");
+        boolean propostas = Boolean.TRUE.equals(corpo.propostas());
+        String comentario = propostas && (corpo.comentario() == null || corpo.comentario().isBlank())
+                ? null
+                : texto(corpo.comentario(), "comentario", "Escreva o que o agente deve mudar");
         Map<String, Object> t = exigir(id, u, "PRONTO");
+        if (propostas && !"atual".equals(faseDe(t))) {
+            throw new ApiException(HttpStatus.CONFLICT, "fase_errada");
+        }
         jdbc.update(
                 """
                 update trabalho_agente set estado = 'DEVOLVIDO', comentario = ?, rodada = rodada + 1,
-                       decisoes = '{}'::jsonb, passo = null, vez = null, visto_em = null
+                       decisoes = '{}'::jsonb, passo = null, vez = null, visto_em = null,
+                       escolha = null, fase_pedida = ?
                 where id = ?
                 """,
                 comentario,
+                propostas ? "propostas" : null,
                 t.get("id"));
         return buscar((UUID) t.get("id"), u.escritorioId(), false);
     }

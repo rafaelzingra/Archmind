@@ -30,7 +30,8 @@ public class EntregaEmArquivo {
             Agente agente,
             String pedido,
             JsonNode resultado,
-            JsonNode decisoes) {}
+            JsonNode decisoes,
+            String escolha) {}
 
     private static final Logger LOG = LoggerFactory.getLogger(EntregaEmArquivo.class);
     private static final int TITULO_MAXIMO = 70;
@@ -74,7 +75,7 @@ public class EntregaEmArquivo {
             Entrega e = jdbc.queryForObject(
                     """
                     select t.escritorio_id, t.criado_por, t.projeto_id, p.nome, t.agente, t.pedido,
-                           t.resultado::text as resultado, t.decisoes::text as decisoes
+                           t.resultado::text as resultado, t.decisoes::text as decisoes, t.escolha
                     from trabalho_agente t join projeto p on p.id = t.projeto_id where t.id = ?
                     """,
                     (rs, n) -> new Entrega(
@@ -85,7 +86,8 @@ public class EntregaEmArquivo {
                             Agente.de(rs.getString("agente")),
                             rs.getString("pedido"),
                             json.readTree(rs.getString("resultado")),
-                            json.readTree(rs.getString("decisoes"))),
+                            json.readTree(rs.getString("decisoes")),
+                            rs.getString("escolha")),
                     trabalho);
             byte[] pdf = PdfDaEntrega.gerar(
                     e.projetoNome(),
@@ -93,7 +95,8 @@ public class EntregaEmArquivo {
                     e.pedido(),
                     e.resultado(),
                     e.decisoes(),
-                    OffsetDateTime.now(Hoje.FUSO).toLocalDate());
+                    OffsetDateTime.now(Hoje.FUSO).toLocalDate(),
+                    e.escolha());
             guarda.guardar(
                     e.escritorio(),
                     e.usuario(),

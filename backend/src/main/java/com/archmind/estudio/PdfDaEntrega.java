@@ -82,15 +82,28 @@ final class PdfDaEntrega {
     static byte[] gerar(
             String projeto, Agente agente, String pedido, JsonNode r, JsonNode decisoes, LocalDate aprovadaEm)
             throws IOException {
+        return gerar(projeto, agente, pedido, r, decisoes, aprovadaEm, null);
+    }
+
+    /** `escolha`: id da proposta que ela escolheu, ou nulo. */
+    static byte[] gerar(
+            String projeto,
+            Agente agente,
+            String pedido,
+            JsonNode r,
+            JsonNode decisoes,
+            LocalDate aprovadaEm,
+            String escolha)
+            throws IOException {
         String svg = desenho(r);
         try {
-            return montar(html(projeto, agente, pedido, r, decisoes, aprovadaEm, svg));
+            return montar(html(projeto, agente, pedido, r, decisoes, aprovadaEm, svg, escolha));
         } catch (IOException | RuntimeException e) {
             if (svg.isEmpty()) {
                 throw e;
             }
             LOG.warn("Desenho que o PDF não conseguiu mostrar", e);
-            return montar(html(projeto, agente, pedido, r, decisoes, aprovadaEm, null));
+            return montar(html(projeto, agente, pedido, r, decisoes, aprovadaEm, null, escolha));
         }
     }
 
@@ -157,7 +170,14 @@ final class PdfDaEntrega {
     }
 
     private static String html(
-            String projeto, Agente agente, String pedido, JsonNode r, JsonNode decisoes, LocalDate dia, String svg)
+            String projeto,
+            Agente agente,
+            String pedido,
+            JsonNode r,
+            JsonNode decisoes,
+            LocalDate dia,
+            String svg,
+            String escolha)
             throws IOException {
         StringBuilder h = new StringBuilder("<html><head><title>")
                 .append(limpo(agente.titulo() + ", " + projeto))
@@ -173,9 +193,19 @@ final class PdfDaEntrega {
         texto(h, pedido);
         h.append("</div>");
         texto(h, r.path("resumo").asString(""));
+        JsonNode escolhida = escolha == null ? null : proposta(r, escolha);
+        if (escolhida != null) {
+            h.append("<div class='caixa'><p><b>Proposta escolhida: ")
+                    .append(limpo(escolhida.path("nome").asString("")))
+                    .append("</b></p>");
+            texto(h, escolhida.path("ideia").asString(""));
+            h.append("</div>");
+        }
         for (JsonNode f : r.path("cena").path("fotos")) {
             String jpeg = f.path("jpeg").asString("");
-            if (BASE64.matcher(jpeg).matches()) {
+            // Com proposta escolhida, só as fotos dela (e as de um 3D sem versões)
+            boolean dela = escolhida == null || !f.path("versao").isString() || escolha.equals(f.path("versao").asString());
+            if (dela && BASE64.matcher(jpeg).matches()) {
                 h.append("<div class='figura foto'><img src='data:image/jpeg;base64,")
                         .append(jpeg)
                         .append("' alt=''/><p class='apoio'>")
@@ -229,6 +259,15 @@ final class PdfDaEntrega {
             h.append("</ul></div>");
         }
         return h.append("</body></html>").toString();
+    }
+
+    private static JsonNode proposta(JsonNode r, String id) {
+        for (JsonNode p : r.path("propostas")) {
+            if (id.equals(p.path("id").asString(""))) {
+                return p;
+            }
+        }
+        return null;
     }
 
     private static void tabela(StringBuilder h, JsonNode t) {

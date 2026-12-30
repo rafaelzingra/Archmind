@@ -3,7 +3,7 @@
 A cena é um ambiente de verdade: ela anda por dentro, abre portas e gavetas, troca dia e noite, liga as medidas e vê a maquete e a planta. O palco cuida de tudo isso (luz geral, sol, câmera, botões, sombras). Você escreve só o ambiente, em JavaScript com three.js.
 
 ```js
-export const versoes = [{ id: 'atual', nome: 'Atual' }, { id: 'mata', nome: 'Mata' }] // opcional: botões para trocar
+export const versoes = [{ id: 'atual', nome: 'Atual' }, { id: 'mata', nome: 'Mata' }] // opcional: botões para trocar. Nas propostas, uma versão por proposta (o id é o mesmo de `propostas` no resultado.json), mais a 'atual'
 export const vistas = [ // a primeira é a que abre; altura dos olhos: 1.6
   { nome: 'Entrada', de: [3.4, 1.6, 2.8], para: [1, 1.1, 0.4] },
 ]
