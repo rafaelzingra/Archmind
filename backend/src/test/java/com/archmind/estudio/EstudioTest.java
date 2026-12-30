@@ -397,7 +397,7 @@ class EstudioTest extends AcessoBase {
                 .andExpect(status().isUnprocessableEntity());
 
         caderno(id, vez, PDF).andExpect(status().isNoContent());
-        String primeira = jdbc.queryForObject("select caderno_chave from trabalho_agente where id = ?::uuid", String.class, id);
+        String primeira = jdbc.queryForObject("select caderno_pendente_chave from trabalho_agente where id = ?::uuid", String.class, id);
         assertTrue(armazenamento.objetos.containsKey(primeira));
         caderno(id, vez, PDF).andExpect(status().isNoContent());
         assertTrue(!armazenamento.objetos.containsKey(primeira), "o rascunho anterior é apagado");

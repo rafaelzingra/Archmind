@@ -3191,3 +3191,43 @@ a.botao-texto {
   margin: 0;
   padding: 16px 20px;
 }
+
+/* Parar e excluir trabalho do Estúdio (038) */
+.trabalho-acao {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.estudio .botao-claro.acao-discreta,
+.quadro .botao-claro.acao-discreta {
+  min-height: 36px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--texto-2);
+  font-weight: 400;
+  text-decoration: underline;
+}
+.botao.botao-perigo {
+  background: var(--alerta);
+  border-color: var(--alerta);
+}
+.confirmar-exclusao p {
+  margin: 0 0 10px;
+}
+.confirmar-exclusao .confirmar-nome {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.confirmar-exclusao .acoes {
+  margin-top: 16px;
+  justify-content: flex-end;
+}
+.trabalho-gestao {
+  margin-top: 12px;
+}
+@media (max-width: 640px) {
+  .confirmar-exclusao .acoes .botao,
+  .confirmar-exclusao .acoes .botao-claro {
+    flex: 1 1 140px;
+  }
+}

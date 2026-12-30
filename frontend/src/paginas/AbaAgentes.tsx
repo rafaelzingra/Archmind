@@ -35,9 +35,14 @@ export default function AbaAgentes({ projetoId, somenteLeitura = false }: { proj
                 <strong className="trabalho-titulo">{t.titulo}</strong>
                 <span className="secundario">
                   {agente(t.agente)?.trabalho} · <span className={`estado-${t.estado.toLowerCase()}`}>{ROTULO_ESTADO[t.estado]}</span>
+                  {t.estado === 'PARADO' && '. Você parou este trabalho.'}
                 </span>
               </div>
-              {!somenteLeitura && <AcaoDoTrabalho t={t} aoMudar={atualizar} />}
+              {!somenteLeitura && (
+                <div className="trabalho-acao">
+                  <AcaoDoTrabalho t={t} aoMudar={atualizar} />
+                </div>
+              )}
             </li>
           ))}
         </ul>

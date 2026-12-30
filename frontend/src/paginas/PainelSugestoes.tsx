@@ -7,6 +7,7 @@ import {
   type IdeiaIg,
   type SugestaoIg,
 } from "./dadosInstagram";
+import ParaEExcluir from "./ParaEExcluir";
 import { dizer } from "./Recado";
 
 function Ideia({
@@ -65,6 +66,14 @@ function Ideia({
     </li>
   );
 }
+
+const alvo = (s: SugestaoIg) => ({
+  id: s.id,
+  titulo: "Sugestão de roteiros para o Instagram",
+  estado: s.estado,
+  agente: "instagram",
+  projeto: null,
+});
 
 type Props = {
   sugestao: SugestaoIg | null;
@@ -147,6 +156,9 @@ export default function PainelSugestoes({ sugestao, aoPedir, aoDevolver, aoMudar
               <p className="secundario">Pode levar alguns minutos. O resultado aparece aqui sozinho.</p>
             </>
           )}
+          <div className="acoes ig-sug-acoes">
+            <ParaEExcluir t={alvo(sugestao)} aoMudar={() => aoMudar()} simples />
+          </div>
           {sugestao.estado === "FALHOU" && sugestao.erro && (
             <p role="alert" className="erro-form">
               {sugestao.erro}
@@ -185,6 +197,7 @@ export default function PainelSugestoes({ sugestao, aoPedir, aoDevolver, aoMudar
             <button type="button" className="botao-claro" disabled={enviando} onClick={aoDevolver}>
               Devolver com comentário
             </button>
+            <ParaEExcluir t={alvo(sugestao)} aoMudar={() => aoMudar()} simples />
           </div>
         </div>
       )}

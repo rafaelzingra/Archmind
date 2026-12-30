@@ -330,3 +330,19 @@ As Features 011 a 016 foram feitas juntas, por pedido do dono em 28/12/2026: os 
   - Os números entram na estrutura da 032, com a origem da conta. O que ela digitou à mão não é apagado. O histórico fica salvo no computador, porque a Meta guarda só parte dele.
   - Desconectar apaga o token e mantém o histórico.
 - **Interface:** protótipo, tela "Instagram", em `docs/prototipo/fonte/`, com a situação da conexão junto do título. No celular também.
+
+### Feature 038 - Parar agente e excluir trabalho
+
+- **Problema:** depois de pedir um trabalho, ela não consegue parar o agente nem tirar da lista um pedido errado ou repetido.
+- **Resultado esperado:** no Estúdio, um trabalho na fila ou em andamento tem "Parar", e o agente para em poucos segundos. O trabalho fica como "Parado", com "Tentar de novo" e "Excluir". Todo trabalho que não está em andamento pode ser excluído, com confirmação, e some da lista, do projeto, dos contadores e do que os outros agentes recebem.
+- **Fora de escopo:** pausar e continuar do mesmo ponto; recuperar trabalho excluído; excluir vários de uma vez.
+- **Depende de:** 011, 037, 039, 041, 042, 019.
+- **Decisões tomadas:**
+  - Parar encerra de verdade o Claude no computador, com tudo o que ele abriu, para não gastar limite à toa. O que já estava pronto pela metade é descartado, e as rodadas anteriores ficam.
+  - Resultado que chega depois de parar ou excluir é ignorado.
+  - Parar não chama o próximo agente nem é tratado como falha nos avisos.
+  - Trabalho em andamento precisa ser parado antes de excluir. A tela oferece "Parar e excluir" em um passo só.
+  - O PDF de uma entrega aprovada continua em Arquivos, porque já faz parte do projeto. A confirmação avisa isso. O servidor não recria o PDF nem quebra por causa do trabalho excluído.
+  - Excluir um trabalho não apaga os que nasceram dele.
+- **Como conferir:** além dos testes, parar um agente real com o `ligar.mjs` e ver que nenhum processo do Claude daquele trabalho ficou aberto. No Windows também.
+- **Interface:** sem protótipo. Ações discretas na tela do trabalho e na lista. No celular também.

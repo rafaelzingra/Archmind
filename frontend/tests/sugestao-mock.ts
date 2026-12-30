@@ -9,7 +9,7 @@ export type Cena = { quando: string; texto: string }
 export type Ideia = { n: number; titulo: string; formato: string; motivo: string; cenas: Cena[] }
 export type Sug = {
   id: string
-  estado: 'ANDANDO' | 'PRONTO' | 'DEVOLVIDO' | 'FALHOU'
+  estado: 'ANDANDO' | 'PRONTO' | 'DEVOLVIDO' | 'FALHOU' | 'PARADO'
   passo: string | null
   erro: string | null
   rodada: number
@@ -69,11 +69,13 @@ export type Estado = {
   pedidos: { assunto?: string }[]
   aprovados: number[][]
   devolvidos: string[]
+  parados: string[]
+  excluidos: string[]
   outro409: boolean
 }
 
 export async function preparar(page: Page, inicial: { usuario?: typeof TITULAR; sugestao?: Sug | null } = {}) {
-  const e: Estado = { sugestao: inicial.sugestao ?? null, roteiros: [], pedidos: [], aprovados: [], devolvidos: [], outro409: false }
+  const e: Estado = { sugestao: inicial.sugestao ?? null, roteiros: [], pedidos: [], aprovados: [], devolvidos: [], parados: [], excluidos: [], outro409: false }
   await page.clock.setFixedTime(AGORA)
   await page.route('**/api/sessao', (route) => route.fulfill({ status: 200, json: inicial.usuario ?? TITULAR }))
   await page.route('**/api/instagram', (route) =>
@@ -111,6 +113,17 @@ export async function preparar(page: Page, inicial: { usuario?: typeof TITULAR; 
     e.devolvidos.push(comentario)
     e.sugestao = sugestao('DEVOLVIDO', { rodada: 2, passo: null })
     return route.fulfill({ status: 200, json: e.sugestao })
+  })
+  await page.route('**/api/estudio/trabalhos/*/parar', (route) => {
+    e.parados.push(route.request().url().split('/').at(-2) ?? '')
+    if (e.sugestao) e.sugestao = sugestao('PARADO', { passo: null })
+    return route.fulfill({ status: 200, json: { id: e.sugestao?.id, estado: 'PARADO' } })
+  })
+  await page.route('**/api/estudio/trabalhos/*', (route) => {
+    if (route.request().method() !== 'DELETE') return route.fallback()
+    e.excluidos.push(route.request().url().split('/').at(-1) ?? '')
+    e.sugestao = null
+    return route.fulfill({ status: 204 })
   })
   return e
 }

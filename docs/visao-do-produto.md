@@ -103,7 +103,7 @@ O sistema roda só no computador, com Docker. A publicação na AWS (010) foi ca
 | 035 | Arrastar o horário na Agenda | ✅ Concluída | PR #66. Pedido direto do dono |
 | 036 | Agentes com acesso a todas as entregas | ✅ Concluída | Pedido direto do dono |
 | 037 | Sequência dos agentes | ✅ Concluída | Pedido direto do dono |
-| 038 | Parar agente e excluir trabalho | ⬜ | Pedido do dono em 29/12/2026 |
+| 038 | Parar agente e excluir trabalho | ✅ Concluída | PR #86. |
 | 039 | Entrega aprovada em Arquivos | ✅ Concluída | Pedido direto do dono |
 | 040 | 3D navegável do ambiente | ✅ Concluída | Pedido direto do dono |
 | 041 | Ambiente atual e propostas | ✅ Concluída | PR #76. |
@@ -125,22 +125,6 @@ Pedido do dono em 28/12/2026: o sistema funciona igual ao protótipo, "sem tirar
 - **Dados existentes** continuam funcionando. Campo novo é opcional para registro antigo.
 - **Estúdio:** a tela, o item de menu com contador, a aba "Agentes" do projeto e os avisos de agentes já estão na `develop` (Features 011 a 016). Mantenha tudo isso ao refazer menu, projeto e painel. A única mudança permitida é a posição no menu.
 - **Reaproveitar:** `Janela.tsx` (janela com Esc, clique fora e foco) e `Recado.tsx` (aviso curto no rodapé) já existem. Não crie outros.
-
-### Feature 038 - Parar agente e excluir trabalho
-
-- **Problema:** depois de pedir um trabalho, ela não consegue parar o agente nem tirar da lista um pedido errado ou repetido.
-- **Resultado esperado:** no Estúdio, um trabalho na fila ou em andamento tem "Parar", e o agente para em poucos segundos. O trabalho fica como "Parado", com "Tentar de novo" e "Excluir". Todo trabalho que não está em andamento pode ser excluído, com confirmação, e some da lista, do projeto, dos contadores e do que os outros agentes recebem.
-- **Fora de escopo:** pausar e continuar do mesmo ponto; recuperar trabalho excluído; excluir vários de uma vez.
-- **Depende de:** 011, 037, 039, 041, 042, 019.
-- **Decisões tomadas:**
-  - Parar encerra de verdade o Claude no computador, com tudo o que ele abriu, para não gastar limite à toa. O que já estava pronto pela metade é descartado, e as rodadas anteriores ficam.
-  - Resultado que chega depois de parar ou excluir é ignorado.
-  - Parar não chama o próximo agente nem é tratado como falha nos avisos.
-  - Trabalho em andamento precisa ser parado antes de excluir. A tela oferece "Parar e excluir" em um passo só.
-  - O PDF de uma entrega aprovada continua em Arquivos, porque já faz parte do projeto. A confirmação avisa isso. O servidor não recria o PDF nem quebra por causa do trabalho excluído.
-  - Excluir um trabalho não apaga os que nasceram dele.
-- **Como conferir:** além dos testes, parar um agente real com o `ligar.mjs` e ver que nenhum processo do Claude daquele trabalho ficou aberto. No Windows também.
-- **Interface:** sem protótipo. Ações discretas na tela do trabalho e na lista. No celular também.
 
 ## Depois
 

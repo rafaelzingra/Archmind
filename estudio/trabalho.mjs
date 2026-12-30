@@ -12,7 +12,7 @@ export function nomeSeguro(nome, usados) {
   return final
 }
 
-const SITUACAO = { APROVADO: 'aprovada por ela', PRONTO: 'ainda não conferida por ela' }
+const SITUACAO = { APROVADO: 'aprovada por ela', PRONTO: 'ainda não conferida por ela', PARADO: 'ainda não conferida por ela' }
 
 /** Entregas dos outros trabalhos do projeto, como arquivos da pasta entregas/, com o desenho também em SVG. */
 export function prepararEntregas(entregas) {

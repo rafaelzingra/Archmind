@@ -107,7 +107,7 @@ public class ArquivoController {
         jdbc.query(
                 """
                 select v.arquivo_id, v.numero, v.tamanho, v.extensao, v.criado_em, u.id as u_id, u.nome as u_nome,
-                       t.agente
+                       coalesce(t.agente, v.entrega_agente) as agente
                 from arquivo_versao v
                 join arquivo a on a.id = v.arquivo_id
                 join usuario u on u.id = v.enviado_por
