@@ -40,3 +40,7 @@ Status: respondido · rodada 2
 Status: PASS · etapa: solutions-plan-tasks · commit: ab84f45
 
 Achado da rodada 2 resolvido (`GuardaArquivos.guardar`/`EntregaEmArquivo` gravam `entrega_agente`; testes pelo fluxo normal). Sem achados novos.
+
+## Conferência com o Claude real (T005)
+
+**Pendente.** Não feita no modo autônomo (sem sessão do Claude logada e sem o sistema no ar para parar um trabalho pela tela). Os testes automáticos com processo neto e navegador falso (`estudio/processos.test.mjs`, `estudio/ligar.test.mjs`) passam no Windows. Conferir à mão: `node estudio/ligar.mjs`, pedir um trabalho, parar pela tela e ver em `Get-CimInstance Win32_Process` que nenhum `claude` nem navegador do trabalho ficou aberto. Pela C1 o merge não espera por isso.
