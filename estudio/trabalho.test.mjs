@@ -197,3 +197,20 @@ test('o cena.md ensina tudo o que o palco oferece', () => {
   const nomes = kit.split(/[,\s]+/).map((n) => n.replace(/:.*/, '')).filter((n) => n && !['posicionarSol', 'cena'].includes(n))
   for (const n of nomes) assert.match(guia, new RegExp(`\\b${n}\\b`), n)
 })
+
+test('o caderno do resultado vem só do programa: o que o agente escreve em `caderno` é descartado', () => {
+  const doAgente = { resumo: 'x', caderno: { paginas: 99, pranchas: [], total: 'inventado' } }
+  assert.equal(vincularArquivos(doAgente, []).caderno, undefined)
+  assert.deepEqual(verificar(doAgente), [])
+  const real = { paginas: 3, pranchas: [{ tipo: 'capa', titulo: 'Capa' }], total: 'R$ 10' }
+  assert.deepEqual(vincularArquivos(doAgente, [], null, real).caderno, real)
+})
+
+test('a tela mostra "Montando o caderno" e o pedido lista o caderno.html só para o executivo', () => {
+  const evento = (name, file_path) => ({ type: 'assistant', message: { content: [{ type: 'tool_use', name, input: { file_path } }] } })
+  assert.equal(passoDoEvento(evento('Write', 'C:\\t\\caderno.html')), 'Montando o caderno')
+  assert.equal(passoDoEvento(evento('Read', '/t/caderno-paginas/01.png')), 'Conferindo o caderno')
+  const t = { pedido: 'Executivo', projeto: { nome: 'Casa', etapa: 'EXECUTIVO', areaM2: 79, prazo: null }, rodada: 1 }
+  assert.match(montarPedido({ ...t, agente: 'projeto-executivo' }, []), /## O que entregar[\s\S]*caderno\.html/)
+  assert.doesNotMatch(montarPedido({ ...t, agente: 'design-3d' }, []), /caderno\.html/)
+})

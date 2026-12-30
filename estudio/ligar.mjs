@@ -3,9 +3,10 @@
 // O sistema roda no Docker e não alcança o Claude do computador, por isso é este programa que busca os pedidos.
 import { spawn, spawnSync } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { createInterface } from 'node:readline'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { gerarCaderno, lerCaderno } from './caderno.mjs'
 import { acharNavegador, fotografar } from './fotos.mjs'
 import {
   FOTOS_MAXIMO_BYTES,
@@ -55,6 +56,15 @@ async function chamar(caminho, corpo) {
     headers: { 'X-Estudio-Token': token, ...(corpo === undefined ? {} : { 'Content-Type': 'application/json' }) },
     body: corpo === undefined ? undefined : JSON.stringify(corpo),
     signal: AbortSignal.timeout(60_000),
+  })
+}
+
+async function enviarCaderno(id, vez, pdf) {
+  return fetch(`${servidor}/api/ponte/trabalhos/${id}/caderno?vez=${encodeURIComponent(vez)}`, {
+    method: 'POST',
+    headers: { 'X-Estudio-Token': token, 'Content-Type': 'application/pdf' },
+    body: pdf,
+    signal: AbortSignal.timeout(120_000),
   })
 }
 
@@ -157,6 +167,32 @@ const mensagemDasFotos = ({ nomes, avisos }) =>
     'Olhe como a arquiteta olharia, com exigência: medida e lugar errados, móvel que parece caixa, peça que flutua ou atravessa, vista tapada, luz ou cor ruim, o que ela pediu e não aparece. Corrija a cena.js. Se mudar algo que o resultado.json descreve, corrija nele também. Se estiver bom, não mude nada.',
   ].join('\n')
 
+/** Monta o caderno.html da pasta, confere e gera o PDF. Sem navegador não há caderno: o trabalho falha com a frase clara. */
+async function verCaderno(pasta, t) {
+  const navegador = acharNavegador(env)
+  if (!navegador) throw new Error('Não achei o Edge nem o Chrome neste computador, e o caderno precisa de um deles para virar PDF. Instale um dos dois e peça de novo.')
+  const r = await gerarCaderno(pasta, navegador, { projeto: t.projeto.nome })
+  if (r.erros.length > 0) return { erros: r.erros.map((e) => `No caderno: ${e}`) }
+  return {
+    erros: [],
+    avisos: r.avisos,
+    paginas: r.paginas,
+    pranchas: r.pranchas,
+    total: r.total,
+    imagens: r.imagens.map((i) => `caderno-paginas/${basename(i)}`),
+    pdf: readFileSync(r.pdf),
+  }
+}
+
+/** Mesmo formato da mensagem das fotos do 3D. */
+export const mensagemDoCaderno = ({ imagens, avisos }) =>
+  [
+    'O seu caderno montou. Agora veja como ele ficou: abra todas as páginas, uma a uma, e confira o caderno.html.',
+    ...imagens.map((n) => `- ${n}`),
+    ...(avisos.length > 0 ? ['A conferência automática avisou:', ...avisos.map((a) => `- ${a}`)] : []),
+    'Olhe como a arquiteta olharia, com exigência: texto cortado ou colado, cota sobreposta, desenho fora de escala, página vazia ou apertada, medida que não bate com o 3D, produto sem código ou link. Corrija o caderno.html. Se estiver bom, não mude nada.',
+  ].join('\n')
+
 const lerSeExiste = (arquivo) => (existsSync(arquivo) ? readFileSync(arquivo, 'utf8').replace(/^\uFEFF/, '') : null)
 
 function lerResultado(pasta) {
@@ -212,9 +248,10 @@ async function trabalhar(t) {
     writeFileSync(join(pasta, 'pedido.md'), montarPedido(t, arquivos, entregas))
 
     copyFileSync(join(aqui, 'cena.md'), join(pasta, 'cena.md'))
+    if (t.agente === 'projeto-executivo') copyFileSync(join(aqui, 'caderno.md'), join(pasta, 'caderno.md'))
     if ((t.comentario || t.fasePedida) && t.anterior?.cena) writeFileSync(join(pasta, 'cena.js'), t.anterior.cena.codigo)
 
-    let mensagem = 'Leia o pedido.md desta pasta e faça o trabalho. Entregue o arquivo resultado.json e, se o trabalho tiver 3D, também o cena.js.'
+    let mensagem = 'Leia o pedido.md desta pasta e faça o trabalho. Entregue o arquivo resultado.json e, se o trabalho tiver 3D, também o cena.js.' + (t.agente === 'projeto-executivo' ? ' O projeto executivo também leva o caderno.html: o caderno.md ensina a escrever.' : '')
     let boa = null // última entrega que passou em tudo
     let consertos = 0
     let olhadas = 0
@@ -224,6 +261,8 @@ async function trabalhar(t) {
       const { resultado, erros } = lerResultado(pasta)
       const cena = lerSeExiste(join(pasta, 'cena.js'))
       if (cena !== null) erros.push(...verificarCena(cena))
+      const html = lerSeExiste(join(pasta, 'caderno.html'))
+      if (html !== null) erros.push(...(t.agente === 'projeto-executivo' ? lerCaderno(html).erros : ['O caderno.html só vale no agente de projeto executivo. Apague-o.']))
       if (erros.length === 0) erros.push(...verificarFase(resultado, t, cena !== null))
       let fotos = null
       if (erros.length === 0 && cena !== null && cena !== boa?.cena) {
@@ -233,11 +272,25 @@ async function trabalhar(t) {
       }
       const versoes = cena === boa?.cena ? boa?.versoes : fotos?.versoes
       if (erros.length === 0) erros.push(...verificarVersoes(resultado, versoes, t))
+      // A ordem é cena, fotos, caderno: o caderno usa as fotos novas e só segue se a cena montou
+      let caderno = null
+      if (erros.length === 0 && html !== null && html !== boa?.html) {
+        andar('Montando o caderno')
+        caderno = await verCaderno(pasta, t)
+        erros.push(...caderno.erros)
+      }
       if (erros.length === 0) {
-        boa = { resultado, cena, versoes, fotos: cena === boa?.cena ? boa?.fotos : fotos?.fotos }
-        if (!fim.ok || !fotos || olhadas === OLHADAS) break
+        boa = {
+          resultado,
+          cena,
+          versoes,
+          fotos: cena === boa?.cena ? boa?.fotos : fotos?.fotos,
+          html,
+          caderno: html === null ? null : (caderno ?? boa?.caderno),
+        }
+        if (!fim.ok || (!fotos && !caderno) || olhadas === OLHADAS) break
         olhadas++
-        mensagem = mensagemDasFotos(fotos)
+        mensagem = [fotos && mensagemDasFotos(fotos), caderno && mensagemDoCaderno(caderno)].filter(Boolean).join('\n\n')
         continue
       }
       if (!fim.ok || consertos === CONSERTOS) {
@@ -251,7 +304,14 @@ async function trabalhar(t) {
     }
     if (perdido) return dizer('Trabalho cancelado ou assumido por outro computador')
 
-    const r = await chamar(`/trabalhos/${t.id}/resultado`, { vez: t.vez, resultado: vincularArquivos(boa.resultado, arquivos, boa.cena && { codigo: boa.cena, versoes: boa.versoes ?? [], fotos: boa.fotos ?? [] }) })
+    // O PDF vai primeiro: o sistema só aceita `caderno` no resultado se ele já chegou
+    let resumoDoCaderno = null
+    if (boa.caderno) {
+      const e = await enviarCaderno(t.id, t.vez, boa.caderno.pdf)
+      if (!e.ok) throw new Error('O sistema recusou o PDF do caderno')
+      resumoDoCaderno = { paginas: boa.caderno.paginas, pranchas: boa.caderno.pranchas, total: boa.caderno.total }
+    }
+    const r = await chamar(`/trabalhos/${t.id}/resultado`, { vez: t.vez, resultado: vincularArquivos(boa.resultado, arquivos, boa.cena && { codigo: boa.cena, versoes: boa.versoes ?? [], fotos: boa.fotos ?? [] }, resumoDoCaderno) })
     if (!r.ok) throw new Error('O sistema recusou a entrega do agente')
     dizer(`${t.agenteNome} terminou. Confira na tela Estúdio.`)
     rmSync(pasta, { recursive: true, force: true })
@@ -267,7 +327,7 @@ async function trabalhar(t) {
 /** Muda quando uma atualização do Archmind troca este programa. */
 function versaoDoPrograma() {
   try {
-    return ['ligar.mjs', 'trabalho.mjs', 'fotos.mjs'].map((f) => readFileSync(join(aqui, f), 'utf8')).join('\0')
+    return ['ligar.mjs', 'trabalho.mjs', 'fotos.mjs', 'caderno.mjs'].map((f) => readFileSync(join(aqui, f), 'utf8')).join('\0')
   } catch {
     return null // atualização no meio da troca dos arquivos
   }
