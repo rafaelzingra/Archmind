@@ -6,7 +6,7 @@ Feitas na `feat/019-instagram-ideias-e-roteiros`, criada a partir da `spec/019-i
 - [x] T002 [US1, US2, US3] **Endpoints do Instagram e da ponte**: `sugestao` no `GET`, pedir, aprovar, devolver, `escritorio` e `proibidos` na ponte, validação do `resultado` de `roteiros`; `InstagramSugestaoTest` passando ([Solutions](solutions.md))
 - [x] T003 [US3] **Agente e `ligar.mjs`**: `instagram.md`, `estudio/CLAUDE.md`, `montarPedido` e `verificar` sem projeto e com `roteiros`/`proibidos`, `testar.mjs` com pedido sem projeto; testes de unidade passando ([Solutions](solutions.md))
 - [x] T004 [US1, US2] **Painel "Roteiros sugeridos"**: botão, janela do assunto, estados, ideias abertas, escolha, aprovar e devolver, marca "Sugestão do agente", `projeto: null` no Estúdio, aviso de `Trabalho.tsx` para titular e equipe e agente fora de "Pedir trabalho"; prints de computador e celular e teste Playwright ([Solutions](solutions.md))
-- [ ] T005 [US1 a US3] **Teste real com o Claude**: `node estudio/testar.mjs` com dados inventados, com e sem números; instruções corrigidas até as ideias saírem específicas, sem dado de cliente e sem desempenho inventado (C5)
+- [x] T005 [US1 a US3] **Teste real com o Claude**: `node estudio/testar.mjs` com dados inventados, com e sem números; instruções corrigidas até as ideias saírem específicas, sem dado de cliente e sem desempenho inventado (C5)
 
 ## Ordem
 
