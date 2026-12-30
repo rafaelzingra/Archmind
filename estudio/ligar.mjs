@@ -26,8 +26,10 @@ const aqui = dirname(fileURLToPath(import.meta.url))
 const windows = process.platform === 'win32'
 const ESPERA_MS = 3000
 const SINAL_MS = 20_000
-const LIMITE_MS = 45 * 60_000
+const LIMITE_MS = 75 * 60_000
 const CONSERTOS = 2
+/** O caderno tem muitas páginas para acertar de uma vez. */
+const CONSERTOS_DO_CADERNO = 5
 /** Quantas vezes o agente olha as fotos do próprio 3D e melhora, antes de entregar. */
 const OLHADAS = 2
 /** O sistema recusa a entrega acima de 8 MB, com a cena e o resto do resultado. */
@@ -294,7 +296,7 @@ async function trabalhar(t) {
         mensagem = [fotos && mensagemDasFotos(fotos), caderno && mensagemDoCaderno(caderno)].filter(Boolean).join('\n\n')
         continue
       }
-      if (!fim.ok || consertos === CONSERTOS) {
+      if (!fim.ok || consertos === (html === null ? CONSERTOS : CONSERTOS_DO_CADERNO)) {
         // Uma melhoria que não deu certo não joga fora a entrega que já estava boa
         if (boa) break
         throw new Error(fim.ok ? 'O agente não conseguiu montar a entrega' : fim.detalhe || 'O Claude parou antes de terminar')

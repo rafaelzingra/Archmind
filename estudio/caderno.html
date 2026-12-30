@@ -217,8 +217,11 @@ a { color: var(--destaque) }
     })
     folhas.forEach((f, i) => {
       const corpo = f.querySelector(':scope > .corpo')
+      const [alto, largo] = [corpo.scrollHeight - corpo.clientHeight, corpo.scrollWidth - corpo.clientWidth].map((px) => Math.ceil((px * 25.4) / 96))
       if (corpo.scrollHeight > corpo.clientHeight + 1 || corpo.scrollWidth > corpo.clientWidth + 1) {
-        erros.push(`${rotulo(f, i)} passa da área útil: tire conteúdo, diminua ou divida em outra prancha.`)
+        const quanto = [alto > 0 && `${alto} mm na altura`, largo > 0 && `${largo} mm na largura`].filter(Boolean).join(' e ')
+        const desenhos = [...corpo.querySelectorAll('svg[data-escala]')].map((v) => `${v.dataset.escala} com ${Math.round(parseFloat(v.style.width))} x ${Math.round(parseFloat(v.style.height))} mm`)
+        erros.push(`${rotulo(f, i)} passa da área útil em ${quanto}. Ela tem ${Math.round((corpo.clientWidth * 25.4) / 96)} x ${Math.round((corpo.clientHeight * 25.4) / 96)} mm${desenhos.length ? `, e os desenhos medem: ${desenhos.join('; ')}` : ''}. Tire conteúdo, use uma escala menor ou divida em outra prancha.`)
       }
       if (corpo.innerText.trim() === '' && !corpo.querySelector('img, svg')) {
         erros.push(`${rotulo(f, i)} está vazia: tire a prancha ou ponha o conteúdo.`)
