@@ -1,6 +1,6 @@
 # ADR-002 - Hospedagem de baixo custo
 
-**Status:** Proposta (o dono confirma antes da primeira publicação)
+**Status:** Cancelada pelo dono em 30/12/2026. O sistema roda só no computador, com Docker
 
 ## Contexto
 

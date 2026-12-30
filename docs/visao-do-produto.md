@@ -56,9 +56,9 @@ São quatro fases. Cada uma já é útil sem a seguinte:
 1. **Escritório em ordem** (001 a 009): a gestão do dia a dia. É a primeira entrega.
 2. **Estúdio de agentes** (011 a 016): o desenvolvimento de projetos com IA.
 3. **Igual ao protótipo** (024 a 033): o funcionamento de cada tela como a arquiteta aprovou. Pode andar junto com a fase 2.
-4. **Publicação e conexões** (010 e 017 a 019): o sistema na internet, nota fiscal e Instagram.
+4. **Conexões** (017 a 019 e 022): nota fiscal, Instagram e formulário do Google, a partir do computador.
 
-A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/2026. Até lá, o sistema roda no computador, com Docker.
+O sistema roda só no computador, com Docker. A publicação na AWS (010) foi cancelada pelo dono em 30/12/2026.
 
 ## Status das features
 
@@ -81,7 +81,7 @@ A publicação na AWS (010) fica para mais tarde, por decisão do dono em 28/12/
 | 014 | Agente de marcenaria | ♻️ Substituída | PR #32. Passou a fazer parte do agente de design 3D (036) |
 | 015 | Agente de projeto executivo | ✅ Concluída | PR #32. |
 | 016 | Agente de design 3D | ✅ Concluída | PR #32. |
-| 010 | Publicação em produção | ⬜ | Adiada pelo dono. Precisa de aprovação do custo |
+| 010 | Publicação em produção | ⛔ Cancelada | Decisão do dono em 30/12/2026: o sistema roda só no computador |
 | 017 | Emissão de nota fiscal | ⬜ | Precisa de dados fiscais e do município |
 | 018 | Instagram: conta e estatísticas | ⬜ | Precisa de conta profissional |
 | 019 | Instagram: ideias e roteiros | ⬜ | |
@@ -177,22 +177,23 @@ Uma linha por feature. O bloco completo é escrito quando ela se aproximar.
 
 | Feature | Resultado esperado | Depende de |
 |---|---|---|
-| 010 Publicação em produção | Usar o sistema pela internet, com backup diário e alerta de custo | 009 |
 | 022 Pedidos do formulário do Google | O pedido feito no formulário que o escritório já usa aparece sozinho em Cotações, sem duplicar | 007 |
 | 020 Corrigir cadastros | Editar e arquivar projetos e clientes, e voltar a etapa de um projeto **(suposição)** | 003 |
 | 021 Gerir a equipe | Tirar o acesso de alguém, trocar o papel e recuperar a senha **(suposição)** | 002 |
-| 017 Emissão de nota fiscal | Emitir a nota de serviço a partir de uma parcela recebida e guardar o PDF e o XML | 008, 010 |
-| 018 Instagram: conta e estatísticas | Conectar a conta e ver alcance, seguidores e desempenho das publicações | 010 |
+| 017 Emissão de nota fiscal | Emitir a nota de serviço a partir de uma parcela recebida e guardar o PDF e o XML | 008, 031 |
+| 018 Instagram: conta e estatísticas | Conectar a conta e ver alcance, seguidores e desempenho das publicações, com o histórico salvo no computador | 032 |
 | 019 Instagram: ideias e roteiros | Receber sugestões de pauta e roteiros baseados nos números e nos projetos, para aprovar | 011, 018 |
 | 034 Agentes dentro do Docker | Os agentes do Estúdio funcionam sem o `Archmind.cmd` aberto: ela só abre o Archmind no navegador | 011 |
 | 038 Parar agente e excluir trabalho | No Estúdio, parar um agente que está trabalhando e excluir um trabalho pedido, com confirmação. Parar não apaga o trabalho nem chama o próximo agente. Excluir some com o trabalho e as entregas dele, também para os outros agentes; falta decidir se o PDF dela em Arquivos some junto **(suposição)** | 011, 037, 039 |
 
 ## Limites externos conhecidos
 
-Conferidos em 28/12/2026. Rever antes de escrever a spec de cada feature.
+Conferidos em 28/12/2026, e o uso sem publicar em 30/12/2026. Rever antes de escrever a spec de cada feature.
 
 - **Instagram (018):** as estatísticas só existem para conta profissional. Parte delas não aparece com menos de 100 seguidores, e as da conta ficam guardadas por até 90 dias, então o histórico precisa ser salvo no Archmind. Atender só contas próprias ou administradas, adicionadas ao aplicativo, usa o acesso padrão; atender contas de terceiros exige acesso avançado da Meta. [Documentação](https://developers.facebook.com/documentation/instagram-platform/insights.md)
-- **Nota fiscal (017):** para empresas do Simples Nacional, a emissão no padrão nacional é obrigatória desde 01/09/2026, segundo a [Omie](https://www.omie.com.br/blog/nfse-padrao-nacional-simples-nacional-prazos-2026/). Falta confirmar com o contador o regime do escritório, a regra do município e se é preciso certificado digital.
+  - **Sem publicar:** o token da própria conta é gerado no painel de aplicativos da Meta e vale 60 dias, então não depende de site na internet. Os números só são buscados com o Archmind ligado. [Documentação](https://developers.facebook.com/documentation/instagram-platform/instagram-api-with-instagram-login/get-started)
+- **Nota fiscal (017):** para empresas do Simples Nacional, a emissão no padrão nacional é obrigatória desde 01/09/2026, segundo a [Omie](https://www.omie.com.br/blog/nfse-padrao-nacional-simples-nacional-prazos-2026/). Falta confirmar com o contador o regime do escritório, a regra do município e qual certificado digital é preciso.
+  - **Sem publicar:** no padrão nacional, o próprio Archmind envia o pedido e recebe a nota na mesma resposta, então não depende de site na internet. [Manual da API](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual/manual-contribuintes-emissor-publico-api-sistema-nacional-nfs-e-v1-2-out2025.pdf/@@download/file)
 - **Agentes dentro do Docker (034):** a ponte (`estudio/ligar.mjs`) vira um serviço do `docker-compose.yml`, com o Claude Code instalado na imagem e acesso só ao servidor.
   - **Credencial:** um token de `claude setup-token`, que vale um ano e usa o limite do plano, ou uma chave de API, cobrada à parte. Fica no `.env` do computador, nunca no repositório nem na tela. [Documentação](https://code.claude.com/docs/en/authentication)
   - **Cada pessoa com a sua:** os [termos da Anthropic](https://www.anthropic.com/legal/consumer-terms) não permitem dividir a conta nem a credencial. O token do dono serve para o uso dele. Para a arquiteta usar, precisa ser o token do plano dela ou uma chave de API da Console, criada para o escritório.

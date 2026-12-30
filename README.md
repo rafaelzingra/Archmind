@@ -145,9 +145,9 @@ flowchart LR
 | Servidor | Java 21, Spring Boot 4 e Spring JDBC |
 | Banco | PostgreSQL, com migrations Flyway |
 | Testes | JUnit, Testcontainers e Playwright |
-| Infraestrutura | AWS sem servidor ligado o tempo todo, com Terraform e GitHub Actions |
+| Onde roda | No computador, com Docker |
 
-Por enquanto, o sistema roda só no computador: a [publicação na AWS](docs/deploy.md) fica para uma etapa posterior.
+O sistema roda só no computador. A [publicação na AWS](docs/deploy.md) foi cancelada e está desligada.
 
 **Privacidade:** cada escritório só acessa os próprios dados, e só quem é titular vê financeiro, notas fiscais e Instagram. A regra completa e os motivos de cada escolha estão em [arquitetura](docs/arquitetura.md).
 
@@ -158,11 +158,11 @@ Por enquanto, o sistema roda só no computador: a [publicação na AWS](docs/dep
 | [`frontend/`](frontend) | A tela e os testes Playwright |
 | [`backend/`](backend) | O servidor, as migrations e os testes |
 | [`estudio/`](estudio) | Os agentes da arquiteta e o programa que os liga à tela |
-| [`infra/`](infra) | Terraform da AWS |
+| [`infra/`](infra) | Terraform da AWS, sem uso |
 | [`specs/`](specs) | Os documentos de cada feature |
 | [`docs/`](docs) | Produto, arquitetura, telas e deploy |
 | [`metodo/`](metodo/README.md) | O método de trabalho, igual em todos os projetos |
-| [`scripts/`](scripts) | Apoio ao deploy |
+| [`scripts/`](scripts) | Apoio ao deploy, sem uso |
 
 ## 🧭 Como é construído
 
@@ -188,5 +188,4 @@ O método vem do [Omphalos](https://github.com/rafaelzingra/omphalos), o reposit
 | O que já foi entregue | [Features concluídas](docs/visao-concluidas.md) |
 | Como o sistema é feito e por quê | [Arquitetura](docs/arquitetura.md) e [decisões](docs/adr) |
 | Como as telas devem ser | [Regras de tela](docs/regras-de-tela.md) |
-| Como o sistema é publicado | [Deploy na AWS](docs/deploy.md) |
 | Como o trabalho é feito | [Método](metodo/README.md) |
