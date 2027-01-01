@@ -109,6 +109,8 @@ O sistema roda só no computador, com Docker. A publicação na AWS (010) foi ca
 | 041 | Ambiente atual e propostas | ✅ Concluída | PR #76. |
 | 042 | Caderno executivo em PDF | ✅ Concluída | PR #78. |
 | 043 | Cópia semanal do banco | ⬜ | Decisão do dono em 30/12/2026: só quando o uso real começar. Hoje os dados são de teste |
+| 044 | Conversar com o agente antes do trabalho | ⬜ | Pedido do dono em 01/01/2027 |
+| 045 | Foto de capa do projeto | ⬜ | Pedido do dono em 01/01/2027 |
 
 ## Próximas features
 
@@ -137,6 +139,8 @@ Uma linha por feature. O bloco completo é escrito quando ela se aproximar.
 | 017 Emissão de nota fiscal | Emitir a nota de serviço a partir de uma parcela recebida e guardar o PDF e o XML | 008, 031 |
 | 034 Agentes dentro do Docker | Os agentes do Estúdio funcionam sem o `Archmind.cmd` aberto: ela só abre o Archmind no navegador | 011 |
 | 043 Cópia semanal do banco | Uma vez por semana, o computador copia sozinho o banco e os arquivos dos projetos, avisa se falhar e sabe restaurar. Os arquivos entram porque ficam fora do banco **(suposição)** | 004 |
+| 044 Conversar com o agente antes do trabalho | Antes de o agente começar, ela conversa com ele no Estúdio: ele lê o que já existe no projeto, tira as dúvidas e mostra em texto o que entendeu. O trabalho só começa quando ela manda, e a conversa vira o pedido. O motivo é não gastar tokens nem esperar um 3D prévio só para confirmar a ideia, então a spec revê a etapa "ambiente atual" da 041: com tudo confirmado na conversa, o agente vai direto ao 3D final. Vale para todos os agentes, e ela pode pular a conversa **(suposição)** | 011, 041 |
+| 045 Foto de capa do projeto | Ela envia uma foto de capa pelo próprio projeto, troca e remove. Hoje a capa só pode ser escolhida entre as imagens que já estão em Arquivos. Sem capa, o projeto mostra uma foto padrão, no lugar do desenho de planta de hoje **(suposição)** | 004, 025 |
 
 ## Limites externos conhecidos
 
