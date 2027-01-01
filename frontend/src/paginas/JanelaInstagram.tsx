@@ -17,6 +17,8 @@ export type Pedido =
   | { tipo: 'semana' }
   | { tipo: 'publicacao' }
   | { tipo: 'roteiro' }
+  | { tipo: 'sugerir'; assunto: string }
+  | { tipo: 'devolver-sugestao'; id: string }
   | { tipo: 'apagar-publicacao'; item: PublicacaoIg }
   | { tipo: 'apagar-roteiro'; item: RoteiroIg }
 
@@ -119,6 +121,11 @@ function FormSemana({ dados, aoSalvo, aoFechar }: Pick<Props, 'dados' | 'aoSalvo
           ))}
         </select>
       </div>
+      {dados.conexao?.situacao === 'CONECTADA' && (
+        <p className="secundario ig-aviso-meta">
+          Com a conta conectada, valem os números da Meta; o que você digitar só aparece onde a Meta não trouxe.
+        </p>
+      )}
       {campo('visualizacoes', 'Visualizações')}
       {campo('seguidores', 'Seguidores')}
       {campo('interacoes', 'Interações')}
@@ -332,6 +339,96 @@ function Apagar({
   )
 }
 
+function FormSugerir({ assunto: inicial, aoSalvo, aoFechar }: { assunto: string } & Pick<Props, 'aoSalvo' | 'aoFechar'>) {
+  const [assunto, setAssunto] = useState(inicial)
+  const [erro, setErro] = useState('')
+  const [enviando, setEnviando] = useState(false)
+
+  async function enviar(e: FormEvent) {
+    e.preventDefault()
+    if (assunto.trim().length > 300) return setErro('Escreva até 300 caracteres')
+    setErro('')
+    setEnviando(true)
+    const r = await chamar('/api/instagram/sugestoes', 'POST', { assunto: assunto.trim() })
+    setEnviando(false)
+    if (r.status === 201) await aoSalvo()
+    else if (r.status === 409) await aoSalvo() // já havia um pedido: a tela mostra o dele
+    else if (r.status === 400) setErro(errosDeCampo(r).assunto ?? MSG_ERRO_GERAL)
+    else setErro(MSG_ERRO_GERAL)
+  }
+
+  return (
+    <form className="janela-form" onSubmit={enviar} noValidate>
+      <div className="campo">
+        <label htmlFor="ig-assunto">Assunto (opcional)</label>
+        <textarea
+          id="ig-assunto"
+          rows={3}
+          value={assunto}
+          aria-invalid={erro ? true : undefined}
+          onChange={(e) => setAssunto(e.target.value)}
+          placeholder="Ex.: cozinhas pequenas, ou deixe em branco"
+        />
+      </div>
+      <p className="secundario">O agente usa os seus projetos, sem nome de cliente, e os números que você informou.</p>
+      <Erro texto={erro} />
+      <div className="acoes">
+        <button type="submit" className="botao" disabled={enviando}>
+          Pedir ideias
+        </button>
+        <button type="button" className="botao-claro" onClick={aoFechar}>
+          Cancelar
+        </button>
+      </div>
+    </form>
+  )
+}
+
+function FormDevolverSugestao({ id, aoSalvo, aoFechar, aoNaoEncontrado }: { id: string } & Pick<Props, 'aoSalvo' | 'aoFechar' | 'aoNaoEncontrado'>) {
+  const [comentario, setComentario] = useState('')
+  const [erro, setErro] = useState('')
+  const [enviando, setEnviando] = useState(false)
+
+  async function enviar(e: FormEvent) {
+    e.preventDefault()
+    if (!comentario.trim()) return setErro('Escreva o que o agente deve mudar')
+    setErro('')
+    setEnviando(true)
+    const r = await chamar(`/api/instagram/sugestoes/${id}/devolver`, 'POST', { comentario })
+    setEnviando(false)
+    if (r.status === 200) await aoSalvo()
+    else if (r.status === 404 || r.status === 409) await aoNaoEncontrado()
+    else if (r.status === 400) setErro(errosDeCampo(r).comentario ?? MSG_ERRO_GERAL)
+    else setErro(MSG_ERRO_GERAL)
+  }
+
+  return (
+    <form className="janela-form" onSubmit={enviar} noValidate>
+      <div className="campo">
+        <label htmlFor="ig-comentario">O que o agente deve mudar</label>
+        <textarea
+          id="ig-comentario"
+          rows={3}
+          maxLength={4000}
+          value={comentario}
+          aria-invalid={erro ? true : undefined}
+          onChange={(e) => setComentario(e.target.value)}
+          placeholder="Ex.: menos técnico, e uma ideia só de bastidor"
+        />
+      </div>
+      <Erro texto={erro} />
+      <div className="acoes">
+        <button type="submit" className="botao" disabled={enviando}>
+          Devolver
+        </button>
+        <button type="button" className="botao-claro" onClick={aoFechar}>
+          Cancelar
+        </button>
+      </div>
+    </form>
+  )
+}
+
 // Janelas da área Instagram: números da semana, publicação, roteiro e confirmação de apagar.
 export default function JanelaInstagram({ pedido, dados, aoSalvo, aoFechar, aoNaoEncontrado }: Props) {
   switch (pedido.tipo) {
@@ -351,6 +448,18 @@ export default function JanelaInstagram({ pedido, dados, aoSalvo, aoFechar, aoNa
       return (
         <Janela titulo="Novo roteiro" aoFechar={aoFechar}>
           <FormRoteiro aoSalvo={aoSalvo} aoFechar={aoFechar} />
+        </Janela>
+      )
+    case 'sugerir':
+      return (
+        <Janela titulo="Sugerir roteiros" aoFechar={aoFechar}>
+          <FormSugerir assunto={pedido.assunto} aoSalvo={aoSalvo} aoFechar={aoFechar} />
+        </Janela>
+      )
+    case 'devolver-sugestao':
+      return (
+        <Janela titulo="Devolver ao agente" aoFechar={aoFechar}>
+          <FormDevolverSugestao id={pedido.id} aoSalvo={aoSalvo} aoFechar={aoFechar} aoNaoEncontrado={aoNaoEncontrado} />
         </Janela>
       )
     case 'apagar-publicacao':

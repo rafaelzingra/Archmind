@@ -8,6 +8,7 @@ import { createInterface } from 'node:readline'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { gerarCaderno, lerCaderno } from './caderno.mjs'
 import { acharNavegador, fotografar } from './fotos.mjs'
+import { encerrar, encerrarTudo, grupo, liberar, registrar } from './processos.mjs'
 import {
   FOTOS_MAXIMO_BYTES,
   montarPedido,
@@ -25,7 +26,8 @@ import {
 const aqui = dirname(fileURLToPath(import.meta.url))
 const windows = process.platform === 'win32'
 const ESPERA_MS = 3000
-const SINAL_MS = 20_000
+/** Parar o trabalho na tela precisa chegar aqui em poucos segundos. */
+const SINAL_MS = 3000
 const LIMITE_MS = 75 * 60_000
 const CONSERTOS = 2
 /** O caderno tem muitas páginas para acertar de uma vez. */
@@ -76,19 +78,6 @@ const esperar = (ms) => new Promise((r) => setTimeout(r, ms))
 
 const versaoLigada = versaoDoPrograma()
 
-let filho = null
-function encerrar(pid) {
-  if (!pid) return
-  if (windows) spawnSync('taskkill', ['/pid', String(pid), '/T', '/F'], { stdio: 'ignore' })
-  else {
-    try {
-      process.kill(pid)
-    } catch {
-      // já terminou
-    }
-  }
-}
-
 /** Roda o agente na pasta do trabalho: ele só enxerga o pedido, os arquivos e as entregas deste projeto. */
 function rodarAgente(agente, pasta, mensagem, aoAndar) {
   // Nenhum argumento tem espaço: no Windows o "claude" pode ser um .cmd e precisa passar pelo shell.
@@ -100,9 +89,8 @@ function rodarAgente(agente, pasta, mensagem, aoAndar) {
   const ambiente = { ...process.env }
   delete ambiente.ANTHROPIC_API_KEY // usa a conta do Claude deste computador, nunca cobrança por chave
   return new Promise((resolver) => {
-    const opcoes = { cwd: pasta, env: ambiente, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true }
-    const p = windows ? spawn(['claude', ...args].join(' '), { ...opcoes, shell: true }) : spawn('claude', args, opcoes)
-    filho = p
+    const opcoes = { cwd: pasta, env: ambiente, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true, ...grupo }
+    const p = registrar(windows ? spawn(['claude', ...args].join(' '), { ...opcoes, shell: true }) : spawn('claude', args, opcoes))
     let final = null
     let erros = ''
     const limite = setTimeout(() => encerrar(p.pid), LIMITE_MS)
@@ -127,7 +115,6 @@ function rodarAgente(agente, pasta, mensagem, aoAndar) {
     })
     p.on('close', () => {
       clearTimeout(limite)
-      filho = null
       const ok = final !== null && !final.is_error
       resolver({ ok, detalhe: ok ? '' : String(final?.result ?? erros ?? '').trim().slice(0, 500) })
     })
@@ -200,22 +187,41 @@ export const mensagemDoCaderno = ({ imagens, avisos }) =>
 
 const lerSeExiste = (arquivo) => (existsSync(arquivo) ? readFileSync(arquivo, 'utf8').replace(/^\uFEFF/, '') : null)
 
-function lerResultado(pasta) {
+function lerResultado(pasta, regras) {
   const arquivo = join(pasta, 'resultado.json')
   if (!existsSync(arquivo)) return { erros: ['O arquivo resultado.json não foi criado.'] }
   try {
     const resultado = JSON.parse(readFileSync(arquivo, 'utf8').replace(/^\uFEFF/, ''))
-    return { resultado, erros: verificar(resultado) }
+    return { resultado, erros: verificar(resultado, regras) }
   } catch (e) {
     return { erros: [`O resultado.json não é um JSON válido: ${e.message}`] }
   }
 }
 
+/** No Windows o arquivo pode demorar a soltar depois que o processo morre. */
+function apagarPasta(pasta) {
+  try {
+    rmSync(pasta, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 })
+  } catch {
+    dizer('Não consegui apagar a pasta do trabalho parado: ' + pasta)
+  }
+}
+
 async function trabalhar(t) {
+  liberar()
   const pasta = join(aqui, 'trabalhos', t.id)
   rmSync(pasta, { recursive: true, force: true })
-  mkdirSync(join(pasta, 'recebido'), { recursive: true })
-  dizer(`${t.agenteNome}: "${t.pedido.slice(0, 70)}" (${t.projeto.nome})`)
+  mkdirSync(pasta, { recursive: true })
+  // Trabalho do escritório (Instagram) não tem projeto: sem recebido/ nem entregas/
+  if (t.projeto) mkdirSync(join(pasta, 'recebido'))
+  dizer(`${t.agenteNome}: "${t.pedido.slice(0, 70)}" (${t.projeto?.nome ?? 'escritório'})`)
+  const ig = t.escritorio?.instagram
+  const regras = {
+    agente: t.agente,
+    // Os nomes ficam aqui, no computador dela: nunca vão ao pedido.md
+    proibidos: t.escritorio?.proibidos ?? [],
+    semNumeros: t.agente === 'instagram' && (ig?.semanas ?? []).length === 0 && (ig?.publicacoes ?? []).length === 0,
+  }
 
   let perdido = false
   let passo = 'Lendo os dados do projeto'
@@ -224,7 +230,7 @@ async function trabalhar(t) {
       const r = await chamar(`/trabalhos/${t.id}/passo`, { vez: t.vez, passo })
       if (r.status === 409) {
         perdido = true
-        encerrar(filho?.pid)
+        encerrarTudo()
       }
     } catch {
       // servidor fora do ar por um instante: o próximo sinal tenta de novo
@@ -248,11 +254,11 @@ async function trabalhar(t) {
       arquivos.push({ ...a, local: nome })
     }
     const entregas = prepararEntregas(t.entregas ?? [])
-    mkdirSync(join(pasta, 'entregas'))
+    if (t.projeto) mkdirSync(join(pasta, 'entregas'))
     for (const a of entregas.flatMap((e) => e.arquivos)) writeFileSync(join(pasta, 'entregas', a.nome), a.conteudo)
     writeFileSync(join(pasta, 'pedido.md'), montarPedido(t, arquivos, entregas))
 
-    copyFileSync(join(aqui, 'cena.md'), join(pasta, 'cena.md'))
+    if (t.agente !== 'instagram') copyFileSync(join(aqui, 'cena.md'), join(pasta, 'cena.md'))
     if (t.agente === 'projeto-executivo') copyFileSync(join(aqui, 'caderno.md'), join(pasta, 'caderno.md'))
     if ((t.comentario || t.fasePedida) && t.anterior?.cena) writeFileSync(join(pasta, 'cena.js'), t.anterior.cena.codigo)
 
@@ -263,7 +269,7 @@ async function trabalhar(t) {
     while (!perdido) {
       const fim = await rodarAgente(t.agente, pasta, mensagem, andar)
       if (perdido) break
-      const { resultado, erros } = lerResultado(pasta)
+      const { resultado, erros } = lerResultado(pasta, regras)
       const cena = lerSeExiste(join(pasta, 'cena.js'))
       if (cena !== null) erros.push(...verificarCena(cena))
       const html = lerSeExiste(join(pasta, 'caderno.html'))
@@ -309,32 +315,41 @@ async function trabalhar(t) {
       dizer(`${t.agenteNome} vai corrigir a entrega: ${erros.join(' ')}`)
       mensagem = `A entrega desta pasta tem problemas. Leia o pedido.md, corrija só o que está errado e grave de novo:\n- ${erros.join('\n- ')}`
     }
-    if (perdido) return dizer('Trabalho cancelado ou assumido por outro computador')
+    if (perdido) return dizer('Trabalho parado ou assumido por outro computador')
 
     // O PDF vai primeiro: o sistema só aceita `caderno` no resultado se ele já chegou
     let resumoDoCaderno = null
     if (boa.caderno) {
       const e = await enviarCaderno(t.id, t.vez, boa.caderno.pdf)
+      if (e.status === 409) perdido = true
+      if (perdido) return dizer('Trabalho parado ou assumido por outro computador')
       if (!e.ok) throw new Error('O sistema recusou o PDF do caderno')
       resumoDoCaderno = { paginas: boa.caderno.paginas, pranchas: boa.caderno.pranchas, total: boa.caderno.total }
     }
     const r = await chamar(`/trabalhos/${t.id}/resultado`, { vez: t.vez, resultado: vincularArquivos(boa.resultado, arquivos, boa.cena && { codigo: boa.cena, versoes: boa.versoes ?? [], fotos: boa.fotos ?? [] }, resumoDoCaderno) })
+    if (r.status === 409) perdido = true
+    if (perdido) return dizer('Trabalho parado ou assumido por outro computador')
     if (!r.ok) throw new Error('O sistema recusou a entrega do agente')
     dizer(`${t.agenteNome} terminou. Confira na tela Estúdio.`)
     rmSync(pasta, { recursive: true, force: true })
   } catch (e) {
     if (perdido) return
     dizer(`${t.agenteNome} parou: ${e.message}`)
-    await chamar(`/trabalhos/${t.id}/falha`, { vez: t.vez, erro: e.message }).catch(() => {})
+    const r = await chamar(`/trabalhos/${t.id}/falha`, { vez: t.vez, erro: e.message }).catch(() => null)
+    if (r?.status === 409) perdido = true // parado enquanto falhava: o resto é só limpar
   } finally {
     clearInterval(sinal)
+    if (perdido) {
+      encerrarTudo()
+      apagarPasta(pasta)
+    }
   }
 }
 
 /** Muda quando uma atualização do Archmind troca este programa. */
 function versaoDoPrograma() {
   try {
-    return ['ligar.mjs', 'trabalho.mjs', 'fotos.mjs', 'caderno.mjs'].map((f) => readFileSync(join(aqui, f), 'utf8')).join('\0')
+    return ['ligar.mjs', 'trabalho.mjs', 'fotos.mjs', 'caderno.mjs', 'processos.mjs'].map((f) => readFileSync(join(aqui, f), 'utf8')).join('\0')
   } catch {
     return null // atualização no meio da troca dos arquivos
   }
@@ -365,7 +380,7 @@ async function principal() {
   }
   for (const s of ['SIGINT', 'SIGTERM']) {
     process.on(s, () => {
-      encerrar(filho?.pid)
+      encerrarTudo()
       process.exit(0)
     })
   }

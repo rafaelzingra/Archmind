@@ -1,6 +1,8 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { chamar, MSG_ERRO_GERAL } from "../api";
+import JanelaConexao, { type ModoConexao } from "./JanelaConexao";
 import JanelaInstagram, { type Pedido } from "./JanelaInstagram";
+import PainelSugestoes from "./PainelSugestoes";
 import { dizer } from "./Recado";
 import Salvo from "./Salvo";
 import {
@@ -9,7 +11,10 @@ import {
   maiorValor,
   numeroBR,
   rotuloSemana,
+  textoAtualizado,
   textoDiferenca,
+  textoDoMotivo,
+  textoErroDeAtualizacao,
   type DadosInstagram,
   type RoteiroIg,
 } from "./dadosInstagram";
@@ -41,6 +46,9 @@ function Roteiro({
         <span className="ig-texto">
           <strong>{r.titulo}</strong>
           <span className="secundario">{r.formato}</span>
+          {r.fonte === "AGENTE" && (
+            <span className="etiqueta ig-origem">Sugestão do agente</span>
+          )}
         </span>
         <span className="ig-ver">{aberto ? "Fechar" : "Ver"}</span>
       </button>
@@ -84,6 +92,8 @@ export default function Instagram() {
   const [pedido, setPedido] = useState<Pedido | null>(null);
   const [salvo, setSalvo] = useState(0);
   const [aberto, setAberto] = useState<string | null>(null);
+  const [conectando, setConectando] = useState<ModoConexao | null>(null);
+  const [atualizando, setAtualizando] = useState(false);
 
   const carregar = useCallback(async () => {
     const r = await chamar("/api/instagram");
@@ -92,6 +102,7 @@ export default function Instagram() {
       setFalhou(false);
     } else setFalhou(true);
     setCarregando(false);
+    return r.status === 200 ? (r.corpo as DadosInstagram) : null;
   }, []);
 
   useEffect(() => {
@@ -99,11 +110,67 @@ export default function Instagram() {
     carregar();
   }, [carregar]);
 
+  // Volta do login da Meta: ?conexao=ok, escolher ou erro (com o motivo)
+  const volta = useRef(new URLSearchParams(window.location.search));
+  useEffect(() => {
+    const resultado = volta.current.get("conexao");
+    if (!resultado) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    // O recado só aparece depois da primeira carga, quando a tela já está montada
+    if (resultado === "ok") void carregar().then(() => dizer("Instagram conectado"));
+    else if (resultado === "escolher") setConectando("conectar");
+    else setAviso(textoDoMotivo(volta.current.get("motivo")));
+  }, [carregar]);
+
+  // Com o agente trabalhando, o resultado aparece sozinho
+  const trabalhando =
+    dados?.sugestao?.estado === "ANDANDO" || dados?.sugestao?.estado === "DEVOLVIDO";
+  useEffect(() => {
+    if (!trabalhando) return;
+    const consultar = () => {
+      if (!document.hidden) void carregar();
+    };
+    const timer = window.setInterval(consultar, 5000);
+    return () => window.clearInterval(timer);
+  }, [trabalhando, carregar]);
+
+  async function aposSugestao(aviso?: string) {
+    setPedido(null);
+    setAviso(aviso ?? "");
+    await carregar();
+  }
+
   async function aposSalvar() {
     setPedido(null);
     setAviso("");
     await carregar();
     setSalvo((n) => n + 1);
+  }
+
+  async function aposConexao(recado: string) {
+    setAviso("");
+    const novos = await carregar();
+    // Token colado com várias contas: a janela segue aberta, agora para escolher
+    setConectando(novos?.conexao?.situacao === "ESCOLHER" ? "conectar" : null);
+    if (recado) dizer(recado);
+  }
+
+  async function atualizarAgora() {
+    setAviso("");
+    setAtualizando(true);
+    const r = await chamar("/api/instagram/conexao/atualizar", "POST");
+    setAtualizando(false);
+    if (r.status === 200) {
+      await carregar();
+      dizer("Atualizado");
+    } else if (r.status === 429) setAviso("Aguarde um minuto para atualizar de novo");
+    else if (r.status === 409 && r.corpo?.erro === "atualizando")
+      setAviso("Já está atualizando. Espere um instante");
+    else if (r.status === 409) await carregar();
+    else if (r.status === 502) {
+      await carregar();
+      setAviso("Não foi possível atualizar agora");
+    } else setAviso(MSG_ERRO_GERAL);
   }
 
   async function naoEncontrado() {
@@ -123,6 +190,16 @@ export default function Instagram() {
   }
 
   const maior = dados ? maiorValor(dados.semanas) : 0;
+
+  const sugestao = dados?.sugestao ?? null;
+  const painel = (
+    <PainelSugestoes
+      sugestao={sugestao}
+      aoPedir={() => setPedido({ tipo: "sugerir", assunto: sugestao?.assunto ?? "" })}
+      aoDevolver={() => sugestao && setPedido({ tipo: "devolver-sugestao", id: sugestao.id })}
+      aoMudar={aposSugestao}
+    />
+  );
 
   const botoes = (
     <div className="ig-botoes">
@@ -150,15 +227,71 @@ export default function Instagram() {
     </div>
   );
 
+  const conexao = dados?.conexao;
+  const ligada = conexao?.situacao === "CONECTADA";
+  const erroDeBusca = conexao ? textoErroDeAtualizacao(conexao) : null;
+
   return (
     <>
       <div className="titulo-linha">
         <div>
           <h1>Instagram</h1>
           <p className="secundario ig-sub">
-            Últimas quatro semanas, com os números que você informa
+            {ligada
+              ? "Últimas quatro semanas da conta conectada"
+              : "Últimas quatro semanas, com os números que você informa"}
           </p>
         </div>
+        {conexao && !falhou && (
+          <div className="ig-conexao">
+            {(ligada || conexao.situacao === "VENCIDA") && (
+              <div className="ig-situacao">
+                {conexao.conta && <strong>{conexao.conta}</strong>}
+                <span
+                  className={
+                    conexao.situacao === "VENCIDA"
+                      ? "ig-estado ig-vencida"
+                      : "secundario ig-estado"
+                  }
+                >
+                  {textoAtualizado(conexao)}
+                </span>
+                {erroDeBusca && (
+                  <span className="ig-estado ig-vencida">{erroDeBusca}</span>
+                )}
+              </div>
+            )}
+            <div className="ig-conexao-botoes">
+              {ligada ? (
+                <>
+                  <button
+                    type="button"
+                    className="botao-claro"
+                    disabled={atualizando}
+                    onClick={atualizarAgora}
+                  >
+                    Atualizar agora
+                  </button>
+                  <button
+                    type="button"
+                    className="botao-claro"
+                    onClick={() => setConectando("desconectar")}
+                  >
+                    Desconectar
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className="botao"
+                  onClick={() => setConectando("conectar")}
+                >
+                  Conectar Instagram
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </div>
 
       {carregando && <p role="status">Carregando...</p>}
@@ -184,8 +317,14 @@ export default function Instagram() {
                 <p className="secundario">
                   Enquanto nada for informado, esta área não mostra números.
                 </p>
+                {conexao && !ligada && (
+                  <p className="secundario">
+                    Ou conecte sua conta do Instagram, no botão do alto da tela.
+                  </p>
+                )}
               </section>
               {botoes}
+              {painel}
             </>
           ) : (
             <>
@@ -261,6 +400,8 @@ export default function Instagram() {
                 </section>
               </div>
 
+              {painel}
+
               <div className="ig-par">
                 <section className="bloco" aria-label="O que mais funcionou">
                   <h2>O que mais funcionou</h2>
@@ -279,16 +420,18 @@ export default function Instagram() {
                           <strong className="ig-num">
                             {numeroBR(p.visualizacoes)}
                           </strong>
-                          <button
-                            type="button"
-                            className="botao-discreto"
-                            aria-label={`Apagar ${p.titulo}`}
-                            onClick={() =>
-                              setPedido({ tipo: "apagar-publicacao", item: p })
-                            }
-                          >
-                            Apagar
-                          </button>
+                          {p.apagavel !== false && (
+                            <button
+                              type="button"
+                              className="botao-discreto"
+                              aria-label={`Apagar ${p.titulo}`}
+                              onClick={() =>
+                                setPedido({ tipo: "apagar-publicacao", item: p })
+                              }
+                            >
+                              Apagar
+                            </button>
+                          )}
                         </li>
                       ))}
                     </ul>
@@ -331,6 +474,14 @@ export default function Instagram() {
           aoSalvo={aposSalvar}
           aoFechar={() => setPedido(null)}
           aoNaoEncontrado={naoEncontrado}
+        />
+      )}
+      {conectando && conexao && (
+        <JanelaConexao
+          modo={conectando}
+          conexao={conexao}
+          aoFeito={aposConexao}
+          aoFechar={() => setConectando(null)}
         />
       )}
       <Salvo chave={salvo} />

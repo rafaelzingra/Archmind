@@ -3,7 +3,7 @@ import { useOutletContext } from 'react-router'
 import { chamar } from '../api'
 import type { Etapa } from './etapas'
 
-export type EstadoTrabalho = 'ANDANDO' | 'PRONTO' | 'APROVADO' | 'DEVOLVIDO' | 'FALHOU'
+export type EstadoTrabalho = 'ANDANDO' | 'PRONTO' | 'APROVADO' | 'DEVOLVIDO' | 'FALHOU' | 'PARADO'
 export type Trabalho = {
   id: string
   agente: string
@@ -12,7 +12,8 @@ export type Trabalho = {
   passo: string | null
   erro: string | null
   temResultado: boolean
-  projeto: { id: string; nome: string }
+  /** Nulo no trabalho do escritório (agente de Instagram) */
+  projeto: { id: string; nome: string } | null
 }
 export type Sugestao = { projetoId: string; projeto: string; etapa: Etapa }
 export type DadosEstudio = { trabalhos: Trabalho[]; sugestoes: Record<string, Sugestao>; ligado: boolean }
@@ -102,8 +103,11 @@ export const AGENTES = [
   },
 ]
 
+// Trabalha para o escritório, sem projeto: pede-se na tela Instagram e não entra em "Pedir trabalho".
+const INSTAGRAM = { id: 'instagram', nome: 'Instagram', trabalho: 'Agente de Instagram' }
+
 export function agente(id: string) {
-  return AGENTES.find((a) => a.id === id)
+  return AGENTES.find((a) => a.id === id) ?? (id === INSTAGRAM.id ? INSTAGRAM : undefined)
 }
 
 export const ROTULO_ESTADO: Record<EstadoTrabalho, string> = {
@@ -112,10 +116,42 @@ export const ROTULO_ESTADO: Record<EstadoTrabalho, string> = {
   APROVADO: 'Aprovado',
   DEVOLVIDO: 'Refazendo com seu comentário',
   FALHOU: 'Não deu certo',
+  PARADO: 'Parado',
 }
 
 export function abrivel(t: Trabalho): boolean {
-  return t.estado === 'PRONTO' || t.estado === 'APROVADO'
+  return t.estado === 'PRONTO' || t.estado === 'APROVADO' || t.estado === 'PARADO'
+}
+
+export const estaAndando = (t: { estado: EstadoTrabalho }) => t.estado === 'ANDANDO' || t.estado === 'DEVOLVIDO'
+
+export const MSG_MUDOU = 'O trabalho já mudou. Atualize a tela.'
+export const MSG_EXCLUIDO = 'Este trabalho foi excluído'
+
+export type Resultado3 = { ok: boolean; msg: string }
+
+/** Para o trabalho que está na fila ou andando. */
+export async function pedirParar(id: string): Promise<Resultado3> {
+  const r = await chamar(`/api/estudio/trabalhos/${id}/parar`, 'POST')
+  if (r.status === 200) return { ok: true, msg: 'Trabalho parado' }
+  if (r.status === 404) return { ok: false, msg: MSG_EXCLUIDO }
+  return { ok: false, msg: r.status === 409 ? MSG_MUDOU : 'Não consegui parar. Tente de novo.' }
+}
+
+/** Exclui; com parar, para e exclui em um passo (trabalho andando). */
+export async function pedirExcluir(id: string, parar: boolean): Promise<Resultado3> {
+  const r = await chamar(`/api/estudio/trabalhos/${id}${parar ? '?parar=1' : ''}`, 'DELETE')
+  if (r.status === 204) return { ok: true, msg: 'Trabalho excluído' }
+  if (r.status === 404) return { ok: true, msg: MSG_EXCLUIDO }
+  return { ok: false, msg: r.status === 409 ? MSG_MUDOU : 'Não consegui excluir. Tente de novo.' }
+}
+
+/** O PDF de um trabalho aprovado fica em Arquivos; a confirmação só avisa quando ele existe. Na dúvida, avisa. */
+export async function temPdfGuardado(t: Trabalho): Promise<boolean> {
+  if (t.estado !== 'APROVADO' || !t.projeto) return false
+  const r = await chamar(`/api/projetos/${t.projeto.id}/arquivos`)
+  if (r.status !== 200 || !Array.isArray(r.corpo)) return true
+  return r.corpo.some((a: { versoes?: { agente?: string | null }[] }) => a.versoes?.some((v) => v.agente === t.agente))
 }
 
 const INTERVALO_MS = 5000

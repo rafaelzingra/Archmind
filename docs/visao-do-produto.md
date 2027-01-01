@@ -83,9 +83,9 @@ O sistema roda só no computador, com Docker. A publicação na AWS (010) foi ca
 | 016 | Agente de design 3D | ✅ Concluída | PR #32. |
 | 010 | Publicação em produção | ⛔ Cancelada | Decisão do dono em 30/12/2026: o sistema roda só no computador |
 | 017 | Emissão de nota fiscal | ⬜ | Precisa de dados fiscais e do município |
-| 018 | Instagram: conta e estatísticas | ⬜ | Pedido do dono em 30/12/2026: deixar pronto. O teste com conta real fica para quando ele conectar |
-| 019 | Instagram: ideias e roteiros | ⬜ | Pedido do dono em 30/12/2026: fazer sem a conta conectada. Vem antes da 018 |
-| 020 | Corrigir cadastros | ⬜ | Ficou fora da 003. O dono liberou em 30/12/2026 |
+| 018 | Instagram: conta e estatísticas | ✅ Concluída | PR #85. |
+| 019 | Instagram: ideias e roteiros | ✅ Concluída | PR #84. |
+| 020 | Corrigir cadastros | ✅ Concluída | PR #83. |
 | 021 | Gerir a equipe | ⬜ | Só faz sentido se houver equipe. O login está desligado (023) |
 | 022 | Pedidos do formulário do Google | ⬜ | Precisa do link do formulário e de acesso às respostas |
 | 023 | Uso local sem login | ✅ Concluída | PR #30. Pedido direto do dono |
@@ -103,12 +103,14 @@ O sistema roda só no computador, com Docker. A publicação na AWS (010) foi ca
 | 035 | Arrastar o horário na Agenda | ✅ Concluída | PR #66. Pedido direto do dono |
 | 036 | Agentes com acesso a todas as entregas | ✅ Concluída | Pedido direto do dono |
 | 037 | Sequência dos agentes | ✅ Concluída | Pedido direto do dono |
-| 038 | Parar agente e excluir trabalho | ⬜ | Pedido do dono em 29/12/2026 |
+| 038 | Parar agente e excluir trabalho | ✅ Concluída | PR #86. |
 | 039 | Entrega aprovada em Arquivos | ✅ Concluída | Pedido direto do dono |
 | 040 | 3D navegável do ambiente | ✅ Concluída | Pedido direto do dono |
 | 041 | Ambiente atual e propostas | ✅ Concluída | PR #76. |
 | 042 | Caderno executivo em PDF | ✅ Concluída | PR #78. |
 | 043 | Cópia semanal do banco | ⬜ | Decisão do dono em 30/12/2026: só quando o uso real começar. Hoje os dados são de teste |
+| 044 | Conversar com o agente antes do trabalho | ⬜ | Pedido do dono em 01/01/2027 |
+| 045 | Foto de capa do projeto | ⬜ | Pedido do dono em 01/01/2027 |
 
 ## Próximas features
 
@@ -126,67 +128,6 @@ Pedido do dono em 28/12/2026: o sistema funciona igual ao protótipo, "sem tirar
 - **Estúdio:** a tela, o item de menu com contador, a aba "Agentes" do projeto e os avisos de agentes já estão na `develop` (Features 011 a 016). Mantenha tudo isso ao refazer menu, projeto e painel. A única mudança permitida é a posição no menu.
 - **Reaproveitar:** `Janela.tsx` (janela com Esc, clique fora e foco) e `Recado.tsx` (aviso curto no rodapé) já existem. Não crie outros.
 
-### Feature 019 - Instagram: ideias e roteiros
-
-- **Problema:** ela guarda roteiros na tela Instagram, mas precisa ter a ideia e escrever cada um sozinha.
-- **Resultado esperado:** na tela Instagram, ela toca em "Sugerir roteiros", diz o assunto se quiser, e um agente propõe três ideias de conteúdo, cada uma com o motivo e o roteiro pronto em cenas. Ela lê, devolve com comentário ou aprova as que gostar. As aprovadas entram na lista "Roteiros", de onde ela já cria a tarefa de gravação.
-- **Fora de escopo:** conectar a conta (018); publicar ou agendar; gerar imagem ou vídeo; responder comentários.
-- **Depende de:** 011, 032, 042.
-- **Decisões tomadas:**
-  - Não precisa da conta conectada. O agente usa os projetos do escritório, o pedido dela e, se existirem, os números e as publicações que ela informou à mão. Sem números, ele diz isso e não inventa desempenho.
-  - É um agente do Estúdio como os outros, em `estudio/.claude/agents/`, com a mesma ponte, o mesmo rascunho e a mesma decisão. A diferença é que o trabalho é do escritório, não de um projeto, e não chama outro agente ao ser aprovado.
-  - Nome, endereço, valores e imagem de cliente nunca entram no roteiro. O projeto aparece pelo tipo e pela solução ("apartamento de 60 m² com home office").
-  - Roteiro aprovado usa a estrutura e os limites que a 032 já tem (título, formato e de 1 a 12 cenas), com a origem marcada como sugestão do agente.
-  - Quando a 018 trouxer os números da conta, o agente os lê do mesmo lugar, sem mudança.
-- **Como conferir:** além dos testes, rode um pedido real com `node estudio/testar.mjs`, com dados inventados, com e sem números informados, e corrija as instruções até as ideias saírem específicas do escritório e sem dado de cliente.
-- **Interface:** protótipo, tela "Instagram", painel "Roteiros sugeridos", em `docs/prototipo/fonte/`. No celular também.
-
-### Feature 018 - Instagram: conta e estatísticas
-
-- **Problema:** os números do Instagram só entram digitados, semana a semana.
-- **Resultado esperado:** a tela Instagram tem o botão "Conectar Instagram". A pessoa entra na própria conta, autoriza, e a tela passa a mostrar a conta conectada, os números das semanas e as publicações, atualizados sozinhos enquanto o Archmind está ligado. Dá para atualizar na hora, ver quando foi a última atualização e desconectar. Sem conectar, tudo continua à mão, como hoje.
-- **Fora de escopo:** publicar, agendar ou responder pelo Archmind; anúncios; mais de uma conta por escritório; passar pela revisão da Meta.
-- **Depende de:** 019, 032.
-- **Decisões tomadas:**
-  - O botão fica pronto agora e a conexão real é testada quando o dono conectar. Falta de conta ou de cadastro na Meta não impede concluir a feature: os testes usam uma Meta simulada, e a entrega diz que falta o teste real.
-  - A conexão é de cada escritório: cada um liga a própria conta e só vê os próprios números. O sistema pode virar produto um dia, então nada de conta fixa no código ou no `.env`.
-  - O cadastro do aplicativo na Meta é um só para o sistema e fica no `.env`. Sem ele, o botão aparece e explica o que falta, sem erro. O passo a passo do cadastro fica em um guia curto em `docs/`.
-  - A spec confere na documentação da Meta se o retorno do login pode ser um endereço local sem HTTPS. Se não puder, a mesma janela aceita o token gerado no painel da Meta, que funciona sem site na internet.
-  - O token fica cifrado, só no servidor, e é renovado antes de vencer (60 dias). Se vencer, a tela pede para conectar de novo e mantém os números guardados.
-  - Os números entram na estrutura da 032, com a origem da conta. O que ela digitou à mão não é apagado. O histórico fica salvo no computador, porque a Meta guarda só parte dele.
-  - Desconectar apaga o token e mantém o histórico.
-- **Interface:** protótipo, tela "Instagram", em `docs/prototipo/fonte/`, com a situação da conexão junto do título. No celular também.
-
-### Feature 038 - Parar agente e excluir trabalho
-
-- **Problema:** depois de pedir um trabalho, ela não consegue parar o agente nem tirar da lista um pedido errado ou repetido.
-- **Resultado esperado:** no Estúdio, um trabalho na fila ou em andamento tem "Parar", e o agente para em poucos segundos. O trabalho fica como "Parado", com "Tentar de novo" e "Excluir". Todo trabalho que não está em andamento pode ser excluído, com confirmação, e some da lista, do projeto, dos contadores e do que os outros agentes recebem.
-- **Fora de escopo:** pausar e continuar do mesmo ponto; recuperar trabalho excluído; excluir vários de uma vez.
-- **Depende de:** 011, 037, 039, 041, 042, 019.
-- **Decisões tomadas:**
-  - Parar encerra de verdade o Claude no computador, com tudo o que ele abriu, para não gastar limite à toa. O que já estava pronto pela metade é descartado, e as rodadas anteriores ficam.
-  - Resultado que chega depois de parar ou excluir é ignorado.
-  - Parar não chama o próximo agente nem é tratado como falha nos avisos.
-  - Trabalho em andamento precisa ser parado antes de excluir. A tela oferece "Parar e excluir" em um passo só.
-  - O PDF de uma entrega aprovada continua em Arquivos, porque já faz parte do projeto. A confirmação avisa isso. O servidor não recria o PDF nem quebra por causa do trabalho excluído.
-  - Excluir um trabalho não apaga os que nasceram dele.
-- **Como conferir:** além dos testes, parar um agente real com o `ligar.mjs` e ver que nenhum processo do Claude daquele trabalho ficou aberto. No Windows também.
-- **Interface:** sem protótipo. Ações discretas na tela do trabalho e na lista. No celular também.
-
-### Feature 020 - Corrigir cadastros
-
-- **Problema:** um cliente digitado errado não pode ser corrigido, um projeto que terminou continua na lista e uma etapa avançada sem querer não volta.
-- **Resultado esperado:** ela edita os dados do cliente e do projeto, arquiva projeto e cliente que não usa mais, encontra os arquivados e os traz de volta, e volta um projeto para a etapa anterior, com confirmação.
-- **Fora de escopo:** excluir projeto ou cliente de vez; juntar clientes repetidos.
-- **Depende de:** 003, 025, 042.
-- **Decisões tomadas:**
-  - Arquivar não apaga nada. O projeto arquivado sai das listas, do painel e das escolhas em formulários, e continua abrindo pela lista de arquivados.
-  - As contas de um projeto arquivado continuam no Financeiro, porque o dinheiro continua a receber.
-  - Projeto com agente trabalhando não é arquivado: a tela diz o motivo.
-  - Cliente com projeto ativo não é arquivado: a tela diz qual projeto.
-  - Reaproveitar a edição de projeto que já existe (025). A novidade é o cliente, o arquivo e a volta de etapa.
-- **Interface:** sem protótipo próprio. Ações discretas dentro do projeto e do cliente, sem mudar o desenho das telas do protótipo. No celular também.
-
 ## Depois
 
 Uma linha por feature. O bloco completo é escrito quando ela se aproximar.
@@ -198,6 +139,8 @@ Uma linha por feature. O bloco completo é escrito quando ela se aproximar.
 | 017 Emissão de nota fiscal | Emitir a nota de serviço a partir de uma parcela recebida e guardar o PDF e o XML | 008, 031 |
 | 034 Agentes dentro do Docker | Os agentes do Estúdio funcionam sem o `Archmind.cmd` aberto: ela só abre o Archmind no navegador | 011 |
 | 043 Cópia semanal do banco | Uma vez por semana, o computador copia sozinho o banco e os arquivos dos projetos, avisa se falhar e sabe restaurar. Os arquivos entram porque ficam fora do banco **(suposição)** | 004 |
+| 044 Conversar com o agente antes do trabalho | Antes de o agente começar, ela conversa com ele no Estúdio: ele lê o que já existe no projeto, tira as dúvidas e mostra em texto o que entendeu. O trabalho só começa quando ela manda, e a conversa vira o pedido. O motivo é não gastar tokens nem esperar um 3D prévio só para confirmar a ideia, então a spec revê a etapa "ambiente atual" da 041: com tudo confirmado na conversa, o agente vai direto ao 3D final. Vale para todos os agentes, e ela pode pular a conversa **(suposição)** | 011, 041 |
+| 045 Foto de capa do projeto | Ela envia uma foto de capa pelo próprio projeto, troca e remove. Hoje a capa só pode ser escolhida entre as imagens que já estão em Arquivos. Sem capa, o projeto mostra uma foto padrão, no lugar do desenho de planta de hoje **(suposição)** | 004, 025 |
 
 ## Limites externos conhecidos
 

@@ -1,13 +1,16 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { chamar, MSG_ERRO_GERAL } from '../api'
-import { abrivel, agente, AGENTES, ROTULO_ESTADO, useEstudio, type Trabalho } from './dadosEstudio'
+import { abrivel, agente, AGENTES, MSG_MUDOU, ROTULO_ESTADO, useEstudio, type Trabalho } from './dadosEstudio'
 import { ROTULO_ETAPA } from './etapas'
+import ParaEExcluir from './ParaEExcluir'
 import PedirTrabalho from './PedirTrabalho'
 import { dizer } from './Recado'
 
-export function AcaoDoTrabalho({ t, aoMudar }: { t: Trabalho; aoMudar: () => Promise<void> }) {
-  if (t.estado === 'FALHOU') {
+function Principal({ t, aoMudar }: { t: Trabalho; aoMudar: () => Promise<void> }) {
+  // O pedido do Instagram é refeito na tela Instagram: aqui "tentar" não vale para ele
+  if ((t.estado === 'FALHOU' || t.estado === 'PARADO') && t.agente === 'instagram') return null
+  if (t.estado === 'FALHOU' || t.estado === 'PARADO') {
     return (
       <button
         type="button"
@@ -15,7 +18,7 @@ export function AcaoDoTrabalho({ t, aoMudar }: { t: Trabalho; aoMudar: () => Pro
         aria-label={`Tentar de novo: ${t.titulo}`}
         onClick={async () => {
           const r = await chamar(`/api/estudio/trabalhos/${t.id}/tentar`, 'POST')
-          dizer(r.status === 200 ? 'Pedido enviado ao agente' : MSG_ERRO_GERAL)
+          dizer(r.status === 200 ? 'Pedido enviado ao agente' : r.status === 409 ? MSG_MUDOU : MSG_ERRO_GERAL)
           await aoMudar()
         }}
       >
@@ -29,6 +32,15 @@ export function AcaoDoTrabalho({ t, aoMudar }: { t: Trabalho; aoMudar: () => Pro
     <Link to={`/estudio/${t.id}`} className="botao-claro botao-link" aria-label={`${acao}: ${t.titulo}`}>
       {acao}
     </Link>
+  )
+}
+
+export function AcaoDoTrabalho({ t, aoMudar }: { t: Trabalho; aoMudar: () => Promise<void> }) {
+  return (
+    <>
+      <Principal t={t} aoMudar={aoMudar} />
+      <ParaEExcluir t={t} aoMudar={aoMudar} />
+    </>
   )
 }
 
@@ -68,13 +80,14 @@ export default function Estudio() {
                   <div className="trabalho-info">
                     <strong className="trabalho-titulo">{t.titulo}</strong>
                     <span className="secundario">
-                      {agente(t.agente)?.trabalho} · {t.projeto.nome}
+                      {agente(t.agente)?.trabalho} · {t.projeto?.nome ?? 'Escritório'}
                     </span>
                   </div>
                   <div className={`trabalho-estado estado-${t.estado.toLowerCase()}`}>
                     {ROTULO_ESTADO[t.estado]}
                     {(t.estado === 'ANDANDO' || t.estado === 'DEVOLVIDO') && t.passo && <span>{t.passo}</span>}
                     {t.estado === 'FALHOU' && t.erro && <span>{t.erro}</span>}
+                    {t.estado === 'PARADO' && <span>Você parou este trabalho.</span>}
                   </div>
                   <div className="trabalho-acao">
                     <AcaoDoTrabalho t={t} aoMudar={atualizar} />

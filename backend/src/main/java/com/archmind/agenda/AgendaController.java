@@ -48,8 +48,10 @@ public class AgendaController {
 
     private final JdbcTemplate jdbc;
     private final Clock clock;
+    private final com.archmind.projetos.ProjetoServico projetos;
 
-    public AgendaController(JdbcTemplate jdbc, Clock clock) {
+    public AgendaController(JdbcTemplate jdbc, Clock clock, com.archmind.projetos.ProjetoServico projetos) {
+        this.projetos = projetos;
         this.jdbc = jdbc;
         this.clock = clock;
     }
@@ -135,7 +137,7 @@ public class AgendaController {
         List<Map<String, Object>> prazos = jdbc.query(
                 """
                 select id, nome, etapa, prazo from projeto
-                where escritorio_id = ? and prazo between ? and ? order by prazo, nome
+                where escritorio_id = ? and arquivado_em is null and prazo between ? and ? order by prazo, nome
                 """,
                 (rs, n) -> {
                     Map<String, Object> m = new LinkedHashMap<>();
@@ -186,7 +188,7 @@ public class AgendaController {
         }
     }
 
-    private Validado validar(Corpo c, UUID escritorio) {
+    private Validado validar(Corpo c, UUID escritorio, UUID projetoAtual) {
         Map<String, String> erros = Validacao.novo();
         String titulo = c.titulo() == null ? "" : c.titulo().trim();
         if (titulo.isEmpty() || titulo.length() > 120) {
@@ -224,6 +226,7 @@ public class AgendaController {
             if (existe == null || existe == 0) {
                 throw ApiException.invalido(Map.of("projeto", "Escolha um projeto válido"));
             }
+            projetos.exigirAtivo(projeto, escritorio, projetoAtual);
         }
         return new Validado(titulo, tipo, dia, inicio, fim, projeto, local);
     }
@@ -231,7 +234,7 @@ public class AgendaController {
     @PostMapping(value = "/api/compromissos", consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<Map<String, Object>> criar(
             @AuthenticationPrincipal UsuarioLogado u, @RequestBody Corpo corpo) {
-        Validado v = validar(corpo, u.escritorioId());
+        Validado v = validar(corpo, u.escritorioId(), null);
         UUID id = UUID.randomUUID();
         jdbc.update(
                 "insert into compromisso (id, escritorio_id, projeto_id, titulo, tipo, dia, inicio, fim, local, criado_em)"
@@ -259,7 +262,8 @@ public class AgendaController {
             @AuthenticationPrincipal UsuarioLogado u, @PathVariable String id, @RequestBody Corpo corpo) {
         UUID uuid = idOu404(id);
         Map<String, Object> atual = buscar(uuid, u.escritorioId());
-        Validado v = validar(corpo, u.escritorioId());
+        Object projetoAtual = atual.get("projeto") instanceof Map<?, ?> p ? p.get("id") : null;
+        Validado v = validar(corpo, u.escritorioId(), (UUID) projetoAtual);
         String local;
         if (v.local() == null) {
             Object atualLocal = atual.get("local");

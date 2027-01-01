@@ -19,6 +19,7 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
 
+@org.springframework.test.context.TestPropertySource(properties = "archmind.estudio-token=segredo-de-teste")
 class InstagramTest extends AcessoBase {
 
     /** Quarta-feira 30/12/2026, 12:00 em São Paulo: a semana atual começa em 28/12. */
@@ -385,5 +386,100 @@ class InstagramTest extends AcessoBase {
         Assertions.assertEquals(0, jdbc.queryForObject("select count(*) from tarefa", Integer.class));
         Assertions.assertEquals(
                 1, jdbc.queryForObject("select count(*) from instagram_roteiro", Integer.class));
+    }
+
+    private void semanaDaMeta(String email, String inicio, Object vis, Object seg) {
+        jdbc.update(
+                """
+                insert into instagram_semana (id, escritorio_id, inicio, visualizacoes, seguidores, fonte, criado_em)
+                select gen_random_uuid(), escritorio_id, ?::date, ?, ?, 'API', now() from usuario where email = ?
+                """,
+                inicio,
+                vis,
+                seg,
+                email);
+    }
+
+    @Test
+    void semanaMistaVemCombinadaPorCampoEUmaSoPorInicio() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        semana(c, "2026-12-28", numeros(10, 200, 7, null)).andExpect(status().isOk());
+        semanaDaMeta("ana@studio.com", "2026-12-28", 999, null);
+        semana(c, "2026-12-21", numeros(5, null, null, null)).andExpect(status().isOk());
+
+        mvc.perform(getCom("/api/instagram", c))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.semanas.length()").value(4))
+                .andExpect(jsonPath("$.semanas[3].inicio").value("2026-12-28"))
+                .andExpect(jsonPath("$.semanas[3].visualizacoes").value(999))
+                .andExpect(jsonPath("$.semanas[3].seguidores").value(200))
+                .andExpect(jsonPath("$.semanas[3].interacoes").value(7))
+                .andExpect(jsonPath("$.semanas[3].fonte").value("API"))
+                .andExpect(jsonPath("$.semanas[3].fontes.visualizacoes").value("API"))
+                .andExpect(jsonPath("$.semanas[3].fontes.seguidores").value("MANUAL"))
+                .andExpect(jsonPath("$.semanas[3].fontes.visitasPerfil").doesNotExist())
+                .andExpect(jsonPath("$.semanas[2].fonte").value("MANUAL"))
+                .andExpect(jsonPath("$.semanas[2].fontes.visualizacoes").value("MANUAL"));
+
+        // Digitar de novo mexe só na linha MANUAL; o valor da Meta segue valendo
+        semana(c, "2026-12-28", numeros(11, 201, 8, null)).andExpect(status().isOk());
+        Assertions.assertEquals(
+                999L,
+                jdbc.queryForObject(
+                        "select visualizacoes from instagram_semana where inicio = '2026-12-28' and fonte = 'API'",
+                        Long.class));
+        Assertions.assertEquals(
+                2, jdbc.queryForObject("select count(*) from instagram_semana where inicio = '2026-12-28'", Integer.class));
+        mvc.perform(getCom("/api/instagram", c))
+                .andExpect(jsonPath("$.semanas[3].visualizacoes").value(999))
+                .andExpect(jsonPath("$.semanas[3].seguidores").value(201));
+    }
+
+    @Test
+    void ponteDevolveASemanaMistaIgualAoGet() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        semana(c, "2026-12-28", numeros(10, 200, null, null)).andExpect(status().isOk());
+        semanaDaMeta("ana@studio.com", "2026-12-28", 999, null);
+        semana(c, "2026-12-21", numeros(5, null, null, null)).andExpect(status().isOk());
+        mvc.perform(postJson("/api/instagram/sugestoes", Map.of(), c)).andExpect(status().isCreated());
+        MvcResult r = mvc.perform(postJson("/api/ponte/proximo", Map.of())
+                        .header("X-Estudio-Token", "segredo-de-teste"))
+                .andExpect(status().isOk())
+                .andReturn();
+        var semanas = json.readTree(r.getResponse().getContentAsString()).get("escritorio").get("instagram").get("semanas");
+        Assertions.assertEquals(2, semanas.size());
+        Assertions.assertEquals("2026-12-28", semanas.get(0).get("inicio").asString());
+        Assertions.assertEquals(999, semanas.get(0).get("visualizacoes").asInt());
+        Assertions.assertEquals(200, semanas.get(0).get("seguidores").asInt());
+        Assertions.assertEquals("API", semanas.get(0).get("fonte").asString());
+        Assertions.assertEquals("MANUAL", semanas.get(0).get("fontes").get("seguidores").asString());
+        Assertions.assertEquals("MANUAL", semanas.get(1).get("fonte").asString());
+    }
+
+    @Test
+    void publicacaoDaMetaTemFonteENaoSeApaga() throws Exception {
+        Cookie c = criarContaTitular("ana@studio.com");
+        jdbc.update(
+                """
+                insert into instagram_publicacao (id, escritorio_id, titulo, formato, publicada_em, visualizacoes,
+                                                  fonte, externo_id, criado_em)
+                select gen_random_uuid(), escritorio_id, 'Da Meta', 'VIDEO', '2026-12-20', 50, 'API', 'ig-1', now()
+                from usuario where email = 'ana@studio.com'
+                """);
+        mvc.perform(postJson("/api/instagram/publicacoes", pub("Minha", "FOTO", "2026-12-21", 3), c))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.fonte").value("MANUAL"))
+                .andExpect(jsonPath("$.apagavel").value(true));
+        mvc.perform(getCom("/api/instagram", c))
+                .andExpect(jsonPath("$.publicacoes[0].fonte").value("API"))
+                .andExpect(jsonPath("$.publicacoes[0].apagavel").value(false))
+                .andExpect(jsonPath("$.publicacoes[1].apagavel").value(true))
+                .andExpect(jsonPath("$.vazio").value(false));
+        String id = jdbc.queryForObject("select id::text from instagram_publicacao where fonte = 'API'", String.class);
+        mvc.perform(deleteCom("/api/instagram/publicacoes/" + id, c))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.erro").value("publicacao_da_meta"));
+        Assertions.assertEquals(
+                2, jdbc.queryForObject("select count(*) from instagram_publicacao", Integer.class));
     }
 }

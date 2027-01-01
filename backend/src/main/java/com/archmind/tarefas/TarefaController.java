@@ -37,8 +37,10 @@ public class TarefaController {
 
     private final JdbcTemplate jdbc;
     private final Clock clock;
+    private final com.archmind.projetos.ProjetoServico projetos;
 
-    public TarefaController(JdbcTemplate jdbc, Clock clock) {
+    public TarefaController(JdbcTemplate jdbc, Clock clock, com.archmind.projetos.ProjetoServico projetos) {
+        this.projetos = projetos;
         this.jdbc = jdbc;
         this.clock = clock;
     }
@@ -129,6 +131,7 @@ public class TarefaController {
             if (existe == null || existe == 0) {
                 throw new ApiException(HttpStatus.NOT_FOUND, "projeto_invalido");
             }
+            projetos.exigirAtivo(projetoId, u.escritorioId(), null);
         }
         UUID id = UUID.randomUUID();
         jdbc.update(

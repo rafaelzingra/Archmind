@@ -73,8 +73,9 @@ public class GuardaArquivos {
                     jdbc.update(
                             """
                             insert into arquivo_versao (id, arquivo_id, numero, nome_original, extensao, tamanho,
-                                                        chave, enviado_por, criado_em, trabalho_id)
-                            select ?, ?, coalesce(max(numero), 0) + 1, ?, ?, ?, ?, ?, ?, ?
+                                                        chave, enviado_por, criado_em, trabalho_id, entrega_agente)
+                            select ?, ?, coalesce(max(numero), 0) + 1, ?, ?, ?, ?, ?, ?, ?,
+                                   (select agente from trabalho_agente where id = ?)
                             from arquivo_versao where arquivo_id = ?
                             """,
                             versao,
@@ -85,6 +86,7 @@ public class GuardaArquivos {
                             chave,
                             usuario,
                             agora,
+                            trabalho,
                             trabalho,
                             arquivo);
                     return arquivo;

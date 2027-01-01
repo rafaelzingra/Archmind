@@ -1,9 +1,11 @@
-import { lazy, Suspense, useCallback, useEffect, useState, type FormEvent } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { chamar, MSG_ERRO_GERAL } from '../api'
-import { agente, useEstudio, type Achado, type Decisao, type Proposta, type Resultado, type TrabalhoCompleto } from './dadosEstudio'
+import { useSessao } from '../sessao'
+import { agente, MSG_EXCLUIDO, MSG_MUDOU, useEstudio, type Achado, type Decisao, type Proposta, type Resultado, type TrabalhoCompleto } from './dadosEstudio'
 import Cena from './Cena'
 import Janela from './Janela'
+import ParaEExcluir from './ParaEExcluir'
 import { dizer } from './Recado'
 
 // Leitor de PDF e 3D só são baixados quando o trabalho tem prancha ou volume
@@ -12,11 +14,36 @@ const Volumes = lazy(() => import('./Volumes'))
 
 const espera = <p role="status">Carregando...</p>
 
+/** O trabalho do Instagram é conferido na tela Instagram, só pela titular: aqui não há conteúdo. */
+function AvisoDoInstagram({ t, voltar }: { t: TrabalhoCompleto; voltar: ReactNode }) {
+  const { estado } = useSessao()
+  const titular = estado.fase === 'logado' && estado.usuario.papel === 'TITULAR'
+  return (
+    <div className="estudio">
+      <header>
+        {voltar}
+        <h1 className="trabalho-h1">Sugestão de roteiros para o Instagram</h1>
+        <p className="secundario">{subtitulo(t)}</p>
+      </header>
+      <p className="quadro estudio-aviso" role="note">
+        {titular ? (
+          <>
+            Este trabalho é conferido na tela <Link to="/instagram">Instagram</Link>.
+          </>
+        ) : (
+          'Este trabalho é conferido pela titular, na tela Instagram.'
+        )}
+      </p>
+    </div>
+  )
+}
+
 function subtitulo(t: TrabalhoCompleto): string {
   const nome = agente(t.agente)?.trabalho.replace('Agente', 'agente') ?? 'agente'
   if (t.estado === 'APROVADO') return t.agente === 'revisao-de-executivos' ? 'Revisão concluída' : 'Aprovado por você.'
   if (t.estado === 'PRONTO') return `Rascunho do ${nome}, esperando sua conferência.`
   if (t.estado === 'DEVOLVIDO') return 'O agente está refazendo.'
+  if (t.estado === 'PARADO') return 'Você parou este trabalho.'
   return t.estado === 'FALHOU' ? 'O agente não conseguiu terminar.' : 'O agente está trabalhando.'
 }
 
@@ -337,14 +364,20 @@ export default function Trabalho() {
   // Sem escolha dela, o próximo agente começa, a não ser que já tenha sido chamado
   const [escolha, setEscolha] = useState<boolean | null>(null)
   const [proposta, setProposta] = useState<string | null>(null)
+  const jaCarregou = useRef(false)
 
   const carregar = useCallback(async () => {
     const r = await chamar(`/api/estudio/trabalhos/${encodeURIComponent(id ?? '')}`)
     if (r.status === 200) {
+      jaCarregou.current = true
       setT(r.corpo)
       setFalha('')
+    } else if (r.status === 404 && jaCarregou.current) {
+      // Excluído em outra janela enquanto este estava aberto
+      dizer(MSG_EXCLUIDO)
+      navegar('/estudio')
     } else setFalha(r.status === 404 ? 'nao-achou' : 'erro')
-  }, [id])
+  }, [id, navegar])
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -363,6 +396,21 @@ export default function Trabalho() {
     dizer(r.status === 409 ? 'Este trabalho mudou. Confira de novo' : MSG_ERRO_GERAL)
     if (r.status === 409) await carregar()
     return null
+  }
+
+  async function tentarDeNovo() {
+    setOcupado(true)
+    const r = await chamar(`/api/estudio/trabalhos/${id}/tentar`, 'POST')
+    setOcupado(false)
+    dizer(r.status === 200 ? 'Pedido enviado ao agente' : r.status === 409 ? MSG_MUDOU : MSG_ERRO_GERAL)
+    if (r.status === 200) setT(r.corpo)
+    else if (r.status === 409) await carregar()
+    void atualizar()
+  }
+
+  async function depoisDeParar() {
+    await carregar()
+    await atualizar()
   }
 
   async function devolver(texto: string) {
@@ -409,6 +457,7 @@ export default function Trabalho() {
       </div>
     )
   if (!t) return espera
+  if (t.agente === 'instagram') return <AvisoDoInstagram t={t} voltar={voltar} />
 
   const r = t.estado === 'PRONTO' || t.estado === 'APROVADO' ? t.resultado : null
   const achados = r?.achados ?? []
@@ -423,11 +472,22 @@ export default function Trabalho() {
       <header>
         {voltar}
         <h1 className="trabalho-h1">
-          {t.titulo.replace(/[\s.,;:]+$/, '')}, {t.projeto.nome}
+          {t.titulo.replace(/[\s.,;:]+$/, '')}, {t.projeto?.nome}
         </h1>
         {r?.fase && <p className="etiqueta etiqueta-fase">{ROTULO_FASE[r.fase]}</p>}
         <p className="secundario">{subtitulo(t)}</p>
         {r && <p className="entrega-resumo">{rico(r.resumo)}</p>}
+        <div className="acoes trabalho-gestao">
+          {(t.estado === 'PARADO' || t.estado === 'FALHOU') && (
+            <button type="button" className="botao-claro" disabled={ocupado} onClick={() => void tentarDeNovo()}>
+              Tentar de novo
+            </button>
+          )}
+          <ParaEExcluir t={t} aoMudar={depoisDeParar} aoExcluir={() => {
+              void atualizar()
+              navegar('/estudio')
+            }} />
+        </div>
       </header>
 
       {r && achados.length > 0 && (

@@ -2794,6 +2794,84 @@ textarea {
   }
 }
 
+/* Instagram: conta conectada (018) */
+.ig-conexao {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px 16px;
+  flex-wrap: wrap;
+}
+.titulo-linha > .ig-conexao {
+  margin-left: 24px;
+}
+.ig-situacao {
+  max-width: 320px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  text-align: right;
+}
+.ig-estado {
+  font-size: 0.875rem;
+}
+.ig-vencida {
+  color: var(--alerta);
+}
+.ig-conexao-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ig-faltando {
+  margin: 0 0 12px;
+  padding-left: 20px;
+}
+.ig-contas {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ig-contas .botao-claro {
+  width: 100%;
+  text-align: left;
+}
+.ig-aviso-meta {
+  margin: 0;
+}
+@media (max-width: 767px) {
+  .ig-conexao {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+  }
+  .ig-situacao {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .titulo-linha > .ig-conexao {
+    margin-left: 0;
+  }
+  .ig-conexao-botoes .botao,
+  .ig-conexao-botoes .botao-claro {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
+  }
+  .ig-conexao-acoes .botao,
+  .ig-conexao-acoes .botao-claro {
+    flex: 1 1 100%;
+    min-height: 44px;
+  }
+  .ig-contas .botao-claro {
+    min-height: 44px;
+  }
+}
+
 /* Nota fiscal registrada à mão (031) */
 .nota-emitida {
   display: inline-flex;
@@ -2995,4 +3073,164 @@ textarea {
 .prancha-link:focus-visible {
   outline: 2px solid var(--acao);
   background: rgba(11, 90, 74, 0.12);
+}
+
+.faixa-arquivado {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--linha);
+  border-left: 4px solid #a33d0b;
+  border-radius: 6px;
+  background: var(--superficie);
+  color: var(--texto);
+}
+.links-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+  margin-bottom: 8px;
+}
+.cliente-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+  padding: 12px 16px;
+}
+.cliente-linha .cliente-dados {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+a.botao-texto {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+/* Roteiros sugeridos pelo agente (019) */
+.ig-sugestao {
+  padding: 0;
+  margin: 0 0 24px;
+}
+.ig-sugestao-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 20px 12px;
+}
+.ig-sugestao-topo h2 {
+  margin: 0;
+}
+.ig-sug-nota {
+  margin: 0;
+  padding: 0 20px 8px;
+}
+.ig-sug-corpo {
+  padding: 0 20px 18px;
+}
+.ig-sug-corpo p {
+  margin: 0 0 8px;
+}
+.ig-sug-corpo .ig-lista {
+  margin: 8px -20px 12px;
+}
+.ig-ideia {
+  padding: 8px 20px;
+}
+.ig-ideia-topo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ig-marca {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+}
+.ig-ideia-topo .ig-abrir {
+  flex: 1;
+  min-width: 0;
+}
+.ig-ideia-corpo {
+  padding-left: 36px;
+}
+.ig-motivo {
+  margin: 4px 0 0;
+  overflow-wrap: anywhere;
+}
+.ig-sug-acoes {
+  flex-wrap: wrap;
+}
+.ig-origem {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+@media (max-width: 767px) {
+  .ig-sugestao-topo {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .ig-sugestao-topo .botao,
+  .ig-sug-acoes .botao,
+  .ig-sug-acoes .botao-claro {
+    min-height: 44px;
+    width: 100%;
+  }
+  .ig-marca {
+    width: 28px;
+    height: 28px;
+  }
+  .ig-ideia-corpo {
+    padding-left: 0;
+  }
+}
+.estudio-aviso {
+  margin: 0;
+  padding: 16px 20px;
+}
+
+/* Parar e excluir trabalho do Estúdio (038) */
+.trabalho-acao {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.estudio .botao-claro.acao-discreta,
+.quadro .botao-claro.acao-discreta {
+  min-height: 36px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--texto-2);
+  font-weight: 400;
+  text-decoration: underline;
+}
+.botao.botao-perigo {
+  background: var(--alerta);
+  border-color: var(--alerta);
+}
+.confirmar-exclusao p {
+  margin: 0 0 10px;
+}
+.confirmar-exclusao .confirmar-nome {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.confirmar-exclusao .acoes {
+  margin-top: 16px;
+  justify-content: flex-end;
+}
+.trabalho-gestao {
+  margin-top: 12px;
+}
+@media (max-width: 640px) {
+  .confirmar-exclusao .acoes .botao,
+  .confirmar-exclusao .acoes .botao-claro {
+    flex: 1 1 140px;
+  }
 }
