@@ -803,6 +803,7 @@ for (const [nome, viewport] of [
     }) => {
       const enviados = await preparar(page, { trabalhos: [AMBIENTE_ATUAL] });
       await page.goto("/estudio/t10");
+      await esperar3D(page);
       await expect(
         page.getByText("Ambiente atual", { exact: true }),
       ).toBeVisible();
@@ -915,6 +916,7 @@ for (const [nome, viewport] of [
     }) => {
       const enviados = await preparar(page, { trabalhos: [PROPOSTAS] });
       await page.goto("/estudio/t11");
+      await esperar3D(page);
       await expect(
         page.getByText("Duas propostas", { exact: true }),
       ).toBeVisible();
